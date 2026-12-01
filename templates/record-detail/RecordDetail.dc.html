@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Record detail" description="Record detail: back link, header with status and actions, section tabs, content cards and metadata side panel" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="display:flex;height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3NavigationRail" items="{{ navItems }}" selectedIndex="{{ navIndex }}" onSelect="{{ setNav }}" label="Workspace" height="100vh" hint-size="96px,100%" style="flex:none;border-inline-end:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<main style="flex:1;min-width:0;overflow:auto;padding:16px 32px 32px;display:flex;flex-direction:column;gap:16px;max-width:1440px">
+<div style="align-self:flex-start"><x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="text" showIcon="{{ true }}" icon="ArrowBack" label="Back to invoices" hint-size="180px,48px"></x-import></div>
+<header style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:280px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:400">INV-2041</h1>
+<sc-if value="{{ isSent }}" hint-placeholder-val="{{ true }}"><span style="background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-radius:8px;padding:4px 12px;font-size:12px;line-height:16px;letter-spacing:0.5px;font-weight:500">{{ statusLabel }}</span></sc-if>
+<sc-if value="{{ isDraft }}"><span style="background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface-variant);border-radius:8px;padding:4px 12px;font-size:12px;line-height:16px;letter-spacing:0.5px;font-weight:500">{{ statusLabel }}</span></sc-if>
+<sc-if value="{{ isPaid }}"><span style="background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:8px;padding:4px 12px;font-size:12px;line-height:16px;letter-spacing:0.5px;font-weight:500">{{ statusLabel }}</span></sc-if>
+<sc-if value="{{ isOverdue }}"><span style="background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);border-radius:8px;padding:4px 12px;font-size:12px;line-height:16px;letter-spacing:0.5px;font-weight:500">{{ statusLabel }}</span></sc-if>
+</div>
+<p style="margin:6px 0 0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">Acme GmbH · Issued 12 Aug 2026 · Due 26 Aug 2026</p>
+</div>
+<div style="display:flex;gap:8px;align-items:center">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="tonal" showIcon="{{ true }}" icon="Edit" label="Edit" hint-size="96px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="outlined" showIcon="{{ true }}" icon="Send" label="Send" hint-size="100px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3IconButton" icon="MoreVert" label="More actions" hint-size="48px,48px"></x-import>
+</div>
+</header>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Tabs" variant="secondary" configuration="fixed" layout="label" tabs="{{ tabs }}" defaultIndex="{{ 0 }}" ariaLabel="Record sections" hint-size="100%,48px" style="border-bottom:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+<section style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:500">Line items</h2>
+<div style="display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)"><span style="font-size:14px">Consulting — sprint 34</span><span style="font-size:14px;font-variant-numeric:tabular-nums">€3,200.00</span></div>
+<div style="display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)"><span style="font-size:14px">Infrastructure review</span><span style="font-size:14px;font-variant-numeric:tabular-nums">€1,240.00</span></div>
+<div style="display:flex;justify-content:space-between;gap:16px;padding:8px 0"><span style="font-size:14px">Travel</span><span style="font-size:14px;font-variant-numeric:tabular-nums">€380.00</span></div>
+<div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0 0;border-top:1px solid var(--md-sys-color-outline)"><span style="font-size:14px;font-weight:500">Total</span><span style="font-size:16px;font-weight:500;font-variant-numeric:tabular-nums">€4,820.00</span></div>
+</section>
+<section style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:500">Notes</h2>
+<p style="margin:0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">Payment terms net 14. Contact procurement before sending reminders — Acme consolidates invoices monthly.</p>
+</section>
+</div>
+<sc-if value="{{ sidePanel }}" hint-placeholder-val="{{ true }}">
+<aside aria-label="Record metadata" style="width:320px;flex:none;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:14px;line-height:20px;font-weight:500;color:var(--md-sys-color-on-surface-variant)">Details</h2>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Owner</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">L. Okafor</p></div>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Workspace</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">Berlin</p></div>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Payment terms</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">Net 14</p></div>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Created</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">12 Aug 2026, 09:14</p></div>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Last updated</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">14 Aug 2026, 16:02</p></div>
+</aside>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;status&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Draft&quot;,&quot;Sent&quot;,&quot;Paid&quot;,&quot;Overdue&quot;],&quot;default&quot;:&quot;Sent&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Record&quot;},&quot;sidePanel&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Layout&quot;}}">
+class Component extends DCLogic {
+  state = { navIndex: 0 };
+  renderVals() {
+    const known = ['Draft', 'Sent', 'Paid', 'Overdue'];
+    const raw = this.props.status ?? 'Sent';
+    const status = known.includes(raw) ? raw : 'Sent';
+    return {
+      navIndex: this.state.navIndex,
+      setNav: (i) => this.setState({ navIndex: i }),
+      statusLabel: status,
+      isDraft: status === 'Draft',
+      isSent: status === 'Sent',
+      isPaid: status === 'Paid',
+      isOverdue: status === 'Overdue',
+      sidePanel: this.props.sidePanel ?? true,
+      tabs: ['Overview', 'Line items', 'Activity'],
+      navItems: [
+        { labelText: 'Invoices', icon: 'Mail', badge: 'large', badgeCount: 3 },
+        { labelText: 'Records', icon: 'Folder' },
+        { labelText: 'Reports', icon: 'Schedule' },
+        { labelText: 'Settings', icon: 'Settings' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

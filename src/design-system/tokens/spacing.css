@@ -1,0 +1,32 @@
+/* Spacing — DESIGN.md §2.6.3. Base unit 4dp; every value is a multiple of 4. */
+:root{
+--md-sys-spacing-0:0px;
+--md-sys-spacing-1:4px;
+--md-sys-spacing-2:8px;
+--md-sys-spacing-3:12px;
+--md-sys-spacing-4:16px;
+--md-sys-spacing-5:20px;
+--md-sys-spacing-6:24px;
+--md-sys-spacing-8:32px;
+--md-sys-spacing-10:40px;
+--md-sys-spacing-12:48px;
+--md-sys-spacing-14:56px;
+--md-sys-spacing-16:64px;
+--md-sys-spacing-20:80px;
+--md-sys-spacing-24:96px;
+/* Window size classes — §1.6.4 */
+--md-sys-breakpoint-compact:0px; /* @kind other */
+--md-sys-breakpoint-medium:600px; /* @kind other */
+--md-sys-breakpoint-expanded:840px; /* @kind other */
+--md-sys-breakpoint-large:1200px; /* @kind other */
+--md-sys-breakpoint-xlarge:1600px; /* @kind other */
+/* Layout — §1.6.3 */
+--md-sys-layout-margin-compact:16px;
+--md-sys-layout-margin-medium:24px;
+--md-sys-layout-gutter-compact:16px;
+--md-sys-layout-gutter-medium:24px;
+--md-sys-layout-pane-fixed:360px;
+--md-sys-layout-pane-spacing:24px;
+--md-sys-layout-max-content:1440px;
+--md-sys-layout-touch-target:48px; /* @kind other */
+}

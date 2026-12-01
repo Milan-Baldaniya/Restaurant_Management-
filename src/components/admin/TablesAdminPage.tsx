@@ -1,0 +1,147 @@
+'use client';
+
+import * as React from 'react';
+import { EntButton, EntDialog } from '@/design-system/ent';
+import { useLocale } from '@/i18n';
+import type { AdminTable } from '@/lib/services/types';
+import { AdminPage } from './AdminPage';
+import { PageState } from './venue/PageState';
+import { QrPrintSheet, type PrintRun } from './venue/QrPrintSheet';
+import { TableQrCard, useTableName } from './venue/TableQrCard';
+import { VenueToast } from './venue/VenueToast';
+import { qrMarkup, qrPng, saveFile, svgBlob, tableFilename, tableUrl } from './venue/qr';
+import { useResource, useVenue } from './venue/useVenue';
+import { changeErrorText } from './venue/venueErrors';
+
+const px44 = (theme: any) => theme.spacing(11);
+
+/** Tables first, in order, and the parcel counter after them. */
+const display = (tables: AdminTable[]) => [...tables.filter((t) => t.number > 0), ...tables.filter((t) => t.number === 0)];
+
+/**
+ * A QR code for every table and the parcel counter. Each can be downloaded, printed or given a new secret, and a table can be
+ * switched off so guests who scan it are told it is not taking orders.
+ */
+export function TablesAdminPage() {
+  const { t } = useLocale();
+  const nameOf = useTableName();
+  const { restaurant, admin } = useVenue();
+  const { data, failed, reload, set } = useResource<AdminTable[]>(() => admin.tables.list(restaurant));
+  const [origin, setOrigin] = React.useState('');
+  const [toast, setToast] = React.useState<string | null>(null);
+  const [rotating, setRotating] = React.useState<number | null>(null);
+  const [printRun, setPrintRun] = React.useState<PrintRun | null>(null);
+  const closeToast = React.useCallback(() => setToast(null), []);
+  const endPrint = React.useCallback(() => setPrintRun(null), []);
+
+  React.useEffect(() => setOrigin(window.location.origin), []);
+
+  if (!data || !origin) {
+    return (
+      <AdminPage>
+        <PageState failed={failed} onRetry={reload} />
+      </AdminPage>
+    );
+  }
+
+  const tables = display(data);
+  const find = (number: number) => data.find((table) => table.number === number)!;
+
+  // A change the server refuses (no permission, a dropped connection) says so, and leaves the screen as it was.
+  const attempt = async (change: () => Promise<void>) => {
+    try {
+      await change();
+    } catch (error) {
+      setToast(changeErrorText(t, error));
+    }
+  };
+
+  const addTable = () =>
+    attempt(async () => {
+      const next = await admin.tables.add(restaurant);
+      const added = Math.max(...next.map((table) => table.number));
+      set(next);
+      setToast(t('adminVenue.tables.addedToast', { name: nameOf(added) }));
+      window.requestAnimationFrame(() => document.querySelector(`[data-testid="table-card-${added}"]`)?.scrollIntoView({ block: 'nearest' }));
+    });
+
+  const setActive = (number: number, isActive: boolean) =>
+    attempt(async () => {
+      set(await admin.tables.setActive(restaurant, number, isActive));
+      setToast(t(isActive ? 'adminVenue.tables.onToast' : 'adminVenue.tables.offToast', { name: nameOf(number) }));
+    });
+
+  const download = async (number: number, kind: 'svg' | 'png') => {
+    try {
+      const markup = await qrMarkup(tableUrl(origin, restaurant.slug, find(number)));
+      saveFile(kind === 'svg' ? svgBlob(markup) : await qrPng(markup), tableFilename(restaurant.slug, number, kind));
+    } catch {
+      setToast(t('adminVenue.tables.downloadFailed'));
+    }
+  };
+
+  const confirmRotate = async () => {
+    if (rotating === null) return;
+    const number = rotating;
+    setRotating(null);
+    await attempt(async () => {
+      set(await admin.tables.rotate(restaurant, number));
+      setToast(t('adminVenue.tables.rotatedToast', { name: nameOf(number) }));
+    });
+  };
+
+  return (
+    <AdminPage
+      description={t('adminVenue.tables.description')}
+      actions={
+        <>
+          <EntButton variant="outlined" icon="print" onClick={() => setPrintRun({ id: Date.now(), numbers: tables.map((table) => table.number) })} sx={{ minHeight: px44 }} data-testid="print-all">
+            {t('adminVenue.tables.printAll')}
+          </EntButton>
+          <EntButton variant="tonal" icon="add" onClick={() => void addTable()} sx={{ minHeight: px44 }} data-testid="add-table">
+            {t('adminVenue.tables.add')}
+          </EntButton>
+        </>
+      }
+    >
+      <ul aria-label={t('adminVenue.tables.listLabel')} className="m-0 grid list-none grid-cols-1 gap-4 p-0 m3-medium:grid-cols-2 m3-large:grid-cols-3" data-testid="table-grid">
+        {tables.map((table) => (
+          <li key={table.number} className="flex min-w-0 flex-col">
+            <TableQrCard
+              table={table}
+              origin={origin}
+              slug={restaurant.slug}
+              onActiveChange={(n, on) => void setActive(n, on)}
+              onDownload={(n, kind) => void download(n, kind)}
+              onPrint={(n) => setPrintRun({ id: Date.now(), numbers: [n] })}
+              onRotate={setRotating}
+            />
+          </li>
+        ))}
+      </ul>
+
+      <EntDialog
+        open={rotating !== null}
+        destructive
+        icon="autorenew"
+        title={t('adminVenue.tables.rotateTitle', { name: rotating === null ? '' : nameOf(rotating) })}
+        onClose={() => setRotating(null)}
+        actions={
+          <>
+            <EntButton variant="text" onClick={() => setRotating(null)} sx={{ minHeight: px44 }}>
+              {t('adminVenue.shared.cancel')}
+            </EntButton>
+            <EntButton variant="text" onClick={() => void confirmRotate()} sx={{ minHeight: px44 }} data-testid="rotate-confirm">
+              {t('adminVenue.tables.rotateConfirm')}
+            </EntButton>
+          </>
+        }
+      >
+        {t('adminVenue.tables.rotateBody')}
+      </EntDialog>
+
+      <QrPrintSheet run={printRun} tables={data} origin={origin} slug={restaurant.slug} restaurantName={restaurant.name} onDone={endPrint} />
+      <VenueToast message={toast} onClose={closeToast} />
+    </AdminPage>
+  );
+}

@@ -1,0 +1,58 @@
+@import './fonts.css';
+@import './icon-font.css';
+@import './colors.css';
+@import './typography.css';
+@import './shape.css';
+@import './spacing.css';
+@import './elevation.css';
+@import './motion.css';
+@import './state.css';
+@import './base.css';
+@import './extras.css';
+@import './colors-rgb.css';
+@import './domain.css';
+@import './scripts.css';
+
+/* Indic Multi-Script Diacritic Protection (§1.4) */
+:where([lang="hi"], [lang="gu"], :lang(hi), :lang(gu)) {
+  letter-spacing: 0px !important;
+  word-spacing: normal;
+}
+
+:where([lang="hi"], [lang="gu"], :lang(hi), :lang(gu)) * {
+  letter-spacing: 0px !important;
+}
+
+/* Harmonize MUI CSS variable tokens with M3 system tokens */
+:root {
+  --md-palette-m3-primary: var(--md-sys-color-primary);
+  --md-palette-m3-onPrimary: var(--md-sys-color-on-primary);
+  --md-palette-m3-primaryContainer: var(--md-sys-color-primary-container);
+  --md-palette-m3-onPrimaryContainer: var(--md-sys-color-on-primary-container);
+  --md-palette-m3-secondary: var(--md-sys-color-secondary);
+  --md-palette-m3-onSecondary: var(--md-sys-color-on-secondary);
+  --md-palette-m3-secondaryContainer: var(--md-sys-color-secondary-container);
+  --md-palette-m3-onSecondaryContainer: var(--md-sys-color-on-secondary-container);
+  --md-palette-m3-tertiary: var(--md-sys-color-tertiary);
+  --md-palette-m3-onTertiary: var(--md-sys-color-on-tertiary);
+  --md-palette-m3-tertiaryContainer: var(--md-sys-color-tertiary-container);
+  --md-palette-m3-onTertiaryContainer: var(--md-sys-color-on-tertiary-container);
+  --md-palette-m3-error: var(--md-sys-color-error);
+  --md-palette-m3-onError: var(--md-sys-color-on-error);
+  --md-palette-m3-errorContainer: var(--md-sys-color-error-container);
+  --md-palette-m3-onErrorContainer: var(--md-sys-color-on-error-container);
+  --md-palette-m3-surface: var(--md-sys-color-surface);
+  --md-palette-m3-onSurface: var(--md-sys-color-on-surface);
+  --md-palette-m3-surfaceVariant: var(--md-sys-color-surface-variant);
+  --md-palette-m3-onSurfaceVariant: var(--md-sys-color-on-surface-variant);
+  --md-palette-m3-outline: var(--md-sys-color-outline);
+  --md-palette-m3-outlineVariant: var(--md-sys-color-outline-variant);
+  --md-palette-m3-surfaceContainerLowest: var(--md-sys-color-surface-container-lowest);
+  --md-palette-m3-surfaceContainerLow: var(--md-sys-color-surface-container-low);
+  --md-palette-m3-surfaceContainer: var(--md-sys-color-surface-container);
+  --md-palette-m3-surfaceContainerHigh: var(--md-sys-color-surface-container-high);
+  --md-palette-m3-surfaceContainerHighest: var(--md-sys-color-surface-container-highest);
+  --md-palette-m3-inverseSurface: var(--md-sys-color-inverse-surface);
+  --md-palette-m3-inverseOnSurface: var(--md-sys-color-inverse-on-surface);
+  --md-palette-m3-inversePrimary: var(--md-sys-color-inverse-primary);
+}

@@ -1,0 +1,16 @@
+/* Minimal reset + document defaults. Logical properties only (§1.6.5). */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:var(--md-ref-typeface-plain);font-size:var(--md-sys-typescale-body-medium-size);line-height:var(--md-sys-typescale-body-medium-line-height);letter-spacing:var(--md-sys-typescale-body-medium-tracking);-webkit-font-smoothing:antialiased}
+a{color:var(--md-sys-color-primary);text-decoration:none}
+a:hover{color:var(--md-sys-color-on-primary-container);text-decoration:underline}
+:where(h1,h2,h3,h4,h5,h6,p){margin:0;text-wrap:pretty}
+button,input,select,textarea{font:inherit;color:inherit}
+table{border-collapse:collapse}
+[hidden]{display:none!important}
+.md-tabular{font-variant-numeric:tabular-nums}
+.md-truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.md-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.md-scrim{position:fixed;inset:0;background:var(--md-sys-color-scrim);opacity:.32;z-index:var(--md-sys-z-scrim)}
+.no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}
+.no-scrollbar::-webkit-scrollbar{display:none}

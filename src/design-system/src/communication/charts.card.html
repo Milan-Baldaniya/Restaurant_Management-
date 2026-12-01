@@ -1,0 +1,46 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x860" name="Charts" subtitle="Token-strict SVG data visualization — bar, stacked, line, area, donut, sparkline (ruling #308)" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Charts — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Chart || !window.M3Theme) {
+  root.innerHTML = '<div style="padding:24px;font:14px Roboto">Bundle or theme missing — recompile, or view <code>library/proof/</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, v = t.vars.palette.m3, C = NS.M3Chart;
+  var q = ['Q1', 'Q2', 'Q3', 'Q4'];
+  var rev = [{ label: 'Berlin', values: [42, 55, 48, 61] }, { label: 'Hamburg', values: [28, 31, 39, 35] }];
+  var mix = [{ label: 'Licences', values: [30, 34, 38, 44] }, { label: 'Services', values: [18, 20, 19, 24] }, { label: 'Support', values: [9, 11, 12, 13] }];
+  var share = [{ label: 'Paid', values: [96] }, { label: 'Sent', values: [21] }, { label: 'Draft', values: [6] }, { label: 'Overdue', values: [3], color: 'error' }];
+  function panel(child) {
+    return h('section', { style: { border: '1px solid ' + v.outlineVariant, borderRadius: 12, padding: sp[6], minWidth: 0 } }, child);
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, { theme: t, defaultColorScheme: picked.colorScheme, modeStorageKey: 'm3-charts', colorSchemeStorageKey: 'm3-charts-scheme', disableTransitionOnChange: true },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'grid', gridTemplateColumns: '1fr 1fr', gap: sp[6], background: v.surface, alignContent: 'start' } },
+          panel(h(C, { type: 'bar', title: 'Revenue by quarter (€k)', series: rev, categories: q })),
+          panel(h(C, { type: 'stacked-bar', title: 'Revenue mix (€k)', series: mix, categories: q })),
+          panel(h(C, { type: 'line', title: 'Invoices issued', series: rev, categories: q })),
+          panel(h(C, { type: 'area', title: 'Active customers', series: [{ label: 'Customers', values: [110, 126, 131, 150] }], categories: q })),
+          panel(h(C, { type: 'donut', title: 'Invoice status (126 total)', series: share, height: 220 })),
+          panel(h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+            h('p', { style: { margin: 0, font: '500 14px/20px Roboto', color: v.onSurface } }, 'Sparkline — inline trend'),
+            h(C, { type: 'sparkline', series: [{ label: 'Trend', values: [4, 7, 5, 9, 8, 12, 11, 15] }], ariaLabel: 'Payments trend, rising' }),
+            h('p', { style: { margin: 0, font: '12px/16px Roboto', color: v.onSurfaceVariant } }, 'Every chart is role="img" with an accessible name; the same data must exist as text or a table nearby.')))
+        ))));
+}
+</script>
+</body></html>

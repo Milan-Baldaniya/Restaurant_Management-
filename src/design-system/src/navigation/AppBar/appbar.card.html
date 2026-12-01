@@ -1,0 +1,57 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x900" name="App bars" subtitle="6 configurations × flat / on-scroll · token-driven, 3-mode" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>App bars — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../../theme/m3-scheme-tokens.js"></script>
+<script src="../../../theme/m3-sys-tokens.js"></script>
+<script src="../../../theme/m3-theme.js"></script>
+<script src="../../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3AppBar) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">App bar components are in ' +
+    '<code>library/src/navigation/AppBar/</code> but not in the compiled bundle yet — the bundle ' +
+    'rebuilds at the end of the turn that wrote them. Reload then. The live render proof is ' +
+    '<code>library/proof/appbar/appbar-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light');
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = picked.theme.m3.spacing, ts = picked.theme.typography, v = picked.theme.vars.palette.m3;
+  function label(text) {
+    return h('span', { style: Object.assign({}, ts.labelMedium, { color: v.onSurfaceVariant }) }, text);
+  }
+  function cell(text, node) {
+    return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[2], minWidth: 0 } },
+      label(text),
+      h('div', { style: { borderRadius: picked.theme.m3.shape.large, overflow: 'hidden', border: '1px solid ' + v.outlineVariant, background: v.surface } }, node)
+    );
+  }
+  var rows = [
+    ['small / flat', h(NS.M3AppBar, { configuration: 'small', elevation: 'flat', headline: 'Label', show1stTrailingAction: true, show2ndTrailingAction: true })],
+    ['small / on-scroll', h(NS.M3AppBar, { configuration: 'small', elevation: 'on-scroll', headline: 'Label', show1stTrailingAction: true, show2ndTrailingAction: true })],
+    ['small-centered / flat', h(NS.M3AppBar, { configuration: 'small-centered', elevation: 'flat', headline: 'Label' })],
+    ['search / on-scroll', h(NS.M3AppBar, { configuration: 'search', elevation: 'on-scroll' })],
+    ['medium / flat — content-sized (#37)', h(NS.M3AppBar, { configuration: 'medium', elevation: 'flat', headline: 'Label', show1stTrailingAction: true, show2ndTrailingAction: true, show3rdTrailingAction: true })],
+    ['large / on-scroll — content-sized (#37)', h(NS.M3AppBar, { configuration: 'large', elevation: 'on-scroll', headline: 'Headline', show1stTrailingAction: true, show2ndTrailingAction: true, show3rdTrailingAction: true })]
+  ];
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: picked.theme, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-appbar', colorSchemeStorageKey: 'm3-card-appbar-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: picked.theme },
+        h('div', { style: { padding: sp[8], display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: sp[6], background: v.surface, minHeight: '100vh', boxSizing: 'border-box' } },
+          rows.map(function (r) { return cell(r[0], r[1]); })
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

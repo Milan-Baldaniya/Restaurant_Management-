@@ -1,0 +1,70 @@
+# Enterprise M3 Design System — rules for AI agents in consuming repositories
+
+You are working in an application that consumes `@enterprise/m3-ui`. This design system is the single
+source of truth for UI. Follow these rules over your own defaults.
+
+## 1. Import only from the design system
+
+- Import every component from `@enterprise/m3-ui`. Never from `@mui/material` directly, and never
+  from a deep path inside the package.
+- If a component you need does not exist, say so and ask. Do not build a local substitute — a local
+  button is how a design system dies.
+- The component vocabulary is M3's, not MUI's: `variant="filled" | "tonal" | "elevated" | "outlined" | "text"`.
+  There is no `"contained"` and no `"primary"` colour prop.
+
+## 2. Never write raw styling
+
+- No CSS files, no CSS modules, no `style={{ ... }}`, no styled-components.
+- Use the `sx` prop with **themed values only**: `bgcolor: 'm3.surfaceContainerLow'`, not `#F5F0F7`.
+- Forbidden in `sx`: raw hex, `rgb()`, raw `px` for colour/elevation/typography, raw `ms`, raw
+  `cubic-bezier()`. Use the token roles and the theme's transitions.
+- Spacing is the 4dp grid via the theme: `padding: 4` means 16px. Do not write `padding: '16px'`.
+
+## 3. Layout comes from the system, not from you
+
+- Wrap every screen in `EntScaffold`. It owns the app bar, the adaptive navigation surface, the FAB
+  slot, the snackbar host and the ONLY scroll container.
+- Lay out content with `EntGrid` and `EntGridItem`. Never hand-roll a media query — the grid is
+  4 columns at compact, 8 at medium, 12 at expanded and above, driven by the theme's breakpoints.
+- Use `EntDashboardLayout` for data-first screens and `EntFormLayout` for data entry.
+- Use logical properties (`paddingInline`, `insetInlineStart`) so RTL works. Never `left`/`right`.
+
+## 4. Colour and contrast — target AA
+
+- Only these pairings: `primary`/`onPrimary`, `primaryContainer`/`onPrimaryContainer`, and the
+  same shape for secondary, tertiary, error, and every surface role. Never mix a container background
+  with a non-container on-colour.
+- **WCAG 2.2 AA is the target**: 4.5:1 for body text, 3:1 for large text and UI boundaries. AAA where
+  the palette reaches it, but the M3 baseline palette does not meet 7:1 and must not be forced to.
+- Never communicate state with colour alone — pair it with an icon or text.
+
+## 5. Touch targets — 48dp, with two documented exceptions
+
+- Selection controls, icon buttons and other interactive affordances carry a real 48×48dp target.
+- **Buttons (40dp) and chips (32dp) keep M3's own heights.** These are the spec, they pass WCAG 2.2
+  AA's 24×24 minimum, and a 48dp overlay on a 32dp chip overhangs its row and steals clicks from the
+  row above. Do not "fix" them.
+
+## 6. Accessibility is not optional
+
+- Every icon-only control needs an accessible name describing the ACTION ("Delete invoice"), not the
+  glyph ("trash").
+- Active navigation destinations use `aria-current="page"`, never `aria-selected`.
+- Never remove focus outlines. Keyboard order must follow visual order.
+- Respect `prefers-reduced-motion`: movement stops, state-layer colour changes remain.
+
+## 7. Writing
+
+- Sentence case everywhere. Never Title Case, never ALL CAPS.
+- Buttons are verbs: "Save invoice", not "OK" or "Submit".
+- Confirmations name the object: "Delete 3 invoices?", not "Are you sure?".
+- Errors say what happened and what to do next. Never blame the user.
+
+## 8. Before you finish
+
+Run the compliance audit and fix what it reports:
+
+```ts
+import { verifyCompliance } from '@enterprise/m3-ui';
+console.table(verifyCompliance(document.body).findings);
+```

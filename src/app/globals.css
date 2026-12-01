@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* The page is painted with the Material 3 surface of whichever scheme is active (light, dark, high contrast). It must never be a fixed
+     colour: when the window is taller than the content, or content scrolls past its edge, this is what shows. */
+  body {
+    @apply min-h-screen bg-surface font-display text-on-surface;
+  }
+}

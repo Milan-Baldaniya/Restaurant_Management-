@@ -1,0 +1,74 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x900" name="Radio button" subtitle="10 kit variants · group-owned validation · row is the 48 dp target" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Radio button — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Radio) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3Radio lives in ' +
+    '<code>library/src/selection/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full render proof is ' +
+    '<code>library/proof/radio/radio-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var STATES = ['enabled', 'hovered', 'focused', 'pressed', 'disabled'];
+  function panel(title, note, body) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      body);
+  }
+  function row(sel) {
+    return h('div', { key: String(sel), style: { display: 'flex', gap: sp[6], flexWrap: 'wrap' } },
+      STATES.map(function (s) {
+        return h('div', { key: s, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'center' } },
+          h(NS.M3Radio, { checked: sel, state: s, value: s }),
+          h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, s));
+      }));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-radio', colorSchemeStorageKey: 'm3-card-radio-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('10 kit variants — Selected × State',
+            'Target verified in the .fig: /Radio-button/components lists exactly ten symbols. No error variant, no size axis (#152).',
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[3] } }, [row(false), row(true)])),
+          panel('The whole label row is the 48 dp target (#100 / #67)',
+            'The visual stays 40 dp inside a 48 dp box; with a label the row carries role=radio and the click.',
+            h(NS.M3RadioGroup, {
+              label: 'Delivery speed', value: 'express', onChange: function () {},
+              options: [
+                { value: 'standard', label: 'Standard', supportingText: 'Arrives in 3–5 days' },
+                { value: 'express', label: 'Express', supportingText: 'Next business day' },
+                { value: 'courier', label: 'Courier', supportingText: 'Unavailable in your area', disabled: true }
+              ]
+            })),
+          panel('Error lives on the group, in words (#99 / #147)',
+            'No per-radio error variant exists or is invented. The group sets aria-invalid and describes itself with text — colour alone collapses in high contrast.',
+            h(NS.M3RadioGroup, {
+              label: 'Contact preference', required: true, error: true,
+              supportingText: 'Choose one option to continue.', value: null, onChange: function () {},
+              options: [{ value: 'email', label: 'Email' }, { value: 'sms', label: 'Text message' }]
+            }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

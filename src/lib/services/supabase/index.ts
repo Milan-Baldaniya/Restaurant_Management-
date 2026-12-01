@@ -1,0 +1,136 @@
+// The live restaurants' guest side. Every call is a database function that validates its own input and prices orders on the
+// server (supabase/migrations/…_guest_rpc.sql); there is no direct table access and no customer header. The kitchen and the back
+// office have their own adapters (kitchen.ts, admin.ts).
+import { getGuestKey } from '@/lib/guest-session';
+import { toRestaurantFromRow, type RestaurantRow } from './restaurant';
+import type {
+  EntryResult, KnownOrder, MenuCategory, MenuService, Offer, Order, OrdersService, PlaceOrderResult, RestaurantInfo, Services, WaiterResult, WaiterService,
+} from '../types';
+import { parseTableParam } from '../mock';
+import { liveAdmin } from './admin';
+import { liveKitchen } from './kitchen';
+import { callRpc } from './rpc';
+
+export { toRestaurantFromRow as toRestaurant, type RestaurantRow };
+
+const menu: MenuService = {
+  async resolveEntry(slug, tableParam, token): Promise<EntryResult> {
+    const parsed = parseTableParam(tableParam);
+    // A link that names no real table ("?table=abc") still needs the restaurant, to say whose menu it was meant to open.
+    if (parsed === 'invalid') {
+      const base = await callRpc<EntryResult>('guest_entry', { p_slug: slug, p_table: null, p_token: null });
+      return base.status === 'ok' ? { status: 'invalid-table', restaurant: base.restaurant } : base;
+    }
+    return callRpc<EntryResult>('guest_entry', { p_slug: slug, p_table: parsed === 'none' ? null : parsed, p_token: token || null });
+  },
+
+  getMenu: (restaurantId): Promise<MenuCategory[]> => callRpc('guest_menu', { p_restaurant: restaurantId }),
+  getOffers: (restaurantId): Promise<Offer[]> => callRpc('guest_offers', { p_restaurant: restaurantId }),
+};
+
+// ── Orders ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Orders move slowly (minutes), so a guest's screen asks every few seconds while something is open and rarely once all are done. */
+const POLL_ACTIVE_MS = 5000;
+const POLL_IDLE_MS = 20000;
+const isOpen = (o: Order) => o.status !== 'completed' && o.status !== 'cancelled';
+
+async function fetchOrders(restaurant: RestaurantInfo, known: KnownOrder[]): Promise<Order[]> {
+  if (known.length === 0) return [];
+  return callRpc<Order[]>('guest_orders', { p_restaurant: restaurant.id, p_guest_key: getGuestKey(), p_ids: known.map((k) => k.id) });
+}
+
+const orders: OrdersService = {
+  async placeOrder(input): Promise<PlaceOrderResult> {
+    if (input.lines.length === 0) return { ok: false, reason: 'empty' };
+    try {
+      const result = await callRpc<{ ok: true; order: Order } | { ok: false; reason: 'empty' | 'unavailable' | 'rejected' }>('place_order', {
+        p_restaurant: input.restaurant.id,
+        p_table: input.table?.number ?? null,
+        // Only the dish and the count are sent. The server looks the price up itself and ignores anything else.
+        p_lines: input.lines.map((l) => ({ itemId: l.itemId, quantity: l.quantity })),
+        p_instructions: input.instructions,
+        p_promo: input.offer?.code ?? null,
+        p_payment: input.paymentMethod,
+        p_guest_name: input.guest?.name ?? null,
+        p_guest_mobile: input.guest?.mobile ?? null,
+        p_idempotency: input.idempotencyKey,
+        p_guest_key: getGuestKey(),
+      });
+      if (!result.ok) return { ok: false, reason: result.reason };
+      // The server's order is the truth (its totals, its number); keep only the images and dietary markers the guest saw if it has none.
+      const lines = result.order.lines.map((line) => {
+        const sent = input.lines.find((l) => l.name.en === line.name.en);
+        return { ...line, imageUrl: line.imageUrl ?? sent?.imageUrl ?? null, dietary: line.dietary ?? sent?.dietary ?? null };
+      });
+      return { ok: true, order: { ...result.order, lines } };
+    } catch {
+      return { ok: false, reason: 'network' };
+    }
+  },
+
+  async getOrder(restaurant, known) {
+    const [found] = await fetchOrders(restaurant, [known]);
+    return found ?? null;
+  },
+
+  listOrders: fetchOrders,
+
+  // One timer per subscription, owned here so pages never run their own. It slows down when nothing is open and sleeps while the
+  // tab is hidden. (Guests are anonymous, so Realtime, which needs a signed-in role, is for the kitchen only.)
+  watchOrders(restaurant, known, onChange) {
+    let stopped = false;
+    let timer: number | undefined;
+    let delay = POLL_ACTIVE_MS;
+
+    const tick = async () => {
+      if (stopped) return;
+      if (document.visibilityState === 'hidden') return schedule();
+      try {
+        const next = await fetchOrders(restaurant, known);
+        if (stopped) return;
+        delay = next.some(isOpen) ? POLL_ACTIVE_MS : POLL_IDLE_MS;
+        onChange(next);
+      } catch {
+        /* a failed poll is retried on the next tick */
+      }
+      schedule();
+    };
+    const schedule = () => {
+      if (!stopped) timer = window.setTimeout(tick, delay);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        window.clearTimeout(timer);
+        void tick();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisible);
+    void tick();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  },
+};
+
+const waiter: WaiterService = {
+  async call(restaurant, table): Promise<WaiterResult> {
+    try {
+      return await callRpc<WaiterResult>('call_waiter', { p_restaurant: restaurant.id, p_table: table.number });
+    } catch {
+      return { ok: false, reason: 'network' };
+    }
+  },
+};
+
+export const supabaseServices: Services = {
+  menu,
+  orders,
+  waiter,
+  kitchen: liveKitchen,
+  admin: liveAdmin,
+  capabilities: { specialInstructions: true, promoCodes: true, waiterCalls: true, anonymousOrders: true },
+};

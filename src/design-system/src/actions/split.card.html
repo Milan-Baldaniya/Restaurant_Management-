@@ -1,0 +1,58 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x820" name="Split button" subtitle="5 sizes × 4 colours × 9 state pairs = 180" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Split button — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../foundations/m3-icon-paths.full.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3SplitButton) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3SplitButton lives in ' +
+    '<code>library/src/actions/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full 180-variant render proof is ' +
+    '<code>library/proof/split/split-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  function caption(x) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, x); }
+  function stack(x, node) { return h('div', { key: x, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'flex-start' } }, node, caption(x)); }
+  function panel(title, note, kids) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[5], flexWrap: 'wrap', alignItems: 'flex-end' } }, kids));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-split', colorSchemeStorageKey: 'm3-card-split-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Four colours', 'Two halves, one control: the leading half acts, the trailing half opens a menu.',
+            ['filled', 'tonal', 'elevated', 'outlined'].map(function (c) { return stack(c, h(NS.M3SplitButton, { color: c, size: 'md', label: 'Label' })); })),
+          panel('Size ladder', 'XS and SM paint 32 and 40 dp inside a 48 dp row; MD, LG and XL are content-sized.',
+            ['xs', 'sm', 'md', 'lg'].map(function (s) { return stack(s, h(NS.M3SplitButton, { size: s, label: 'Label' })); })),
+          panel('The menu half', 'selected flips the chevron down → up and holds a resting layer — selection never rests on colour alone.',
+            [stack('closed', h(NS.M3SplitButton, { size: 'md', label: 'Label' })),
+             stack('open (selected)', h(NS.M3SplitButton, { size: 'md', label: 'Label', trailingState: 'selected' })),
+             stack('menu hovered', h(NS.M3SplitButton, { size: 'md', label: 'Label', trailingState: 'hovered' })),
+             stack('action pressed', h(NS.M3SplitButton, { size: 'md', label: 'Label', leadingState: 'pressed' })),
+             stack('both disabled', h(NS.M3SplitButton, { size: 'md', label: 'Label', leadingState: 'disabled', trailingState: 'disabled' }))])
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

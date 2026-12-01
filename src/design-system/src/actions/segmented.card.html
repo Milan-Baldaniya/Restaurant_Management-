@@ -1,0 +1,75 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x760" name="Segmented button" subtitle="2–5 segments × 4 densities = 16 · only density 0 is touch-safe (#53)" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Segmented button — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../src/foundations/m3-icon-paths.full.js"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3SegmentedButton) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3SegmentedButton lives in ' +
+    '<code>library/src/actions/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The 16-variant render proof is ' +
+    '<code>library/proof/segmented/segmented-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+
+  function caption(text, bad) {
+    return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: bad ? v.error : v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, text);
+  }
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[4] } }, children));
+  }
+  function Live() {
+    var st = React.useState(1), i = st[0], set = st[1];
+    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[2] } },
+      h(NS.M3SegmentedButton, { segments: 3, selectedIndex: i, onSelect: set, label: 'View',
+        items: [{ label: 'Day' }, { label: 'Week' }, { label: 'Month' }] }),
+      caption('selectedIndex = ' + i + ' \u00b7 arrow keys move the selection, one tab stop for the group'));
+  }
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-segmented', colorSchemeStorageKey: 'm3-card-segmented-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Try it — a real radiogroup',
+            'One tab stop for the whole group; arrow keys move the selection. Selection is container plus a check indicator, never colour alone.',
+            [h(Live, { key: 'live' })]),
+          panel('Segment counts 2\u20135 \u2014 content, not size',
+            'The kit\u2019s 207 / 310 / 413 / 516 are 2\u20135 \u00d7 ~103, a proportion. This control pins no width: it fills its container and splits it evenly (#54).',
+            [2, 3, 4, 5].map(function (n) {
+              return h('div', { key: n, style: { display: 'flex', flexDirection: 'column', gap: sp[1] } },
+                h(NS.M3SegmentedButton, { segments: n }), caption(n + ' segments'));
+            })),
+          panel('Density \u2014 and the #53 warning',
+            'Heights 48 / 44 / 40 / 36. Density 0 is the only one meeting the 48 dp touch target; \u22121, \u22122 and \u22123 are pointer-only. The component reports the verdict in data-m3-touch-target.',
+            ['0', '-1', '-2', '-3'].map(function (d) {
+              var touch = d === '0';
+              return h('div', { key: d, style: { display: 'flex', flexDirection: 'column', gap: sp[1] } },
+                h(NS.M3SegmentedButton, { segments: 3, density: d }),
+                caption('density ' + d + ' \u00b7 ' + NS.SEGMENTED_DENSITY[d].height + ' dp \u00b7 ' + (touch ? 'touch OK' : 'pointer only \u2014 below 48 dp'), !touch));
+            }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

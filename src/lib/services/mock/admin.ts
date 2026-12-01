@@ -1,0 +1,17 @@
+// The demo restaurant's admin service, assembled from three parts. Each part lives in its own file.
+import type { AdminService, ModuleConfig, ModuleKey } from '../types';
+import { adminCatalog } from './admin-catalog';
+import { adminInvoices } from './admin-invoices';
+import { adminOrders } from './admin-orders';
+import { adminVenue } from './admin-venue';
+
+const MODULE_ORDER: ModuleKey[] = ['overview', 'orders', 'invoices', 'menu', 'offers', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
+
+/** The demo restaurant has every module, under the standard names. */
+const modules: AdminService['modules'] = {
+  async list(): Promise<ModuleConfig[]> {
+    return MODULE_ORDER.map((key, index) => ({ key, isEnabled: true, sortOrder: index + 1, label: {} }));
+  },
+};
+
+export const mockAdmin: AdminService = { ...adminCatalog, ...adminVenue, ...adminOrders, ...adminInvoices, modules };

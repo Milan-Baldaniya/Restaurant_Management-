@@ -1,0 +1,84 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x760" name="Icon button — togglable" subtitle="4 generations × 5 sizes × 2 shapes × 3 widths × 5 states × selected = 1,200" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Icon button togglable — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3IconButtonToggle) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3IconButtonToggle lives in ' +
+    '<code>library/src/actions/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The 300-variant render proof is ' +
+    '<code>library/proof/icontoggle/icontoggle-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+
+  function caption(text, on) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: on ? v.primary : v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, text); }
+  function stack(text, node, on) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'center' } }, node, caption(text, on)); }
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap', alignItems: 'flex-end' } }, children));
+  }
+  function Live() {
+    var st = React.useState(false), on = st[0], set = st[1];
+    return h('div', { style: { display: 'flex', gap: sp[3], alignItems: 'center' } },
+      h(NS.M3IconButtonToggle, { selected: on, onChange: set, label: on ? 'Starred' : 'Not starred' }),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) },
+        on ? 'aria-pressed="true" · filled glyph · primary container' : 'aria-pressed="false" · outline glyph · surface-container'));
+  }
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-icontoggle', colorSchemeStorageKey: 'm3-card-icontoggle-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Try it — selection is carried three ways', 'Container fill, the glyph\u2019s fill axis, and aria-pressed. Never colour alone: in high contrast the selected and unselected roles can resolve to the same near-white.', [h(Live, { key: 'live' })]),
+          panel('Four generations — no shared \u201cselected\u201d rule',
+            'Four generations, four different selection behaviours: filled deepens (surface-container \u2192 primary), standard changes ink only, outline inverts to inverse-surface and drops its stroke, tonal deepens within one family (secondary-container \u2192 secondary).',
+            ['filled', 'standard', 'outline', 'tonal'].map(function (g) {
+              return h('div', { key: g, style: { display: 'flex', flexDirection: 'column', gap: sp[2], alignItems: 'center' } },
+                h(NS.M3IconButtonToggle, { generation: g, selected: false, label: g + ' off' }),
+                h(NS.M3IconButtonToggle, { generation: g, selected: true, label: g + ' on' }),
+                caption(g));
+            })),
+          panel('Both selection states, five sizes',
+            'Unselected is surface-container — a neutral container reading "togglable, currently off". It is NOT the standard icon button, which has no container at all.',
+            ['xs', 'sm', 'md', 'lg', 'xl'].map(function (size) {
+              return h('div', { key: size, style: { display: 'flex', flexDirection: 'column', gap: sp[2], alignItems: 'center' } },
+                h(NS.M3IconButtonToggle, { size: size, selected: false, label: size + ' off' }),
+                h(NS.M3IconButtonToggle, { size: size, selected: true, label: size + ' on' }),
+                caption(size));
+            })),
+          panel('The width axis — paint changes, 48 dp target does not',
+            'Inherited from the non-togglable icon button: same ladder, same nested target box. The selection axis does not change geometry.',
+            ['narrow', 'default', 'wide'].map(function (w) { return stack('xs · ' + w, h(NS.M3IconButtonToggle, { size: 'xs', width: w, selected: true, label: w }), true); })),
+          panel('Five states × both selections',
+            'disabled > pressed > focused > hovered > enabled. Disabled collapses both selections to the same neutral pair.',
+            ['enabled', 'hovered', 'focused', 'pressed', 'disabled'].map(function (state) {
+              return h('div', { key: state, style: { display: 'flex', flexDirection: 'column', gap: sp[2], alignItems: 'center' } },
+                h(NS.M3IconButtonToggle, { state: state, selected: false, label: state + ' off' }),
+                h(NS.M3IconButtonToggle, { state: state, selected: true, label: state + ' on' }),
+                caption(state));
+            }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

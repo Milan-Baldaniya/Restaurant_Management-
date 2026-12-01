@@ -1,0 +1,55 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.next-dev/
+/.fidelity-out/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+.env.*
+!.env.example
+.env*.local
+
+# graphify transient cache
+graphify-out/.graphify_*
+graphify-out/.needs_update
+graphify-out/cache/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# compile output
+compile_output.txt
+
+# local database backups (contain customer and staff data)
+supabase/backups/
+
+# test output and scratch files
+/test-results*/
+/playwright-report/
+/probe-*.png
+/*.log

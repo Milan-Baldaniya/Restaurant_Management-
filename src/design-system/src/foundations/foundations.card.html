@@ -1,0 +1,66 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x760" name="Library foundations" subtitle="theme hook · state layers · icon path data" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Library foundations</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+var picked = M3Theme.get('light');
+document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+var t = picked.theme, sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+var ICONS = ['MenuOpen', 'ArrowBack', 'Close', 'Search', 'AttachFile', 'Today', 'MoreVert', 'Mic', 'Add', 'Edit', 'Share', 'Favorite', 'Settings', 'Person'];
+
+function panel(title, body) {
+  return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+    h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title), body);
+}
+
+function render() {
+  var iconRow = NS.M3Icon
+    ? h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap', color: v.onSurfaceVariant } },
+        ICONS.map(function (n) { return h(NS.M3Icon, { key: n, name: n, size: sp[6], title: n }); }))
+    : h('span', { style: Object.assign({}, ts.bodyMedium, { color: v.onSurfaceVariant }) }, 'M3Icon compiles into the bundle at the end of the turn that wrote it — reload then.');
+
+  var stateRow = h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap' } },
+    ['hover', 'focus', 'pressed', 'dragged'].map(function (k) {
+      return h('div', { key: k, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'center' } },
+        h('div', { style: { width: sp[12], height: sp[12], borderRadius: t.m3.shape.full, background: 'color-mix(in srgb, ' + v.onSurface + ' ' + t.m3.state[k] * 100 + '%, transparent)' } }),
+        h('span', { style: Object.assign({}, ts.labelSmall, { color: v.onSurfaceVariant }) }, k + ' · ' + t.m3.state[k]));
+    }));
+
+  var themeRow = h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[1] } },
+    ['theme.vars.palette.m3.<role> — 49 roles, 4 schemes',
+     'theme.m3.spacing / shape / state / layout / elevation',
+     'theme.typography.<role> — 15 type scales',
+     'theme.transitions.easing / duration',
+     'useM3Theme() — context first, window.M3Theme fallback, zero package imports'
+    ].map(function (line) {
+      return h('code', { key: line, style: Object.assign({}, ts.bodySmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, line);
+    }));
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-foundations', colorSchemeStorageKey: 'm3-card-foundations-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+        h('span', { style: Object.assign({}, ts.headlineSmall, { color: v.onSurface }) }, 'Library foundations'),
+        panel('Icon path data — extracted from the kit, never redrawn', iconRow),
+        panel('State layers — role colour at a token opacity', stateRow),
+        panel('What a component reads', themeRow)
+      )
+    )
+  );
+}
+render();
+</script>
+</body></html>

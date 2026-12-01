@@ -1,0 +1,47 @@
+/* extras.css — the 36 tokens the source defines in design-system/tokens/tokens.css (its authored layer on top of the
+   Figma-generated fig-tokens.css) that the root tokens/*.css copy never carried. Found by the token-parity check: every
+   other --md-sys-* / --md-ref-* variable the source resolves is already identical here in all four modes.
+   Values are the source's RESOLVED values (light mode; none of these vary by mode). Generated once; do not hand-edit. */
+:root {
+  /* layout */
+  --md-sys-layout-gutter-medium-up: 24px;
+  --md-sys-layout-margin-medium-up: 24px;
+  /* motion */
+  --md-sys-motion-duration-reduced: 1ms;
+  --md-sys-motion-easing-legacy: cubic-bezier(0.4, 0, 0.2, 1);
+  --md-sys-motion-spring-expressive-effects-default-damping: 1;
+  --md-sys-motion-spring-expressive-effects-default-stiffness: 1600;
+  --md-sys-motion-spring-expressive-effects-fast-damping: 1;
+  --md-sys-motion-spring-expressive-effects-fast-stiffness: 3800;
+  --md-sys-motion-spring-expressive-effects-slow-damping: 1;
+  --md-sys-motion-spring-expressive-effects-slow-stiffness: 800;
+  --md-sys-motion-spring-expressive-spatial-default-damping: 0.8;
+  --md-sys-motion-spring-expressive-spatial-default-stiffness: 380;
+  --md-sys-motion-spring-expressive-spatial-fast-damping: 0.6;
+  --md-sys-motion-spring-expressive-spatial-fast-stiffness: 800;
+  --md-sys-motion-spring-expressive-spatial-slow-damping: 0.8;
+  --md-sys-motion-spring-expressive-spatial-slow-stiffness: 200;
+  --md-sys-motion-spring-standard-effects-default-damping: 1;
+  --md-sys-motion-spring-standard-effects-default-stiffness: 1600;
+  --md-sys-motion-spring-standard-effects-fast-damping: 1;
+  --md-sys-motion-spring-standard-effects-fast-stiffness: 3800;
+  --md-sys-motion-spring-standard-effects-slow-damping: 1;
+  --md-sys-motion-spring-standard-effects-slow-stiffness: 800;
+  --md-sys-motion-spring-standard-spatial-default-damping: 0.9;
+  --md-sys-motion-spring-standard-spatial-default-stiffness: 700;
+  --md-sys-motion-spring-standard-spatial-fast-damping: 0.9;
+  --md-sys-motion-spring-standard-spatial-fast-stiffness: 1400;
+  --md-sys-motion-spring-standard-spatial-slow-damping: 0.9;
+  --md-sys-motion-spring-standard-spatial-slow-stiffness: 300;
+  /* spacing */
+  --md-sys-spacing-7: 28px;
+  /* typeface */
+  --md-sys-typeface-brand: Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --md-sys-typeface-display: "Roboto Flex", Roboto, system-ui, sans-serif;
+  --md-sys-typeface-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --md-sys-typeface-plain: Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* typescale */
+  --md-sys-typescale-weight-bold: 600;
+  --md-sys-typescale-weight-medium: 500;
+  --md-sys-typescale-weight-regular: 400;
+}

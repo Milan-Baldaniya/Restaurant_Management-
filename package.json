@@ -1,0 +1,63 @@
+{
+  "name": "supabase-starter",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/gen-icon-font.mjs",
+    "icons:check": "node scripts/gen-icon-font.mjs --check",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test --grep @a11y",
+    "test:lh": "lighthouse http://localhost:3000/design-system --output=json --output-path=./lighthouse-report.json --chrome-flags=\"--headless\"",
+    "test:db": "node scripts/tenants.mjs e2e-setup bistro cafe && node --experimental-strip-types --no-warnings --test --test-reporter=spec \"tests/db/*.test.mjs\"",
+    "tenants": "node scripts/tenants.mjs",
+    "scale": "node scripts/scale-test.mjs"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@material/material-color-utilities": "^0.3.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "lottie-react": "^2.4.0",
+    "next": "^15.5.29",
+    "qrcode": "^1.5.4",
+    "react": "^18",
+    "react-dom": "^18",
+    "react-markdown": "^10.1.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.1",
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "~10.4.20",
+    "eslint": "^8",
+    "eslint-config-next": "^15.5.29",
+    "lighthouse": "^12.8.2",
+    "postcss": "^8.5.34",
+    "tailwindcss": "~3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
+  }
+}

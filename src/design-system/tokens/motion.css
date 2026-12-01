@@ -1,0 +1,62 @@
+/* Motion — DESIGN.md §2.4.
+   Provenance: absent from the Figma kit as variables (§0.5), so these came from the spec prose.
+   RULED 2026-08-18: a full-file sweep of the mounted .fig found ZERO motion literals (no cubic-bezier,
+   no duration values anywhere in the kit's JSX) — kit-verification is Not Applicable for motion, and
+   this spec-derived set is the authoritative source, closing the [unverified] flag.
+   Cross-checked 9 Aug 2026 against two independent restatements of
+   m3.material.io/styles/motion/easing-and-duration/tokens-specs, plus mdui's M3 web implementation
+   for the standard curve. Every easing and duration below matched all sources exactly.
+
+   One known imprecision: md.sys.motion.easing.emphasized is a THREE-SEGMENT path in the spec and
+   cannot be expressed as a single cubic-bezier. The value below is the standard curve standing in
+   for it — which is what other implementations do too, and why they all agree. For spatial
+   transitions that matter (container transform, shared axis), drive them with the emphasized
+   decelerate/accelerate pair rather than this token. Tracked in readme.md open gaps. */
+:root{
+--md-sys-motion-easing-linear:cubic-bezier(0,0,1,1); /* @kind other */
+--md-sys-motion-easing-standard:cubic-bezier(0.2,0,0,1); /* @kind other */
+--md-sys-motion-easing-standard-accelerate:cubic-bezier(0.3,0,1,1); /* @kind other */
+--md-sys-motion-easing-standard-decelerate:cubic-bezier(0,0,0,1); /* @kind other */
+--md-sys-motion-easing-emphasized:cubic-bezier(0.2,0,0,1); /* @kind other */
+--md-sys-motion-easing-emphasized-accelerate:cubic-bezier(0.3,0,0.8,0.15); /* @kind other */
+--md-sys-motion-easing-emphasized-decelerate:cubic-bezier(0.05,0.7,0.1,1); /* @kind other */
+--md-sys-motion-duration-short1:50ms; /* @kind other */
+--md-sys-motion-duration-short2:100ms; /* @kind other */
+--md-sys-motion-duration-short3:150ms; /* @kind other */
+--md-sys-motion-duration-short4:200ms; /* @kind other */
+--md-sys-motion-duration-medium1:250ms; /* @kind other */
+--md-sys-motion-duration-medium2:300ms; /* @kind other */
+--md-sys-motion-duration-medium3:350ms; /* @kind other */
+--md-sys-motion-duration-medium4:400ms; /* @kind other */
+--md-sys-motion-duration-long1:450ms; /* @kind other */
+--md-sys-motion-duration-long2:500ms; /* @kind other */
+--md-sys-motion-duration-long3:550ms; /* @kind other */
+--md-sys-motion-duration-long4:600ms; /* @kind other */
+--md-sys-motion-duration-extra-long1:700ms; /* @kind other */
+--md-sys-motion-duration-extra-long2:800ms; /* @kind other */
+--md-sys-motion-duration-extra-long3:900ms; /* @kind other */
+--md-sys-motion-duration-extra-long4:1000ms; /* @kind other */
+/* Spring physics (M3 Expressive) — damping / stiffness pairs, §2.4.1.1 */
+--md-sys-motion-spring-spatial-fast:0.9 1400; /* @kind other */
+--md-sys-motion-spring-spatial-default:0.9 700; /* @kind other */
+--md-sys-motion-spring-spatial-slow:0.9 300; /* @kind other */
+--md-sys-motion-spring-expressive-spatial-fast:0.6 800; /* @kind other */
+--md-sys-motion-spring-expressive-spatial-default:0.8 380; /* @kind other */
+--md-sys-motion-spring-expressive-spatial-slow:0.8 200; /* @kind other */
+--md-sys-motion-spring-effects-fast:1.0 3800; /* @kind other */
+--md-sys-motion-spring-effects-default:1.0 1600; /* @kind other */
+--md-sys-motion-spring-effects-slow:1.0 800; /* @kind other */
+}
+@media (prefers-reduced-motion:reduce){
+:root{
+--md-sys-motion-duration-short4:1ms; /* @kind other */
+--md-sys-motion-duration-medium2:1ms; /* @kind other */
+--md-sys-motion-duration-medium4:1ms; /* @kind other */
+--md-sys-motion-duration-long2:1ms; /* @kind other */
+}
+/* Everything is clamped except progress indicators (role="progressbar" and what is inside them). They are the one motion that
+   tells a person work is still happening, so freezing them reads as a hung page; they are small and slow and nothing flashes. */
+*:not([role="progressbar"],[role="progressbar"] *),
+*:not([role="progressbar"],[role="progressbar"] *)::before,
+*:not([role="progressbar"],[role="progressbar"] *)::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}

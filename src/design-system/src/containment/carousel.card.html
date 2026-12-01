@@ -1,0 +1,59 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x900" name="Carousel" subtitle="5 layouts × mobile/tablet + full-screen composition + 6 blocks = 17" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Carousel — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}[data-m3-carousel]::-webkit-scrollbar{display:none}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Carousel) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3Carousel lives in ' +
+    '<code>library/src/containment/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full 17-symbol render proof is ' +
+    '<code>library/proof/carousel/carousel-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var MEDIA = './assets/carousel-media-placeholder.png';
+  function chip(text, bg, fg) {
+    return h('span', { style: Object.assign({}, ts.labelSmall, { paddingInline: sp[2], paddingBlock: sp[1] / 2, borderRadius: t.m3.shape.full, background: v[bg], color: v[fg], whiteSpace: 'nowrap' }) }, text);
+  }
+  function row(layout, context, source) {
+    return h('div', { key: layout + context, style: { display: 'flex', flexDirection: 'column', gap: sp[2] } },
+      h('div', { style: { display: 'flex', gap: sp[2], alignItems: 'baseline', flexWrap: 'wrap' } },
+        h('span', { style: Object.assign({}, ts.labelLarge, { color: v.onSurface }) }, layout),
+        h('span', { style: Object.assign({}, ts.labelMedium, { color: v.onSurfaceVariant }) }, context),
+        source === 'measured' ? chip('measured', 'primaryContainer', 'onPrimaryContainer')
+          : source === 'computed' ? chip('computed', 'secondaryContainer', 'onSecondaryContainer')
+          : chip('reconstructed', 'tertiaryContainer', 'onTertiaryContainer')),
+      h('div', { style: { borderRadius: t.m3.shape.large, overflow: 'hidden', border: '1px solid ' + v.outlineVariant } },
+        h(NS.M3Carousel, { layout: layout, context: context, itemSrc: MEDIA, label: layout })));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-carousel', colorSchemeStorageKey: 'm3-card-carousel-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[5], background: v.surface } },
+          h('span', { style: Object.assign({}, ts.headlineSmall, { color: v.onSurface }) }, 'Carousel'),
+          h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant, maxWidth: 720 }) },
+            'Items are content, not variants. Each layout supplies a size rhythm; the badge says whether that rhythm was measured in the file, computed from a rule, or reconstructed because the source symbols collide (#61).'),
+          row('hero', 'mobile', 'measured'),
+          row('center-aligned hero', 'mobile', 'reconstructed'),
+          row('multi-browse', 'mobile', 'measured'),
+          row('uncontained', 'mobile', 'measured'),
+          row('multi-aspect ratio', 'mobile', 'computed'),
+          row('hero', 'tablet', 'reconstructed'))));
+}
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+/* Elevation — DESIGN.md §2.2.3. Six levels only; container COLOR is the primary signal, shadow is secondary.
+   VERIFIED against the kit 2026-08-18: all five shadow pairs match the .fig verbatim —
+   L1/L2 Styles/section3 + small/medium elevated buttons; L3 elevated enabled + app bar; L4 hovered
+   states (StateHovered*); L5 dragged list rows + state-layer-5. Umbra .30 / penumbra .15 throughout. */
+:root{
+--md-sys-elevation-level0:none;
+--md-sys-elevation-level1:0 1px 2px 0 rgb(0 0 0 / .30),0 1px 3px 1px rgb(0 0 0 / .15);
+--md-sys-elevation-level2:0 1px 2px 0 rgb(0 0 0 / .30),0 2px 6px 2px rgb(0 0 0 / .15);
+--md-sys-elevation-level3:0 4px 8px 3px rgb(0 0 0 / .15),0 1px 3px 0 rgb(0 0 0 / .30);
+--md-sys-elevation-level4:0 6px 10px 4px rgb(0 0 0 / .15),0 2px 3px 0 rgb(0 0 0 / .30);
+--md-sys-elevation-level5:0 8px 12px 6px rgb(0 0 0 / .15),0 4px 4px 0 rgb(0 0 0 / .30);
+/* z-index ladder — §2.2.2, centrally owned */
+--md-sys-z-sticky:10; /* @kind other */
+--md-sys-z-app-bar:100; /* @kind other */
+--md-sys-z-drawer-standard:200; /* @kind other */
+--md-sys-z-fab:300; /* @kind other */
+--md-sys-z-scrim:1000; /* @kind other */
+--md-sys-z-drawer-modal:1100; /* @kind other */
+--md-sys-z-dialog:1200; /* @kind other */
+--md-sys-z-menu:1300; /* @kind other */
+--md-sys-z-snackbar:1400; /* @kind other */
+--md-sys-z-tooltip:1500; /* @kind other */
+}
+@media (prefers-contrast:more){:root{--md-sys-elevation-level1:none;--md-sys-elevation-level2:none;--md-sys-elevation-level3:none;--md-sys-elevation-level4:none;--md-sys-elevation-level5:none}}

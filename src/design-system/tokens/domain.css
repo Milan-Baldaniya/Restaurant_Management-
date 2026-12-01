@@ -1,0 +1,17 @@
+/* Restaurant-domain colour roles (docs/01 §3.1.B). Brand-independent on purpose: a red-branded restaurant must not
+   tint the Non-Veg marker, and a green-branded one must not blur Veg versus Non-Veg.
+   Veg uses --md-sys-color-success, Egg uses --md-sys-color-warning; only Non-Veg and the QR pair need their own roles. */
+:root {
+  --md-domain-diet-nonveg: #B3261E;
+  --md-domain-diet-nonveg-rgb: 179 38 30;
+  /* QR codes stay black on white in every mode, including dark, or scanners fail. */
+  --md-domain-qr-fg: #000000;
+  --md-domain-qr-fg-rgb: 0 0 0;
+  --md-domain-qr-bg: #FFFFFF;
+  --md-domain-qr-bg-rgb: 255 255 255;
+}
+[data-theme="dark"],
+[data-theme="dark-high-contrast"] {
+  --md-domain-diet-nonveg: #F2B8B5;
+  --md-domain-diet-nonveg-rgb: 242 184 181;
+}

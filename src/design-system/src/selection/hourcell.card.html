@@ -1,0 +1,69 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x620" name="Hour cell" subtitle="6 of 6 · date & time pickers building block 2" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hour cell — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3HourCell) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3HourCell lives in ' +
+    '<code>library/src/selection/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full render proof is ' +
+    '<code>library/proof/datepicker/hour-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var STATES = ['enabled', 'hovered', 'focused'];
+
+  function hand() {
+    return h('span', { style: { position: 'absolute', right: '50%', top: '50%', width: '50%', height: sp[1] / 2, background: 'currentColor', transform: 'translateY(-50%)', opacity: 0.75 } });
+  }
+  function caption(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, text); }
+  function group(selected) {
+    return h('div', { key: String(selected), style: { display: 'flex', flexDirection: 'column', gap: sp[2], padding: sp[4], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('div', { style: { display: 'flex', gap: sp[3], alignItems: 'baseline', flexWrap: 'wrap' } },
+        h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, 'Selected = ' + selected),
+        h('span', { style: Object.assign({}, ts.labelMedium, { color: v.onSurfaceVariant }) }, '3 of 3 states in the file — no pressed, no disabled')),
+      h('div', { role: 'listbox', 'aria-label': 'Hour cells, selected = ' + selected, style: { display: 'flex', gap: sp[4], flexWrap: 'wrap' } },
+        STATES.map(function (state, i) {
+          return h('div', { key: state, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'center' } },
+            h(NS.M3HourCell, { selected: selected, state: state, value: '03', label: "3 o'clock", tabbable: i === 0, hourLine: selected ? hand() : null }),
+            caption(state));
+        })));
+  }
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-hour', colorSchemeStorageKey: 'm3-card-hour-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[5], background: v.surface } },
+          h('div', { style: { display: 'flex', gap: sp[3], alignItems: 'baseline', flexWrap: 'wrap' } },
+            h('span', { style: Object.assign({}, ts.headlineSmall, { color: v.onSurface }) }, 'Hour cell'),
+            h('span', { style: Object.assign({}, ts.labelMedium, { color: v.onSurfaceVariant }) },
+              '6 variants · 48 × 48 native target · selection is presence-of-fill, so it holds in high contrast')),
+          h('div', { style: { display: 'flex', gap: sp[5], flexWrap: 'wrap', alignItems: 'flex-start' } },
+            group(false), group(true)),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[2], padding: sp[4], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+            h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, 'In a real listbox'),
+            h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant, maxWidth: 560 }) },
+              'One tab stop, arrows move the active option, Enter chooses. The ring layout is the Clock face set, built later.'),
+            h(NS.M3HourListbox))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

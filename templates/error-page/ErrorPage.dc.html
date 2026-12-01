@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Error page" description="Full-page operational state: not found, permission denied, offline or server error, with recovery actions" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif;padding:24px;box-sizing:border-box">
+<div style="max-width:440px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">
+<div style="width:96px;height:96px;border-radius:50%;background:var(--md-sys-color-surface-container-high);display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:var(--md-sys-color-on-surface-variant)">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Icon" name="{{ glyph }}" size="{{ 40 }}" hint-size="40px,40px"></x-import>
+</div>
+<p style="margin:0;font-size:12px;line-height:16px;letter-spacing:2px;color:var(--md-sys-color-on-surface-variant)">{{ code }}</p>
+<h1 style="margin:0;font-size:28px;line-height:36px;font-weight:400">{{ headline }}</h1>
+<p style="margin:0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">{{ body }}</p>
+<div style="display:flex;gap:8px;margin-top:20px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="text" label="{{ secondaryLabel }}" hint-size="110px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="filled" label="{{ actionLabel }}" hint-size="140px,48px"></x-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;kind&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;not-found&quot;,&quot;permission-denied&quot;,&quot;offline&quot;,&quot;server-error&quot;],&quot;default&quot;:&quot;not-found&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const kinds = {
+      'not-found': { code: 'ERROR 404', glyph: 'Search', headline: 'Page not found', body: "The page may have been moved or deleted, or the address has a typo. Check the URL, or search for what you need.", actionLabel: 'Go to home', secondaryLabel: 'Go back' },
+      'permission-denied': { code: 'ERROR 403', glyph: 'Cancel', headline: "You don't have access", body: 'Your role does not include access to this area. Ask a workspace admin for access, or return to where you were.', actionLabel: 'Request access', secondaryLabel: 'Go back' },
+      offline: { code: 'OFFLINE', glyph: 'Language', headline: "You're offline", body: 'The connection was lost. Your unsaved work is kept locally and will sync when the connection returns.', actionLabel: 'Retry', secondaryLabel: 'Go back' },
+      'server-error': { code: 'ERROR 500', glyph: 'Error', headline: 'Something went wrong', body: 'The request could not be completed. It was not your fault — try again, and contact support if it keeps happening.', actionLabel: 'Retry', secondaryLabel: 'Contact support' },
+    };
+    return kinds[this.props.kind ?? 'not-found'] ?? kinds['not-found'];
+  }
+}
+</script>
+</body>
+</html>

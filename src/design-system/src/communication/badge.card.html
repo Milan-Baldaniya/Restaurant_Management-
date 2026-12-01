@@ -1,0 +1,74 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x620" name="Badges" subtitle="dot / count · 99+ cap · colour is a prop, error by default" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Badges — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Badge) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3Badge lives in ' +
+    '<code>library/src/communication/</code> but is not in the compiled bundle yet — the bundle ' +
+    'rebuilds at the end of the turn that wrote it. Reload then. The live render proof is ' +
+    '<code>library/proof/badge/badge-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  function item(caption, node) {
+    return h('div', { key: caption, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'center', minWidth: sp[16] } },
+      h('div', { style: { height: sp[6], display: 'grid', placeItems: 'center' } }, node),
+      h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, caption));
+  }
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[6], flexWrap: 'wrap', alignItems: 'center' } }, children));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-badge', colorSchemeStorageKey: 'm3-card-badge-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: sp[6], background: v.surface } },
+          panel('The 2 kit variants', 'sm is a dot; lg carries a count.', [
+            item('size="sm"', h(NS.M3Badge, { size: 'sm' })),
+            item('size="lg"', h(NS.M3Badge, { size: 'lg', count: 3 }))
+          ]),
+          panel('Capped at 99+, never clipped (#40)', 'The 34 dp ceiling stays; the value is capped before it reaches the badge.', [
+            item('3', h(NS.M3Badge, { count: 3 })),
+            item('99', h(NS.M3Badge, { count: 99 })),
+            item('100 → 99+', h(NS.M3Badge, { count: 100 })),
+            item('1000 → 99+', h(NS.M3Badge, { count: 1000 }))
+          ]),
+          panel('Colour is a prop, error is the default (#41)', 'error means "something is wrong" — rebind routine counts.', [
+            item('error', h(NS.M3Badge, { count: 8 })),
+            item('primary', h(NS.M3Badge, { count: 8, color: 'primary' })),
+            item('secondary', h(NS.M3Badge, { count: 8, color: 'secondary' })),
+            item('tertiary', h(NS.M3Badge, { count: 8, color: 'tertiary' }))
+          ]),
+          panel('On the thing it annotates', 'Top-end corner, overlapping the icon box. The count belongs in the parent\u2019s accessible name.', [
+            item('Inbox, 3 unread', h('span', { role: 'img', 'aria-label': 'Inbox, 3 unread', style: { position: 'relative', width: sp[12], height: sp[12], display: 'grid', placeItems: 'center', color: v.onSurfaceVariant } },
+              h(NS.M3Icon, { name: 'Mail2', size: sp[6] }),
+              h('span', { style: { position: 'absolute', top: sp[2], insetInlineEnd: sp[2], transform: 'translate(35%, -35%)' } }, h(NS.M3Badge, { count: 3 })))),
+            item('Inbox, 99+ unread', h('span', { role: 'img', 'aria-label': 'Inbox, 99+ unread', style: { position: 'relative', width: sp[12], height: sp[12], display: 'grid', placeItems: 'center', color: v.onSurfaceVariant } },
+              h(NS.M3Icon, { name: 'Mail2', size: sp[6] }),
+              h('span', { style: { position: 'absolute', top: sp[2], insetInlineEnd: sp[2], transform: 'translate(35%, -35%)' } }, h(NS.M3Badge, { count: 1000 }))))
+          ])
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

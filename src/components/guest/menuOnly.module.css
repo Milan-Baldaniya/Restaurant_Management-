@@ -1,0 +1,11 @@
+/* The restaurant's name is the one large headline on the page, so it takes the brand serif. Roboto Serif has no Devanagari or
+   Gujarati, so those scripts keep the plain face (the same rule as the hub's headline). */
+.name {
+  font-family: var(--md-ref-typeface-brand);
+  text-wrap: balance;
+}
+
+:global(:lang(hi)) .name,
+:global(:lang(gu)) .name {
+  font-family: var(--md-ref-typeface-plain);
+}

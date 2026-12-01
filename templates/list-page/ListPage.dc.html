@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="List page" description="Workspace list: navigation rail, page header, search and filters, M3 data table with selection, bulk actions and pagination" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="display:flex;height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3NavigationRail" items="{{ navItems }}" selectedIndex="{{ navIndex }}" onSelect="{{ setNav }}" label="Workspace" height="100vh" hint-size="96px,100%" style="flex:none;border-inline-end:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<main style="flex:1;min-width:0;overflow:auto;padding:24px 32px 32px;display:flex;flex-direction:column;gap:20px;max-width:1440px">
+<header style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:240px">
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:400">Invoices</h1>
+<p style="margin:4px 0 0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">126 records · Berlin workspace</p>
+</div>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="filled" showIcon="{{ true }}" icon="Add" label="Create invoice" hint-size="176px,48px"></x-import>
+</header>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3TextField" variant="outlined" label="Search invoices" leadingIcon="{{ true }}" showSupporting="{{ false }}" style="width:360px;flex:none" hint-size="360px,56px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3FilterChip" label="Status" showTrailingIcon="{{ true }}" hint-size="104px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3FilterChip" label="Owner" showTrailingIcon="{{ true }}" hint-size="100px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3FilterChip" label="Issued date" showTrailingIcon="{{ true }}" hint-size="126px,48px"></x-import>
+</div>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3DataTable" caption="Invoices" columns="{{ columns }}" rows="{{ rows }}" selectable="{{ selectable }}" bulkActions="{{ bulkActions }}" pagination="{{ pagination }}" defaultSort="{{ defaultSort }}" opState="{{ opState }}" density="{{ density }}" stateIcon="Archive" stateText="No invoices yet — create the first one for this workspace." stateActionLabel="Create invoice" hint-size="100%,480px"></x-import>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;opState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;populated&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;filtered-zero&quot;,&quot;error&quot;],&quot;default&quot;:&quot;populated&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Table state&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;0&quot;,&quot;-2&quot;,&quot;-4&quot;],&quot;default&quot;:&quot;0&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Table state&quot;},&quot;selectable&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Table state&quot;}}">
+class Component extends DCLogic {
+  state = { navIndex: 0 };
+  renderVals() {
+    const badge = (label, bg, ink) => React.createElement('span', { style: { background: `var(--md-sys-color-${bg})`, color: `var(--md-sys-color-${ink})`, borderRadius: 8, padding: '4px 10px', fontSize: 12, lineHeight: '16px', letterSpacing: '0.5px', fontWeight: 500, whiteSpace: 'nowrap' } }, label);
+    const status = { Paid: ['tertiary-container', 'on-tertiary-container'], Sent: ['secondary-container', 'on-secondary-container'], Draft: ['surface-container-highest', 'on-surface-variant'], Overdue: ['error-container', 'on-error-container'] };
+    return {
+      navIndex: this.state.navIndex,
+      setNav: (i) => this.setState({ navIndex: i }),
+      opState: this.props.opState ?? 'populated',
+      density: Number(this.props.density ?? 0),
+      selectable: this.props.selectable ?? true,
+      defaultSort: { key: 'issued', dir: 'desc' },
+      navItems: [
+        { labelText: 'Invoices', icon: 'Mail', badge: 'large', badgeCount: 3 },
+        { labelText: 'Records', icon: 'Folder' },
+        { labelText: 'Reports', icon: 'Schedule' },
+        { labelText: 'Settings', icon: 'Settings' },
+      ],
+      columns: [
+        { key: 'number', header: 'Invoice', priority: 1, sortable: true },
+        { key: 'customer', header: 'Customer', priority: 2, sortable: true },
+        { key: 'status', header: 'Status', priority: 2, render: (r) => badge(r.status, ...status[r.status]) },
+        { key: 'issued', header: 'Issued', priority: 3, sortable: true },
+        { key: 'due', header: 'Due', priority: 4 },
+        { key: 'amount', header: 'Amount', priority: 2, numeric: true, sortable: true },
+      ],
+      rows: [
+        { id: 'INV-2041', number: 'INV-2041', customer: 'Acme GmbH', status: 'Sent', issued: '12 Aug 2026', due: '26 Aug 2026', amount: '€4,820.00' },
+        { id: 'INV-2040', number: 'INV-2040', customer: 'Borealis AG', status: 'Paid', issued: '08 Aug 2026', due: '22 Aug 2026', amount: '€1,150.00' },
+        { id: 'INV-2039', number: 'INV-2039', customer: 'Cantor Labs', status: 'Overdue', issued: '28 Jul 2026', due: '11 Aug 2026', amount: '€9,300.00' },
+        { id: 'INV-2038', number: 'INV-2038', customer: 'Delta Werke', status: 'Paid', issued: '24 Jul 2026', due: '07 Aug 2026', amount: '€2,675.50' },
+        { id: 'INV-2037', number: 'INV-2037', customer: 'Eismann & Co', status: 'Draft', issued: '21 Jul 2026', due: '—', amount: '€780.00' },
+        { id: 'INV-2036', number: 'INV-2036', customer: 'Fahrwerk OHG', status: 'Sent', issued: '17 Jul 2026', due: '31 Jul 2026', amount: '€3,410.00' },
+        { id: 'INV-2035', number: 'INV-2035', customer: 'Glashaus KG', status: 'Paid', issued: '10 Jul 2026', due: '24 Jul 2026', amount: '€12,940.00' },
+        { id: 'INV-2034', number: 'INV-2034', customer: 'Hanse Marine', status: 'Paid', issued: '02 Jul 2026', due: '16 Jul 2026', amount: '€560.25' },
+      ],
+      bulkActions: [
+        { label: 'Export', icon: 'Download', onClick: () => {} },
+        { label: 'Send reminder', icon: 'Send', onClick: () => {} },
+        { label: 'Delete', icon: 'Delete', destructive: true, onClick: () => {} },
+      ],
+      pagination: { from: 1, to: 8, total: 126 },
+    };
+  }
+}
+</script>
+</body>
+</html>

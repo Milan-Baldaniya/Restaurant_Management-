@@ -1,0 +1,67 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x560" name="Assistive chip" subtitle="2 styles × 4 configurations × 6 states = 48 · an action, not a toggle" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Assistive chip — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3AssistiveChip) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3AssistiveChip lives in ' +
+    '<code>library/src/selection/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full 48-variant render proof is ' +
+    '<code>library/proof/chip/assistive-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var FAVICON = './assets/chip-favicon-netflix.png';
+  function cap(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, text); }
+  function stack(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'flex-start' } }, node, cap(text)); }
+  function panel(title, note, kids) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap', alignItems: 'flex-end' } }, kids));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-assistive', colorSchemeStorageKey: 'm3-card-assistive-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[5], background: v.surface } },
+          panel('Four configurations — label only, icon, favicon, brand',
+            'Label only measures 67; any leading slot makes it 85. The slot is always 18 dp, whatever fills it.',
+            [stack('label-only', h(NS.M3AssistiveChip, {})),
+             stack('icon', h(NS.M3AssistiveChip, { configuration: 'icon' })),
+             stack('favicon', h(NS.M3AssistiveChip, { configuration: 'favicon', faviconSrc: FAVICON })),
+             stack('brand — reserved', h(NS.M3AssistiveChip, { configuration: 'brand' }))]),
+          panel('#156 — only the glyph is a token',
+            'A favicon or brand mark that re-themed with the app would no longer be that mark. The favicon is the kit\u2019s own bitmap; the brand slot ships no artwork at all — 18 dp is reserved and the consumer passes brandIcon.',
+            [stack('icon · re-themes', h(NS.M3AssistiveChip, { configuration: 'icon' })),
+             stack('favicon · artwork', h(NS.M3AssistiveChip, { configuration: 'favicon', faviconSrc: FAVICON })),
+             stack('brand · consumer supplies', h(NS.M3AssistiveChip, { configuration: 'brand' }))]),
+          panel('Two styles × six states — and no Selected axis (#157)',
+            'An assistive chip performs an action: role="button" and aria-disabled, never aria-pressed. Outlined keeps its stroke when disabled, unlike the suggestion chip.',
+            [stack('elevated', h(NS.M3AssistiveChip, { configuration: 'icon' })),
+             stack('elev · hovered', h(NS.M3AssistiveChip, { configuration: 'icon', state: 'hovered' })),
+             stack('elev · dragged', h(NS.M3AssistiveChip, { configuration: 'icon', state: 'dragged' })),
+             stack('elev · disabled', h(NS.M3AssistiveChip, { configuration: 'icon', state: 'disabled' })),
+             stack('outlined', h(NS.M3AssistiveChip, { chipStyle: 'outlined', configuration: 'icon' })),
+             stack('outl · disabled', h(NS.M3AssistiveChip, { chipStyle: 'outlined', configuration: 'icon', state: 'disabled' }))])
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

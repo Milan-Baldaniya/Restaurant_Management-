@@ -1,0 +1,63 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x820" name="Icon buttons" subtitle="4 generations × 5 sizes × 2 shapes × 3 widths × 5 states = 600" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Icon buttons — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3IconButton) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3IconButton lives in ' +
+    '<code>library/src/actions/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full 300-variant render proof is ' +
+    '<code>library/proof/iconbutton/iconbutton-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+  var STATES = ['enabled', 'hovered', 'focused', 'pressed', 'disabled'];
+
+  function caption(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, text); }
+  function stack(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'center' } }, node, caption(text)); }
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap', alignItems: 'flex-end' } }, children));
+  }
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-iconbutton', colorSchemeStorageKey: 'm3-card-iconbutton-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Four emphases — filled, tonal, outlined, standard',
+            'Filled is the primary action, one per region. Tonal is secondary with weight. Outlined carries a 1–2 dp stroke on the outline role (#133). Standard is the toolbar and app-bar default: no container until a state layer appears.',
+            ['filled', 'tonal', 'outlined', 'standard'].map(function (g) { return stack(g, h(NS.M3IconButton, { generation: g, icon: 'Settings', label: g })); })),
+          panel('Size ladder — glyph and container both scale',
+            'XS 20 · SM 24 · MD 24 · LG 32 · XL 40 dp glyphs. XS and SM draw their visual container inside a 48 dp target box.',
+            SIZES.map(function (size) { return stack(size, h(NS.M3IconButton, { generation: 'filled', size: size, icon: 'Settings', label: size })); })),
+          panel('The width axis (#34.7) — paint changes, target does not',
+            'narrow for a dense toolbar row, wide where the button stands alone. Use default unless you have a density reason.',
+            ['narrow', 'default', 'wide'].map(function (w) { return stack('md · ' + w, h(NS.M3IconButton, { generation: 'filled', size: 'md', width: w, icon: 'Settings', label: w })); })),
+          panel('Five states, precedence never stacks',
+            'disabled > pressed > focused > hovered > enabled. The press morph shares one radius per size with common buttons.',
+            STATES.map(function (state) { return stack(state, h(NS.M3IconButton, { generation: 'filled', size: 'md', state: state, icon: 'Settings', label: state })); }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

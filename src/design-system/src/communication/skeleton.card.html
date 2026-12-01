@@ -1,0 +1,49 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x560" name="Skeleton loading" subtitle="Structural placeholders for the loading op-state — pulse, wave, reduced-motion static (ruling #307)" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Skeleton — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Skeleton || !window.M3Theme) {
+  root.innerHTML = '<div style="padding:24px;font:14px Roboto">Bundle or theme missing — recompile, or view <code>library/proof/</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, v = t.vars.palette.m3, Sk = NS.M3Skeleton;
+  function panel(title, child) {
+    return h('section', { style: { border: '1px solid ' + v.outlineVariant, borderRadius: 12, padding: sp[6], display: 'flex', flexDirection: 'column', gap: sp[4], flex: 1, minWidth: 0 } },
+      h('h2', { style: { margin: 0, font: '500 14px/20px Roboto', color: v.onSurfaceVariant } }, title), child);
+  }
+  var listRow = function (anim) {
+    return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
+      h(Sk, { shape: 'circle', animation: anim }),
+      h('div', { style: { flex: 1 } }, h(Sk, { shape: 'text', animation: anim, lines: 2 })));
+  };
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, { theme: t, defaultColorScheme: picked.colorScheme, modeStorageKey: 'm3-skeleton', colorSchemeStorageKey: 'm3-skeleton-scheme', disableTransitionOnChange: true },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { 'aria-busy': 'true', 'aria-label': 'Loading', style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', gap: sp[6], background: v.surface } },
+          panel('Pulse — paragraph + media', h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+            h(Sk, { shape: 'rect', animation: 'pulse', height: 120 }),
+            h(Sk, { shape: 'text', animation: 'pulse', lines: 3 }))),
+          panel('Wave — list rows', h('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+            listRow('wave'), listRow('wave'), listRow('wave'))),
+          panel('Static (reduced motion / none)', h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+            h('div', { style: { display: 'flex', gap: 12 } }, h(Sk, { shape: 'circle', animation: 'none', width: 56 }), h(Sk, { shape: 'circle', animation: 'none' }), h(Sk, { shape: 'circle', animation: 'none', width: 24 })),
+            h(Sk, { shape: 'rect', animation: 'none', height: 64, radius: 16 }),
+            h(Sk, { shape: 'text', animation: 'none', lines: 2 }),
+            h('p', { style: { margin: 0, font: '12px/16px Roboto', color: v.onSurfaceVariant } }, 'The host region carries aria-busy and the accessible name; skeletons are aria-hidden decoration.')))
+        ))));
+}
+</script>
+</body></html>

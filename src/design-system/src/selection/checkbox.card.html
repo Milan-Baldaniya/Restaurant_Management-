@@ -1,0 +1,72 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x760" name="Checkbox" subtitle="6 types × 5 states = 30 · row is the target (#67)" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Checkbox — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Checkbox) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3Checkbox lives in ' +
+    '<code>library/src/selection/</code> but is not in the compiled bundle yet — it rebuilds at the ' +
+    'end of the turn that wrote it. Reload then. The full 30-variant render proof is ' +
+    '<code>library/proof/checkbox/checkbox-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var TYPES = ['unselected', 'selected', 'indeterminate', 'error-unselected', 'error-selected', 'error-indeterminate'];
+  var STATES = ['enabled', 'hovered', 'focused', 'pressed', 'disabled'];
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      children);
+  }
+  function grid() {
+    var cells = [h('span', { key: 'corner' })];
+    STATES.forEach(function (s) { cells.push(h('span', { key: 'h' + s, style: Object.assign({}, ts.labelSmall, { color: v.onSurfaceVariant, textAlign: 'center' }) }, s)); });
+    TYPES.forEach(function (ty) {
+      cells.push(h('span', { key: 'r' + ty, style: Object.assign({}, ts.labelMedium, { color: v.onSurface, paddingRight: sp[2] }) }, ty));
+      STATES.forEach(function (s) {
+        cells.push(h('span', { key: ty + s, style: { display: 'grid', placeItems: 'center' } }, h(NS.M3Checkbox, { type: ty, state: s })));
+      });
+    });
+    return h('div', { style: { display: 'grid', gridTemplateColumns: 'max-content repeat(5, max-content)', gap: sp[2], alignItems: 'center' } }, cells);
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-checkbox', colorSchemeStorageKey: 'm3-card-checkbox-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('All 30 — 6 types × 5 states',
+            'Error types compose their state layer from the error role, so they re-theme (#65). Disabled is per-part, never a blanket opacity (#66).',
+            grid()),
+          panel('The target is the row, not the box (#67)',
+            'The visual box stays 18 dp. With a label the whole row is the control at ≥ 48 dp and clicking the text toggles; standalone keeps the kit\u2019s padded 48 dp box. This is the fix that also covers radio and chips.',
+            h('div', { style: { display: 'flex', gap: sp[6], flexWrap: 'wrap' } },
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[2] } },
+                h(NS.M3Checkbox, { type: 'selected', label: 'Weekly digest' }),
+                h(NS.M3Checkbox, { type: 'unselected', label: 'Product updates', supportingText: 'At most one email a month' }),
+                h(NS.M3Checkbox, { type: 'error-unselected', label: 'Accept the terms', supportingText: 'Required to continue' })),
+              h('div', { style: { display: 'flex', gap: sp[2], alignItems: 'flex-start' } },
+                h(NS.M3Checkbox, { type: 'unselected' }),
+                h(NS.M3Checkbox, { type: 'selected' }),
+                h(NS.M3Checkbox, { type: 'indeterminate' }))))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

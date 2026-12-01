@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Enterprise console screen" description="M3 scaffold: top app bar, navigation rail, page header, toolbar and content region" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntThemeProvider" hint-size="100%,100%">
+<div style="display:flex;height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:var(--md-ref-typeface-plain)">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntNavigationRail" items="{{ navItems }}" value="{{ page }}" onChange="{{ setPage }}" hint-size="80px,100%" style="border-inline-end:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntAppBar" title="Invoices" hint-size="100%,64px"></x-import>
+<main style="flex:1;min-height:0;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:16px;max-width:1440px">
+<header style="display:flex;align-items:flex-end;gap:16px">
+<div style="flex:1;min-width:0">
+<h2 style="font-size:28px;line-height:36px;font-weight:400;margin:0">Accounts receivable</h2>
+<p style="margin:4px 0 0;color:var(--md-sys-color-on-surface-variant);font-size:14px;letter-spacing:0.25px">Invoices issued from the Berlin workspace.</p>
+</div>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntButton" variant="filled" icon="add" hint-size="180px,40px">Create invoice</x-import>
+</header>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntToolbar" label="Table actions" hint-size="100%,64px" style="background:var(--md-sys-color-surface-container);border-radius:12px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntButton" variant="tonal" icon="filter_list" hint-size="120px,40px">Filter</x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntIconButton" icon="sort" label="Sort" hint-size="48px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.EntIconButton" icon="download" label="Export" hint-size="48px,48px"></x-import>
+</x-import>
+<div style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:24px;min-height:240px">
+<p style="margin:0;color:var(--md-sys-color-on-surface-variant);font-size:16px;letter-spacing:0.5px">Content region. Replace this with a table, list-detail pane or card grid — the canonical skeletons are in the design system's reference/DESIGN.md §1.6.6.</p>
+</div>
+</main>
+</div>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'invoices' };
+  renderVals() {
+    return {
+      page: this.state.page,
+      setPage: (p) => this.setState({ page: p }),
+      navItems: [
+        { value: 'invoices', label: 'Invoices', icon: 'receipt_long', badge: 3 },
+        { value: 'records', label: 'Records', icon: 'folder_open' },
+        { value: 'dashboard', label: 'Dashboard', icon: 'monitoring' },
+        { value: 'settings', label: 'Settings', icon: 'settings' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

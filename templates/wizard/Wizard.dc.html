@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Wizard" description="Multi-step form: step indicator, one decision per step, review before commit" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="min-height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif;padding:48px 24px;box-sizing:border-box">
+<div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+<header>
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:400">Set up billing</h1>
+<p style="margin:8px 0 0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">Step {{ stepNum }} of 3 · {{ stepTitle }}</p>
+</header>
+<nav aria-label="Progress" style="display:flex;align-items:center;gap:8px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<span aria-current="{{ s.current }}" style="display:inline-flex;align-items:center;gap:8px;flex:none">
+<sc-if value="{{ s.filled }}" hint-placeholder-val="{{ true }}"><span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:500;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border:none">{{ s.mark }}</span></sc-if>
+<sc-if value="{{ s.upcoming }}"><span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:500;background:transparent;color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline)">{{ s.mark }}</span></sc-if>
+<sc-if value="{{ s.current }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:var(--md-sys-color-on-surface)">{{ s.label }}</span></sc-if>
+<sc-if value="{{ s.notCurrent }}"><span style="font-size:13px;color:var(--md-sys-color-on-surface-variant)">{{ s.label }}</span></sc-if>
+</span>
+<span style="flex:1;height:1px;background:var(--md-sys-color-outline-variant)"></span>
+</sc-for>
+</nav>
+<sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
+<section style="display:flex;flex-direction:column;gap:20px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3TextField" variant="outlined" label="Company name*" supportingText="Legal name as registered" style="width:100%" hint-size="100%,76px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3TextField" variant="outlined" label="VAT number" supportingText="Optional — added to every invoice" style="width:100%" hint-size="100%,76px"></x-import>
+</section>
+</sc-if>
+<sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+<section style="display:flex;flex-direction:column;gap:20px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3RadioGroup" label="Billing cycle*" name="wizard-cycle" options="{{ cycleOptions }}" value="{{ cycle }}" onChange="{{ setCycle }}" hint-size="100%,160px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Switch" label="Send invoices by email" id="wizard-email" selected="{{ emailInvoices }}" onChange="{{ toggleEmail }}" hint-size="100%,48px"></x-import>
+</section>
+</sc-if>
+<sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Review" style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:500">Review</h2>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Billing cycle</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">{{ cycleLabel }}</p></div>
+<div><p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);letter-spacing:0.4px">Invoices by email</p><p style="margin:2px 0 0;font-size:14px;line-height:20px">{{ emailLabel }}</p></div>
+<p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)">Nothing is saved until you choose Create — going back keeps your entries.</p>
+</section>
+</sc-if>
+<footer style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--md-sys-color-outline-variant);padding-top:24px">
+<sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="text" showIcon="{{ true }}" icon="ArrowBack" label="Back" onClick="{{ back }}" hint-size="100px,48px"></x-import>
+</sc-if>
+<sc-if value="{{ atStart }}" hint-placeholder-val="{{ true }}">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="text" label="Cancel" hint-size="90px,48px"></x-import>
+</sc-if>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="filled" label="{{ nextLabel }}" onClick="{{ next }}" hint-size="150px,48px"></x-import>
+</footer>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { step: 1, cycle: 'monthly', emailInvoices: true };
+  renderVals() {
+    const step = this.state.step;
+    const titles = { 1: 'Company identity', 2: 'Billing preferences', 3: 'Review and create' };
+    const labels = ['Identity', 'Billing', 'Review'];
+    const cycles = { monthly: 'Monthly', quarterly: 'Quarterly', annual: 'Annual' };
+    const steps = labels.map((label, i) => {
+      const n = i + 1, done = n < step, current = n === step;
+      return {
+        label, current: current ? 'step' : undefined, notCurrent: !current,
+        mark: done ? '✓' : String(n),
+        filled: done || current, upcoming: !done && !current,
+      };
+    });
+    return {
+      stepNum: String(step), stepTitle: titles[step], steps,
+      isStep1: step === 1, isStep2: step === 2, isStep3: step === 3,
+      canBack: step > 1, atStart: step === 1,
+      nextLabel: step === 3 ? 'Create billing profile' : 'Next',
+      next: () => this.setState((s) => ({ step: Math.min(s.step + 1, 3) })),
+      back: () => this.setState((s) => ({ step: Math.max(s.step - 1, 1) })),
+      cycle: this.state.cycle,
+      setCycle: (v) => this.setState({ cycle: v }),
+      emailInvoices: this.state.emailInvoices,
+      toggleEmail: () => this.setState((s) => ({ emailInvoices: !s.emailInvoices })),
+      cycleLabel: cycles[this.state.cycle],
+      emailLabel: this.state.emailInvoices ? 'Yes' : 'No',
+      cycleOptions: [
+        { value: 'monthly', label: 'Monthly', supportingText: 'Invoice on the 1st of each month' },
+        { value: 'quarterly', label: 'Quarterly', supportingText: 'Invoice at the start of each quarter' },
+        { value: 'annual', label: 'Annual', supportingText: 'One invoice per contract year' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x820" name="Cards" subtitle="3 styles × 2 layouts × slot / media-text · 27 kit variants, no pinned size" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cards — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Card) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3Card lives in ' +
+    '<code>library/src/containment/</code> but is not in the compiled bundle yet — the bundle ' +
+    'rebuilds at the end of the turn that wrote it. Reload then. The full 27-variant render proof ' +
+    'is <code>library/proof/card/card-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var VARIANTS = ['outlined', 'elevated', 'filled'];
+
+  function cap(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, text); }
+  function cell(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[2], minWidth: 0 } }, cap(text), node); }
+  function panel(title, note, grid, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'grid', gridTemplateColumns: grid, gap: sp[5], alignItems: 'start' } }, children));
+  }
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-card', colorSchemeStorageKey: 'm3-card-card-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Three styles — the boundary is never the border alone (#60)',
+            'Outlined on surface with a 1 dp outline-variant edge; elevated on surface-container-low at level 2; filled on surface-container-highest. Each differs by FILL as well as edge, so the card still reads as a unit when the border does not.',
+            'repeat(3, minmax(0, 1fr))',
+            VARIANTS.map(function (variant) { return cell(variant, h(NS.M3Card, { variant: variant, layout: 'stacked', content: 'media-text' })); })),
+          panel('Two layouts',
+            'Stacked puts media above text; horizontal puts the header row beside it. Both take all three styles and either content layout.',
+            'repeat(2, minmax(0, 1fr))',
+            [cell('stacked · media-text', h(NS.M3Card, { variant: 'outlined', layout: 'stacked', content: 'media-text' })),
+             cell('horizontal · media-text', h(NS.M3Card, { variant: 'outlined', layout: 'horizontal', content: 'media-text' }))]),
+          panel('Pressed is not dragged (#59)',
+            'The kit resolves both to one 12% body, and its elevated dragged card carries LESS shadow than enabled (#142). Here pressed is 10% at resting elevation and dragged is 16% at level 5 with a lift — so a dragged card reads as lifted even in high contrast, where shadow is flattened.',
+            'repeat(2, minmax(0, 1fr))',
+            [cell('elevated · pressed', h(NS.M3Card, { variant: 'elevated', layout: 'stacked', content: 'media-text', state: 'pressed' })),
+             cell('elevated · dragged', h(NS.M3Card, { variant: 'elevated', layout: 'stacked', content: 'media-text', state: 'dragged' }))])
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

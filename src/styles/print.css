@@ -1,0 +1,249 @@
+/* Printing the receipt prints only the receipt: everything else on the page, including the dialog's backdrop and buttons, is
+   hidden, and the receipt is laid out as a plain page at receipt width. System colours (Canvas / CanvasText) keep it
+   black on white on paper whatever the theme is on screen. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-receipt,
+  .print-receipt * {
+    visibility: visible;
+  }
+
+  .print-receipt {
+    position: fixed;
+    inset: 0;
+    margin: 0 auto;
+    max-width: 80mm;
+    background: Canvas;
+    color: CanvasText;
+    padding: 8mm 4mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* table QR cards print */
+/* The sheet is mounted next to the app only while a print run lasts (see QrPrintSheet). On screen it is never shown. In print
+   the rest of the page goes away, and the cards flow as a plain grid that may run over several pages. The QR colour tokens keep
+   every card black on white, whatever theme the admin is in. */
+.print-qr-sheet {
+  display: none;
+}
+
+@media print {
+  body[data-print-qr] > *:not(.print-qr-sheet) {
+    display: none !important;
+  }
+
+  body[data-print-qr] .print-qr-sheet,
+  body[data-print-qr] .print-qr-sheet * {
+    visibility: visible;
+  }
+
+  body[data-print-qr] .print-qr-sheet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80mm, 1fr));
+    gap: 8mm;
+    padding: 12mm;
+    background: var(--md-domain-qr-bg);
+    color: var(--md-domain-qr-fg);
+  }
+
+  .print-qr-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3mm;
+    padding: 6mm;
+    border: 0.3mm solid var(--md-domain-qr-fg);
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .print-qr-restaurant,
+  .print-qr-title,
+  .print-qr-hint {
+    margin: 0;
+  }
+
+  .print-qr-restaurant {
+    font-size: 11pt;
+  }
+
+  .print-qr-title {
+    font-size: 24pt;
+    font-weight: 500;
+  }
+
+  .print-qr-hint {
+    font-size: 10pt;
+  }
+
+  .print-qr-code {
+    width: 60mm;
+    height: 60mm;
+    background: var(--md-domain-qr-bg);
+    color: var(--md-domain-qr-fg);
+  }
+
+  .print-qr-code svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* kitchen ticket print */
+/* The kitchen display's "Print ticket" prints one order slip, 80mm wide, and nothing else. The slip is a copy that exists in
+   the page only while an order's details are open; on screen it is not drawn. While it is on the page, everything else in
+   <body> is taken out of the print layout (so there are no blank trailing pages) and the slip is shown in system colours. */
+.print-kitchen-ticket {
+  display: none;
+}
+
+@media print {
+  body:has(.print-kitchen-ticket) > *:not(.print-kitchen-ticket) {
+    display: none !important;
+  }
+
+  .print-kitchen-ticket,
+  .print-kitchen-ticket * {
+    visibility: visible;
+  }
+
+  .print-kitchen-ticket {
+    display: block;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 6mm 4mm;
+    background: Canvas;
+    color: CanvasText;
+    font-family: var(--md-ref-typeface-plain), sans-serif;
+  }
+
+  .print-kitchen-ticket * {
+    color: CanvasText;
+    background: transparent;
+  }
+
+  .print-kt-brand,
+  .print-kt-meta {
+    margin: 0;
+    font-size: 11pt;
+  }
+
+  .print-kt-table {
+    margin: 2mm 0 0;
+    font-size: 26pt;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .print-kt-lines {
+    margin: 4mm 0;
+    padding: 3mm 0;
+    list-style: none;
+    border-block: 1px dashed CanvasText;
+    font-size: 15pt;
+  }
+
+  .print-kt-lines li {
+    margin: 0 0 2mm;
+  }
+
+  .print-kt-qty {
+    display: inline-block;
+    min-width: 12mm;
+    font-weight: 700;
+  }
+
+  .print-kt-note {
+    margin: 0;
+    padding: 3mm;
+    border: 2px solid CanvasText;
+    font-size: 14pt;
+  }
+}
+
+/* ===== tax invoice print (invoices screen and the order detail's "View invoice") ===== */
+/* Printing an invoice prints only the invoice. It is a copy that sits next to the app while an invoice is open (see PrintInvoice);
+   on screen it is not drawn. On paper everything else in <body> is taken out of the layout (so there are no blank trailing pages),
+   the invoice is shown in system colours (black on white whatever the theme is on screen), and its rules and labels are drawn
+   in print colours instead of the app's tokens. Two papers: A4, and an 80 mm roll (the toggle in the invoice view sets data-paper).
+   Named pages give each paper its own size, so the choice is made by the element, not by the browser's dialog. */
+.print-invoice {
+  display: none;
+}
+
+@page invoice-a4 {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@page invoice-thermal {
+  size: 80mm 297mm;
+  margin: 3mm;
+}
+
+@media print {
+  body:has(.print-invoice) > *:not(.print-invoice) {
+    display: none !important;
+  }
+
+  .print-invoice,
+  .print-invoice * {
+    visibility: visible;
+  }
+
+  .print-invoice {
+    display: block;
+    margin: 0 auto;
+    background: Canvas;
+    color: CanvasText;
+    color-scheme: only light;
+    font-family: var(--md-ref-typeface-plain), sans-serif;
+  }
+
+  .print-invoice[data-paper='a4'] {
+    page: invoice-a4;
+    max-width: 182mm;
+  }
+
+  .print-invoice[data-paper='thermal'] {
+    page: invoice-thermal;
+    max-width: 74mm;
+  }
+
+  /* The token classes on the invoice markup (text-on-surface-variant, border-outline-variant, border-error ...) are screen colours.
+     On paper the text is black, and the lines are a dark grey that a thermal printer still prints. */
+  .print-invoice * {
+    background: transparent !important;
+    color: CanvasText !important;
+    border-color: GrayText !important;
+    box-shadow: none !important;
+  }
+
+  .print-invoice[data-paper='thermal'] *,
+  .print-invoice .text-error,
+  .print-invoice .border-error {
+    border-color: CanvasText !important;
+  }
+
+  /* Muted labels stay a step quieter than the figures on A4; a thermal head cannot print grey, so there they are black. */
+  .print-invoice[data-paper='a4'] .text-on-surface-variant {
+    color: GrayText !important;
+  }
+
+  .print-invoice table,
+  .print-invoice tr {
+    break-inside: avoid;
+  }
+
+  .print-invoice thead {
+    display: table-header-group;
+  }
+}

@@ -1,0 +1,84 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x900" name="Data table" subtitle="Owned extension #306 · selection + bulk bar · density 0/−2/−4 · operational states · sortable" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Data table — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../foundations/m3-icon-paths.full.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3DataTable) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3DataTable lives in <code>library/src/containment/</code> but is not in the compiled bundle yet — the bundle rebuilds at the end of the turn that wrote it. Reload then.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var COLS = [
+    { key: 'id', header: 'Invoice', priority: 1, sortable: true },
+    { key: 'customer', header: 'Customer', priority: 2, sortable: true },
+    { key: 'status', header: 'Status', priority: 2 },
+    { key: 'amount', header: 'Amount', priority: 2, numeric: true, sortable: true },
+    { key: 'due', header: 'Due date', priority: 3 }
+  ];
+  var ROWS = [
+    { id: 'INV-4821', customer: 'Meridian Logistics', status: 'Approved', amount: '12,400.00', due: '28 Aug 2026' },
+    { id: 'INV-4822', customer: 'Halcyon Foods', status: 'In review', amount: '3,180.50', due: '30 Aug 2026' },
+    { id: 'INV-4823', customer: 'Nordwind AG', status: 'Draft', amount: '940.00', due: '2 Sep 2026' },
+    { id: 'INV-4824', customer: 'Meridian Logistics', status: 'Approved', amount: '7,265.25', due: '5 Sep 2026' },
+    { id: 'INV-4825', customer: 'Cobalt Systems', status: 'In review', amount: '18,090.00', due: '9 Sep 2026' }
+  ];
+  var ACTIONS = [
+    { label: 'Archive', icon: 'Archive', onClick: function () {} },
+    { label: 'Delete', icon: 'Delete', destructive: true, onClick: function () {} }
+  ];
+  function cap(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, text); }
+  function cell(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[2], minWidth: 0 } }, cap(text), node); }
+  function panel(title, note, grid, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'grid', gridTemplateColumns: grid, gap: sp[5], alignItems: 'start' } }, children));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-datatable-card', colorSchemeStorageKey: 'm3-datatable-card-scheme', disableTransitionOnChange: true
+    },
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: sp[5], padding: sp[5] } },
+          panel('Interactive — selection, bulk bar, sort, pagination', 'Check rows to raise the bulk bar (Esc clears). Sort Invoice, Customer or Amount. Selection pattern: 4-patterns/selection-and-bulk-actions.md', '1fr', [
+            cell('selectable · defaultSelected · bulkActions · pagination', h(NS.M3DataTable, {
+              caption: 'Invoices', columns: COLS, rows: ROWS, selectable: true,
+              defaultSelected: ['INV-4822'], bulkActions: ACTIONS,
+              defaultSort: { key: 'id', dir: 'asc' },
+              pagination: { from: 1, to: 5, total: 240 }
+            }))
+          ]),
+          panel('Density', 'Per-family ladder: 0 / −2 / −4 — row 52 / 48 / 44 dp', '1fr 1fr', [
+            cell('density={-2}', h(NS.M3DataTable, { caption: 'Invoices, density −2', columns: COLS, rows: ROWS.slice(0, 3), density: -2 })),
+            cell('density={-4}', h(NS.M3DataTable, { caption: 'Invoices, density −4', columns: COLS, rows: ROWS.slice(0, 3), density: -4 }))
+          ]),
+          panel('Operational states', '1-foundations/operational-states.md — loading (static skeletons), empty vs filtered-to-zero (different actions), error', '1fr 1fr', [
+            cell('opState="loading"', h(NS.M3DataTable, { caption: 'Loading', columns: COLS, rows: [], opState: 'loading', loadingRows: 3 })),
+            cell('opState="empty"', h(NS.M3DataTable, { caption: 'Empty', columns: COLS, rows: [], opState: 'empty', stateIcon: 'Archive', stateText: 'No invoices yet. Create your first invoice.', stateActionLabel: 'Add invoice', onStateAction: function () {} })),
+            cell('opState="filtered-zero"', h(NS.M3DataTable, { caption: 'No results', columns: COLS, rows: [], opState: 'filtered-zero', stateText: 'No results for "PO-4821". Clear filters', onStateAction: function () {} })),
+            cell('opState="error"', h(NS.M3DataTable, { caption: 'Error', columns: COLS, rows: [], opState: 'error', onStateAction: function () {} }))
+          ]),
+          panel('Responsive priority', 'visiblePriority per size class — P1 identity is never hidden (layout/responsive-transformations.md)', '1fr 1fr', [
+            cell('visiblePriority={2}', h(NS.M3DataTable, { caption: 'Priority 2', columns: COLS, rows: ROWS.slice(0, 3), visiblePriority: 2 })),
+            cell('visiblePriority={1}', h(NS.M3DataTable, { caption: 'Priority 1', columns: COLS, rows: ROWS.slice(0, 3), visiblePriority: 1 }))
+          ])
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Dashboard" description="KPI tiles, charts and a compact table — with a loading tweak that swaps in skeletons" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="display:flex;height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3NavigationRail" items="{{ navItems }}" selectedIndex="{{ 2 }}" label="Workspace" height="100vh" hint-size="96px,100%" style="flex:none;border-inline-end:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<main aria-busy="{{ loading }}" style="flex:1;min-width:0;overflow:auto;padding:24px 32px 32px;display:flex;flex-direction:column;gap:20px;max-width:1440px">
+<header style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:240px">
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:400">Overview</h1>
+<p style="margin:4px 0 0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">Berlin workspace · updated 2 minutes ago</p>
+</div>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="tonal" showIcon="{{ true }}" icon="Download" label="Export report" hint-size="170px,48px"></x-import>
+</header>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+<div style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:4px">
+<p style="margin:0;font-size:12px;line-height:16px;letter-spacing:0.4px;color:var(--md-sys-color-on-surface-variant)">{{ k.label }}</p>
+<p style="margin:0;font-size:28px;line-height:36px;font-variant-numeric:tabular-nums">{{ k.value }}</p>
+<p style="margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)">{{ k.delta }}</p>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Skeleton" shape="rect" height="{{ 280 }}" animation="wave" hint-size="100%,280px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Skeleton" shape="rect" height="{{ 280 }}" animation="wave" hint-size="100%,280px"></x-import>
+</div>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Skeleton" shape="rect" height="{{ 320 }}" animation="wave" hint-size="100%,320px"></x-import>
+</sc-if>
+<sc-if value="{{ populated }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start">
+<div style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:20px 24px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Chart" type="bar" title="Revenue by quarter (€k)" series="{{ revenueSeries }}" categories="{{ quarters }}" hint-size="100%,300px"></x-import>
+</div>
+<div style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:20px 24px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Chart" type="donut" title="Invoice status" series="{{ statusSeries }}" height="{{ 220 }}" hint-size="100%,300px"></x-import>
+</div>
+</div>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3DataTable" caption="Largest open invoices" columns="{{ columns }}" rows="{{ rows }}" density="-2" hint-size="100%,320px"></x-import>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;loading&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;State&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const loading = this.props.loading ?? false;
+    return {
+      loading, populated: !loading,
+      navItems: [
+        { labelText: 'Invoices', icon: 'Mail', badge: 'large', badgeCount: 3 },
+        { labelText: 'Records', icon: 'Folder' },
+        { labelText: 'Reports', icon: 'Schedule' },
+        { labelText: 'Settings', icon: 'Settings' },
+      ],
+      kpis: [
+        { label: 'OPEN INVOICES', value: '30', delta: '−4 vs last month' },
+        { label: 'OUTSTANDING', value: '€48.2k', delta: '+€3.1k vs last month' },
+        { label: 'AVG DAYS TO PAY', value: '11.4', delta: '−0.8 vs last quarter' },
+        { label: 'OVERDUE', value: '3', delta: 'oldest 7 days' },
+      ],
+      quarters: ['Q1', 'Q2', 'Q3', 'Q4'],
+      revenueSeries: [{ label: 'Berlin', values: [42, 55, 48, 61] }, { label: 'Hamburg', values: [28, 31, 39, 35] }],
+      statusSeries: [{ label: 'Paid', values: [96] }, { label: 'Sent', values: [21] }, { label: 'Draft', values: [6] }, { label: 'Overdue', values: [3], color: 'error' }],
+      columns: [
+        { key: 'number', header: 'Invoice', priority: 1 },
+        { key: 'customer', header: 'Customer', priority: 2 },
+        { key: 'due', header: 'Due', priority: 3 },
+        { key: 'amount', header: 'Amount', priority: 2, numeric: true },
+      ],
+      rows: [
+        { id: 'INV-2039', number: 'INV-2039', customer: 'Cantor Labs', due: '11 Aug 2026', amount: '€9,300.00' },
+        { id: 'INV-2041', number: 'INV-2041', customer: 'Acme GmbH', due: '26 Aug 2026', amount: '€4,820.00' },
+        { id: 'INV-2036', number: 'INV-2036', customer: 'Fahrwerk OHG', due: '31 Jul 2026', amount: '€3,410.00' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

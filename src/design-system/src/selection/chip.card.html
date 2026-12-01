@@ -1,0 +1,68 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x520" name="Suggestion chip" subtitle="2 styles × 6 states × selected × icon = 48" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Suggestion chip — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3SuggestionChip) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3SuggestionChip lives in ' +
+    '<code>library/src/selection/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full 48-variant render proof is ' +
+    '<code>library/proof/chip/chip-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  function cap(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, text); }
+  function stack(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'flex-start' } }, node, cap(text)); }
+  function panel(title, note, kids) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap', alignItems: 'flex-end' } }, kids));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-chip', colorSchemeStorageKey: 'm3-card-chip-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[5], background: v.surface } },
+          panel('Two styles, selected and not',
+            'Selected fills both styles with secondary-container — and takes the outlined stroke away with it.',
+            [stack('elevated', h(NS.M3SuggestionChip, { chipStyle: 'elevated' })),
+             stack('elevated · sel', h(NS.M3SuggestionChip, { chipStyle: 'elevated', selected: true })),
+             stack('outlined', h(NS.M3SuggestionChip, { chipStyle: 'outlined' })),
+             stack('outlined · sel', h(NS.M3SuggestionChip, { chipStyle: 'outlined', selected: true })),
+             stack('with icon', h(NS.M3SuggestionChip, { showIcon: true }))]),
+          panel('#68 — 32 dp is a proportion, not the target',
+            'The chip has no label row to grow into, so a transparent 48 dp box carries the touch target around the 32 dp visual.',
+            [stack('enabled', h(NS.M3SuggestionChip, {})),
+             stack('hovered', h(NS.M3SuggestionChip, { state: 'hovered' })),
+             stack('focused', h(NS.M3SuggestionChip, { state: 'focused' })),
+             stack('pressed', h(NS.M3SuggestionChip, { state: 'pressed' })),
+             stack('dragged', h(NS.M3SuggestionChip, { state: 'dragged' })),
+             stack('disabled', h(NS.M3SuggestionChip, { state: 'disabled' }))]),
+          panel('#153 — the check appears where colour cannot carry selection',
+            'Disabled collapses both fills onto one neutral in the kit, so a disabled selected chip would be indistinguishable. The check is automatic there and opt-in elsewhere.',
+            [stack('disabled · sel=false', h(NS.M3SuggestionChip, { state: 'disabled' })),
+             stack('disabled · sel=true', h(NS.M3SuggestionChip, { state: 'disabled', selected: true })),
+             stack('enabled · sel=true', h(NS.M3SuggestionChip, { selected: true })),
+             stack('showSelectedCheck', h(NS.M3SuggestionChip, { selected: true, showSelectedCheck: true }))])
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

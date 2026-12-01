@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Settings page" description="Settings: rail, section tabs, grouped toggle rows with supporting text" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="display:flex;height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3NavigationRail" items="{{ navItems }}" selectedIndex="{{ 3 }}" label="Workspace" height="100vh" hint-size="96px,100%" style="flex:none;border-inline-end:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<main style="flex:1;min-width:0;overflow:auto;padding:24px 32px 32px">
+<div style="max-width:840px;display:flex;flex-direction:column;gap:24px">
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:400">Settings</h1>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Tabs" variant="secondary" configuration="fixed" layout="label" tabs="{{ tabs }}" defaultIndex="{{ 1 }}" ariaLabel="Settings sections" hint-size="100%,48px" style="border-bottom:1px solid var(--md-sys-color-outline-variant)"></x-import>
+<section style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 0 4px;font-size:14px;line-height:20px;font-weight:500;color:var(--md-sys-color-on-surface-variant)">Email</h2>
+<div style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;overflow:hidden">
+<sc-for list="{{ emailRows }}" as="row" hint-placeholder-count="3">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3ListItem" condition="2" leading="none" trailing="switch" supportingText="{{ true }}" headlineText="{{ row.title }}" supportingLineText="{{ row.body }}" selected="{{ row.on }}" onToggle="{{ row.toggle }}" selectionOwner="row" interactive="{{ true }}" showDivider="{{ row.divider }}" density="{{ density }}" hint-size="100%,72px"></x-import>
+</sc-for>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 0 4px;font-size:14px;line-height:20px;font-weight:500;color:var(--md-sys-color-on-surface-variant)">In-app</h2>
+<div style="border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;overflow:hidden">
+<sc-for list="{{ appRows }}" as="row" hint-placeholder-count="2">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3ListItem" condition="2" leading="none" trailing="switch" supportingText="{{ true }}" headlineText="{{ row.title }}" supportingLineText="{{ row.body }}" selected="{{ row.on }}" onToggle="{{ row.toggle }}" selectionOwner="row" interactive="{{ true }}" showDivider="{{ row.divider }}" density="{{ density }}" hint-size="100%,72px"></x-import>
+</sc-for>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;0&quot;,&quot;-2&quot;,&quot;-4&quot;],&quot;default&quot;:&quot;0&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Rows&quot;}}">
+class Component extends DCLogic {
+  state = { toggles: { alerts: true, digest: false, reminders: true, mentions: true, sounds: false } };
+  renderVals() {
+    const t = this.state.toggles;
+    const flip = (k) => () => this.setState((s) => ({ toggles: { ...s.toggles, [k]: !s.toggles[k] } }));
+    const row = (k, title, body, divider) => ({ title, body, on: t[k], toggle: flip(k), divider });
+    return {
+      density: Number(this.props.density ?? 0),
+      tabs: ['General', 'Notifications', 'Security'],
+      emailRows: [
+        row('alerts', 'Payment alerts', 'Email when an invoice is paid or bounces', true),
+        row('digest', 'Weekly digest', 'Summary of workspace activity every Monday', true),
+        row('reminders', 'Due-date reminders', 'Email three days before an invoice falls due', false),
+      ],
+      appRows: [
+        row('mentions', 'Mentions', 'Notify when someone mentions you in a note', true),
+        row('sounds', 'Notification sounds', 'Play a sound for in-app notifications', false),
+      ],
+      navItems: [
+        { labelText: 'Invoices', icon: 'Mail', badge: 'large', badgeCount: 3 },
+        { labelText: 'Records', icon: 'Folder' },
+        { labelText: 'Reports', icon: 'Schedule' },
+        { labelText: 'Settings', icon: 'Settings' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

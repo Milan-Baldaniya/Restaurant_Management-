@@ -1,0 +1,377 @@
+// The menu and offers parts of the demo admin service, over the shared demo database. A dish saved here shows in the guest menu
+// on its next load, and an offer saved here can be applied in a guest cart. Every write builds new objects instead of editing the
+// ones it read, so the seeded constants in demo-data.ts are never changed by an admin edit.
+import { LOCALES, type LocalizedText } from '@/i18n/types';
+import type { AdminService, MenuCategory, MenuImportResult, MenuImportRow, MenuItem, Offer } from '../types';
+import { readDb, updateDb } from './db';
+
+const OFFER_CODE = /^[A-Z0-9]{4,16}$/;
+
+const bySortOrder = (a: MenuCategory, b: MenuCategory) => a.sortOrder - b.sortOrder;
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** Trims every language and drops the empty ones, so a missing translation is a missing key and the guest falls back to English. */
+function tidy(text: LocalizedText): LocalizedText {
+  const out: LocalizedText = {};
+  for (const locale of LOCALES) {
+    const value = text[locale]?.trim();
+    if (value) out[locale] = value;
+  }
+  return out;
+}
+
+function slugOf(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item';
+}
+
+/** The English name plus a short random suffix, so two dishes with the same name still get different ids. */
+function newId(prefix: string, englishName: string, taken: Set<string>): string {
+  let id: string;
+  do {
+    id = `${prefix}${slugOf(englishName)}-${Math.random().toString(36).slice(2, 6)}`;
+  } while (taken.has(id));
+  return id;
+}
+
+/** Categories in their order, numbered 1..n with no gaps. */
+function numbered(categories: MenuCategory[]): MenuCategory[] {
+  return categories.map((c, index) => (c.sortOrder === index + 1 ? c : { ...c, sortOrder: index + 1 }));
+}
+
+const normaliseOfferCode = (code: string) => code.trim().toUpperCase();
+
+/** An ISO time as the database stores it, or null for none. A string that is not a time is refused like any bad field. */
+function instantOf(value: string | null | undefined): string | null {
+  if (value === null || value === undefined || value === '') return null;
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) throw new Error('An offer time must be a valid date and time.');
+  return new Date(time).toISOString();
+}
+
+// ── What the database's `menu_import` does, row for row ───────────────────────────────────────────────────────────────────
+// (supabase/migrations/20261201120300_admin_rpc.sql). The demo must answer an import exactly as a live restaurant does, so each rule
+// below is the SQL's: up to 500 rows; a missing category is made (matched by name, ignoring case); a dish with the same name in the
+// same category is updated, anything else is added at the end; a bad row is skipped, reported by its 1-based position, and never
+// stops the good ones.
+
+const MAX_IMPORT = 500;
+
+/** SQL `btrim` takes off spaces only; a tab or line break inside a cell stays. */
+const btrim = (value: unknown) => String(value ?? '').replace(/^ +| +$/g, '');
+
+/** `char_length`: characters, not UTF-16 units, so an emoji counts once. */
+const charLength = (value: string) => Array.from(value).length;
+
+/** The cell as `row ->> key` reads it: text, with a JSON null or a missing key being nothing at all. */
+const cellOf = (row: unknown, key: keyof MenuImportRow): string | null => {
+  const value = row !== null && typeof row === 'object' ? (row as Record<string, unknown>)[key] : undefined;
+  return value === undefined || value === null ? null : String(value);
+};
+
+/** "250", 250, "₹1,200" and "12.50" are prices; anything else is null. */
+function importPrice(raw: string | null): number | null {
+  const text = btrim(raw).replace(/[,\s₹$]/g, '');
+  return /^[0-9]+(\.[0-9]{1,2})?$/.test(text) ? Number(text) : null;
+}
+
+function importDietary(raw: string | null): MenuItem['dietary'] {
+  switch (btrim(raw).toLowerCase()) {
+    case 'veg':
+    case 'vegetarian':
+      return 'veg';
+    case 'non_veg':
+    case 'non-veg':
+    case 'nonveg':
+    case 'non veg':
+      return 'non_veg';
+    case 'egg':
+      return 'egg';
+    default:
+      return null;
+  }
+}
+
+/** `::boolean` as Postgres reads it. Null stays null (the column's default applies); a word it does not know fails the row. */
+function importFlag(raw: string | null): boolean | null {
+  if (raw === null) return null;
+  const word = raw.trim().toLowerCase();
+  if (['true', 't', 'yes', 'y', 'on', '1'].includes(word)) return true;
+  if (['false', 'f', 'no', 'n', 'off', '0'].includes(word)) return false;
+  throw new Error('row-invalid');
+}
+
+/** The `left(nullif(btrim(text), ''), 500)` of the SQL: nothing when blank. */
+const importDescription = (raw: string | null) => {
+  const text = btrim(raw);
+  return text ? Array.from(text).slice(0, 500).join('') : null;
+};
+
+export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
+  menu: {
+    async list() {
+      return [...readDb().menu].sort(bySortOrder);
+    },
+
+    async saveCategory(_restaurant, category) {
+      const name = tidy(category.name);
+      if (!name.en) throw new Error('A category needs a name in English.');
+      let saved!: MenuCategory;
+      updateDb((db) => {
+        const ordered = [...db.menu].sort(bySortOrder);
+        const existing = category.id ? ordered.find((c) => c.id === category.id) : undefined;
+        if (category.id && !existing) throw new Error(`The category ${category.id} does not exist.`);
+
+        const target: MenuCategory = existing
+          ? { ...existing, name }
+          : { id: newId('cat-', name.en!, new Set(ordered.map((c) => c.id))), name, sortOrder: 0, items: [] };
+        const others = ordered.filter((c) => c.id !== target.id);
+        // `sortOrder` is the position the category should take (1 is first); without it a new category goes last and an old one stays.
+        const position =
+          category.sortOrder === undefined
+            ? existing
+              ? ordered.indexOf(existing)
+              : others.length
+            : Math.min(Math.max(category.sortOrder - 1, 0), others.length);
+        db.menu = numbered([...others.slice(0, position), target, ...others.slice(position)]);
+        saved = db.menu[position];
+      });
+      return saved;
+    },
+
+    async deleteCategory(_restaurant, categoryId) {
+      updateDb((db) => {
+        db.menu = numbered([...db.menu].sort(bySortOrder).filter((c) => c.id !== categoryId));
+      });
+    },
+
+    // The codes are the live adapter's, so a screen explains a refusal the same way in the demo and on a real restaurant.
+    async saveItem(_restaurant, item) {
+      const name = tidy(item.name);
+      if (!name.en) throw new Error('name-required');
+      if (!Number.isFinite(item.price) || item.price <= 0 || item.price >= 1_000_000) throw new Error('price-invalid');
+      const spice = item.spiceLevel ?? null;
+      if (spice !== null && ![0, 1, 2, 3].includes(spice)) throw new Error('spice-invalid');
+      const prep = item.prepMinutes ?? null;
+      if (prep !== null && !(Number.isInteger(prep) && prep >= 1 && prep <= 240)) throw new Error('prep-invalid');
+      let saved!: MenuItem;
+      updateDb((db) => {
+        const category = db.menu.find((c) => c.id === item.categoryId);
+        if (!category) throw new Error(`The category ${item.categoryId} does not exist, so the dish cannot be saved into it.`);
+        const all = db.menu.flatMap((c) => c.items);
+        const existing = item.id ? all.find((i) => i.id === item.id) : undefined;
+        if (item.id && !existing) throw new Error(`The dish ${item.id} does not exist.`);
+
+        saved = {
+          ...item,
+          id: existing ? existing.id : newId('', name.en!, new Set(all.map((i) => i.id))),
+          name,
+          description: tidy(item.description),
+          price: round2(item.price),
+          imageUrl: item.imageUrl ?? null,
+          dietary: item.dietary ?? null,
+          spiceLevel: spice,
+          prepMinutes: prep,
+        };
+        const stays = existing?.categoryId === saved.categoryId;
+        db.menu = db.menu.map((c) => {
+          if (c.id === saved.categoryId) {
+            return { ...c, items: stays ? c.items.map((i) => (i.id === saved.id ? saved : i)) : [...c.items, saved] };
+          }
+          return existing && c.id === existing.categoryId ? { ...c, items: c.items.filter((i) => i.id !== saved.id) } : c;
+        });
+      });
+      return saved;
+    },
+
+    async deleteItem(_restaurant, itemId) {
+      updateDb((db) => {
+        db.menu = db.menu.map((c) => (c.items.some((i) => i.id === itemId) ? { ...c, items: c.items.filter((i) => i.id !== itemId) } : c));
+      });
+    },
+
+    // Like `categories_reorder`: the listed categories take their places in that order. One the list leaves out follows them, in its old order.
+    async reorderCategories(_restaurant, categoryIds) {
+      updateDb((db) => {
+        const ordered = [...db.menu].sort(bySortOrder);
+        const listed = categoryIds.map((id) => ordered.find((c) => c.id === id)).filter((c): c is MenuCategory => c !== undefined);
+        const rest = ordered.filter((c) => !categoryIds.includes(c.id));
+        db.menu = numbered([...listed, ...rest]);
+      });
+    },
+
+    // Like `items_reorder`: only dishes that are in this category count, so an id from another one is ignored.
+    async reorderItems(_restaurant, categoryId, itemIds) {
+      updateDb((db) => {
+        db.menu = db.menu.map((c) => {
+          if (c.id !== categoryId) return c;
+          const listed = itemIds.map((id) => c.items.find((i) => i.id === id)).filter((i): i is MenuItem => i !== undefined);
+          return { ...c, items: [...listed, ...c.items.filter((i) => !itemIds.includes(i.id))] };
+        });
+      });
+    },
+
+    // A dish moved to another category goes to the end of it, in the order the dishes had on the menu.
+    async bulkUpdate(_restaurant, itemIds, patch) {
+      if (itemIds.length === 0) return;
+      const ids = new Set(itemIds);
+      updateDb((db) => {
+        const target = patch.categoryId === undefined ? undefined : db.menu.find((c) => c.id === patch.categoryId);
+        if (patch.categoryId !== undefined && !target) throw new Error(`The category ${patch.categoryId} does not exist.`);
+        const change = (item: MenuItem): MenuItem => ({
+          ...item,
+          ...(patch.isAvailable !== undefined ? { isAvailable: patch.isAvailable } : {}),
+          ...(patch.isPopular !== undefined ? { isPopular: patch.isPopular } : {}),
+          ...(patch.categoryId !== undefined ? { categoryId: patch.categoryId } : {}),
+        });
+        const ordered = [...db.menu].sort(bySortOrder);
+        const moved = patch.categoryId === undefined ? [] : ordered.flatMap((c) => c.items.filter((i) => ids.has(i.id) && c.id !== patch.categoryId)).map(change);
+        db.menu = ordered.map((c) => {
+          if (patch.categoryId !== undefined && c.id === patch.categoryId) {
+            return { ...c, items: [...c.items.map((i) => (ids.has(i.id) ? change(i) : i)), ...moved] };
+          }
+          if (patch.categoryId !== undefined) return c.items.some((i) => ids.has(i.id)) ? { ...c, items: c.items.filter((i) => !ids.has(i.id)) } : c;
+          return c.items.some((i) => ids.has(i.id)) ? { ...c, items: c.items.map((i) => (ids.has(i.id) ? change(i) : i)) } : c;
+        });
+      });
+    },
+
+    async bulkDelete(_restaurant, itemIds) {
+      if (itemIds.length === 0) return;
+      const ids = new Set(itemIds);
+      updateDb((db) => {
+        db.menu = db.menu.map((c) => (c.items.some((i) => ids.has(i.id)) ? { ...c, items: c.items.filter((i) => !ids.has(i.id)) } : c));
+      });
+    },
+
+    async importRows(_restaurant, rows) {
+      if (!Array.isArray(rows)) throw new Error('rows-invalid');
+      if (rows.length > MAX_IMPORT) throw new Error('too-many-rows');
+
+      const result: MenuImportResult = { categoriesCreated: 0, created: 0, updated: 0, errors: [] };
+      updateDb((db) => {
+        // A working copy: every row sees what the rows before it made (a second row for a new category lands in it), and the
+        // seeded constants are never touched.
+        let menu: MenuCategory[] = [...db.menu].sort(bySortOrder).map((c) => ({ ...c, items: [...c.items] }));
+        const taken = new Set(menu.flatMap((c) => [c.id, ...c.items.map((i) => i.id)]));
+
+        rows.forEach((row, at) => {
+          const fail = (reason: string) => result.errors.push({ row: at + 1, reason });
+          try {
+            const categoryName = btrim(cellOf(row, 'category'));
+            const name = btrim(cellOf(row, 'name'));
+            const price = importPrice(cellOf(row, 'price'));
+            const dietary = importDietary(cellOf(row, 'dietary'));
+
+            if (categoryName === '' || charLength(categoryName) > 60) return fail('category-invalid');
+            if (name === '' || charLength(name) > 80) return fail('name-invalid');
+            if (price === null || price >= 1_000_000) return fail('price-invalid');
+            // The database reads these inside the insert, after the category exists; here they are read first so a bad word costs nothing.
+            const available = importFlag(cellOf(row, 'available'));
+            const popular = importFlag(cellOf(row, 'popular'));
+            const description = importDescription(cellOf(row, 'description'));
+
+            let category = menu.find((c) => (c.name.en ?? '').toLowerCase() === categoryName.toLowerCase());
+            if (!category) {
+              category = { id: newId('cat-', categoryName, taken), name: { en: categoryName }, sortOrder: menu.length + 1, items: [] };
+              taken.add(category.id);
+              menu = [...menu, category];
+              result.categoriesCreated += 1;
+            }
+            const home = category;
+            const existing = home.items.find((i) => (i.name.en ?? '').toLowerCase() === name.toLowerCase());
+            let next: MenuItem;
+            if (!existing) {
+              const id = newId('', name, taken);
+              taken.add(id);
+              next = {
+                id,
+                categoryId: home.id,
+                name: { en: name },
+                description: description ? { en: description } : {},
+                price: round2(price),
+                imageUrl: null,
+                dietary,
+                isAvailable: available ?? true,
+                isPopular: popular ?? false,
+                spiceLevel: null,
+                prepMinutes: null,
+              };
+              result.created += 1;
+            } else {
+              // An update only changes what the row says: a blank description, an unknown marker or an empty flag leave the dish as it was.
+              next = {
+                ...existing,
+                price: round2(price),
+                description: description ? { ...existing.description, en: description } : existing.description,
+                dietary: dietary ?? existing.dietary,
+                isAvailable: available ?? existing.isAvailable,
+                isPopular: popular ?? existing.isPopular,
+              };
+              result.updated += 1;
+            }
+            menu = menu.map((c) => (c.id === home.id ? { ...c, items: existing ? c.items.map((i) => (i.id === existing.id ? next : i)) : [...c.items, next] } : c));
+          } catch {
+            // Every failure the SQL's `when others` catches is `row-invalid`, apart from the three rules checked above.
+            fail('row-invalid');
+          }
+        });
+        db.menu = numbered(menu);
+      });
+      return result;
+    },
+  },
+
+  offers: {
+    async list() {
+      return readDb().offers;
+    },
+
+    async save(_restaurant, offer, previousCode) {
+      const code = normaliseOfferCode(offer.code);
+      if (!OFFER_CODE.test(code)) throw new Error('An offer code is 4 to 16 letters or digits (A to Z, 0 to 9).');
+      const title = tidy(offer.title);
+      if (!title.en) throw new Error('An offer needs a title in English.');
+      if (!Number.isFinite(offer.percentOff) || offer.percentOff < 1 || offer.percentOff > 100) throw new Error('Percent off must be from 1 to 100.');
+      if (!Number.isFinite(offer.minSubtotal) || offer.minSubtotal < 0) throw new Error('The minimum order cannot be negative.');
+      if (offer.maxDiscount !== null && !(offer.maxDiscount > 0)) throw new Error('The maximum discount must be above zero, or left out.');
+
+      // The same refusals the live adapter makes, in the same words.
+      const startsAt = instantOf(offer.startsAt);
+      const endsAt = instantOf(offer.endsAt);
+      if (startsAt && endsAt && Date.parse(endsAt) <= Date.parse(startsAt)) throw new Error('The offer must end after it starts.');
+      if (offer.maxRedemptions != null && !(Number.isInteger(offer.maxRedemptions) && offer.maxRedemptions > 0)) {
+        throw new Error('The redemption limit must be a whole number above zero, or left out.');
+      }
+
+      const previous = previousCode === undefined ? undefined : normaliseOfferCode(previousCode);
+      return updateDb((db) => {
+        if (db.offers.some((o) => o.code === code && o.code !== previous)) throw new Error(`The code ${code} is already used by another offer.`);
+        const index = previous === undefined ? -1 : db.offers.findIndex((o) => o.code === previous);
+        const before = index >= 0 ? db.offers[index] : undefined;
+        // A field the caller leaves out (undefined) keeps what the offer had, like the database column; null clears it. How often an offer
+        // has been used is the system's to count: whatever the form held, the count is the stored one.
+        const saved: Offer = {
+          code,
+          title,
+          description: tidy(offer.description),
+          percentOff: offer.percentOff,
+          minSubtotal: round2(offer.minSubtotal),
+          maxDiscount: offer.maxDiscount === null ? null : round2(offer.maxDiscount),
+          isActive: offer.isActive ?? before?.isActive ?? true,
+          startsAt: offer.startsAt === undefined ? (before?.startsAt ?? null) : startsAt,
+          endsAt: offer.endsAt === undefined ? (before?.endsAt ?? null) : endsAt,
+          maxRedemptions: offer.maxRedemptions === undefined ? (before?.maxRedemptions ?? null) : offer.maxRedemptions,
+          redeemedCount: before?.redeemedCount ?? 0,
+        };
+        db.offers = index >= 0 ? db.offers.map((o, i) => (i === index ? saved : o)) : [...db.offers, saved];
+      }).offers;
+    },
+
+    async delete(_restaurant, code) {
+      const target = normaliseOfferCode(code);
+      return updateDb((db) => {
+        db.offers = db.offers.filter((o) => o.code !== target);
+      }).offers;
+    },
+  },
+};

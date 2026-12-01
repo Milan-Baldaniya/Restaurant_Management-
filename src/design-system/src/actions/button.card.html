@@ -1,0 +1,67 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x900" name="Common buttons" subtitle="5 emphases × 5 sizes × 2 shapes × 5 states = 250" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Common buttons — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3Button) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3Button lives in ' +
+    '<code>library/src/actions/</code> but is not in the compiled bundle yet — the bundle rebuilds ' +
+    'at the end of the turn that wrote it. Reload then. The full 250-variant render proof is ' +
+    '<code>library/proof/button/button-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var VARIANTS = ['filled', 'tonal', 'elevated', 'outlined', 'text'];
+  var SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+  var STATES = ['enabled', 'hovered', 'focused', 'pressed', 'disabled'];
+
+  function caption(text) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, text); }
+  function stack(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'flex-start' } }, node, caption(text)); }
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[4], flexWrap: 'wrap', alignItems: 'flex-end' } }, children));
+  }
+
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-button', colorSchemeStorageKey: 'm3-card-button-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Emphasis ladder — filled > tonal > elevated / outlined > text',
+            'At most one filled button per view region. If two things compete for primary, one of them is not primary.',
+            VARIANTS.map(function (variant) { return stack(variant, h(NS.M3Button, { variant: variant, size: 'md', label: 'Save' })); })),
+          panel('Size ladder (#44 / #45)',
+            'XS and SM are 48 dp tall — the accessibility minimum at the two smallest sizes. MD, LG and XL pin no height; padding and line height size them. LG and XL are hero sizes, not form sizes.',
+            SIZES.map(function (size) { return stack(size, h(NS.M3Button, { variant: 'filled', size: size, label: 'Save' })); })),
+          panel('The press morph (#46 / #47)',
+            'Round is a pill at every size; square stops growing at LG. Both shapes converge on one pressed radius per size — which is why the kit stores a single node for the pressed pair.',
+            [stack('round / rest', h(NS.M3Button, { size: 'md', shape: 'round', label: 'Save' })),
+             stack('round / pressed', h(NS.M3Button, { size: 'md', shape: 'round', state: 'pressed', label: 'Save' })),
+             stack('square / rest', h(NS.M3Button, { size: 'md', shape: 'square', label: 'Save' })),
+             stack('square / pressed', h(NS.M3Button, { size: 'md', shape: 'square', state: 'pressed', label: 'Save' }))]),
+          panel('Five states, precedence never stacks',
+            'disabled > pressed > focused > hovered > enabled. Disabled is 38% content on a 12% container and is not focusable.',
+            STATES.map(function (state) { return stack(state, h(NS.M3Button, { variant: 'filled', size: 'sm', state: state, label: 'Save' })); }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

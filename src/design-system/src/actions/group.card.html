@@ -1,0 +1,53 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x820" name="Button groups" subtitle="standard 60 + connected 10 = 70 · closes Buttons" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Button groups — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../src/foundations/m3-icon-paths.full.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3ButtonGroup) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3ButtonGroup lives in ' +
+    '<code>library/src/actions/</code> but is not in the compiled bundle yet — the bundle rebuilds at ' +
+    'the end of the turn that wrote it. Reload then. The full 70-variant proof is ' +
+    '<code>library/proof/group/group-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var FMT = [{ icon: 'FormatBold', label: 'Bold' }, { icon: 'FormatItalic', label: 'Italic' }, { icon: 'FormatUnderlined', label: 'Underline' }];
+  var NAV = [{ icon: 'ArrowBack', label: 'Previous' }, { icon: 'ArrowForward', label: 'Next' }, { icon: 'Search', label: 'Find' }];
+  function cap(x) { return h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant, whiteSpace: 'nowrap' }) }, x); }
+  function stack(text, node) { return h('div', { key: text, style: { display: 'flex', flexDirection: 'column', gap: sp[1], alignItems: 'flex-start' } }, node, cap(text)); }
+  function panel(title, note, kids) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[6], flexWrap: 'wrap', alignItems: 'flex-end' } }, kids));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, { theme: t, defaultColorScheme: picked.colorScheme, modeStorageKey: 'm3-card-group', colorSchemeStorageKey: 'm3-card-group-scheme', disableTransitionOnChange: true },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Standard — separate actions, one emphasis', 'Gutter shrinks as buttons grow: 18 (xs) → 12 (sm) → 8 (md+). Outer padding is half the gap at xs/sm.',
+            ['filled', 'tonal', 'outline'].map(function (c) { return stack(c, h(NS.M3ButtonGroup, { color: c, size: 'sm', items: FMT, selectedIndexes: [0], groupLabel: 'Text formatting' })); })),
+          panel('Connected — one control, 2 dp gutter (#139)', 'Selecting a segment turns it into a pill (#140) — the radius is a selection cue, unlike toggle buttons.',
+            [null, 0, 1].map(function (s, i) { return stack(s === null ? 'none selected' : 'selected ' + s, h(NS.M3ConnectedButtonGroup, { size: 'sm', items: NAV, selectedIndex: s, singleSelect: true, groupLabel: 'Paging' })); })),
+          panel('Count is content, not an axis (#52)', 'items replaces six show-Nth booleans. Ceilings 7 / 5 warn rather than truncate.',
+            [2, 3, 4, 5].map(function (n) { return stack(n + ' segments', h(NS.M3ConnectedButtonGroup, { size: 'xs', items: NAV.concat([{ icon: 'Edit', label: 'Edit' }, { icon: 'Delete', label: 'Delete' }]).slice(0, n), selectedIndex: 0, singleSelect: true, groupLabel: n + ' segments' })); }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

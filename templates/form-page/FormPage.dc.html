@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Form page" description="Create/edit form: single 640px column, grouped sections, field-level validation, cancel/save footer" -->
+<helmet><script src="./ds-base.js"></script></helmet>
+<div style="min-height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:Roboto,sans-serif;padding:48px 24px;box-sizing:border-box">
+<div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:32px">
+<header>
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:400">New customer</h1>
+<p style="margin:8px 0 0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;letter-spacing:0.25px">Required fields are marked with an asterisk. Fields validate when you leave them; the form re-checks everything on save.</p>
+</header>
+<section style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:500">Identity</h2>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3TextField" variant="{{ fieldVariant }}" label="Company name*" supportingText="{{ nameSupport }}" error="{{ showErrors }}" style="width:100%" hint-size="100%,76px"></x-import>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3TextField" variant="{{ fieldVariant }}" label="Contact email*" supportingText="{{ emailSupport }}" error="{{ showErrors }}" style="width:100%" hint-size="100%,76px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3TextField" variant="{{ fieldVariant }}" label="Phone" supportingText="Optional" style="width:100%" hint-size="100%,76px"></x-import>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:500">Billing</h2>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3RadioGroup" label="Billing cycle*" name="billing-cycle" options="{{ cycleOptions }}" value="{{ cycle }}" onChange="{{ setCycle }}" hint-size="100%,160px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Switch" label="Send invoices by email" id="form-email-invoices" selected="{{ emailInvoices }}" onChange="{{ toggleEmailInvoices }}" hint-size="100%,48px"></x-import>
+</section>
+<footer style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--md-sys-color-outline-variant);padding-top:24px">
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="text" label="Cancel" hint-size="90px,48px"></x-import>
+<x-import component-from-global-scope="EnterpriseM3DesignSystem_f15523.M3Button" variant="filled" label="Create customer" hint-size="170px,48px"></x-import>
+</footer>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;fieldVariant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;outlined&quot;,&quot;filled&quot;],&quot;default&quot;:&quot;outlined&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Fields&quot;},&quot;showErrors&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Fields&quot;}}">
+class Component extends DCLogic {
+  state = { cycle: 'monthly', emailInvoices: true };
+  renderVals() {
+    const showErrors = this.props.showErrors ?? false;
+    return {
+      fieldVariant: this.props.fieldVariant ?? 'outlined',
+      showErrors,
+      nameSupport: showErrors ? 'Enter the company name — this field is required.' : 'Legal name as registered',
+      emailSupport: showErrors ? 'Enter an email address like name@company.com.' : 'Used for invoices and receipts',
+      cycle: this.state.cycle,
+      setCycle: (v) => this.setState({ cycle: v }),
+      emailInvoices: this.state.emailInvoices,
+      toggleEmailInvoices: () => this.setState((s) => ({ emailInvoices: !s.emailInvoices })),
+      cycleOptions: [
+        { value: 'monthly', label: 'Monthly', supportingText: 'Invoice on the 1st of each month' },
+        { value: 'quarterly', label: 'Quarterly', supportingText: 'Invoice at the start of each quarter' },
+        { value: 'annual', label: 'Annual', supportingText: 'One invoice per contract year' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

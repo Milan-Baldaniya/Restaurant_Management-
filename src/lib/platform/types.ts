@@ -1,0 +1,177 @@
+// The company portal's data. These mirror what the platform_* database functions return (see
+// supabase/migrations/20261202120000_plans_platform_invoices.sql); the portal is a global area, not part of any one restaurant's services.
+import type { LocalizedText } from '@/i18n/types';
+import type { ModuleKey } from '@/lib/services/types';
+
+export type Plan = 'free' | 'pro';
+export const PLANS: readonly Plan[] = ['free', 'pro'];
+
+export type CustomerStatus = 'lead' | 'trial' | 'active' | 'suspended' | 'churned';
+export const STATUSES: readonly CustomerStatus[] = ['lead', 'trial', 'active', 'suspended', 'churned'];
+/** The states a new customer can start in; the other two are for ending a relationship. */
+export const STARTING_STATUSES: readonly CustomerStatus[] = ['active', 'trial', 'lead'];
+/** Suspended and churned switch the restaurant off for its guests and staff. */
+export const SWITCHES_OFF: readonly CustomerStatus[] = ['suspended', 'churned'];
+
+export type CompanyRole = 'owner' | 'support';
+
+export interface PlatformWho {
+  isStaff: boolean;
+  role: CompanyRole | null;
+  name: string;
+  email: string;
+}
+
+export interface PlatformOverview {
+  customers: number;
+  free: number;
+  pro: number;
+  active: number;
+  trial: number;
+  leads: number;
+  /** Suspended and churned together. */
+  suspended: number;
+  newThisMonth: number;
+  ordersLast30d: number;
+  recent: { id: string; name: string; slug: string; plan: Plan; createdAt: string }[];
+}
+
+export interface CustomerFilters {
+  q: string;
+  plan: Plan | '';
+  status: CustomerStatus | '';
+  limit: number;
+  offset: number;
+}
+
+export interface CustomerRow {
+  id: string;
+  name: string;
+  slug: string;
+  plan: Plan;
+  status: CustomerStatus;
+  isActive: boolean;
+  city: string | null;
+  contactName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  createdAt: string;
+  owners: string[];
+  orders30d: number;
+  lastOrderAt: string | null;
+}
+
+export interface CustomerPage {
+  total: number;
+  customers: CustomerRow[];
+}
+
+export interface CustomerModule {
+  key: ModuleKey;
+  isEnabled: boolean;
+  sortOrder: number;
+  label: LocalizedText;
+}
+
+export interface CustomerTeamMember {
+  name: string;
+  email: string;
+  role: 'owner' | 'manager' | 'kitchen' | 'waiter';
+  isActive: boolean;
+}
+
+export interface CrmAccount {
+  status: CustomerStatus;
+  contactName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  city: string | null;
+  source: string | null;
+  notes: string;
+  trialEndsAt: string | null;
+  updatedAt: string;
+}
+
+export interface CustomerDetail {
+  id: string;
+  name: string;
+  slug: string;
+  plan: Plan;
+  planChangedAt: string | null;
+  isActive: boolean;
+  createdAt: string;
+  currency: string;
+  timezone: string;
+  logoUrl: string | null;
+  account: CrmAccount;
+  team: CustomerTeamMember[];
+  modules: CustomerModule[];
+  stats: { dishes: number; tables: number; ordersTotal: number; orders30d: number; revenue30d: number; lastOrderAt: string | null };
+}
+
+/** Any subset; a key set to null clears it (see platform_update_customer). */
+export interface CustomerPatch {
+  name?: string;
+  contactName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  city?: string | null;
+  source?: string | null;
+  notes?: string;
+  trialEndsAt?: string | null;
+}
+
+export interface CompanyPerson {
+  userId: string;
+  role: CompanyRole;
+  name: string | null;
+  email: string;
+}
+
+export interface NewCustomerInput {
+  name: string;
+  slug: string;
+  plan: Plan;
+  contact: {
+    contactName?: string;
+    contactEmail?: string;
+    contactPhone?: string;
+    city?: string;
+    source?: string;
+    notes?: string;
+    status?: CustomerStatus;
+  };
+  owner: { name: string; email: string };
+}
+
+/** An ID (the email address) and a temporary password, shown once. The person chooses their own on first sign-in. */
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface NewCustomerResult {
+  id: string;
+  slug: string;
+  /** `null` when the person already has an account: they are the owner now and sign in with their own password. */
+  credentials: LoginCredentials | null;
+  existingAccount?: boolean;
+  guestUrl: string;
+}
+
+/** What a route answers for a login that was made or reset. */
+export interface CredentialsResult {
+  credentials: LoginCredentials | null;
+  existingAccount?: boolean;
+}
+
+/** The restaurant exists but its owner's account could not be set up; the detail page can finish the job. */
+export interface PartialCustomer {
+  id: string;
+  slug: string;
+  guestUrl: string;
+}
+
+/** The sources a customer can be recorded as coming from. Stored as these keys, shown in the person's language. */
+export const SOURCES = ['referral', 'visit', 'call', 'website', 'social', 'event', 'other'] as const;
+export type Source = (typeof SOURCES)[number];

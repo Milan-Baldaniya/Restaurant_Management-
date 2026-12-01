@@ -1,0 +1,20 @@
+/* State layers — DESIGN.md §1.5.4.2. Verified against the kit (hex alpha 14/1A/29). */
+:root{
+--md-sys-state-hover-state-layer-opacity:0.08; /* @kind other */
+--md-sys-state-focus-state-layer-opacity:0.10; /* @kind other */
+--md-sys-state-pressed-state-layer-opacity:0.10; /* @kind other */
+--md-sys-state-dragged-state-layer-opacity:0.16; /* @kind other */
+--md-sys-state-disabled-content-opacity:0.38; /* @kind other */
+--md-sys-state-disabled-container-opacity:0.12; /* @kind other */
+--md-sys-state-focus-indicator-thickness:3px; /* @kind other */
+--md-sys-state-focus-indicator-offset:2px; /* @kind other */
+}
+/* Composited at runtime with currentColor so the layer survives theme changes. Never simulate by swapping container color. */
+.md-state-layer{position:relative;isolation:isolate}
+.md-state-layer::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none;transition:opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard)}
+.md-state-layer:hover::after{opacity:var(--md-sys-state-hover-state-layer-opacity)}
+.md-state-layer:focus-visible::after{opacity:var(--md-sys-state-focus-state-layer-opacity)}
+.md-state-layer:active::after{opacity:var(--md-sys-state-pressed-state-layer-opacity)}
+.md-state-layer[data-dragged="true"]::after{opacity:var(--md-sys-state-dragged-state-layer-opacity)}
+.md-state-layer:disabled::after,.md-state-layer[aria-disabled="true"]::after{opacity:0}
+:where(button,a,[role="button"],input,select,textarea):focus-visible{outline:var(--md-sys-state-focus-indicator-thickness) solid var(--md-sys-color-secondary);outline-offset:var(--md-sys-state-focus-indicator-offset)}

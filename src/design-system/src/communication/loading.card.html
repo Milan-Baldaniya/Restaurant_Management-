@@ -1,0 +1,63 @@
+<!-- @dsCard group="M3 Library (Phase B)" viewport="1200x560" name="Loading indicator" subtitle="7 kit shapes × container · a real path morph, not a cross-fade" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Loading indicator — M3 library</title>
+<style>html,body{margin:0}body{background:var(--md-palette-m3-surface);color:var(--md-palette-m3-onSurface)}</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@mui/material@5.15.20/umd/material-ui.development.js" crossorigin="anonymous"></script>
+<script src="../../theme/m3-scheme-tokens.js"></script>
+<script src="../../theme/m3-sys-tokens.js"></script>
+<script src="../../theme/m3-theme.js"></script>
+<script src="../../../_ds_bundle.js"></script>
+</head><body><div id="root"></div>
+<script>
+var NS = window.EnterpriseM3DesignSystem_f15523 || {};
+var h = React.createElement, root = document.getElementById('root');
+if (!NS.M3LoadingIndicator) {
+  root.innerHTML = '<div style="padding:32px;font:14px/1.5 system-ui">M3LoadingIndicator lives in ' +
+    '<code>library/src/communication/</code> but is not in the compiled bundle yet — the bundle rebuilds at ' +
+    'the end of the turn that wrote it. Reload then. The live render proof is ' +
+    '<code>library/proof/loading/loading-light.html</code>.</div>';
+} else {
+  var picked = M3Theme.get('light'), t = picked.theme;
+  document.documentElement.setAttribute('data-mui-color-scheme', picked.colorScheme);
+  var sp = t.m3.spacing, ts = t.typography, v = t.vars.palette.m3;
+  var shapes = NS.LOADING_SHAPES || [];
+  function item(caption, node) {
+    return h('div', { key: caption, style: { display: 'flex', flexDirection: 'column', gap: sp[2], alignItems: 'center', minWidth: sp[14] } },
+      node,
+      h('code', { style: Object.assign({}, ts.labelSmall, { fontFamily: ts.fontFamilyMono, color: v.onSurfaceVariant }) }, caption));
+  }
+  function panel(title, note, children) {
+    return h('div', { key: title, style: { display: 'flex', flexDirection: 'column', gap: sp[3], padding: sp[5], borderRadius: t.m3.shape.large, background: v.surfaceContainerLow } },
+      h('span', { style: Object.assign({}, ts.titleMedium, { color: v.onSurface }) }, title),
+      h('span', { style: Object.assign({}, ts.bodySmall, { color: v.onSurfaceVariant }) }, note),
+      h('div', { style: { display: 'flex', gap: sp[5], flexWrap: 'wrap', alignItems: 'center' } }, children));
+  }
+  ReactDOM.createRoot(root).render(
+    h(MaterialUI.Experimental_CssVarsProvider, {
+      theme: t, defaultColorScheme: picked.colorScheme,
+      modeStorageKey: 'm3-card-loading', colorSchemeStorageKey: 'm3-card-loading-scheme', disableTransitionOnChange: true
+    },
+      h(MaterialUI.CssBaseline),
+      h(NS.M3ThemeProvider, { theme: t },
+        h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', padding: sp[8], display: 'flex', flexDirection: 'column', gap: sp[6], background: v.surface } },
+          panel('Running — the default', 'No step pinned: it morphs through all seven shapes and rotates one turn per cycle. Timing is extraLong2 per step on the emphasized curve.', [
+            item('bare', h(NS.M3LoadingIndicator, { label: 'Loading' })),
+            item('showContainer', h(NS.M3LoadingIndicator, { showContainer: true, label: 'Loading' }))
+          ]),
+          panel('The 7 shapes the kit draws', 'Every path is the file\u2019s own — pin a step to hold one still.',
+            shapes.map(function (s) {
+              return item('step ' + s.step, h(NS.M3LoadingIndicator, { step: s.step, animated: false, label: 'Loading step ' + s.step }));
+            })),
+          panel('With the container', 'The container axis changes the disc and the ink role — primary-container behind, on-primary-container in front — and nothing else.',
+            shapes.map(function (s) {
+              return item('step ' + s.step, h(NS.M3LoadingIndicator, { step: s.step, showContainer: true, animated: false, label: 'Loading step ' + s.step }));
+            }))
+        )
+      )
+    )
+  );
+}
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+/* One entrance on load: a short fade and rise, staggered by the delay classes. Durations and easing are the system's motion tokens,
+   which collapse to 1ms under prefers-reduced-motion; the explicit rule below also removes the movement itself. */
+.enter {
+  animation: rise var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate) both;
+}
+
+.delay1 {
+  animation-delay: 80ms;
+}
+
+.delay2 {
+  animation-delay: 160ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}
+
+/* Large headlines use the brand serif. Roboto Serif has no Devanagari or Gujarati, so those scripts keep the plain face. */
+.headline {
+  font-family: var(--md-ref-typeface-brand);
+  text-wrap: balance;
+}
+
+:global(:lang(hi)) .headline,
+:global(:lang(gu)) .headline {
+  font-family: var(--md-ref-typeface-plain);
+}
