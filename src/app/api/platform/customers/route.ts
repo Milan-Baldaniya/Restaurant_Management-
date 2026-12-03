@@ -131,7 +131,12 @@ export async function POST(request: NextRequest) {
       password,
     });
     return NextResponse.json({ id, slug: madeSlug, credentials, existingAccount: credentials === null, guestUrl }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error('[platform/customers] owner provisioning failed:', error);
+    const code = error instanceof Error ? error.message : '';
+    if (code === 'account-conflict' || code === 'shared-account') {
+      return NextResponse.json({ error: code, id, slug: madeSlug, guestUrl }, { status: 409 });
+    }
     // The restaurant exists; only the owner's account is missing. Say so, with everything the screen needs to finish the job.
     return NextResponse.json({ error: 'owner-failed', id, slug: madeSlug, guestUrl }, { status: 502 });
   }

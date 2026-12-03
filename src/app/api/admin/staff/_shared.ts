@@ -162,7 +162,10 @@ async function setTemporaryPassword(
     email_confirm: true,
     user_metadata: userMetadata,
   });
-  if (error) throw new Error('password-failed');
+  if (error) {
+    console.error('[staff] updateUserById failed:', error.message);
+    throw new Error('password-failed');
+  }
   return password;
 }
 
@@ -228,6 +231,7 @@ export async function provisionMember(
     user_metadata: userMetadata,
   });
   if (made.error || !made.data.user) {
+    console.error('[staff] createUser failed:', made.error?.message ?? 'no user returned');
     // Someone made the account a moment ago: treat it as an existing one (no password), never overwrite it.
     const again = await accountLookup(admin, normalizedEmail, normalizedMobile, exceptRestaurant);
     assertNoAccountConflict(again, normalizedEmail, normalizedMobile);
@@ -279,6 +283,7 @@ export async function addMember(
     p_mobile: input.mobile ?? null,
   });
   if (added.error) {
+    console.error('[staff] staff_add_member failed:', added.error.message);
     if (created) await discardAccount(admin, userId);
     throw new Error('add-failed');
   }
@@ -372,6 +377,12 @@ export function failFromAccount(error: unknown) {
   if (code === 'shared-account') return fail('shared-account', 409);
   if (code === 'account-conflict') return fail('account-conflict', 409);
   if (code === 'not-found') return fail('not-found', 404);
+  if (code === 'email-invalid' || code === 'mobile-invalid' || code === 'contact-required' || code === 'name-invalid') {
+    return fail(code, 400);
+  }
+  if (code === 'create-failed' || code === 'password-failed' || code === 'add-failed') {
+    return fail(code, 500);
+  }
   return fail('unknown', 500);
 }
 

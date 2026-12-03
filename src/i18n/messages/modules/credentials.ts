@@ -60,6 +60,9 @@ const en = {
     emptyBody: 'This restaurant has no owner. Create an owner login to give it its first one.',
     mobileLabel: 'Owner’s mobile number',
     emailLabel: 'Owner’s email (optional)',
+    ownerCredentialsTitle: 'Owner credentials',
+    ownerCredentialsNote: 'Login ID for the restaurant admin portal. Reset the password to generate and view a new temporary password.',
+    resetAndView: 'Reset & view password',
   },
   companyTeam: {
     add: 'Add team member',
@@ -138,6 +141,9 @@ const hi: typeof en = {
     emptyBody: 'इस रेस्टोरेंट का कोई मालिक नहीं है। पहला मालिक जोड़ने के लिए मालिक का लॉगिन बनाएँ।',
     mobileLabel: 'मालिक का मोबाइल नंबर',
     emailLabel: 'मालिक का ईमेल (वैकल्पिक)',
+    ownerCredentialsTitle: 'मालिक के क्रेडेंशियल',
+    ownerCredentialsNote: 'रेस्टोरेंट एडमिन पोर्टल के लिए लॉगिन आईडी। नया अस्थायी पासवर्ड बनाने और देखने के लिए पासवर्ड रीसेट करें।',
+    resetAndView: 'पासवर्ड रीसेट करें और देखें',
   },
   companyTeam: {
     add: 'टीम सदस्य जोड़ें',
@@ -216,6 +222,9 @@ const gu: typeof en = {
     emptyBody: 'આ રેસ્ટોરન્ટનો કોઈ માલિક નથી. પહેલો માલિક ઉમેરવા માલિકનું લૉગિન બનાવો.',
     mobileLabel: 'માલિકનો મોબાઇલ નંબર',
     emailLabel: 'માલિકનો ઇમેઇલ (વૈકલ્પિક)',
+    ownerCredentialsTitle: 'માલિકના ક્રેડેન્શિયલ્સ',
+    ownerCredentialsNote: 'રેસ્ટોરન્ટ એડમિન પોર્ટલ માટે લૉગિન આઈડી. નવો હંગામી પાસવર્ડ બનાવવા અને જોવા માટે પાસવર્ડ રીસેટ કરો.',
+    resetAndView: 'પાસવર્ડ રીસેટ કરો અને જુઓ',
   },
   companyTeam: {
     add: 'ટીમ સભ્ય ઉમેરો',
