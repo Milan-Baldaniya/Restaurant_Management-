@@ -30,6 +30,7 @@ export function TablesAdminPage() {
   const [origin, setOrigin] = React.useState('');
   const [toast, setToast] = React.useState<string | null>(null);
   const [rotating, setRotating] = React.useState<number | null>(null);
+  const [deleting, setDeleting] = React.useState<number | null>(null);
   const [printRun, setPrintRun] = React.useState<PrintRun | null>(null);
   const closeToast = React.useCallback(() => setToast(null), []);
   const endPrint = React.useCallback(() => setPrintRun(null), []);
@@ -90,6 +91,16 @@ export function TablesAdminPage() {
     });
   };
 
+  const confirmDelete = async () => {
+    if (deleting === null) return;
+    const number = deleting;
+    setDeleting(null);
+    await attempt(async () => {
+      set(await admin.tables.delete(restaurant, number));
+      setToast(t('adminVenue.tables.deletedToast', { name: nameOf(number) }));
+    });
+  };
+
   return (
     <AdminPage
       description={t('adminVenue.tables.description')}
@@ -115,6 +126,7 @@ export function TablesAdminPage() {
               onDownload={(n, kind) => void download(n, kind)}
               onPrint={(n) => setPrintRun({ id: Date.now(), numbers: [n] })}
               onRotate={setRotating}
+              onDelete={setDeleting}
             />
           </li>
         ))}
@@ -138,6 +150,27 @@ export function TablesAdminPage() {
         }
       >
         {t('adminVenue.tables.rotateBody')}
+      </EntDialog>
+
+      <EntDialog
+        open={deleting !== null}
+        destructive
+        icon="delete"
+        title={t('adminVenue.tables.deleteTitle', { name: deleting === null ? '' : nameOf(deleting) })}
+        onClose={() => setDeleting(null)}
+        data-testid="delete-dialog"
+        actions={
+          <>
+            <EntButton variant="text" onClick={() => setDeleting(null)} sx={{ minHeight: px44 }}>
+              {t('adminVenue.shared.cancel')}
+            </EntButton>
+            <EntButton variant="text" onClick={() => void confirmDelete()} sx={{ minHeight: px44 }} data-testid="delete-confirm">
+              {t('adminVenue.tables.deleteConfirm')}
+            </EntButton>
+          </>
+        }
+      >
+        {t('adminVenue.tables.deleteBody', { name: deleting === null ? '' : nameOf(deleting) })}
       </EntDialog>
 
       <QrPrintSheet run={printRun} tables={data} origin={origin} slug={restaurant.slug} restaurantName={restaurant.name} onDone={endPrint} />

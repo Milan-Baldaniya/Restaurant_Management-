@@ -5,6 +5,8 @@
 const en = {
   card: {
     idLabel: 'ID',
+    mobileLabel: 'Mobile number',
+    mobileHint: 'Can also sign in with {mobile}',
     passwordLabel: 'Password',
     show: 'Show password',
     hide: 'Hide password',
@@ -50,13 +52,14 @@ const en = {
   customerTeam: {
     create: 'Create owner login',
     title: 'Owner login',
-    lead: 'Make a login for an owner of {name}. A new email gets an ID and a temporary password. An owner already on the team gets a new password.',
+    lead: 'Make a login for an owner of {name}. A new person gets an ID and an auto-generated password. An owner already on the team gets a new password.',
     nameLabel: 'Owner’s name',
-    nameHint: 'Optional. Used in the message you send.',
+    nameHint: 'Required for a new owner login; optional when resetting an existing owner.',
     submit: 'Create login',
     noOwner: 'This restaurant has no active owner. Create an owner login.',
     emptyBody: 'This restaurant has no owner. Create an owner login to give it its first one.',
-    emailLabel: 'Owner’s email (their ID)',
+    mobileLabel: 'Owner’s mobile number',
+    emailLabel: 'Owner’s email (optional)',
   },
   companyTeam: {
     add: 'Add team member',
@@ -81,6 +84,8 @@ const en = {
 const hi: typeof en = {
   card: {
     idLabel: 'आईडी',
+    mobileLabel: 'मोबाइल नंबर',
+    mobileHint: '{mobile} से भी साइन इन कर सकते हैं',
     passwordLabel: 'पासवर्ड',
     show: 'पासवर्ड दिखाएँ',
     hide: 'पासवर्ड छिपाएँ',
@@ -125,13 +130,14 @@ const hi: typeof en = {
   customerTeam: {
     create: 'मालिक का लॉगिन बनाएँ',
     title: 'मालिक का लॉगिन',
-    lead: '{name} के किसी मालिक के लिए लॉगिन बनाएँ। नए ईमेल को आईडी और अस्थायी पासवर्ड मिलता है। टीम में पहले से मौजूद मालिक को नया पासवर्ड मिलता है।',
+    lead: '{name} के किसी मालिक के लिए लॉगिन बनाएँ। नए व्यक्ति को आईडी और ऑटो-जेनरेटेड पासवर्ड मिलता है। टीम में पहले से मौजूद मालिक को नया पासवर्ड मिलता है।',
     nameLabel: 'मालिक का नाम',
-    nameHint: 'वैकल्पिक। आपके भेजे संदेश में इस्तेमाल होता है।',
+    nameHint: 'नए मालिक के लॉगिन के लिए ज़रूरी; मौजूदा मालिक को रीसेट करते समय वैकल्पिक।',
     submit: 'लॉगिन बनाएँ',
     noOwner: 'इस रेस्टोरेंट का कोई सक्रिय मालिक नहीं है। मालिक का लॉगिन बनाएँ।',
     emptyBody: 'इस रेस्टोरेंट का कोई मालिक नहीं है। पहला मालिक जोड़ने के लिए मालिक का लॉगिन बनाएँ।',
-    emailLabel: 'मालिक का ईमेल (उनकी आईडी)',
+    mobileLabel: 'मालिक का मोबाइल नंबर',
+    emailLabel: 'मालिक का ईमेल (वैकल्पिक)',
   },
   companyTeam: {
     add: 'टीम सदस्य जोड़ें',
@@ -156,6 +162,8 @@ const hi: typeof en = {
 const gu: typeof en = {
   card: {
     idLabel: 'આઈડી',
+    mobileLabel: 'મોબાઇલ નંબર',
+    mobileHint: '{mobile} વડે પણ સાઇન ઇન કરી શકે છે',
     passwordLabel: 'પાસવર્ડ',
     show: 'પાસવર્ડ બતાવો',
     hide: 'પાસવર્ડ છુપાવો',
@@ -200,13 +208,14 @@ const gu: typeof en = {
   customerTeam: {
     create: 'માલિકનું લૉગિન બનાવો',
     title: 'માલિકનું લૉગિન',
-    lead: '{name} ના કોઈ માલિક માટે લૉગિન બનાવો. નવા ઇમેઇલને આઈડી અને હંગામી પાસવર્ડ મળે છે. ટીમમાં પહેલેથી હોય તે માલિકને નવો પાસવર્ડ મળે છે.',
+    lead: '{name} ના કોઈ માલિક માટે લૉગિન બનાવો. નવી વ્યક્તિને આઈડી અને ઑટો-જનરેટેડ પાસવર્ડ મળે છે. ટીમમાં પહેલેથી હોય તે માલિકને નવો પાસવર્ડ મળે છે.',
     nameLabel: 'માલિકનું નામ',
-    nameHint: 'વૈકલ્પિક. તમે મોકલો તે સંદેશમાં વપરાય છે.',
+    nameHint: 'નવા માલિકના લૉગિન માટે જરૂરી; હાલના માલિકને રીસેટ કરતી વખતે વૈકલ્પિક.',
     submit: 'લૉગિન બનાવો',
     noOwner: 'આ રેસ્ટોરન્ટનો કોઈ સક્રિય માલિક નથી. માલિકનું લૉગિન બનાવો.',
     emptyBody: 'આ રેસ્ટોરન્ટનો કોઈ માલિક નથી. પહેલો માલિક ઉમેરવા માલિકનું લૉગિન બનાવો.',
-    emailLabel: 'માલિકનો ઇમેઇલ (તેમની આઈડી)',
+    mobileLabel: 'માલિકનો મોબાઇલ નંબર',
+    emailLabel: 'માલિકનો ઇમેઇલ (વૈકલ્પિક)',
   },
   companyTeam: {
     add: 'ટીમ સભ્ય ઉમેરો',

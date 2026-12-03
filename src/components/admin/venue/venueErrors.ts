@@ -11,6 +11,8 @@ export function changeErrorText(t: Translate, error: unknown): string {
       return t('adminVenue.staff.forbidden');
     case VENUE_ERRORS.unauthorized:
       return t('adminVenue.staff.unauthorized');
+    case VENUE_ERRORS.cannotDeleteParcel:
+      return t('adminVenue.tables.cannotDeleteParcel');
     default:
       return t('adminVenue.shared.saveFailed');
   }
@@ -28,12 +30,22 @@ export function staffErrorText(t: Translate, error: unknown, subject: 'change' |
       return t(subject === 'link' ? 'adminVenue.staff.linkOwnerOnly' : 'adminVenue.staff.lockedOwner');
     case VENUE_ERRORS.deactivateSelf:
       return t('adminVenue.staff.selfDeactivate');
+    case VENUE_ERRORS.mobileRequired:
+      return t('adminVenue.staff.mobileRequired');
+    case VENUE_ERRORS.mobileInvalid:
+      return t('adminVenue.staff.mobileInvalid');
+    case VENUE_ERRORS.mobileDuplicate:
+      return t('adminVenue.staff.mobileDuplicate');
     case VENUE_ERRORS.emailDuplicate:
       return t('adminVenue.staff.emailDuplicate');
     case VENUE_ERRORS.emailInvalid:
       return t('adminVenue.staff.emailInvalid');
     case VENUE_ERRORS.nameRequired:
       return t('adminVenue.staff.nameRequired');
+    case VENUE_ERRORS.nameInvalid:
+      return t('adminVenue.staff.nameInvalid');
+    case VENUE_ERRORS.accountConflict:
+      return t('adminVenue.staff.accountConflict');
     default:
       return changeErrorText(t, error);
   }

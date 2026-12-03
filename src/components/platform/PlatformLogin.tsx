@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { EntButton, EntIcon, EntTextField } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { classifyLoginIdentifier } from '@/lib/credentials';
 import { signInCompany, type CompanySignInFailure } from '@/lib/platform/auth';
 import { safeNext } from '@/lib/staff-routes';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
@@ -12,8 +13,6 @@ import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { mustChoosePassword } from '@/components/auth/firstSignIn';
 import styles from '@/components/hub/hub.module.css';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const FAILURE_KEY = {
   'invalid-credentials': 'signIn.errorInvalid',
@@ -81,8 +80,9 @@ export function PlatformLogin() {
 
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
-    if (!email.trim()) errors.email = t('signIn.emailRequired');
-    else if (!EMAIL_PATTERN.test(email.trim())) errors.email = t('signIn.emailInvalid');
+    const trimmed = email.trim();
+    if (!trimmed) errors.email = t('signIn.identifierRequired');
+    else if (classifyLoginIdentifier(trimmed).kind === 'invalid') errors.email = t('signIn.identifierInvalid');
     if (!password) errors.password = t('signIn.passwordRequired');
     return errors;
   };
@@ -172,8 +172,8 @@ export function PlatformLogin() {
 
             <EntTextField
               name="email"
-              type="email"
-              label={t('signIn.email')}
+              type="text"
+              label={t('signIn.identifier')}
               value={email}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
               leadingIcon="mail"

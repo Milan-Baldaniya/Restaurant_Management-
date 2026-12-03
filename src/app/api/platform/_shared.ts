@@ -6,13 +6,16 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { caller, fail } from '../admin/staff/_shared';
 
 export {
+  accountLookup,
   addMember,
+  assertNoAccountConflict,
   caller,
   createServiceSupabase,
   discardAccount,
   EMAIL,
   fail,
   failFromAccount,
+  isCompanyUser,
   provisionMember,
   resetCompanyPassword,
   resetMemberPassword,
@@ -29,6 +32,7 @@ const STATUS: Record<string, number> = {
   'plan-invalid': 400,
   'status-invalid': 400,
   'name-required': 400,
+  'mobile-invalid': 400,
   'not-found': 404,
 };
 
@@ -60,10 +64,13 @@ export async function companyOwnerCaller(): Promise<{ me: SupabaseClient; userId
  * A temporary password for an address that already has an account would be a way into that account. The company's own people are the
  * one set of accounts a customer-onboarding screen must never be able to reach, so their addresses are refused.
  */
-export async function isCompanyAddress(me: SupabaseClient, email: string): Promise<boolean | null> {
+export async function isCompanyAddress(me: SupabaseClient, email: string | null): Promise<boolean | null> {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
   const { data, error } = await me.rpc('platform_team_list');
   if (error) return null;
-  return (data as { email?: string }[]).some((person) => person.email?.toLowerCase() === email);
+  return (data as { email?: string }[]).some((person) => person.email?.toLowerCase() === normalized);
 }
 
 export const MAX = { name: 80, ownerName: 80, email: 200, phone: 40, city: 60, source: 60, notes: 5000 } as const;

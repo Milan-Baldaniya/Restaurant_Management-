@@ -25,6 +25,7 @@ export function TableQrCard({
   onDownload,
   onPrint,
   onRotate,
+  onDelete,
 }: {
   table: AdminTable;
   origin: string;
@@ -33,6 +34,7 @@ export function TableQrCard({
   onDownload: (number: number, kind: 'svg' | 'png') => void;
   onPrint: (number: number) => void;
   onRotate: (number: number) => void;
+  onDelete: (number: number) => void;
 }) {
   const { t, date, time } = useLocale();
   const nameOf = useTableName();
@@ -93,6 +95,11 @@ export function TableQrCard({
         <EntButton variant="outlined" icon="autorenew" onClick={() => onRotate(table.number)} aria-label={t('adminVenue.tables.rotateLabel', { name })} sx={action} data-testid="rotate">
           {t('adminVenue.tables.rotate')}
         </EntButton>
+        {table.number > 0 ? (
+          <EntButton variant="outlined" icon="delete" onClick={() => onDelete(table.number)} aria-label={t('adminVenue.tables.deleteLabel', { name })} sx={action} data-testid="delete-table">
+            {t('adminVenue.tables.delete')}
+          </EntButton>
+        ) : null}
       </div>
     </article>
   );

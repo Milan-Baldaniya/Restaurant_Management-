@@ -86,10 +86,11 @@ export const platform = {
   createCustomer: (input: NewCustomerInput) => post<NewCustomerResult>('/api/platform/customers', input),
 
   /** Gives a customer an owner login, or a new password to the owner already on its team. */
-  ownerCredentials: (id: string, input: { email: string; name?: string }) => post<CredentialsResult>(`/api/platform/customers/${id}/owner-credentials`, input),
+  ownerCredentials: (id: string, input: { email?: string | null; mobile?: string; name?: string }) => post<CredentialsResult>(`/api/platform/customers/${id}/owner-credentials`, input),
 
   /** A new temporary password for one member of a customer's team. */
-  resetMemberPassword: (id: string, email: string) => post<CredentialsResult>(`/api/platform/customers/${id}/reset-password`, { email }),
+  resetMemberPassword: (id: string, target: string | { email?: string | null; mobile?: string | null; loginId?: string }) =>
+    post<CredentialsResult>(`/api/platform/customers/${id}/reset-password`, typeof target === 'string' ? { email: target } : target),
 
   /** Adds one of the company's own people (company owners only). */
   addTeamMember: (input: { email: string; name: string; role: CompanyRole }) => post<CredentialsResult>('/api/platform/team', input),

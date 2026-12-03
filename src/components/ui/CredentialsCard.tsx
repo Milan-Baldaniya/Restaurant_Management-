@@ -13,7 +13,7 @@ const MASK = '•'.repeat(12);
 const fill = (text: string, vars: Record<string, string>) => text.replace(/\{(\w+)\}/g, (match, key: string) => vars[key] ?? match);
 
 /** The first words of the address, for greeting someone whose name we were not given. */
-const localPart = (email: string) => email.split('@')[0] ?? email;
+const localPart = (id: string) => (id.includes('@') ? (id.split('@')[0] ?? id) : id);
 
 /**
  * Where people sign in, as the full address they can open from anywhere: the configured site, else the one this page is on. Empty until the
@@ -26,8 +26,12 @@ export function useSignInAddress(path: '/admin/login' | '/platform/login'): stri
 }
 
 export interface CredentialsCardProps {
-  /** The ID: the address the person signs in with. */
+  /** The ID: the email or 10-digit mobile number the person signs in with. */
   email: string;
+  /** Normalized 10-digit mobile number when available. */
+  mobile?: string | null;
+  /** True when the user also has a real email address (distinct from synthetic mobile-only auth). */
+  hasEmail?: boolean;
   /** The temporary password. Held in this component's state tree only: never written to the address, to storage or to a log. */
   password: string;
   /** Where they sign in: `<origin>/admin/login` for a restaurant, `<origin>/platform/login` for the company (see `useSignInAddress`). */
@@ -45,7 +49,7 @@ type CopyState = 'id' | 'password' | 'both' | 'manual' | null;
  * email yet, so the person doing the handover copies the details or sends them on WhatsApp, in the language the RECIPIENT reads (not
  * necessarily the one this screen is in). The password is a secret that is shown once: it is only ever in component state.
  */
-export function CredentialsCard({ email, password, signInUrl, businessName, recipientName }: CredentialsCardProps) {
+export function CredentialsCard({ email, mobile, hasEmail, password, signInUrl, businessName, recipientName }: CredentialsCardProps) {
   const { t, locale } = useLocale();
   const [language, setLanguage] = React.useState<Locale>(locale);
   const [visible, setVisible] = React.useState(false);
@@ -81,6 +85,8 @@ export function CredentialsCard({ email, password, signInUrl, businessName, reci
   const status =
     copied === 'id' ? t('credentials.card.copiedId') : copied === 'password' ? t('credentials.card.copiedPassword') : copied === 'both' ? t('credentials.card.copiedBoth') : copied === 'manual' ? t('credentials.card.copyManual') : '';
 
+  const showSecondaryMobile = Boolean(mobile) && (hasEmail || email.trim().toLowerCase() !== mobile!.trim().toLowerCase());
+
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid="credentials-card">
       <dl className="m-0 flex flex-col divide-y divide-outline-variant rounded-m3-md border border-outline-variant bg-surface-container-lowest">
@@ -93,6 +99,14 @@ export function CredentialsCard({ email, password, signInUrl, businessName, reci
           </div>
           <EntIconButton icon="content_copy" label={t('credentials.card.copyId')} onClick={() => void copy(email, 'id')} data-testid="credentials-copy-id" />
         </div>
+        {showSecondaryMobile ? (
+          <div className="flex min-w-0 flex-col px-4 py-2.5">
+            <dt className="text-m3-label-medium text-on-surface-variant">{t('credentials.card.mobileLabel')}</dt>
+            <dd className="m-0 break-all font-mono text-m3-body-medium text-on-surface" data-testid="credentials-mobile">
+              {t('credentials.card.mobileHint', { mobile: mobile! })}
+            </dd>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-2 py-2 pe-2 ps-4">
           <div className="flex min-w-0 flex-col">
             <dt className="text-m3-label-medium text-on-surface-variant">{t('credentials.card.passwordLabel')}</dt>
@@ -171,7 +185,7 @@ export interface Handover {
   kind: 'invite' | 'reset';
   name: string;
   email: string;
-  credentials: { email: string; password: string } | null;
+  credentials: { email: string; loginId?: string; mobile?: string | null; hasEmail?: boolean; password: string } | null;
 }
 
 /**
@@ -199,7 +213,15 @@ export function CredentialsDialog({ open, handover, businessName, signInUrl, onC
         {handover.credentials ? (
           <>
             <p className="m-0 text-m3-body-medium">{t(handover.kind === 'invite' ? 'credentials.dialog.leadInvite' : 'credentials.dialog.leadReset', { name })}</p>
-            <CredentialsCard email={handover.credentials.email} password={handover.credentials.password} signInUrl={signInUrl} businessName={businessName} recipientName={handover.name} />
+            <CredentialsCard
+              email={handover.credentials.loginId || handover.credentials.email}
+              mobile={handover.credentials.mobile}
+              hasEmail={handover.credentials.hasEmail}
+              password={handover.credentials.password}
+              signInUrl={signInUrl}
+              businessName={businessName}
+              recipientName={handover.name}
+            />
           </>
         ) : (
           <ExistingAccountNote email={handover.email} />

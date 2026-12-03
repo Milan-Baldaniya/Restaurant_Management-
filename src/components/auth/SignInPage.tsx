@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { EntButton, EntIcon, EntTextField } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { classifyLoginIdentifier } from '@/lib/credentials';
 import { DEMO_EMAIL, DEMO_PASSWORD, demoLoginEnabled, signInStaff } from '@/lib/services/auth';
 import { DEMO_MENU } from '@/lib/services/mock/demo-data';
 import type { SignInFailure } from '@/lib/services/types';
@@ -18,7 +19,6 @@ import { Wordmark } from '@/components/ui/Wordmark';
 import styles from '@/components/hub/hub.module.css';
 
 const DISHES = new Map(DEMO_MENU.flatMap((category) => category.items).map((item) => [item.id, item]));
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const FAILURE_KEY = {
   'invalid-credentials': 'signIn.errorInvalid',
@@ -51,8 +51,9 @@ export function SignInPage() {
 
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
-    if (!email.trim()) errors.email = t('signIn.emailRequired');
-    else if (!EMAIL_PATTERN.test(email.trim())) errors.email = t('signIn.emailInvalid');
+    const trimmed = email.trim();
+    if (!trimmed) errors.email = t('signIn.identifierRequired');
+    else if (classifyLoginIdentifier(trimmed).kind === 'invalid') errors.email = t('signIn.identifierInvalid');
     if (!password) errors.password = t('signIn.passwordRequired');
     return errors;
   };
@@ -158,8 +159,8 @@ export function SignInPage() {
 
             <EntTextField
               name="email"
-              type="email"
-              label={t('signIn.email')}
+              type="text"
+              label={t('signIn.identifier')}
               value={email}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
               leadingIcon="mail"

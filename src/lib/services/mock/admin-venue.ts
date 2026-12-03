@@ -2,6 +2,7 @@
 // Rules the UI explains in words (last owner, manager versus owner, deactivating yourself) are enforced here too, and
 // break with a stable code in the error message so the screen can say what happened in the user's language.
 import { isSeedHex, DEFAULT_SEED } from '@/design-system/theme/seed-presets';
+import { cleanAlphanumericName, parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import type { AdminOverview, AdminService, AdminTable, DailyRevenue, Order, RestaurantSettings, StaffMember, StaffRole, StaffSession } from '../types';
 import { readDb, updateDb } from './db';
 import { orderNow } from './orders';
@@ -11,8 +12,14 @@ export const VENUE_ERRORS = {
   managerOwner: 'manager-cannot-change-owner',
   deactivateSelf: 'cannot-deactivate-self',
   nameRequired: 'name-required',
+  nameInvalid: 'name-invalid',
+  mobileRequired: 'mobile-required',
+  mobileInvalid: 'mobile-invalid',
+  mobileDuplicate: 'mobile-duplicate',
   emailInvalid: 'email-invalid',
   emailDuplicate: 'email-duplicate',
+  accountConflict: 'account-conflict',
+  cannotDeleteParcel: 'cannot-delete-parcel',
   notFound: 'not-found',
   gstInvalid: 'gst-invalid',
   colourInvalid: 'colour-invalid',
@@ -59,7 +66,6 @@ export function isTimeZone(name: unknown): name is string {
 const ACTIVE_STATUSES: Order['status'][] = ['pending', 'accepted', 'preparing', 'ready'];
 const RECENT_COUNT = 8;
 const TOKEN_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ── Overview ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -124,7 +130,7 @@ const sortedTables = (tables: AdminTable[]) => [...tables].sort((a, b) => a.numb
 
 // ── Team ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Who is acting. In the demo that is the signed-in demo account, matched to the team by email. */
+/** Who is acting. In the demo that is the signed-in demo account, matched to the team by email/loginId. */
 function actingSession(): StaffSession | null {
   try {
     const raw = window.localStorage.getItem('rm:v1:demo-session');
@@ -134,7 +140,8 @@ function actingSession(): StaffSession | null {
   }
 }
 
-const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameId = (a: string | null | undefined, b: string | null | undefined) =>
+  Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
 
 function activeOwners(staff: StaffMember[]): number {
   return staff.filter((m) => m.role === 'owner' && m.isActive).length;
@@ -147,7 +154,12 @@ function checkTeamChange(staff: StaffMember[], member: StaffMember, next: Pick<S
   if (actor?.role === 'manager' && (member.role === 'owner' || next.role === 'owner') && (member.role !== next.role || member.isActive !== next.isActive)) {
     throw new Error(VENUE_ERRORS.managerOwner);
   }
-  if (actor && sameEmail(actor.email, member.email) && member.isActive && !next.isActive) throw new Error(VENUE_ERRORS.deactivateSelf);
+  const isSelf = actor
+    ? sameId(actor.loginId ?? actor.email, member.loginId) ||
+      sameId(actor.email, member.email) ||
+      (actor.mobile ? sameId(actor.mobile, member.mobile) : false)
+    : false;
+  if (isSelf && member.isActive && !next.isActive) throw new Error(VENUE_ERRORS.deactivateSelf);
   const losesOwner = member.role === 'owner' && member.isActive && (next.role !== 'owner' || !next.isActive);
   if (losesOwner && activeOwners(staff) <= 1) throw new Error(VENUE_ERRORS.lastOwner);
 }
@@ -190,6 +202,16 @@ export const adminVenue: Pick<AdminService, 'overview' | 'tables' | 'staff' | 's
         }).tables,
       );
     },
+    async delete(_restaurant, number) {
+      if (!Number.isInteger(number) || number <= 0) throw new Error(VENUE_ERRORS.cannotDeleteParcel);
+      return sortedTables(
+        updateDb((db) => {
+          const index = db.tables.findIndex((t) => t.number === number);
+          if (index === -1) throw new Error(VENUE_ERRORS.notFound);
+          db.tables.splice(index, 1);
+        }).tables,
+      );
+    },
     async setActive(_restaurant, number, isActive) {
       return sortedTables(
         updateDb((db) => {
@@ -219,15 +241,34 @@ export const adminVenue: Pick<AdminService, 'overview' | 'tables' | 'staff' | 's
     },
     async invite(_restaurant, input) {
       const name = input.name.trim();
-      const email = input.email.trim();
       if (!name) throw new Error(VENUE_ERRORS.nameRequired);
-      if (!EMAIL_PATTERN.test(email)) throw new Error(VENUE_ERRORS.emailInvalid);
+      if (!cleanAlphanumericName(name)) throw new Error(VENUE_ERRORS.nameInvalid);
+
+      const rawMobile = typeof input.mobile === 'string' ? input.mobile.trim() : '';
+      if (!rawMobile) throw new Error(VENUE_ERRORS.mobileRequired);
+      const mobile10 = parseMobile10(rawMobile);
+      if (!mobile10) throw new Error(VENUE_ERRORS.mobileInvalid);
+
+      const emailParsed = parseOptionalEmail(input.email);
+      if (!emailParsed.ok) throw new Error(VENUE_ERRORS.emailInvalid);
+      const email = emailParsed.email;
+
       const staff = readDb().staff;
-      if (staff.some((m) => sameEmail(m.email, email))) throw new Error(VENUE_ERRORS.emailDuplicate);
+      if (staff.some((m) => m.mobile === mobile10)) throw new Error(VENUE_ERRORS.mobileDuplicate);
+      if (email && staff.some((m) => sameId(m.email, email))) throw new Error(VENUE_ERRORS.emailDuplicate);
       if (input.role === 'owner' && actingSession()?.role === 'manager') throw new Error(VENUE_ERRORS.managerOwner);
+
       const members = updateDb((db) => {
         const highest = db.staff.reduce((max, m) => Math.max(max, Number(m.id.replace('staff-', '')) || 0), 0);
-        db.staff.push({ id: `staff-${highest + 1}`, name, email, role: input.role, isActive: true });
+        db.staff.push({
+          id: `staff-${highest + 1}`,
+          name,
+          email,
+          mobile: mobile10,
+          loginId: resolveLoginId(email, mobile10),
+          role: input.role,
+          isActive: true,
+        });
       }).staff;
       // The demo has no real accounts, so there is no ID and password to hand over.
       return { members, credentials: null };

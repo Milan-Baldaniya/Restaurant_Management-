@@ -9,13 +9,36 @@ import type { LoginCredentials } from '@/lib/platform/types';
 import { BTN, useCopy } from './ui';
 
 /**
- * What to hand over to a restaurant's owner: an ID (their email) and a temporary password for the restaurant's own sign-in page, or, when
+ * What to hand over to a restaurant's owner: an ID (their email or 10-digit mobile) and an auto-generated password for the restaurant's own sign-in page, or, when
  * they already had an account, the note that says there is nothing to hand over.
  */
-export function OwnerLogin({ credentials, ownerName, ownerEmail, restaurantName }: { credentials: LoginCredentials | null; ownerName: string; ownerEmail: string; restaurantName: string }) {
+export function OwnerLogin({
+  credentials,
+  ownerName,
+  ownerEmail,
+  ownerLoginId,
+  restaurantName,
+}: {
+  credentials: LoginCredentials | null;
+  ownerName: string;
+  ownerEmail?: string;
+  ownerLoginId?: string;
+  restaurantName: string;
+}) {
   const signInUrl = useSignInAddress('/admin/login');
-  if (!credentials) return <ExistingAccountNote email={ownerEmail} />;
-  return <CredentialsCard email={credentials.email} password={credentials.password} signInUrl={signInUrl} businessName={restaurantName} recipientName={ownerName} />;
+  const fallbackId = ownerLoginId || ownerEmail || '';
+  if (!credentials) return <ExistingAccountNote email={fallbackId} />;
+  return (
+    <CredentialsCard
+      email={credentials.loginId || credentials.email}
+      mobile={credentials.mobile}
+      hasEmail={credentials.hasEmail}
+      password={credentials.password}
+      signInUrl={signInUrl}
+      businessName={restaurantName}
+      recipientName={ownerName}
+    />
+  );
 }
 
 /**

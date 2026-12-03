@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase/client';
 import { SettingsCard } from '@/components/admin/venue/SettingsCard';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { PasswordChecklist } from './PasswordChecklist';
-import { MIN_PASSWORD_LENGTH, classifyPasswordError, classifyVerifyError, type PasswordFailure } from './passwordErrors';
+import { MIN_PASSWORD_LENGTH, classifyPasswordError, type PasswordFailure } from './passwordErrors';
 
 const FAILURE_KEY = {
   weak: 'account.change.errorWeak',
@@ -74,10 +74,30 @@ function ChangePasswordForm({ email }: { email: string }) {
     if (!matchMet) return focus('confirm-new-password');
 
     setSaving(true);
-    // Signing in again proves the person typing knows the current password; it is the same account, so the session just refreshes.
-    const verified = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: current });
-    if (verified.error) {
-      const reason = classifyVerifyError(verified.error);
+    // Signing in again proves the person typing knows the current password; `/api/auth/login` resolves both email and 10-digit mobile.
+    let verifyRes: Response;
+    try {
+      verifyRes = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ identifier: email.trim(), password: current }),
+        credentials: 'same-origin',
+      });
+    } catch {
+      setFailure('network');
+      setSaving(false);
+      return;
+    }
+    if (!verifyRes.ok) {
+      const json = (await verifyRes.json().catch(() => null)) as { error?: string } | null;
+      const reason: Failure =
+        verifyRes.status === 429 || json?.error === 'rate-limited'
+          ? 'rate'
+          : verifyRes.status === 503 || json?.error === 'network'
+            ? 'network'
+            : verifyRes.status === 400 || verifyRes.status === 401 || json?.error === 'invalid-credentials'
+              ? 'wrongCurrent'
+              : 'unknown';
       setFailure(reason);
       setSaving(false);
       if (reason === 'wrongCurrent') focus('current-password');

@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { cleanAlphanumericName, parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import { platformErrorCode, platformErrorText } from '@/lib/platform/errors';
 import { PartialCustomerError, platform } from '@/lib/platform/service';
 import { cleanSlugInput, slugProblem, suggestSlug, type SlugProblem } from '@/lib/platform/slug';
@@ -17,8 +18,6 @@ import { BTN, ErrorNote, LinkButton, Panel, PlanChip, SlugPath, StatusChip, px44
 
 const STEPS = ['business', 'owner', 'package', 'review'] as const;
 type Step = (typeof STEPS)[number];
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Draft {
   name: string;
@@ -37,9 +36,9 @@ interface Draft {
 
 const EMPTY: Draft = { name: '', slug: '', slugTouched: false, city: '', ownerName: '', ownerEmail: '', phone: '', source: '', notes: '', plan: 'free', status: 'active' };
 
-type Errors = Partial<Record<'name' | 'slug' | 'ownerName' | 'ownerEmail', string>>;
+type Errors = Partial<Record<'name' | 'slug' | 'ownerName' | 'ownerEmail' | 'phone', string>>;
 /** The field each mistake belongs to, so the first one can take the keyboard. */
-const FIELD_ID: Record<keyof Errors, string> = { name: 'name', slug: 'slug', ownerName: 'owner-name', ownerEmail: 'owner-email' };
+const FIELD_ID: Record<keyof Errors, string> = { name: 'name', slug: 'slug', ownerName: 'owner-name', ownerEmail: 'owner-email', phone: 'phone' };
 
 const FREE_ITEMS = ['menu', 'offers', 'tables', 'settings', 'activity'] as const;
 const PRO_ITEMS = ['everythingFree', 'orders', 'kitchen', 'invoices', 'staff', 'dashboard'] as const;
@@ -179,7 +178,12 @@ function Created({ outcome, draft, onAnother }: { outcome: Outcome; draft: Draft
         </Panel>
         {outcome.kind === 'done' ? (
           <Panel title={t('credentials.created.ownerTitle')} note={t('credentials.created.ownerNote', { name: draft.ownerName })} data-testid="created-owner">
-            <OwnerLogin credentials={outcome.made.credentials} ownerName={draft.ownerName} ownerEmail={draft.ownerEmail} restaurantName={draft.name} />
+            <OwnerLogin
+              credentials={outcome.made.credentials}
+              ownerName={draft.ownerName}
+              ownerLoginId={outcome.made.credentials?.loginId ?? resolveLoginId(draft.ownerEmail.trim() || null, parseMobile10(draft.phone) ?? draft.phone.trim())}
+              restaurantName={draft.name}
+            />
           </Panel>
         ) : (
           <Panel title={t('platform.done.ownerMissingTitle')} note={t('platform.done.ownerMissingNote')} data-testid="created-owner-missing">
@@ -265,8 +269,11 @@ export function NewCustomerPage() {
     }
     if (which === 'owner') {
       if (!draft.ownerName.trim()) found.ownerName = t('platform.new.ownerNameRequired');
-      if (!draft.ownerEmail.trim()) found.ownerEmail = t('signIn.emailRequired');
-      else if (!EMAIL_PATTERN.test(draft.ownerEmail.trim())) found.ownerEmail = t('signIn.emailInvalid');
+      else if (!cleanAlphanumericName(draft.ownerName)) found.ownerName = t('platform.errors.nameInvalid');
+      if (!draft.phone.trim()) found.phone = t('platform.errors.mobileRequired');
+      else if (!parseMobile10(draft.phone)) found.phone = t('platform.errors.mobileInvalid');
+      const emailCheck = parseOptionalEmail(draft.ownerEmail);
+      if (!emailCheck.ok) found.ownerEmail = t('signIn.emailInvalid');
     }
     return found;
   };
@@ -302,20 +309,23 @@ export function NewCustomerPage() {
     setFailure(null);
     setServerErrors({});
     try {
+      const mobile10 = parseMobile10(draft.phone) ?? draft.phone.trim();
+      const emailCheck = parseOptionalEmail(draft.ownerEmail);
+      const contactEmail = emailCheck.ok ? emailCheck.email : draft.ownerEmail.trim().toLowerCase() || null;
       const made = await platform.createCustomer({
         name: draft.name.trim(),
         slug: draft.slug,
         plan: draft.plan,
         contact: {
           contactName: draft.ownerName.trim(),
-          contactEmail: draft.ownerEmail.trim(),
-          contactPhone: draft.phone.trim(),
+          contactEmail,
+          contactPhone: mobile10,
           city: draft.city.trim(),
           source: draft.source,
           notes: draft.notes,
           status: draft.status,
         },
-        owner: { name: draft.ownerName.trim(), email: draft.ownerEmail.trim() },
+        owner: { name: draft.ownerName.trim(), mobile: mobile10, email: contactEmail },
       });
       setOutcome({ kind: 'done', made });
     } catch (error) {
@@ -328,11 +338,17 @@ export function NewCustomerPage() {
       } else if (code === 'name-required') {
         setServerErrors({ name: platformErrorText(t, error) });
         setStep('business');
+      } else if (code === 'mobile-required' || code === 'mobile-invalid' || code === 'mobile-duplicate' || code === 'mobile-company-staff') {
+        setServerErrors({ phone: platformErrorText(t, error) });
+        setStep('owner');
       } else if (code === 'email-invalid' || code === 'email-company-staff') {
         setServerErrors({ ownerEmail: platformErrorText(t, error) });
         setStep('owner');
-      } else if (code === 'owner-name-required') {
+      } else if (code === 'owner-name-required' || code === 'name-invalid') {
         setServerErrors({ ownerName: platformErrorText(t, error) });
+        setStep('owner');
+      } else if (code === 'account-conflict') {
+        setFailure(platformErrorText(t, error));
         setStep('owner');
       } else {
         setFailure(platformErrorText(t, error));
@@ -390,10 +406,10 @@ export function NewCustomerPage() {
               <div className="flex flex-col gap-5">
                 <div className="grid gap-5 m3-medium:grid-cols-2">
                   <Field id="owner-name" label={t('platform.new.ownerName')} value={draft.ownerName} onChange={(v) => set('ownerName', v)} error={visible.ownerName} max={80} required autoComplete="off" />
-                  <Field id="owner-email" label={t('platform.new.ownerEmail')} value={draft.ownerEmail} onChange={(v) => set('ownerEmail', v)} error={visible.ownerEmail} type="email" max={200} required icon="mail" autoComplete="off" />
+                  <Field id="phone" label={t('platform.new.phone')} value={draft.phone} onChange={(v) => set('phone', v)} error={visible.phone} type="tel" inputMode="tel" max={40} required icon="call" autoComplete="off" />
                 </div>
                 <div className="grid gap-5 m3-medium:grid-cols-2">
-                  <Field id="phone" label={t('platform.new.phone')} value={draft.phone} onChange={(v) => set('phone', v)} type="tel" inputMode="tel" max={40} icon="call" autoComplete="off" />
+                  <Field id="owner-email" label={t('platform.new.ownerEmail')} value={draft.ownerEmail} onChange={(v) => set('ownerEmail', v)} error={visible.ownerEmail} type="email" max={200} icon="mail" autoComplete="off" />
                   <SourceSelect value={draft.source} onChange={(v) => set('source', v)} />
                 </div>
                 <Field id="notes" label={t('platform.new.notes')} value={draft.notes} onChange={(v) => set('notes', v)} hint={t('platform.new.notesHint')} multiline rows={3} max={1000} counter={1000} />
@@ -434,8 +450,8 @@ export function NewCustomerPage() {
                 </ReviewGroup>
                 <ReviewGroup id="owner" title={t('platform.new.steps.owner')} onEdit={() => go('owner')}>
                   <Row label={t('platform.new.ownerName')}>{draft.ownerName}</Row>
-                  <Row label={t('platform.new.ownerEmail')}>{draft.ownerEmail}</Row>
-                  <Row label={t('platform.new.phone')}>{draft.phone.trim() || none}</Row>
+                  <Row label={t('platform.new.phone')}>{parseMobile10(draft.phone) ?? (draft.phone.trim() || none)}</Row>
+                  <Row label={t('platform.new.ownerEmail')}>{draft.ownerEmail.trim() || none}</Row>
                   <Row label={t('platform.fields.source')}>{sourceLabel(draft.source) || none}</Row>
                   <Row label={t('platform.new.notes')}>{draft.notes.trim() || none}</Row>
                 </ReviewGroup>

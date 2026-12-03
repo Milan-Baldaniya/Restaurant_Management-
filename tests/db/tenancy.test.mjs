@@ -424,6 +424,92 @@ describe('multi-tenant database', { skip: ready ? false : 'e2e tenants not set u
       await admin.from('tables').delete().eq('restaurant_id', BISTRO).eq('table_number', highest);
     });
 
+    test('deletes a dining table, invalidates QR access, nulls historical order table_id, and protects parcel/unauthorized roles', async () => {
+      let tableNum = null;
+      let managerTableNum = null;
+      let orderId = null;
+      try {
+        const added = (await rpc(owner, 'tables_add', { p_restaurant: BISTRO })).data;
+        tableNum = Math.max(...added.map((t) => t.number));
+        const tableInfo = added.find((t) => t.number === tableNum);
+        const { data: tableRow } = await admin
+          .from('tables')
+          .select('id')
+          .eq('restaurant_id', BISTRO)
+          .eq('table_number', tableNum)
+          .single();
+
+        assert.equal((await rpc(anon, 'guest_entry', { p_slug: 'e2e-bistro', p_table: tableNum, p_token: tableInfo.qrToken })).data.status, 'ok');
+
+        // Place an order referencing this table so ON DELETE SET NULL is exercised through app.orders_guard().
+        const placed = (await rpc(anon, 'place_order', {
+          p_restaurant: BISTRO,
+          p_table: tableNum,
+          p_lines: [{ itemId: dishes['Butter Naan'], quantity: 1 }],
+          p_instructions: '',
+          p_promo: null,
+          p_payment: 'cash',
+          p_guest_name: null,
+          p_guest_mobile: null,
+          p_idempotency: `idem-table-del-${Date.now()}`,
+          p_guest_key: guestKey(12),
+        })).data;
+        assert.equal(placed.ok, true, JSON.stringify(placed));
+        orderId = placed.order.id;
+
+        const { data: beforeOrder } = await admin.from('orders').select('table_id').eq('id', orderId).single();
+        assert.equal(beforeOrder.table_id, tableRow.id);
+
+        // Unauthorized roles, parcel (0), and missing table are rejected.
+        assert.equal((await rpc(kitchen, 'tables_delete', { p_restaurant: BISTRO, p_number: tableNum })).error?.code, '42501');
+        assert.equal((await rpc(waiter, 'tables_delete', { p_restaurant: BISTRO, p_number: tableNum })).error?.code, '42501');
+        assert.equal((await rpc(cafeOwner, 'tables_delete', { p_restaurant: BISTRO, p_number: tableNum })).error?.code, '42501');
+        assert.ok((await rpc(anon, 'tables_delete', { p_restaurant: BISTRO, p_number: tableNum })).error);
+        assert.equal((await rpc(owner, 'tables_delete', { p_restaurant: BISTRO, p_number: 0 })).error?.message, 'cannot-delete-parcel');
+        assert.equal((await rpc(owner, 'tables_delete', { p_restaurant: BISTRO, p_number: 9999 })).error?.message, 'not-found');
+
+        // Owner deletes the table even though an existing orders row references it.
+        const del = await rpc(owner, 'tables_delete', { p_restaurant: BISTRO, p_number: tableNum });
+        assert.equal(del.error, null, del.error?.message);
+        assert.equal(del.data.some((t) => t.number === tableNum), false);
+        assert.equal((await rpc(owner, 'tables_list', { p_restaurant: BISTRO })).data.some((t) => t.number === tableNum), false);
+
+        // QR access, ordering, and waiter calls for the deleted table are invalidated immediately.
+        assert.equal((await rpc(anon, 'guest_entry', { p_slug: 'e2e-bistro', p_table: tableNum })).data.status, 'invalid-table');
+        assert.equal((await rpc(anon, 'guest_entry', { p_slug: 'e2e-bistro', p_table: tableNum, p_token: tableInfo.qrToken })).data.status, 'invalid-table');
+        const orderRejected = (await rpc(anon, 'place_order', {
+          p_restaurant: BISTRO,
+          p_table: tableNum,
+          p_lines: [{ itemId: dishes['Butter Naan'], quantity: 1 }],
+          p_instructions: '',
+          p_promo: null,
+          p_payment: 'cash',
+          p_guest_name: null,
+          p_guest_mobile: null,
+          p_idempotency: `idem-table-del-after-${Date.now()}`,
+          p_guest_key: guestKey(12),
+        })).data;
+        assert.deepEqual(orderRejected, { ok: false, reason: 'rejected' });
+        assert.equal((await rpc(anon, 'call_waiter', { p_restaurant: BISTRO, p_table: tableNum })).data.ok, false);
+
+        // The historical order survives with table_id set to NULL without triggering order-immutable.
+        const { data: afterOrder } = await admin.from('orders').select('id, table_id').eq('id', orderId).single();
+        assert.equal(afterOrder.id, orderId);
+        assert.equal(afterOrder.table_id, null);
+
+        // A manager can also delete a dining table.
+        const added2 = (await rpc(manager, 'tables_add', { p_restaurant: BISTRO })).data;
+        managerTableNum = Math.max(...added2.map((t) => t.number));
+        const mgrDel = await rpc(manager, 'tables_delete', { p_restaurant: BISTRO, p_number: managerTableNum });
+        assert.equal(mgrDel.error, null, mgrDel.error?.message);
+        assert.equal(mgrDel.data.some((t) => t.number === managerTableNum), false);
+      } finally {
+        if (orderId) await admin.from('orders').delete().eq('id', orderId);
+        if (tableNum !== null) await admin.from('tables').delete().eq('restaurant_id', BISTRO).eq('table_number', tableNum);
+        if (managerTableNum !== null) await admin.from('tables').delete().eq('restaurant_id', BISTRO).eq('table_number', managerTableNum);
+      }
+    });
+
     test('imports a spreadsheet, reporting the bad rows and keeping the good ones', async () => {
       await admin.from('categories').delete().eq('restaurant_id', BISTRO).eq('name', 'Desserts'); // left over from an earlier failed run
       const rows = [
@@ -502,6 +588,164 @@ describe('multi-tenant database', { skip: ready ? false : 'e2e tenants not set u
       const args = { p_restaurant: BISTRO, p_user: '00000000-0000-0000-0000-000000000000', p_email: 'x@y.test', p_name: 'X', p_role: 'owner', p_invited_by: null };
       assert.ok((await rpc(owner, 'staff_add_member', args)).error, 'not even an owner may call it directly');
       assert.ok((await rpc(anon, 'staff_add_member', args)).error);
+    });
+
+    test('persists 10-digit mobile with/without email, enforces per-restaurant uniqueness, keeps audit _label non-empty, and resolves accounts', async () => {
+      const suffix = String(Date.now()).slice(-7);
+      const mobileBoth = `98${suffix}1`.slice(0, 10);
+      const mobileOnly = `97${suffix}2`.slice(0, 10);
+      const bothEmail = `both-${suffix}@e2e-bistro.test`;
+      const synthEmail = `mobile-${mobileOnly}@phone.restaurant.local`;
+      let bothUserId = null;
+      let mobileOnlyUserId = null;
+      const createdRuIds = [];
+
+      try {
+        const u1 = await admin.auth.admin.createUser({
+          email: bothEmail,
+          password: PASSWORD,
+          email_confirm: true,
+          user_metadata: { mobile: mobileBoth, has_real_email: true },
+        });
+        assert.equal(u1.error, null, u1.error?.message);
+        bothUserId = u1.data.user.id;
+
+        const u2 = await admin.auth.admin.createUser({
+          email: synthEmail,
+          password: PASSWORD,
+          email_confirm: true,
+          user_metadata: { mobile: mobileOnly, has_real_email: false },
+        });
+        assert.equal(u2.error, null, u2.error?.message);
+        mobileOnlyUserId = u2.data.user.id;
+
+        // Invalid mobile or missing both contact fields are rejected by staff_add_member.
+        assert.equal(
+          (await rpc(admin, 'staff_add_member', {
+            p_restaurant: BISTRO, p_user: bothUserId, p_email: bothEmail, p_name: 'Bad', p_role: 'waiter', p_invited_by: null, p_mobile: '12345',
+          })).error?.message,
+          'mobile-invalid',
+        );
+        assert.equal(
+          (await rpc(admin, 'staff_add_member', {
+            p_restaurant: BISTRO, p_user: bothUserId, p_email: null, p_name: 'None', p_role: 'waiter', p_invited_by: null, p_mobile: null,
+          })).error?.message,
+          'contact-required',
+        );
+
+        // Add member with email + mobile, and member with mobile only (and null display_name to exercise fallback label).
+        assert.equal(
+          (await rpc(admin, 'staff_add_member', {
+            p_restaurant: BISTRO, p_user: bothUserId, p_email: bothEmail, p_name: 'Both Staff', p_role: 'waiter', p_invited_by: null, p_mobile: mobileBoth,
+          })).error,
+          null,
+        );
+        assert.equal(
+          (await rpc(admin, 'staff_add_member', {
+            p_restaurant: BISTRO, p_user: mobileOnlyUserId, p_email: null, p_name: null, p_role: 'kitchen', p_invited_by: null, p_mobile: mobileOnly,
+          })).error,
+          null,
+        );
+
+        const list = await members();
+        const bothRow = list.find((m) => m.userId === bothUserId);
+        const mobileRow = list.find((m) => m.userId === mobileOnlyUserId);
+        assert.ok(bothRow, 'staff_list includes email+mobile member');
+        assert.equal(bothRow.email, bothEmail);
+        assert.equal(bothRow.mobile, mobileBoth);
+        assert.equal(bothRow.loginId, bothEmail);
+
+        assert.ok(mobileRow, 'staff_list includes mobile-only member');
+        assert.equal(mobileRow.email, null);
+        assert.equal(mobileRow.mobile, mobileOnly);
+        assert.equal(mobileRow.loginId, mobileOnly);
+        assert.equal(mobileRow.name, mobileOnly);
+        createdRuIds.push(bothRow.id, mobileRow.id);
+
+        // audit_row() produces non-empty _label for mobile-only restaurant_users rows.
+        const { data: auditRows } = await owner
+          .from('audit_log')
+          .select('changes')
+          .eq('restaurant_id', BISTRO)
+          .eq('entity', 'restaurant_users')
+          .eq('entity_id', mobileRow.id);
+        assert.ok(auditRows.length >= 1);
+        assert.ok(auditRows.every((r) => typeof r.changes._label === 'string' && r.changes._label.length > 0));
+        assert.equal(auditRows[0].changes._label, mobileOnly);
+
+        // Per-restaurant unique mobile: reusing mobileOnly in BISTRO fails, while using it in CAFE succeeds.
+        const { data: cafeUser } = await cafeOwner.auth.getUser();
+        const dupSame = await rpc(admin, 'staff_add_member', {
+          p_restaurant: BISTRO, p_user: cafeUser.user.id, p_email: 'owner@e2e-cafe.test', p_name: 'Dup', p_role: 'waiter', p_invited_by: null, p_mobile: mobileOnly,
+        });
+        assert.equal(dupSame.error?.code, '23505', 'duplicate mobile in the same restaurant is rejected');
+
+        const sameOtherRest = await rpc(admin, 'staff_add_member', {
+          p_restaurant: CAFE, p_user: mobileOnlyUserId, p_email: null, p_name: 'Cafe Mobile', p_role: 'waiter', p_invited_by: null, p_mobile: mobileOnly,
+        });
+        assert.equal(sameOtherRest.error, null, sameOtherRest.error?.message);
+
+        // Only service_role may call operator_resolve_login_email and operator_account_lookup.
+        assert.ok((await rpc(anon, 'operator_resolve_login_email', { p_mobile: mobileOnly })).error);
+        assert.ok((await rpc(owner, 'operator_resolve_login_email', { p_mobile: mobileOnly })).error);
+        assert.ok((await rpc(anon, 'operator_account_lookup', { p_email: bothEmail, p_mobile: mobileBoth })).error);
+        assert.ok((await rpc(owner, 'operator_account_lookup', { p_email: bothEmail, p_mobile: mobileBoth })).error);
+
+        // Active & deactivated resolution via operator_resolve_login_email.
+        assert.equal((await rpc(admin, 'operator_resolve_login_email', { p_mobile: mobileBoth })).data, bothEmail);
+        assert.equal((await rpc(admin, 'operator_resolve_login_email', { p_mobile: mobileOnly })).data, synthEmail);
+        assert.equal((await rpc(admin, 'operator_resolve_login_email', { p_mobile: '12345' })).data, null);
+        assert.equal((await rpc(admin, 'operator_resolve_login_email', { p_mobile: '9000000009' })).data, null);
+
+        // Deactivate in BISTRO: operator_resolve_login_email still resolves cleanly (preferring active row, or auth user when none active).
+        assert.equal((await rpc(owner, 'staff_change', { p_restaurant: BISTRO, p_id: mobileRow.id, p_active: false })).error, null);
+        assert.equal((await members()).find((m) => m.id === mobileRow.id).isActive, false);
+        assert.equal((await rpc(admin, 'operator_resolve_login_email', { p_mobile: mobileOnly })).data, synthEmail);
+
+        // Remove CAFE membership so mobileOnly has no active memberships, verify deactivated row still resolves email.
+        await admin.from('restaurant_users').delete().eq('restaurant_id', CAFE).eq('user_id', mobileOnlyUserId);
+        assert.equal((await rpc(admin, 'operator_resolve_login_email', { p_mobile: mobileOnly })).data, synthEmail);
+
+        // Reactivate in BISTRO and re-add to CAFE for otherMemberships check.
+        assert.equal((await rpc(owner, 'staff_change', { p_restaurant: BISTRO, p_id: mobileRow.id, p_active: true })).error, null);
+        assert.equal(
+          (await rpc(admin, 'staff_add_member', {
+            p_restaurant: CAFE, p_user: mobileOnlyUserId, p_email: null, p_name: 'Cafe Mobile', p_role: 'waiter', p_invited_by: null, p_mobile: mobileOnly,
+          })).error,
+          null,
+        );
+
+        // operator_account_lookup checks.
+        const bothLookup = (await rpc(admin, 'operator_account_lookup', { p_email: bothEmail, p_mobile: mobileBoth, p_except: null })).data;
+        assert.equal(bothLookup.emailMatch?.userId, bothUserId);
+        assert.equal(bothLookup.mobileMatch?.userId, bothUserId);
+        assert.equal(bothLookup.emailMatch?.hasRealEmail, true);
+        assert.equal(bothLookup.emailMatch?.mobile, mobileBoth);
+
+        const mobileLookup = (await rpc(admin, 'operator_account_lookup', { p_email: null, p_mobile: mobileOnly, p_except: BISTRO })).data;
+        assert.equal(mobileLookup.emailMatch, null);
+        assert.equal(mobileLookup.mobileMatch?.userId, mobileOnlyUserId);
+        assert.equal(mobileLookup.mobileMatch?.hasRealEmail, false);
+        assert.equal(mobileLookup.mobileMatch?.mobile, mobileOnly);
+        assert.equal(mobileLookup.mobileMatch?.otherMemberships, 1);
+
+        const conflictLookup = (await rpc(admin, 'operator_account_lookup', { p_email: bothEmail, p_mobile: mobileOnly, p_except: null })).data;
+        assert.equal(conflictLookup.emailMatch?.userId, bothUserId);
+        assert.equal(conflictLookup.mobileMatch?.userId, mobileOnlyUserId);
+        assert.notEqual(conflictLookup.emailMatch.userId, conflictLookup.mobileMatch.userId);
+      } finally {
+        if (bothUserId) {
+          await admin.from('restaurant_users').delete().eq('user_id', bothUserId);
+          await admin.auth.admin.deleteUser(bothUserId);
+        }
+        if (mobileOnlyUserId) {
+          await admin.from('restaurant_users').delete().eq('user_id', mobileOnlyUserId);
+          await admin.auth.admin.deleteUser(mobileOnlyUserId);
+        }
+        if (createdRuIds.length) {
+          await admin.from('audit_log').delete().eq('entity', 'restaurant_users').in('entity_id', createdRuIds);
+        }
+      }
     });
   });
 

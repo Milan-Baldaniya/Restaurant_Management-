@@ -19,8 +19,18 @@ export async function POST(request: NextRequest) {
 
   const { data: team, error } = await who.me.rpc('staff_list', { p_restaurant: restaurantId });
   if (error) return fail('forbidden', 403);
-  const member = (team as { id: string; email: string; role: string; isActive: boolean }[]).find((m) => m.id === memberId);
-  if (!member?.email) return fail('not-found', 404);
+  const member = (
+    team as {
+      id: string;
+      userId?: string;
+      email?: string | null;
+      mobile?: string | null;
+      loginId?: string;
+      role: string;
+      isActive: boolean;
+    }[]
+  ).find((m) => m.id === memberId);
+  if (!member || (!member.email && !member.mobile)) return fail('not-found', 404);
   if (!member.isActive) return fail('forbidden', 403);
 
   if (member.role === 'owner') {
@@ -29,7 +39,16 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const credentials = await resetMemberPassword(createServiceSupabase(), member.email.toLowerCase(), restaurantId);
+    const credentials = await resetMemberPassword(
+      createServiceSupabase(),
+      {
+        email: member.email ?? null,
+        mobile: member.mobile ?? null,
+        loginId: member.loginId ?? null,
+        userId: member.userId ?? null,
+      },
+      restaurantId,
+    );
     return NextResponse.json({ credentials });
   } catch (error) {
     return failFromAccount(error);

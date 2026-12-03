@@ -87,7 +87,12 @@ export interface Membership {
 
 export interface StaffSession {
   userId: string;
+  /** Primary login identifier shown in UI (email ID when provided, otherwise 10-digit mobile; never synthetic internal email). */
   email: string;
+  /** Primary login identifier (mirrors `email` when populated). */
+  loginId?: string;
+  /** Normalized 10-digit mobile number when available. */
+  mobile?: string | null;
   /** The role at the restaurant being worked in; `null` when the person belongs to no restaurant. */
   role: StaffRole | null;
   /** The restaurant being worked in. A person who belongs to several chooses one (see `memberships`). */
@@ -299,8 +304,11 @@ export interface AdminTable {
 
 export interface StaffMember {
   id: string;
+  userId?: string;
   name: string;
-  email: string;
+  email: string | null;
+  mobile: string | null;
+  loginId: string;
   role: StaffRole;
   isActive: boolean;
 }
@@ -380,11 +388,24 @@ export interface AuditEntry {
   changes: Record<string, unknown>;
 }
 
+/** A login ID (email ID when provided, otherwise 10-digit mobile) and a temporary password, shown once. */
+export interface StaffCredentials {
+  /** Primary login ID shown to the user: email ID when provided, otherwise the 10-digit mobile number. */
+  loginId: string;
+  /** Backward-compatible alias equal to `loginId` (never synthetic internal email). */
+  email: string;
+  /** Normalized 10-digit mobile number when available. */
+  mobile: string | null;
+  /** True when the user also has a real email address (distinct from synthetic mobile-only auth). */
+  hasEmail?: boolean;
+  password: string;
+}
+
 /** The result of inviting someone. Live restaurants cannot email yet, so the person is given an ID and a temporary password to share. */
 export interface StaffInvite {
   members: StaffMember[];
-  /** The ID (the email address) and a temporary password, shown once; the person chooses their own on first sign-in. `null` in the demo, and `null` for a person who already has an account: they are on the team and sign in with their own password. */
-  credentials: { email: string; password: string } | null;
+  /** The login ID (email ID or 10-digit mobile) and a temporary password, shown once; the person chooses their own on first sign-in. `null` in the demo, and `null` for a person who already has an account: they are on the team and sign in with their own password. */
+  credentials: StaffCredentials | null;
   /** True when the person already had an account, so no password was made. */
   existingAccount?: boolean;
 }
@@ -495,6 +516,7 @@ export interface AdminService {
   tables: {
     list(restaurant: RestaurantInfo): Promise<AdminTable[]>;
     add(restaurant: RestaurantInfo): Promise<AdminTable[]>;
+    delete(restaurant: RestaurantInfo, number: number): Promise<AdminTable[]>;
     setActive(restaurant: RestaurantInfo, number: number, isActive: boolean): Promise<AdminTable[]>;
     /** New secret for the table's QR link. Printed codes with the old one stop working once the server checks it (Phase 3). */
     rotate(restaurant: RestaurantInfo, number: number): Promise<AdminTable[]>;
@@ -502,9 +524,9 @@ export interface AdminService {
 
   staff: {
     list(restaurant: RestaurantInfo): Promise<StaffMember[]>;
-    invite(restaurant: RestaurantInfo, input: { name: string; email: string; role: StaffRole }): Promise<StaffInvite>;
+    invite(restaurant: RestaurantInfo, input: { name: string; mobile: string; email?: string | null; role: StaffRole }): Promise<StaffInvite>;
     /** A new temporary password for an existing member (they forgot theirs; the old one stops working); `null` where there is no such thing. */
-    resetPassword(restaurant: RestaurantInfo, id: string): Promise<{ email: string; password: string } | null>;
+    resetPassword(restaurant: RestaurantInfo, id: string): Promise<StaffCredentials | null>;
     setRole(restaurant: RestaurantInfo, id: string, role: StaffRole): Promise<StaffMember[]>;
     setActive(restaurant: RestaurantInfo, id: string, isActive: boolean): Promise<StaffMember[]>;
   };

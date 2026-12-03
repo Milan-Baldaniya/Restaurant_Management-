@@ -74,8 +74,11 @@ export interface CustomerModule {
 }
 
 export interface CustomerTeamMember {
+  userId?: string;
   name: string;
-  email: string;
+  email: string | null;
+  mobile: string | null;
+  loginId: string;
   role: 'owner' | 'manager' | 'kitchen' | 'waiter';
   isActive: boolean;
 }
@@ -134,19 +137,26 @@ export interface NewCustomerInput {
   plan: Plan;
   contact: {
     contactName?: string;
-    contactEmail?: string;
+    contactEmail?: string | null;
     contactPhone?: string;
     city?: string;
     source?: string;
     notes?: string;
     status?: CustomerStatus;
   };
-  owner: { name: string; email: string };
+  owner: { name: string; mobile: string; email?: string | null };
 }
 
-/** An ID (the email address) and a temporary password, shown once. The person chooses their own on first sign-in. */
+/** A login ID (email ID when provided, otherwise 10-digit mobile) and a temporary password, shown once. The person chooses their own on first sign-in. */
 export interface LoginCredentials {
+  /** Primary login ID shown to the user: email ID when provided, otherwise the 10-digit mobile number. */
+  loginId: string;
+  /** Backward-compatible alias equal to `loginId` (never synthetic internal email). */
   email: string;
+  /** Normalized 10-digit mobile number when available. */
+  mobile: string | null;
+  /** True when the user also has a real email address (distinct from synthetic mobile-only auth). */
+  hasEmail?: boolean;
   password: string;
 }
 

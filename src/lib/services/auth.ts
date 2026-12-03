@@ -1,8 +1,9 @@
-// Staff sign-in. The demo accounts (for the demo restaurant) are checked first and never touch the network; everything else is real
-// Supabase Auth with a cookie session, which the server's route guard shares. After signing in, the person's memberships (which
-// restaurants they work for, and as what) are read under row-level security, so an account that belongs to nobody gets nowhere.
+// Staff sign-in. The demo accounts (for the demo restaurant) are checked first and never touch the network; everything else goes
+// through `/api/auth/login` (which resolves both email IDs and 10-digit mobile numbers server-side) and Supabase Auth cookie sessions.
+// After signing in, the person's memberships (which restaurants they work for, and as what) are read under row-level security.
+import { isSyntheticAuthEmail } from '@/lib/credentials';
 import { supabase } from '@/lib/supabase/client';
-import type { Membership, SignInResult, StaffRole, StaffSession } from './types';
+import type { Membership, SignInFailure, SignInResult, StaffRole, StaffSession } from './types';
 
 const DEMO_PASSWORD = 'demo1234';
 const DEMO_ACCOUNTS: Record<string, StaffRole> = {
@@ -21,20 +22,48 @@ export const demoLoginEnabled = () => process.env.NEXT_PUBLIC_DEMO_LOGIN !== 'fa
 export const DEMO_EMAIL = 'owner@demo.test';
 export { DEMO_PASSWORD };
 
-const normalise = (email: string) => email.trim().toLowerCase();
+const normalise = (identifier: string) => identifier.trim().toLowerCase();
 const ROLE_RANK: Record<StaffRole, number> = { owner: 0, manager: 1, kitchen: 2, waiter: 3 };
 
 function setDemoCookie(on: boolean) {
   document.cookie = on ? `${DEMO_COOKIE}=1; path=/; max-age=${60 * 60 * 24}; SameSite=Lax` : `${DEMO_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
 }
 
-export async function signInStaff(email: string, password: string): Promise<SignInResult> {
-  const address = normalise(email);
+/**
+ * Returns the user-facing login identifier for a Supabase Auth user, never exposing the internal synthetic email
+ * (`mobile-<10>@phone.restaurant.local`) used for mobile-only accounts.
+ */
+export function displayLoginFromUser(user: { email?: string | null; user_metadata?: Record<string, unknown> }): string {
+  const meta = user.user_metadata ?? {};
+  const mobile = typeof meta.mobile === 'string' ? meta.mobile : '';
+  if (meta.has_real_email === false) return mobile;
+  const email = user.email ?? '';
+  if (isSyntheticAuthEmail(email)) return mobile;
+  return email;
+}
+
+function mapLoginError(code: string | undefined): SignInFailure {
+  if (code === 'rate-limited') return 'rate-limited';
+  if (code === 'network') return 'network';
+  if (code === 'invalid-credentials') return 'invalid-credentials';
+  return 'unknown';
+}
+
+export async function signInStaff(identifier: string, password: string): Promise<SignInResult> {
+  const address = normalise(identifier);
 
   const demoRole = DEMO_ACCOUNTS[address];
   if (demoLoginEnabled() && demoRole) {
     if (password !== DEMO_PASSWORD) return { ok: false, reason: 'invalid-credentials' };
-    const session: StaffSession = { userId: `demo-${demoRole}`, email: address, role: demoRole, restaurantId: 'demo-restaurant', isDemo: true };
+    const session: StaffSession = {
+      userId: `demo-${demoRole}`,
+      email: address,
+      loginId: address,
+      mobile: null,
+      role: demoRole,
+      restaurantId: 'demo-restaurant',
+      isDemo: true,
+    };
     try {
       // localStorage, not sessionStorage: a kitchen tab and an admin tab opened from here share one demo sign-in.
       window.localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(session));
@@ -45,12 +74,26 @@ export async function signInStaff(email: string, password: string): Promise<Sign
     return { ok: true, session };
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
+  let response: Response;
+  try {
+    response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: identifier.trim(), password }),
+      credentials: 'same-origin',
+    });
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
+  const json = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!response.ok || !json?.ok) {
+    return { ok: false, reason: mapLoginError(json?.error) };
+  }
+
+  const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) {
-    const e = error as { status?: number; code?: string; name?: string; message?: string } | null;
-    if (e?.status === 429 || e?.code === 'over_request_rate_limit') return { ok: false, reason: 'rate-limited' };
+    const e = error as { name?: string; message?: string } | null;
     if (e?.name === 'AuthRetryableFetchError' || /failed to fetch|network/i.test(e?.message ?? '')) return { ok: false, reason: 'network' };
-    if (e?.status === 400 || e?.code === 'invalid_credentials') return { ok: false, reason: 'invalid-credentials' };
     return { ok: false, reason: 'unknown' };
   }
 
@@ -64,7 +107,9 @@ export async function signInStaff(email: string, password: string): Promise<Sign
     await supabase.auth.signOut();
     return { ok: false, reason: 'not-staff' };
   }
-  return { ok: true, session: buildSession(data.user.id, address, loaded) };
+  const loginId = displayLoginFromUser(data.user);
+  const mobile = typeof data.user.user_metadata?.mobile === 'string' ? data.user.user_metadata.mobile : null;
+  return { ok: true, session: buildSession(data.user.id, loginId, loaded, mobile) };
 }
 
 /** Every restaurant this person actively works for, or `null` when the lookup itself failed (so a blip is not read as "no access"). */
@@ -101,17 +146,29 @@ export function setActiveRestaurant(userId: string, restaurantId: string) {
   }
 }
 
-function buildSession(userId: string, email: string, memberships: Membership[]): StaffSession {
+function buildSession(userId: string, loginId: string, memberships: Membership[], mobile: string | null = null): StaffSession {
   const wanted = readActive(userId);
   const active = memberships.find((m) => m.restaurantId === wanted) ?? memberships[0];
-  return { userId, email, role: active?.role ?? null, restaurantId: active?.restaurantId ?? null, isDemo: false, memberships };
+  return {
+    userId,
+    email: loginId,
+    loginId,
+    mobile,
+    role: active?.role ?? null,
+    restaurantId: active?.restaurantId ?? null,
+    isDemo: false,
+    memberships,
+  };
 }
 
 /** Who is signed in on this device, or null. Reads the demo session first, then the Supabase session. */
 export async function getStaffSession(): Promise<StaffSession | null> {
   try {
     const demo = window.localStorage.getItem(DEMO_SESSION_KEY);
-    if (demo && demoLoginEnabled()) return JSON.parse(demo) as StaffSession;
+    if (demo && demoLoginEnabled()) {
+      const parsed = JSON.parse(demo) as StaffSession;
+      return { ...parsed, loginId: parsed.loginId ?? parsed.email, mobile: parsed.mobile ?? null };
+    }
   } catch {
     /* ignore a corrupt demo session */
   }
@@ -120,7 +177,9 @@ export async function getStaffSession(): Promise<StaffSession | null> {
   if (!user) return null;
   const memberships = await loadMemberships(user.id);
   if (!memberships || memberships.length === 0) return null;
-  return buildSession(user.id, user.email ?? '', memberships);
+  const loginId = displayLoginFromUser(user);
+  const mobile = typeof user.user_metadata?.mobile === 'string' ? user.user_metadata.mobile : null;
+  return buildSession(user.id, loginId, memberships, mobile);
 }
 
 export async function signOutStaff(): Promise<void> {

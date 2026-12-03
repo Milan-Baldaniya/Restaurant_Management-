@@ -1,6 +1,5 @@
-// Company sign-in. It is the same Supabase Auth as the restaurants, but a company person belongs to no restaurant, so the restaurant
-// sign-in (which refuses an account with no membership) is not used. After the password is accepted the portal asks the database
-// whether this person is company staff; anyone else is signed straight back out.
+// Company sign-in. It uses the unified `/api/auth/login` route (supporting email ID or 10-digit mobile) and then asks
+// the database whether this person is company staff; anyone else is signed straight back out.
 import { supabase } from '@/lib/supabase/client';
 import { platform } from './service';
 import type { CompanyRole, PlatformWho } from './types';
@@ -20,15 +19,30 @@ export async function readWho(): Promise<PlatformWho | null | undefined> {
   }
 }
 
-export async function signInCompany(email: string, password: string): Promise<CompanySignInResult> {
-  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-  if (error || !data.user) {
-    const e = error as { status?: number; code?: string; name?: string; message?: string } | null;
-    if (e?.status === 429 || e?.code === 'over_request_rate_limit') return { ok: false, reason: 'rate-limited' };
-    if (e?.name === 'AuthRetryableFetchError' || /failed to fetch|network/i.test(e?.message ?? '')) return { ok: false, reason: 'network' };
-    if (e?.status === 400 || e?.code === 'invalid_credentials') return { ok: false, reason: 'invalid-credentials' };
-    return { ok: false, reason: 'unknown' };
+function mapLoginError(code: string | undefined): CompanySignInFailure {
+  if (code === 'rate-limited') return 'rate-limited';
+  if (code === 'network') return 'network';
+  if (code === 'invalid-credentials') return 'invalid-credentials';
+  return 'unknown';
+}
+
+export async function signInCompany(identifier: string, password: string): Promise<CompanySignInResult> {
+  let response: Response;
+  try {
+    response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: identifier.trim(), password }),
+      credentials: 'same-origin',
+    });
+  } catch {
+    return { ok: false, reason: 'network' };
   }
+  const json = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!response.ok || !json?.ok) {
+    return { ok: false, reason: mapLoginError(json?.error) };
+  }
+
   const who = await readWho();
   if (who === undefined) {
     await supabase.auth.signOut();

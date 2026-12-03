@@ -38,7 +38,7 @@ test.describe('Sign in /admin/login', () => {
     await settle(page);
     await page.getByTestId('sign-in-submit').click();
 
-    await expect(page.getByText('Enter your email')).toBeVisible();
+    await expect(page.getByText('Enter your email or 10-digit mobile number')).toBeVisible();
     await expect(page.getByText('Enter your password')).toBeVisible();
     await expect(page.locator('input[name="email"]')).toBeFocused();
     await shot(page, 'signin-validation', testInfo);
@@ -62,12 +62,14 @@ test.describe('Sign in /admin/login', () => {
     }
   });
 
-  test('an invalid email is explained without calling the server', async ({ page }) => {
+  test('an invalid email or mobile is explained without calling the server', async ({ page }) => {
     await page.goto('/admin/login');
-    await page.locator('input[name="email"]').fill('not-an-email');
-    await page.locator('input[name="password"]').fill('whatever');
-    await page.getByTestId('sign-in-submit').click();
-    await expect(page.getByText('Enter a valid email, like name@restaurant.com')).toBeVisible();
+    for (const bad of ['not-an-email', '12345', '98765432101']) {
+      await page.locator('input[name="email"]').fill(bad);
+      await page.locator('input[name="password"]').fill('whatever');
+      await page.getByTestId('sign-in-submit').click();
+      await expect(page.getByText('Enter a valid email or 10-digit mobile number')).toBeVisible();
+    }
   });
 
   test('a wrong password shows one message and keeps what was typed', async ({ page }, testInfo) => {
@@ -79,7 +81,7 @@ test.describe('Sign in /admin/login', () => {
 
     const alert = page.getByTestId('sign-in-error');
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText('Email or password is incorrect');
+    await expect(alert).toContainText('Email, mobile number, or password is incorrect');
     await expect(page.locator('input[name="email"]')).toHaveValue('owner@demo.test');
     await expect(page.locator('input[name="password"]')).toHaveValue('wrong-password');
     await shot(page, 'signin-error', testInfo);

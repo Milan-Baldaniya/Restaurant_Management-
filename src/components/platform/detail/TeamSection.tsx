@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntDialog, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { cleanAlphanumericName, parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import { platformErrorText } from '@/lib/platform/errors';
 import { platform } from '@/lib/platform/service';
 import type { CustomerDetail, CustomerTeamMember, LoginCredentials } from '@/lib/platform/types';
@@ -10,15 +11,14 @@ import { CredentialsDialog, ResetPasswordDialog, useSignInAddress, type Handover
 import { Field } from '../fields';
 import { BTN, EmptyState, ErrorNote, Panel, px44 } from '../ui';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 interface LoginTarget {
+  mobile: string;
   email: string;
   name: string;
 }
 
 /**
- * Makes an owner login for an email address: a new person gets an account (their ID is the email) and a temporary password and is added
+ * Makes an owner login for a mobile number (and optional email): a new person gets an account and an auto-generated password and is added
  * as an owner; an owner already on this team gets a new password; someone who already has an account elsewhere is simply added.
  * The password is handed on to the parent and shown once, in the next dialog.
  */
@@ -31,9 +31,10 @@ function OwnerLoginDialog({
   target: LoginTarget | null;
   customer: CustomerDetail;
   onClose: () => void;
-  onMade: (result: { credentials: LoginCredentials | null }, email: string, name: string) => void;
+  onMade: (result: { credentials: LoginCredentials | null }, loginId: string, name: string) => void;
 }) {
   const { t } = useLocale();
+  const [mobile, setMobile] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [name, setName] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -43,24 +44,41 @@ function OwnerLoginDialog({
   // Each time it opens it starts from the person it was opened for, with nothing said yet.
   React.useEffect(() => {
     if (!target) return;
+    setMobile(target.mobile);
     setEmail(target.email);
     setName(target.name);
     setProblem(null);
     setAttempted(false);
   }, [target]);
 
-  const emailProblem = !email.trim() ? t('signIn.emailRequired') : !EMAIL_PATTERN.test(email.trim()) ? t('signIn.emailInvalid') : undefined;
+  const mobile10 = parseMobile10(mobile);
+  const mobileProblem = !mobile.trim() ? t('platform.errors.mobileRequired') : !mobile10 ? t('platform.errors.mobileInvalid') : undefined;
+  const emailCheck = parseOptionalEmail(email);
+  const emailProblem = !emailCheck.ok ? t('signIn.emailInvalid') : undefined;
+  const matchedMember = customer.team.find(
+    (m) => (mobile10 && m.mobile === mobile10) || (emailCheck.ok && emailCheck.email && m.email?.toLowerCase() === emailCheck.email),
+  );
+  const existingOnTeam = Boolean(matchedMember);
+  const nameProblem = !name.trim() && !existingOnTeam
+    ? t('platform.errors.ownerNameRequired')
+    : name.trim() && !cleanAlphanumericName(name)
+      ? t('platform.errors.nameInvalid')
+      : undefined;
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
     setAttempted(true);
-    if (emailProblem) return;
+    if (mobileProblem || emailProblem || nameProblem || !mobile10 || !emailCheck.ok) return;
     setBusy(true);
     setProblem(null);
     try {
-      const result = await platform.ownerCredentials(customer.id, { email: email.trim(), name: name.trim() || undefined });
-      onMade(result, email.trim().toLowerCase(), name.trim());
+      const result = await platform.ownerCredentials(customer.id, {
+        mobile: mobile10,
+        email: emailCheck.email,
+        name: name.trim() || undefined,
+      });
+      onMade(result, result.credentials?.loginId ?? resolveLoginId(emailCheck.email, mobile10), name.trim() || matchedMember?.name || '');
     } catch (error) {
       setProblem(platformErrorText(t, error));
     } finally {
@@ -87,8 +105,9 @@ function OwnerLoginDialog({
     >
       <form id="owner-login-form" noValidate onSubmit={create} className="flex flex-col gap-4 pt-2">
         <p className="m-0">{t('credentials.customerTeam.lead', { name: customer.name })}</p>
-        <Field id="login-email" label={t('credentials.customerTeam.emailLabel')} value={email} onChange={setEmail} error={attempted ? emailProblem : undefined} type="email" max={200} required icon="mail" autoComplete="off" />
-        <Field id="login-name" label={t('credentials.customerTeam.nameLabel')} value={name} onChange={setName} max={80} hint={t('credentials.customerTeam.nameHint')} autoComplete="off" />
+        <Field id="login-mobile" label={t('credentials.customerTeam.mobileLabel')} value={mobile} onChange={setMobile} error={attempted ? mobileProblem : undefined} type="tel" inputMode="tel" max={40} required icon="call" autoComplete="off" />
+        <Field id="login-email" label={t('credentials.customerTeam.emailLabel')} value={email} onChange={setEmail} error={attempted ? emailProblem : undefined} type="email" max={200} icon="mail" autoComplete="off" />
+        <Field id="login-name" label={t('credentials.customerTeam.nameLabel')} value={name} onChange={setName} error={attempted ? nameProblem : undefined} max={80} required={!existingOnTeam} hint={t('credentials.customerTeam.nameHint')} autoComplete="off" />
         {problem ? <ErrorNote data-testid="owner-login-error">{problem}</ErrorNote> : null}
       </form>
     </EntDialog>
@@ -98,10 +117,12 @@ function OwnerLoginDialog({
 function MemberRow({ member, last, onReset }: { member: CustomerTeamMember; last: boolean; onReset: (member: CustomerTeamMember) => void }) {
   const { t } = useLocale();
   return (
-    <li data-testid={`member-${member.email}`} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 ${last ? '' : 'border-b border-outline-variant'}`}>
+    <li data-testid={`member-${member.loginId}`} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 ${last ? '' : 'border-b border-outline-variant'}`}>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-m3-title-small">{member.name}</p>
-        <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.email}</p>
+        {member.email ? <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.email}</p> : null}
+        {member.mobile ? <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.mobile}</p> : null}
+        {!member.email && !member.mobile ? <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.loginId}</p> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1 rounded-m3-sm bg-surface-container-highest px-2 py-1 text-m3-label-medium text-on-surface">{t(`adminVenue.staff.roles.${member.role}`)}</span>
@@ -135,17 +156,22 @@ export function TeamSection({ customer, onReload }: { customer: CustomerDetail; 
   const firstOwner = customer.team.find((m) => m.role === 'owner' && m.isActive);
   const hasOwner = customer.team.some((m) => m.role === 'owner' && m.isActive);
 
-  const openFor = () => setTarget({ email: firstOwner ? '' : (customer.account.contactEmail ?? ''), name: firstOwner ? '' : (customer.account.contactName ?? '') });
+  const openFor = () =>
+    setTarget({
+      mobile: firstOwner ? '' : (customer.account.contactPhone ?? ''),
+      email: firstOwner ? '' : (customer.account.contactEmail ?? ''),
+      name: firstOwner ? '' : (customer.account.contactName ?? ''),
+    });
 
   const hand = (next: Handover) => {
     setHandover(next);
     setHanding(true);
   };
 
-  const made = (result: { credentials: LoginCredentials | null }, email: string, name: string) => {
+  const made = (result: { credentials: LoginCredentials | null }, loginId: string, name: string) => {
     setTarget(null);
     setProblem(null);
-    hand({ kind: 'invite', name, email, credentials: result.credentials });
+    hand({ kind: 'invite', name, email: loginId, credentials: result.credentials });
     onReload();
   };
 
@@ -153,8 +179,12 @@ export function TeamSection({ customer, onReload }: { customer: CustomerDetail; 
     if (!resetting || resetBusy) return;
     setResetBusy(true);
     try {
-      const result = await platform.resetMemberPassword(customer.id, resetting.email);
-      hand({ kind: 'reset', name: resetting.name, email: resetting.email, credentials: result.credentials });
+      const result = await platform.resetMemberPassword(customer.id, {
+        email: resetting.email,
+        mobile: resetting.mobile,
+        loginId: resetting.loginId,
+      });
+      hand({ kind: 'reset', name: resetting.name, email: result.credentials?.loginId ?? resetting.loginId, credentials: result.credentials });
       setProblem(null);
     } catch (error) {
       setProblem(platformErrorText(t, error));
@@ -184,7 +214,7 @@ export function TeamSection({ customer, onReload }: { customer: CustomerDetail; 
             {hasOwner ? null : <ErrorNote data-testid="no-owner">{t('credentials.customerTeam.noOwner')}</ErrorNote>}
             <ul aria-label={t('platform.team.title')} className="m-0 flex list-none flex-col p-0" data-testid="team-list">
               {customer.team.map((member, index) => (
-                <MemberRow key={member.email} member={member} last={index === customer.team.length - 1} onReset={setResetting} />
+                <MemberRow key={member.userId ?? member.loginId} member={member} last={index === customer.team.length - 1} onReset={setResetting} />
               ))}
             </ul>
           </>

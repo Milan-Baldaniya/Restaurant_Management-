@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { getStaffSession } from '@/lib/services/auth';
+import { displayLoginFromUser, getStaffSession } from '@/lib/services/auth';
 import { staffLanding } from '@/lib/staff-routes';
 import { supabase } from '@/lib/supabase/client';
 import { FoodLoader } from '@/components/ui/FoodLoader';
@@ -62,7 +62,7 @@ export function SetPasswordPage({ audience = 'restaurant' }: { audience?: AuthAu
       .then(({ data }) => {
         if (cancelled) return;
         if (!data.session) return toSignIn();
-        setEmail(data.session.user.email ?? null);
+        setEmail(displayLoginFromUser(data.session.user) || null);
         setStage('ready');
       })
       .catch(() => {

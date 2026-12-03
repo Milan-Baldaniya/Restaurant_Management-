@@ -272,6 +272,41 @@ test.describe('Tables', () => {
     await expect(page.getByTestId('table-grid').locator('[data-testid^="table-card-"]').last()).toHaveAttribute('data-testid', 'table-card-0');
   });
 
+  test('deletes a dining table and its QR code, persists across reload, invalidates QR link, and protects parcel', async ({ page, context }) => {
+    await openAdmin(page, '/admin/tables');
+    await expect(card(page, 0).getByTestId('delete-table')).toHaveCount(0);
+
+    const five = card(page, 5);
+    const fiveUrl = new URL(await urlOf(five));
+    const fiveQrPath = fiveUrl.pathname + fiveUrl.search;
+
+    await five.getByTestId('delete-table').click();
+    const dialog = page.getByTestId('delete-dialog');
+    await expect(dialog).toContainText('Delete Table 5?');
+    await expect(dialog).toContainText('stop working immediately');
+
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(five).toBeVisible();
+    await expect(page.getByTestId('table-grid').locator('[data-testid^="table-card-"]')).toHaveCount(13);
+
+    await five.getByTestId('delete-table').click();
+    await page.getByTestId('delete-confirm').click();
+    await expect(page.getByTestId('venue-toast')).toContainText('Table 5 deleted');
+    await expect(five).toHaveCount(0);
+    await expect(page.getByTestId('table-grid').locator('[data-testid^="table-card-"]')).toHaveCount(12);
+
+    await page.reload();
+    await expect(card(page, 5)).toHaveCount(0);
+    await expect(page.getByTestId('table-grid').locator('[data-testid^="table-card-"]')).toHaveCount(12);
+
+    const guest = await context.newPage();
+    await guest.goto(fiveQrPath);
+    await expect(guest.getByTestId('not-found-ticket')).toBeVisible();
+    await guest.goto('/r/demo?table=5');
+    await expect(guest.getByTestId('not-found-ticket')).toBeVisible();
+  });
+
   test('prints one card, or all of them as a clean grid with the app hidden', async ({ page }) => {
     await page.addInitScript(() => {
       (window as unknown as { printed: number }).printed = 0;
@@ -308,7 +343,7 @@ test.describe('Tables', () => {
 });
 
 test.describe('Team', () => {
-  test('lists the team and invites someone, rejecting a bad or repeated email', async ({ page }, testInfo) => {
+  test('lists the team and invites someone with required 10-digit mobile and optional email', async ({ page }, testInfo) => {
     await openAdmin(page, '/admin/staff');
     await expect(page.getByTestId('staff-staff-1')).toContainText('Asha Mehta');
     await expect(page.getByTestId('staff-staff-1')).toContainText('You');
@@ -318,22 +353,49 @@ test.describe('Team', () => {
     await page.getByTestId('invite').click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Name').fill('Meera Joshi');
-    await dialog.getByLabel('Email').fill('meera.at.demo');
+    // Mobile is required and must be 10 digits.
+    await dialog.getByTestId('invite-submit').click();
+    await expect(dialog).toContainText('Enter a 10-digit mobile number');
+
+    for (const badMobile of ['123456789', '98765432101', '987654321a']) {
+      await dialog.getByLabel(/Mobile number/i).fill(badMobile);
+      await dialog.getByTestId('invite-submit').click();
+      await expect(dialog).toContainText('Enter a valid 10-digit mobile number');
+    }
+
+    await dialog.getByLabel(/Mobile number/i).fill('9876543210');
+    await dialog.getByLabel(/Email/i).fill('meera.at.demo');
     await dialog.getByTestId('invite-submit').click();
     await expect(dialog).toContainText('Enter an email address like name@example.com');
 
-    await dialog.getByLabel('Email').fill('DEV@demo.test');
+    await dialog.getByLabel(/Email/i).fill('DEV@demo.test');
     await dialog.getByTestId('invite-submit').click();
     await expect(dialog).toContainText('Someone with this email is already on the team');
 
-    await dialog.getByLabel('Email').fill('meera@demo.test');
+    await dialog.getByLabel(/Email/i).fill('meera@demo.test');
     await chooseOption(dialog, 'invite-role', 'kitchen');
     await dialog.getByTestId('invite-submit').click();
     await expect(dialog).toBeHidden();
     await expect(page.getByTestId('venue-toast')).toContainText('Meera Joshi added to the team');
     const row = page.getByTestId('staff-staff-5');
     await expect(row).toContainText('Meera Joshi');
+    await expect(row).toContainText('9876543210');
+    await expect(row).toContainText('meera@demo.test');
     await expect(row.getByTestId('staff-role')).toHaveAttribute('data-value', 'kitchen');
+
+    // Duplicate mobile is rejected, and blank email (mobile-only) is allowed.
+    await page.getByTestId('invite').click();
+    await page.getByRole('dialog').getByLabel('Name').fill('Sita Verma');
+    await page.getByRole('dialog').getByLabel(/Mobile number/i).fill('9876543210');
+    await page.getByRole('dialog').getByTestId('invite-submit').click();
+    await expect(page.getByRole('dialog')).toContainText('Someone with this mobile number is already on the team');
+
+    await page.getByRole('dialog').getByLabel(/Mobile number/i).fill('9876543211');
+    await page.getByRole('dialog').getByTestId('invite-submit').click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByTestId('staff-staff-6')).toContainText('Sita Verma');
+    await expect(page.getByTestId('staff-staff-6')).toContainText('9876543211');
+
     // The name is also required.
     await page.getByTestId('invite').click();
     await page.getByRole('dialog').getByTestId('invite-submit').click();
@@ -349,7 +411,8 @@ test.describe('Team', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('The demo does not send emails');
     await dialog.getByLabel('Name').fill('Nisha Rao');
-    await dialog.getByLabel('Email').fill('nisha@demo.test');
+    await dialog.getByLabel(/Mobile number/i).fill('9876501122');
+    await dialog.getByLabel(/Email/i).fill('nisha@demo.test');
     await dialog.getByTestId('invite-submit').click();
     await expect(page.getByTestId('venue-toast')).toContainText('Nisha Rao added to the team');
     await expect(page.getByTestId('credentials-dialog')).toHaveCount(0);

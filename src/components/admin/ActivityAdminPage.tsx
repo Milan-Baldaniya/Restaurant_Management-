@@ -4,6 +4,7 @@ import * as React from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { isSyntheticAuthEmail, syntheticAuthEmail } from '@/lib/credentials';
 import type { AuditEntry } from '@/lib/services/types';
 import { AdminPage } from './AdminPage';
 import { useVenue } from './venue/useVenue';
@@ -22,9 +23,23 @@ const INTL_TAG = { en: 'en-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn', gu: 'gu-IN-u-nu
 
 const parseAreas = (value: string | null): Area[] => AREAS.filter((a) => (value ?? '').split(',').includes(a));
 
+/** Normalizes a stored actor identifier so synthetic mobile-only auth emails never leak into the activity feed. */
+function visibleActor(actor: string | null): string | null {
+  if (!actor) return null;
+  const trimmed = actor.trim();
+  if (isSyntheticAuthEmail(trimmed)) {
+    return trimmed.slice('mobile-'.length, 'mobile-'.length + 10);
+  }
+  return trimmed;
+}
+
 /** "Asha" for asha@..., or the first word of the team member's name. */
 function firstName(email: string, team: Map<string, string>): string {
-  const known = team.get(email.trim().toLowerCase());
+  const trimmed = email.trim().toLowerCase();
+  const known = team.get(trimmed);
+  if (!known && isSyntheticAuthEmail(trimmed)) {
+    return trimmed.slice('mobile-'.length, 'mobile-'.length + 10);
+  }
   const word = (known ?? email.split('@')[0]).trim().split(/[\s._-]+/)[0] ?? '';
   return word ? word.charAt(0).toUpperCase() + word.slice(1) : email;
 }
@@ -63,7 +78,23 @@ function ActivityScreen() {
     return { t, currency, date: (iso) => fmt.date(Date.parse(iso)), list };
   }, [t, currency, fmt, locale]);
 
-  const team = React.useMemo(() => new Map((facts?.staff ?? []).map((m) => [m.email.trim().toLowerCase(), m.name])), [facts]);
+  const team = React.useMemo(() => {
+    const map = new Map<string, string>();
+    for (const m of facts?.staff ?? []) {
+      if (m.email) map.set(m.email.trim().toLowerCase(), m.name);
+      if (m.loginId) map.set(m.loginId.trim().toLowerCase(), m.name);
+      if (m.mobile) {
+        const mobile = m.mobile.trim().toLowerCase();
+        map.set(mobile, m.name);
+        try {
+          map.set(syntheticAuthEmail(mobile), m.name);
+        } catch {
+          /* ignore legacy non-10-digit values */
+        }
+      }
+    }
+    return map;
+  }, [facts]);
 
   // Every entry as a sentence; the ones nobody did on purpose are dropped and runs of reorders become one line.
   const items = React.useMemo(() => {
@@ -71,15 +102,16 @@ function ActivityScreen() {
     for (const entry of state.entries as AuditEntry[]) {
       const at = Date.parse(entry.at);
       if (!Number.isFinite(at)) continue;
+      const displayActor = visibleActor(entry.actor);
       const actor = entry.actor ? firstName(entry.actor, team) : base.t('adminOrders.activity.someone');
       const described = describeEntry(entry, base, actor);
       if (described.hidden) continue;
       const previous = out[out.length - 1];
-      if (described.reorder && previous?.described.reorder && previous.actor === entry.actor && previous.entity === entry.entity && previous.at - at <= REORDER_WINDOW_MS) {
+      if (described.reorder && previous?.described.reorder && previous.actor === displayActor && previous.entity === entry.entity && previous.at - at <= REORDER_WINDOW_MS) {
         previous.count += 1;
         continue;
       }
-      out.push({ id: String(entry.id), at, iso: entry.at, actor: entry.actor, entity: String(entry.entity), action: String(entry.action), described, count: 1 });
+      out.push({ id: String(entry.id), at, iso: entry.at, actor: displayActor, entity: String(entry.entity), action: String(entry.action), described, count: 1 });
     }
     return out;
   }, [state.entries, base, team]);

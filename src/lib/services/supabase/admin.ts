@@ -7,7 +7,7 @@ import { LOCALES, type LocalizedText } from '@/i18n/types';
 import { supabase } from '@/lib/supabase/client';
 import type {
   AdminOverview, AdminService, AdminTable, AuditEntry, Invoice, InvoicePage, MenuCategory, MenuImportResult, MenuItem, Offer, OrderFilters, OrderPage, RestaurantInfo,
-  RestaurantSettings, StaffInvite, StaffMember,
+  RestaurantSettings, StaffCredentials, StaffInvite, StaffMember,
 } from '../types';
 import { callRpc, ServiceError, unwrap } from './rpc';
 import { RESTAURANT_COLUMNS, toSettings, type RestaurantRow } from './restaurant';
@@ -261,6 +261,7 @@ const offers: AdminService['offers'] = {
 const tables: AdminService['tables'] = {
   list: (restaurant) => callRpc<AdminTable[]>('tables_list', { p_restaurant: restaurant.id }),
   add: (restaurant) => callRpc<AdminTable[]>('tables_add', { p_restaurant: restaurant.id }),
+  delete: (restaurant, number) => callRpc<AdminTable[]>('tables_delete', { p_restaurant: restaurant.id, p_number: number }),
   setActive: (restaurant, number, isActive) => callRpc<AdminTable[]>('tables_set_active', { p_restaurant: restaurant.id, p_number: number, p_active: isActive }),
   rotate: (restaurant, number) => callRpc<AdminTable[]>('tables_rotate', { p_restaurant: restaurant.id, p_number: number }),
 };
@@ -279,7 +280,7 @@ const staff: AdminService['staff'] = {
   list: (restaurant) => callRpc<StaffMember[]>('staff_list', { p_restaurant: restaurant.id }),
   invite: (restaurant, input) => staffRoute<StaffInvite>('/api/admin/staff/invite', { restaurantId: restaurant.id, ...input }),
   async resetPassword(restaurant, id) {
-    return (await staffRoute<{ credentials: { email: string; password: string } | null }>('/api/admin/staff/reset-password', { restaurantId: restaurant.id, memberId: id })).credentials;
+    return (await staffRoute<{ credentials: StaffCredentials | null }>('/api/admin/staff/reset-password', { restaurantId: restaurant.id, memberId: id })).credentials;
   },
   setRole: (restaurant, id, role) => callRpc<StaffMember[]>('staff_change', { p_restaurant: restaurant.id, p_id: id, p_role: role }),
   setActive: (restaurant, id, isActive) => callRpc<StaffMember[]>('staff_change', { p_restaurant: restaurant.id, p_id: id, p_active: isActive }),

@@ -127,10 +127,10 @@ function defaults(): DemoDb {
     offers: DEMO_OFFERS,
     tables: Array.from({ length: DEMO_TABLE_COUNT + 1 }, (_, n) => ({ number: n, isActive: true, qrToken: `d${n}x7`, qrRotatedAt: iso(now - 30 * 86_400_000) })),
     staff: [
-      { id: 'staff-1', name: 'Asha Mehta', email: 'owner@demo.test', role: 'owner', isActive: true },
-      { id: 'staff-2', name: 'Rahul Shah', email: 'rahul@demo.test', role: 'manager', isActive: true },
-      { id: 'staff-3', name: 'Kavya Nair', email: 'kitchen@demo.test', role: 'kitchen', isActive: true },
-      { id: 'staff-4', name: 'Dev Patel', email: 'dev@demo.test', role: 'waiter', isActive: true },
+      { id: 'staff-1', name: 'Asha Mehta', email: 'owner@demo.test', mobile: null, loginId: 'owner@demo.test', role: 'owner', isActive: true },
+      { id: 'staff-2', name: 'Rahul Shah', email: 'rahul@demo.test', mobile: null, loginId: 'rahul@demo.test', role: 'manager', isActive: true },
+      { id: 'staff-3', name: 'Kavya Nair', email: 'kitchen@demo.test', mobile: null, loginId: 'kitchen@demo.test', role: 'kitchen', isActive: true },
+      { id: 'staff-4', name: 'Dev Patel', email: 'dev@demo.test', mobile: null, loginId: 'dev@demo.test', role: 'waiter', isActive: true },
     ],
     orders: buildSeedOrders(now),
     waiterCalls: [],
@@ -143,7 +143,13 @@ export function readDb(): DemoDb {
     if (raw) {
       // A database saved before a setting existed gets that setting's default, so the screens never read `undefined`.
       const stored = JSON.parse(raw) as DemoDb;
-      return { ...stored, settings: { ...seedSettings(), ...stored.settings } };
+      const staff = (stored.staff ?? []).map((member) => ({
+        ...member,
+        email: member.email ?? null,
+        mobile: member.mobile ?? null,
+        loginId: member.loginId ?? member.email ?? member.mobile ?? '',
+      }));
+      return { ...stored, settings: { ...seedSettings(), ...stored.settings }, staff };
     }
   } catch {
     /* fall through to a fresh database */

@@ -24,8 +24,13 @@ export function orderNow(stored: StoredOrder, now = Date.now()): Order {
 export const mockOrders: OrdersService = {
   async placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
     if (input.lines.length === 0) return { ok: false, reason: 'empty' };
-    const replay = readDb().orders.find((s) => s.key === input.idempotencyKey);
+    const dbSnapshot = readDb();
+    const replay = dbSnapshot.orders.find((s) => s.key === input.idempotencyKey);
     if (replay) return { ok: true, order: orderNow(replay) };
+    if (input.table !== null) {
+      const tableRow = dbSnapshot.tables.find((t) => t.number === input.table!.number);
+      if (!tableRow || !tableRow.isActive) return { ok: false, reason: 'rejected' };
+    }
 
     const totals = computeTotals(input.lines, input.restaurant.taxRateBps, input.offer);
     let placed!: Order;
@@ -82,6 +87,8 @@ export const mockWaiter: WaiterService = {
   async call(_restaurant, table) {
     // The same table cannot be called twice within the cooldown, whatever the screen says.
     const db = readDb();
+    const tableRow = db.tables.find((t) => t.number === table.number);
+    if (!tableRow || !tableRow.isActive) return { ok: false, reason: 'network' };
     const last = db.waiterCalls.filter((c) => c.tableNumber === table.number).pop();
     if (last && Date.now() - new Date(last.createdAt).getTime() < WAITER_COOLDOWN_MS) return { ok: false, reason: 'throttled' };
     updateDb((d) => {

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntIcon, EntSwitch, useWindowSizeClass } from '@/design-system/ent';
 import { useLocale, type MessageKey } from '@/i18n';
+import { resolveLoginId } from '@/lib/credentials';
 import type { StaffMember, StaffRole } from '@/lib/services/types';
 import { CredentialsDialog, ResetPasswordDialog, useSignInAddress, type Handover } from '@/components/ui/CredentialsCard';
 import { AdminPage } from './AdminPage';
@@ -15,7 +16,7 @@ import { staffErrorText } from './venue/venueErrors';
 
 const px44 = (theme: any) => theme.spacing(11);
 const ROLES: StaffRole[] = ['owner', 'manager', 'kitchen', 'waiter'];
-const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameIdentifier = (a: string | null | undefined, b: string | null | undefined) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
 
 /** The sentence for a password reset that did not happen: the reset's own rules first, then the team's general ones. */
 function resetErrorText(t: (key: MessageKey) => string, error: unknown): string {
@@ -34,8 +35,8 @@ function resetErrorText(t: (key: MessageKey) => string, error: unknown): string 
 type Note = 'adminVenue.staff.lockedOwner' | 'adminVenue.staff.lastOwner' | 'adminVenue.staff.selfDeactivate';
 
 /** What the signed-in person may do to one member, and the sentence that says why when they may not. */
-function rulesFor(member: StaffMember, team: StaffMember[], viewer: { email: string; role: StaffRole | null; isDemo: boolean }) {
-  const isSelf = sameEmail(member.email, viewer.email);
+function rulesFor(member: StaffMember, team: StaffMember[], viewer: { userId: string; email: string; loginId?: string; role: StaffRole | null; isDemo: boolean }) {
+  const isSelf = member.userId ? member.userId === viewer.userId : sameIdentifier(member.loginId ?? member.email, viewer.loginId ?? viewer.email);
   const lockedOwner = viewer.role === 'manager' && member.role === 'owner';
   const lastOwner = member.role === 'owner' && member.isActive && team.filter((m) => m.role === 'owner' && m.isActive).length === 1;
   const note: Note | null = lockedOwner ? 'adminVenue.staff.lockedOwner' : lastOwner ? 'adminVenue.staff.lastOwner' : isSelf && member.isActive ? 'adminVenue.staff.selfDeactivate' : null;
@@ -76,7 +77,7 @@ export function StaffAdminPage() {
     );
   }
 
-  const viewer = { email: session.email, role: session.role, isDemo: session.isDemo };
+  const viewer = { userId: session.userId, email: session.email, loginId: session.loginId, role: session.role, isDemo: session.isDemo };
   const grantable = ROLES.filter((r) => r !== 'owner' || session.role !== 'manager');
 
   const apply = async (change: Promise<StaffMember[]>, message: string) => {
@@ -99,14 +100,15 @@ export function StaffAdminPage() {
   const changeActive = (member: StaffMember, isActive: boolean) =>
     apply(admin.staff.setActive(restaurant, member.id, isActive), t(isActive ? 'adminVenue.staff.activatedToast' : 'adminVenue.staff.deactivatedToast', { name: member.name }));
 
-  const invite = async (input: { name: string; email: string; role: StaffRole }) => {
+  const invite = async (input: { name: string; mobile: string; email?: string | null; role: StaffRole }) => {
     const result = await admin.staff.invite(restaurant, input);
     set(result.members);
     setInviting(false);
     setProblem(null);
     // A real restaurant cannot email yet, so the person who invited hands the ID and password over (or, for someone who already had an
     // account, is told there is nothing to hand over); the demo just adds them.
-    if (result.credentials || result.existingAccount) hand({ kind: 'invite', name: input.name, email: input.email.trim().toLowerCase(), credentials: result.credentials });
+    const loginId = result.credentials?.loginId ?? resolveLoginId(input.email ?? null, input.mobile);
+    if (result.credentials || result.existingAccount) hand({ kind: 'invite', name: input.name, email: loginId, credentials: result.credentials });
     else setToast(t('adminVenue.staff.invitedToast', { name: input.name }));
   };
 
@@ -117,7 +119,7 @@ export function StaffAdminPage() {
     setResetBusy(true);
     try {
       const credentials = await admin.staff.resetPassword(restaurant, member.id);
-      if (credentials) hand({ kind: 'reset', name: member.name, email: member.email, credentials });
+      if (credentials) hand({ kind: 'reset', name: member.name, email: credentials.loginId || member.loginId || member.email || member.mobile || '', credentials });
       else setProblem(t('adminVenue.shared.saveFailed'));
     } catch (error) {
       setProblem(resetErrorText(t, error));
@@ -135,7 +137,9 @@ export function StaffAdminPage() {
         {member.name}
         {rules.isSelf ? <span className="rounded-m3-sm bg-secondary-container px-2 py-0.5 text-m3-label-medium text-on-secondary-container">{t('adminVenue.staff.you')}</span> : null}
       </p>
-      <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.email}</p>
+      {member.email ? <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.email}</p> : null}
+      {member.mobile ? <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.mobile}</p> : null}
+      {!member.email && !member.mobile ? <p className="m-0 break-all text-m3-body-medium text-on-surface-variant">{member.loginId}</p> : null}
       {rules.note ? (
         <p id={noteId} data-testid="staff-note" className="m-0 mt-1 flex items-start gap-2 text-m3-body-small text-on-surface-variant">
           <EntIcon name="info" size={18} className="mt-0.5 shrink-0" />
