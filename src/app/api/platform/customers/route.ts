@@ -99,8 +99,12 @@ export async function POST(request: NextRequest) {
     if (isCompany) return fail('email-company-staff', 409);
   }
 
-  const admin = createServiceSupabase();
+  // Keep service-client configuration failures inside the route. Without this guard a missing or
+  // malformed Vercel service key escapes Next's handler and becomes the blank 500 shown by the
+  // browser, which gives the operator no actionable response and no server-side context.
+  let admin: ReturnType<typeof createServiceSupabase>;
   try {
+    admin = createServiceSupabase();
     const lookup = await accountLookup(admin, ownerEmail, mobile10, null);
     assertNoAccountConflict(lookup, ownerEmail, mobile10);
     if (lookup.emailMatch && (lookup.emailMatch.isCompanyUser || (await isCompanyUser(admin, lookup.emailMatch.userId)))) {
@@ -110,10 +114,17 @@ export async function POST(request: NextRequest) {
       return fail('mobile-company-staff', 409);
     }
   } catch (error) {
+    console.error('[platform/customers] service/account preflight failed:', error instanceof Error ? error.message : error);
     return failFromAccount(error);
   }
 
-  const created = await who.me.rpc('platform_create_customer', { p_name: name, p_slug: slug, p_plan: plan, p_contact: contact });
+  let created: Awaited<ReturnType<typeof who.me.rpc>>;
+  try {
+    created = await who.me.rpc('platform_create_customer', { p_name: name, p_slug: slug, p_plan: plan, p_contact: contact });
+  } catch (error) {
+    console.error('[platform/customers] customer RPC failed:', error instanceof Error ? error.message : error);
+    return fail('unknown', 500);
+  }
   if (created.error) return failFromDatabase(created.error.message);
   const { id, slug: madeSlug } = created.data as { id: string; slug: string };
 
