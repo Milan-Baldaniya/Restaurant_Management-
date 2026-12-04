@@ -22,7 +22,7 @@ if (!isStripping) {
 const root = new URL('../', import.meta.url);
 const load = (path) => import(pathToFileURL(fileURLToPath(new URL(path, root))).href);
 const { generateTheme } = await load('src/design-system/theme/hct.ts');
-const { SEED_PRESETS, DEFAULT_SEED, MONOCHROME_SEED, isSeedHex } = await load('src/design-system/theme/seed-presets.ts');
+const { SEED_PRESETS, BRAND_SEED, MONOCHROME_SEED, isSeedHex } = await load('src/design-system/theme/seed-presets.ts');
 const { contrastRatio } = await load('src/lib/contrast.ts');
 const { Hct, argbFromHex } = await import('@material/material-color-utilities');
 
@@ -49,16 +49,19 @@ const fail = (message) => failures.push(message);
 
 // ── The list itself ────────────────────────────────────────────────────────────────────────────────────────────────────
 const unique = (key) => new Set(SEED_PRESETS.map((p) => p[key].toLowerCase())).size === SEED_PRESETS.length;
-if (!SEED_PRESETS.some((p) => p.hex.toUpperCase() === DEFAULT_SEED.toUpperCase())) fail(`The default ${DEFAULT_SEED} is not in the list`);
+if (!SEED_PRESETS.some((p) => p.hex.toUpperCase() === BRAND_SEED.toUpperCase())) fail(`The default ${BRAND_SEED} is not in the list`);
 for (const key of ['id', 'name', 'hex']) if (!unique(key)) fail(`Two presets share a ${key}`);
 for (const p of SEED_PRESETS) if (!isSeedHex(p.hex)) fail(`${p.id}: "${p.hex}" is not a #RRGGBB colour`);
-const others = SEED_PRESETS.filter((p) => p.hex.toUpperCase() !== DEFAULT_SEED.toUpperCase());
+const others = SEED_PRESETS.filter((p) => p.hex.toUpperCase() !== BRAND_SEED.toUpperCase());
 if (others.length < MIN_CHOICES) fail(`Only ${others.length} presets besides the default; at least ${MIN_CHOICES} are wanted`);
 
 const seeds = SEED_PRESETS.filter((p) => isSeedHex(p.hex)).map((p) => ({ id: p.id, hct: Hct.fromInt(argbFromHex(p.hex)) }));
 for (const { id, hct } of seeds) if (hct.chroma < MIN_CHROMA) fail(`${id}: too little colour (chroma ${hct.chroma.toFixed(0)}, needs ${MIN_CHROMA}); a near-grey seed makes an unbranded theme`);
 for (let i = 0; i < seeds.length; i++) {
   for (let j = i + 1; j < seeds.length; j++) {
+    // The brand preset is built with the "content" scheme (it keeps its own vivid orange as the primary container and tints the surfaces
+    // cream), where every other preset is tonal-spot (hue only, muted), so it never looks like its hue neighbours Saffron and Cocoa.
+    if (seeds[i].id === 'brand' || seeds[j].id === 'brand') continue;
     const gap = Math.abs(seeds[i].hct.hue - seeds[j].hct.hue);
     if (Math.min(gap, 360 - gap) < MIN_HUE_GAP) fail(`${seeds[i].id} and ${seeds[j].id} are ${Math.min(gap, 360 - gap).toFixed(0)} degrees apart in hue and would look the same`);
   }

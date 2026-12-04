@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntIcon, EntTextField } from '@/design-system/ent';
 import { generateTheme, type GeneratedScheme, type GeneratedTheme } from '@/design-system/theme/hct';
-import { DEFAULT_SEED, SEED_PRESETS, isSeedHex } from '@/design-system/theme/seed-presets';
+import { BRAND_SEED, SEED_PRESETS, isSeedHex } from '@/design-system/theme/seed-presets';
 import { useLocale, type MessageKey } from '@/i18n';
 import { contrastRatio } from '@/lib/contrast';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
@@ -107,7 +107,7 @@ function PreviewPane({ mode, scheme, name, logoUrl }: { mode: 'light' | 'dark'; 
 export function BrandThemeCustomizer({ value, onChange, name, logoUrl }: { value: string; onChange: (hex: string) => void; name: string; logoUrl: string | null }) {
   const { t } = useLocale();
   const valid = isSeedHex(value);
-  const lastValid = React.useRef(DEFAULT_SEED);
+  const lastValid = React.useRef(BRAND_SEED);
   if (isSeedHex(value)) lastValid.current = value;
   const seed = lastValid.current;
 
@@ -187,7 +187,7 @@ export function BrandThemeCustomizer({ value, onChange, name, logoUrl }: { value
             {SEED_PRESETS.map((preset, index) => {
               const selected = index === presetIndex;
               const scheme = themeFor(preset.hex);
-              const isDefault = preset.hex.toUpperCase() === DEFAULT_SEED.toUpperCase();
+              const isDefault = preset.hex.toUpperCase() === BRAND_SEED.toUpperCase();
               return (
                 <li key={preset.id} role="none" className="flex">
                   <button

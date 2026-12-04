@@ -139,7 +139,6 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
               expanded={expanded}
               floating={floating}
               brandName={t('platform.shell.brand')}
-              logoUrl={null}
               label={t('platform.shell.navLabel')}
               loading={false}
               onNavigate={() => setFloatingOpen(false)}

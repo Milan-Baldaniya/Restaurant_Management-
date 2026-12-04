@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntIconButton, EntMenu, type EntMenuProps } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { BrandIcon } from '@/components/brand/BrandIcon';
 import type { StaffRole } from '@/lib/services/types';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
@@ -76,7 +77,12 @@ export function AdminTopBar({
           data-testid="nav-toggle"
           sx={{ width: px44, height: px44 }}
         />
-      ) : null}
+      ) : (
+        // No sidebar on a phone, so the company's icon stands where the sidebar's logo would.
+        <span className="flex h-11 shrink-0 items-center pl-2">
+          <BrandIcon height={36} />
+        </span>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col justify-center px-2 leading-tight">
         <h1 className="m-0 truncate text-m3-title-large">{title}</h1>

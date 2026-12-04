@@ -1,19 +1,19 @@
-// The portal has its own brand seed so it reads as the company's place and never as one of its customers'. It is a seed for the
-// theme generator (every colour on screen is still a token role), taken from the design system's own presets by their stable id
-// rather than written here. The generator reads only the seed's hue, so the choice is a hue: a calm ink blue, apart from the
-// restaurants' default purple.
-import { DEFAULT_SEED, MONOCHROME_SEED, SEED_PRESETS } from '@/design-system/theme/seed-presets';
+// The company portal wears the product's own colour, the orange of the Restonu logo, so the portal and the logo in its corner agree. It is a
+// seed for the theme generator (every colour on screen is still a token role); the brand seed is the one seed built to keep that exact
+// orange (see hct.ts), where every other seed contributes only its hue.
+import { BRAND_SEED, MONOCHROME_SEED, SEED_PRESETS } from '@/design-system/theme/seed-presets';
 
-export const PLATFORM_SEED = SEED_PRESETS.find((preset) => preset.id === 'ocean')?.hex ?? DEFAULT_SEED;
+export const PLATFORM_SEED = BRAND_SEED;
 
 /**
- * The colour themes a company staff member can choose for the portal: black and white first, then the app's own purple, then the rest of the
- * ready-made colours (all checked for readable text by scripts/check-presets.mjs). The id is the name the strings are looked up by.
+ * The colour themes a company staff member can choose for the portal: black and white first, then the brand's own orange (the default),
+ * then the rest of the ready-made colours (all checked for readable text by scripts/check-presets.mjs). The id is the name the strings are
+ * looked up by.
  */
 export const PLATFORM_COLOURS: { id: string; hex: string }[] = [
   { id: 'mono', hex: MONOCHROME_SEED },
-  ...SEED_PRESETS.filter((p) => p.id === 'purple'),
-  ...SEED_PRESETS.filter((p) => p.id !== 'purple'),
+  ...SEED_PRESETS.filter((p) => p.id === 'brand'),
+  ...SEED_PRESETS.filter((p) => p.id !== 'brand'),
 ].map(({ id, hex }) => ({ id, hex }));
 
 /** The address guests scan for a restaurant. */

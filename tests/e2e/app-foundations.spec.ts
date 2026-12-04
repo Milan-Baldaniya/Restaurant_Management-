@@ -36,10 +36,10 @@ test.describe('Foundations', () => {
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('html')).toHaveAttribute('data-mui-color-scheme', 'dark');
-    // Dark surface is #141218.
-    expect(await rootVar(page, '--md-sys-color-surface-rgb')).toBe('20 18 24');
-    // The legacy Tailwind dark class is untouched until the final cleanup.
-    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+    // Dark surface is #1C110B: the brand's own warm dark (it was the kit's #141218 before the default colour became the logo orange).
+    expect(await rootVar(page, '--md-sys-color-surface-rgb')).toBe('28 17 11');
+    // The app does not drive Tailwind's `dark` class (only the design-system shell does); the colour systems above are what switch.
+    await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
   });
 
   test('high contrast is a real scheme', async ({ page }) => {

@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* The full logo comes in two colourings (black wordmark and cream wordmark). The dark one is hidden until the active theme is a dark one:
+     `data-theme` is the attribute the theme switch sets on <html> ("dark" and "dark-high-contrast" both start with "dark"). */
+  .brand-logo-dark {
+    display: none;
+  }
+  [data-theme^='dark'] .brand-logo-light {
+    display: none;
+  }
+  [data-theme^='dark'] .brand-logo-dark {
+    display: block;
+  }
+}
+
 @layer base {
   /* The page is painted with the Material 3 surface of whichever scheme is active (light, dark, high contrast). It must never be a fixed
      colour: when the window is taller than the content, or content scrolls past its edge, this is what shows. */

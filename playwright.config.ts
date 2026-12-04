@@ -54,6 +54,10 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx next start -p ${PORT}`,
+    // The tests must never reach a real translation engine (they would spend the free allowance and teach the shared memory their test
+    // text): a key in .env.local does not switch translation on for them. The one test that exercises translation starts its own server
+    // against a fake engine (tests/e2e/live-translation.spec.ts).
+    env: { TRANSLATE_ENABLED: 'false' },
     port: PORT,
     reuseExistingServer: true,
     timeout: 120000,

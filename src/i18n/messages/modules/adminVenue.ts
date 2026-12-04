@@ -191,6 +191,7 @@ const en = {
     presetsLabel: 'Ready-made colours',
     presetsBody: 'Pick one, or make your own colour below.',
     presets: {
+      brand: 'Restonu orange',
       purple: 'Purple',
       crimson: 'Chilli red',
       saffron: 'Saffron',
@@ -533,6 +534,7 @@ const hi: typeof en = {
     presetsLabel: 'तैयार रंग',
     presetsBody: 'एक चुनें, या नीचे अपना रंग बनाएँ।',
     presets: {
+      brand: 'Restonu नारंगी',
       purple: 'बैंगनी',
       crimson: 'तीखा लाल',
       saffron: 'केसरिया',
@@ -875,6 +877,7 @@ const gu: typeof en = {
     presetsLabel: 'તૈયાર રંગો',
     presetsBody: 'એક પસંદ કરો, અથવા નીચે તમારો પોતાનો રંગ બનાવો.',
     presets: {
+      brand: 'Restonu નારંગી',
       purple: 'જાંબલી',
       crimson: 'તીખો લાલ',
       saffron: 'કેસરી',

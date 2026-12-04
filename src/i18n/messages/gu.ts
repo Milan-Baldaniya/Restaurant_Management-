@@ -13,8 +13,8 @@ import { credentialsMessages } from './modules/credentials';
 
 const gu: Messages = {
   common: {
-    appName: 'રેસ્ટોરન્ટ મેનેજમેન્ટ',
-    appHome: 'રેસ્ટોરન્ટ મેનેજમેન્ટ, હોમ',
+    appName: 'Restonu',
+    appHome: 'Restonu, હોમ',
     loading: 'લોડ થઈ રહ્યું છે…',
     retry: 'ફરી પ્રયાસ કરો',
     close: 'બંધ કરો',

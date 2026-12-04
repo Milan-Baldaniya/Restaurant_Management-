@@ -366,7 +366,8 @@ test.describe('company portal: translations', () => {
     await page.screenshot({ path: test.info().outputPath('translations-375.png') });
 
     // The bottom bar holds four sections and More; Settings moved into the More sheet.
-    await page.getByRole('button', { name: 'More' }).or(page.getByRole('link', { name: 'More' })).first().click();
+    // The bottom bar's More item (its name ends in "More"); the list's own "Load more" button is another thing and may be on screen too.
+    await page.getByRole('link', { name: /More$/ }).click();
     await expect(page.getByTestId('more-settings')).toBeVisible();
     await page.keyboard.press('Escape');
 

@@ -3,6 +3,7 @@ import '@/design-system/tokens/index.css';
 import '@/styles/print.css';
 import type { Metadata } from 'next';
 import { Roboto, Noto_Sans_Devanagari, Noto_Sans_Gujarati, Roboto_Mono } from 'next/font/google';
+import { BRAND_FIRST_PAINT_CSS } from '@/design-system/theme/brand-css';
 import EmotionRegistry from './EmotionRegistry';
 
 const roboto = Roboto({
@@ -32,8 +33,8 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Restaurant Management System',
-  description: 'Enterprise M3 Multi-Script Restaurant Management Platform',
+  title: 'Restonu',
+  description: 'Scan. Explore. Enjoy. QR menus and ordering for restaurants.',
 };
 
 export default function RootLayout({
@@ -48,6 +49,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* The brand colour for the first paint, until the theme script has taken over (see design-system/theme/brand-css.ts). */}
+        <style id="brand-first-paint" dangerouslySetInnerHTML={{ __html: BRAND_FIRST_PAINT_CSS }} />
         {/* Icon font: a ~50 KB subset served from this origin (was a 5 MB Google download). Preloaded so icons are
             ready with the first paint. Regenerate with `npm run icons` after adding an icon. */}
         <link rel="preload" href="/fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

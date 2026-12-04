@@ -15,7 +15,7 @@ import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { DsThemeScope, composeMode } from '@/design-system/docs/DsThemeScope';
 import { EntThemeProvider } from '@/design-system/ent';
-import { DEFAULT_SEED, isSeedHex } from '@/design-system/theme';
+import { BRAND_SEED, isSeedHex } from '@/design-system/theme';
 
 export type Appearance = 'system' | 'light' | 'dark';
 
@@ -34,8 +34,8 @@ interface AppThemeContextValue {
   setSeed: (hex: string) => void;
 }
 
-/** Brand seed used when no restaurant has set its own. Changing this one constant re-brands the whole app. */
-export const APP_DEFAULT_SEED = DEFAULT_SEED;
+/** Brand seed used when no restaurant has set its own: the orange of the Restonu logo. Changing BRAND_SEED re-brands the whole app. */
+export const APP_DEFAULT_SEED = BRAND_SEED;
 
 const STORAGE_KEY = 'rm:v1:theme';
 

@@ -6,7 +6,7 @@
 const en = {
   shell: {
     brand: 'Company portal',
-    subtitle: 'Restaurant Management',
+    subtitle: 'Restonu',
     navLabel: 'Company portal sections',
     collapse: 'Collapse the sidebar',
     expand: 'Expand the sidebar',
@@ -440,7 +440,7 @@ const en = {
 const hi: typeof en = {
   shell: {
     brand: 'कंपनी पोर्टल',
-    subtitle: 'रेस्टोरेंट मैनेजमेंट',
+    subtitle: 'Restonu',
     navLabel: 'कंपनी पोर्टल के हिस्से',
     collapse: 'साइडबार छोटा करें',
     expand: 'साइडबार बड़ा करें',
@@ -874,7 +874,7 @@ const hi: typeof en = {
 const gu: typeof en = {
   shell: {
     brand: 'કંપની પોર્ટલ',
-    subtitle: 'રેસ્ટોરન્ટ મેનેજમેન્ટ',
+    subtitle: 'Restonu',
     navLabel: 'કંપની પોર્ટલના વિભાગો',
     collapse: 'સાઇડબાર નાનું કરો',
     expand: 'સાઇડબાર મોટું કરો',

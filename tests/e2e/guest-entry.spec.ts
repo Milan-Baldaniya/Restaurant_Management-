@@ -28,7 +28,7 @@ test.describe('Entry /r/[slug]', () => {
     await expect(page.getByTestId('guest-ticket')).toContainText('Table 5');
     // Guests are not staff: no sign-in and no platform branding.
     await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Restaurant Management, home' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Restonu, home' })).toHaveCount(0);
   });
 
   test('a link without a table is a takeaway order', async ({ page }) => {

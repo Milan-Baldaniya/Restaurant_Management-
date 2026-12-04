@@ -144,7 +144,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               expanded={expanded}
               floating={floating}
               brandName={restaurant?.name ?? ''}
-              logoUrl={restaurant?.logoUrl ?? null}
               label={t('adminShell.nav.label')}
               loading={modules === null}
               onNavigate={() => setFloatingOpen(false)}

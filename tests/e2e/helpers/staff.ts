@@ -36,6 +36,8 @@ export async function signInOnce(page: Page, role: DemoRole = 'owner') {
 /** Signs out of the back office the way a person does: from the account menu, or from "More" on a phone (which has no account menu). */
 export async function signOutViaUi(page: Page) {
   const account = page.getByTestId("account-menu");
+  // Wait for the page to show one of the two ways out before choosing (isVisible() does not wait, and a slow render looked like a phone).
+  await account.or(page.getByRole("link", { name: "More" })).first().waitFor();
   if (await account.isVisible()) {
     await account.click();
     await page.getByRole("menuitem", { name: /sign out/i }).click();

@@ -2,7 +2,7 @@
 // pass before it can be saved, how it turns into the settings the service stores, and whether it differs from what is stored.
 //
 // The rules repeat the ones the database enforces, so the screen can say what is wrong in friendly words before anything is sent.
-import { DEFAULT_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
+import { BRAND_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
 import type { Locale } from '@/i18n';
 import type { RestaurantSettings } from '@/lib/services/types';
 
@@ -66,7 +66,7 @@ export function toDraft(s: RestaurantSettings): SettingsDraft {
   return {
     name: s.name,
     logoUrl: s.logoUrl,
-    brand: (s.brandSeed ?? DEFAULT_SEED).toUpperCase(),
+    brand: (s.brandSeed ?? BRAND_SEED).toUpperCase(),
     enabledLocales: s.enabledLocales,
     defaultLocale: s.defaultLocale,
     currency: s.currency,

@@ -3,11 +3,14 @@ import {
   hexFromArgb,
   Hct,
   SchemeTonalSpot,
+  SchemeContent,
   SchemeMonochrome,
   MaterialDynamicColors,
 } from '@material/material-color-utilities';
 // The same value as MONOCHROME_SEED in ./seed-presets (not imported: the scripts load this file as plain ESM, which wants file extensions).
 const MONOCHROME_SEED = '#000000';
+// The same value as BRAND_SEED in ./seed-presets (not imported, for the same reason): the orange of the Restonu logo.
+const BRAND_SEED = '#F7761A';
 
 export interface GeneratedScheme {
   hex: Record<string, string>;
@@ -82,8 +85,13 @@ const COLOR_ROLES = [
   'onTertiaryFixedVariant',
 ] as const;
 
-function buildScheme(hct: Hct, isDark: boolean, contrastLevel: number, monochrome = false): GeneratedScheme {
-  const scheme = monochrome ? new SchemeMonochrome(hct, isDark, contrastLevel) : new SchemeTonalSpot(hct, isDark, contrastLevel);
+type Variant = 'tonal' | 'content' | 'monochrome';
+
+function buildScheme(hct: Hct, isDark: boolean, contrastLevel: number, variant: Variant = 'tonal'): GeneratedScheme {
+  const scheme =
+    variant === 'monochrome' ? new SchemeMonochrome(hct, isDark, contrastLevel)
+    : variant === 'content' ? new SchemeContent(hct, isDark, contrastLevel)
+    : new SchemeTonalSpot(hct, isDark, contrastLevel);
   const hex: Record<string, string> = {};
   const rgb: Record<string, string> = {};
 
@@ -111,14 +119,18 @@ function buildScheme(hct: Hct, isDark: boolean, contrastLevel: number, monochrom
 export function generateTheme({ brandPrimaryHex }: GenerateThemeOptions): GeneratedTheme {
   const argb = argbFromHex(brandPrimaryHex);
   const hct = Hct.fromInt(argb);
-  // A black seed has no hue to build from: it asks for the black-and-white scheme.
-  const mono = brandPrimaryHex.toUpperCase() === MONOCHROME_SEED;
+  // A black seed has no hue to build from: it asks for the black-and-white scheme. The brand's own orange asks for the "content" scheme:
+  // tonal-spot would read only its hue and turn the logo's vivid orange into a muted brown (#8C4E29), while content keeps the colour
+  // itself as the primary container (#F7761A, with dark text at 4.5:1), a vivid burnt orange as the primary (#9C4500, white text at
+  // 6.4:1) and warm cream surfaces close to the logo's own background. The contrast of every pair is kept by the same algorithm.
+  const upper = brandPrimaryHex.toUpperCase();
+  const variant: Variant = upper === MONOCHROME_SEED ? 'monochrome' : upper === BRAND_SEED ? 'content' : 'tonal';
 
   return {
-    light: buildScheme(hct, false, 0.0, mono),
-    dark: buildScheme(hct, true, 0.0, mono),
-    lightHighContrast: buildScheme(hct, false, 1.0, mono),
-    darkHighContrast: buildScheme(hct, true, 1.0, mono),
+    light: buildScheme(hct, false, 0.0, variant),
+    dark: buildScheme(hct, true, 0.0, variant),
+    lightHighContrast: buildScheme(hct, false, 1.0, variant),
+    darkHighContrast: buildScheme(hct, true, 1.0, variant),
   };
 }
 

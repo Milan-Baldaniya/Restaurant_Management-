@@ -14,7 +14,18 @@ export interface SeedPreset {
   hex: string;
 }
 
+/**
+ * The baseline of the static token CSS (tokens/colors.css, theme/m3-scheme-tokens.js): the Material 3 kit's own purple. The design-system
+ * documentation shows it. It is NOT the product's default colour: that is BRAND_SEED.
+ */
 export const DEFAULT_SEED = '#6750A4';
+
+/**
+ * The product's own colour: the orange of the Restonu logo (sampled from the artwork, brand/source/restonu-icon.png). It is the default of
+ * every restaurant that has not chosen a colour and of the company portal. Unlike every other seed it is built with the "content" scheme
+ * (see hct.ts), which keeps THIS orange as the primary container and tints the surfaces warm cream, instead of reading only its hue.
+ */
+export const BRAND_SEED = '#F7761A';
 
 // Pure black is not a hue, so it cannot make a tonal-spot theme; as a seed it means "black and white" and the generator builds the
 // monochrome scheme instead (no chroma at all: black, white and greys, with the error colours kept). It is not one of SEED_PRESETS:
@@ -22,7 +33,8 @@ export const DEFAULT_SEED = '#6750A4';
 export const MONOCHROME_SEED = '#000000';
 
 export const SEED_PRESETS: SeedPreset[] = [
-  { id: 'purple', name: 'Purple (default)', hex: '#6750A4' },
+  { id: 'brand', name: 'Restonu orange (default)', hex: BRAND_SEED },
+  { id: 'purple', name: 'Purple', hex: '#6750A4' },
   { id: 'crimson', name: 'Chilli red', hex: '#C62828' },
   { id: 'saffron', name: 'Saffron', hex: '#D95D24' },
   { id: 'cocoa', name: 'Cocoa brown', hex: '#713F13' },

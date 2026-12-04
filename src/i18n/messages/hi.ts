@@ -13,8 +13,8 @@ import { credentialsMessages } from './modules/credentials';
 
 const hi: Messages = {
   common: {
-    appName: 'रेस्टोरेंट मैनेजमेंट',
-    appHome: 'रेस्टोरेंट मैनेजमेंट, होम',
+    appName: 'Restonu',
+    appHome: 'Restonu, होम',
     loading: 'लोड हो रहा है…',
     retry: 'फिर से कोशिश करें',
     close: 'बंद करें',

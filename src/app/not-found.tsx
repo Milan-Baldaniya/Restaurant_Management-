@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { NotFoundPage } from '@/components/not-found/NotFoundPage';
 
 export const metadata: Metadata = {
-  title: 'Page not found · Restaurant Management',
+  title: 'Page not found · Restonu',
 };
 
 // Next renders this for every unknown URL and for `notFound()` / a redirect to /not-found (an invalid restaurant slug or

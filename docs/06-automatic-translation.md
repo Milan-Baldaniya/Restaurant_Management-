@@ -79,6 +79,8 @@ Also set `CRON_SECRET` (any long random string) so the daily sweep is allowed to
 
 **The memory is shared by every restaurant, so a test must never leave a fake behind.** Every text the database tests write carries a per-run tag, and a cleanup removes what the run taught the memory. The fake engines (database tests and the fake-Azure Playwright test) also translate the test restaurant's untagged sample dishes ("Butter Naan"); their answers carry marks (`हि `, `ગુ `, `मरा `, `EN `) and the cleanup removes entries with those marks. If a run is killed before its cleanup, delete `translation_memory` rows whose `text` starts with those marks.
 
+**The browser tests never reach a real engine.** Next loads `.env.local`, so once a Cloudflare key is there, a test server would translate every dish the tests save (spending the free allowance and teaching the shared memory the tests' text; this happened once, 28 entries in 15 seconds, and was cleaned up). `playwright.config.ts` therefore starts its server with `TRANSLATE_ENABLED=false`. The one test that exercises translation (`live-translation.spec.ts`) starts its own server against a fake engine, as described above.
+
 The whole chain through the real screens (save, queue, route, worker, engine, check, store, guest) is `tests/e2e/live-translation.spec.ts`, with a fake Azure server standing in for the engine. It skips itself unless the app was started against that fake:
 
 ```

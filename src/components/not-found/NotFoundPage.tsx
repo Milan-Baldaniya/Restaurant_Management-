@@ -1,7 +1,7 @@
 'use client';
 
+import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import { TicketShell, TicketTear } from '@/components/restaurant/TicketShell';
@@ -55,9 +55,21 @@ function NotFoundTicket({ path }: { path: string }) {
   );
 }
 
+const never = () => () => {};
+
+/**
+ * The address the visitor asked for. The 404 page is prerendered once for every unknown link, and on the server its path is the internal
+ * "/_not-found", so the page can only learn the real one in the browser. Reading it with a server value of its own ('' here) keeps the
+ * first browser render identical to the server's, then shows the real address: `usePathname()` gave the server one text and the browser
+ * another, which React reports as a hydration error (#418) and answers by throwing the server's HTML away.
+ */
+function useRequestedPath(): string {
+  return React.useSyncExternalStore(never, () => window.location.pathname, () => '') || '/';
+}
+
 export function NotFoundPage() {
   const { t } = useLocale();
-  const pathname = usePathname() || '/';
+  const pathname = useRequestedPath();
   // Guests land here from a table QR code, so there is no sign-in and no platform branding: when the link belongs to a
   // restaurant, that restaurant's own logo, name, colour and languages are shown, and the way back is its menu.
   const restaurant = useRestaurantFromPath(pathname);

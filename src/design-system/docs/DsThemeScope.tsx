@@ -16,6 +16,7 @@
 import * as React from 'react';
 import { Experimental_CssVarsProvider as CssVarsProvider, useColorScheme } from '@mui/material/styles';
 import { M3ThemeProvider, standardTheme, highContrastTheme, generateTheme, DEFAULT_SEED } from '@/design-system/theme';
+import { seedCssVars } from '@/design-system/theme/seed-vars';
 
 export type DsMode = 'light' | 'dark' | 'lightHc' | 'darkHc';
 export const DS_MODES: readonly DsMode[] = ['light', 'dark', 'lightHc', 'darkHc'];
@@ -31,7 +32,6 @@ interface DsThemeContextValue { mode: DsMode; seed: string }
 const DsThemeContext = React.createContext<DsThemeContextValue>({ mode: 'light', seed: DEFAULT_SEED });
 export const useDsTheme = () => React.useContext(DsThemeContext);
 
-const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 const applied = new Set<string>();
 
 function clearSeed(root: HTMLElement) {
@@ -45,27 +45,10 @@ function applySeed(root: HTMLElement, seed: string, mode: DsMode) {
   if (seed.toUpperCase() === DEFAULT_SEED) return;
   const res = generateTheme({ brandPrimaryHex: seed });
   const set = { light: res.light, dark: res.dark, lightHc: res.lightHighContrast, darkHc: res.darkHighContrast }[mode];
-  const put = (k: string, v: string) => { root.style.setProperty(k, v); applied.add(k); };
-  for (const [token, hex] of Object.entries(set.hex)) {
-    put(`--md-sys-color-${token}`, hex);
-    if (set.rgb[token]) put(`--md-sys-color-${token}-rgb`, set.rgb[token]);
-    put(`--md-palette-m3-${camel(token)}`, hex);
+  for (const [name, value] of seedCssVars(set)) {
+    root.style.setProperty(name, value);
+    applied.add(name);
   }
-  const h = set.hex;
-  const channels = (hex: string) => set.rgb[Object.keys(h).find((k) => h[k] === hex) ?? ''] ?? '';
-  for (const r of ['primary', 'secondary', 'tertiary', 'error']) {
-    put(`--md-palette-${r}-main`, h[r]);
-    put(`--md-palette-${r}-contrastText`, h[`on-${r}`]);
-    put(`--md-palette-${r}-container`, h[`${r}-container`]);
-    put(`--md-palette-${r}-onContainer`, h[`on-${r}-container`]);
-    const ch = channels(h[r]);
-    if (ch) put(`--md-palette-${r}-mainChannel`, ch);
-  }
-  put('--md-palette-background-default', h.surface);
-  put('--md-palette-background-paper', h['surface-container-low']);
-  put('--md-palette-text-primary', h['on-surface']);
-  put('--md-palette-text-secondary', h['on-surface-variant']);
-  put('--md-palette-divider', h['outline-variant']);
 }
 
 function ThemeEffects({ mode, seed, syncDarkClass }: { mode: DsMode; seed: string; syncDarkClass: boolean }) {

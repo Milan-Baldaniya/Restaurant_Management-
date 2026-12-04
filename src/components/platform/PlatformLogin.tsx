@@ -8,6 +8,7 @@ import { useLocale } from '@/i18n';
 import { classifyLoginIdentifier } from '@/lib/credentials';
 import { signInCompany, type CompanySignInFailure } from '@/lib/platform/auth';
 import { safeNext } from '@/lib/staff-routes';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
 import { PasswordField } from '@/components/ui/PasswordField';
@@ -30,14 +31,13 @@ function portalNext(raw: string | null): string {
   return next && (next === '/platform' || next.startsWith('/platform/')) && !next.startsWith('/platform/login') ? next : '/platform';
 }
 
+/** The company's logo, and beside it, quietly, which of the company's places this is. */
 export function Brand() {
   const { t } = useLocale();
   return (
     <div className="flex min-h-11 items-center gap-3 text-on-surface">
-      <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-m3-md bg-primary text-on-primary">
-        <EntIcon name="storefront" size={24} />
-      </span>
-      <span className="text-m3-title-medium font-medium">{t('platform.shell.brand')}</span>
+      <BrandLogo height={48} priority />
+      <span className="border-l border-outline-variant pl-3 text-m3-title-small text-on-surface-variant">{t('platform.shell.brand')}</span>
     </div>
   );
 }

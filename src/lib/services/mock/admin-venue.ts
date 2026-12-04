@@ -1,7 +1,7 @@
 // The demo restaurant's admin service for the overview, tables, team and settings, over the shared demo database (db.ts).
 // Rules the UI explains in words (last owner, manager versus owner, deactivating yourself) are enforced here too, and
 // break with a stable code in the error message so the screen can say what happened in the user's language.
-import { isSeedHex, DEFAULT_SEED } from '@/design-system/theme/seed-presets';
+import { isSeedHex, BRAND_SEED } from '@/design-system/theme/seed-presets';
 import { parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import type { AdminOverview, AdminService, AdminTable, DailyRevenue, Order, RestaurantSettings, StaffMember, StaffRole, StaffSession } from '../types';
 import { readDb, updateDb } from './db';
@@ -291,7 +291,7 @@ export const adminVenue: Pick<AdminService, 'overview' | 'tables' | 'staff' | 's
     async save(_restaurant, settings) {
       validateSettings(settings);
       // The address of the restaurant's guest link never changes from here, and the default colour is stored as "no colour".
-      const brandSeed = settings.brandSeed && settings.brandSeed.toUpperCase() !== DEFAULT_SEED.toUpperCase() ? settings.brandSeed.toUpperCase() : null;
+      const brandSeed = settings.brandSeed && settings.brandSeed.toUpperCase() !== BRAND_SEED.toUpperCase() ? settings.brandSeed.toUpperCase() : null;
       return {
         ...updateDb((db) => {
           db.settings = { ...settings, name: settings.name.trim(), slug: db.settings.slug, brandSeed };

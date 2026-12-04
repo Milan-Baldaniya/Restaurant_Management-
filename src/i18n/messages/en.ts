@@ -13,8 +13,8 @@ import { credentialsMessages } from './modules/credentials';
 // Strings are added per page as each page is redesigned, so nothing here is unused.
 const en = {
   common: {
-    appName: 'Restaurant Management',
-    appHome: 'Restaurant Management, home',
+    appName: 'Restonu',
+    appHome: 'Restonu, home',
     loading: 'Loading…',
     retry: 'Try again',
     close: 'Close',

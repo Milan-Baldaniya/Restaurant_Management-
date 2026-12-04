@@ -95,7 +95,7 @@ export function SignInPage() {
   return (
     <div className="min-h-dvh bg-surface text-on-surface m3-expanded:grid m3-expanded:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <aside className="m-4 hidden flex-col justify-between gap-10 rounded-m3-xl bg-surface-container p-10 m3-expanded:flex">
-        <Wordmark />
+        <Wordmark height={64} priority />
         <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
           <KitchenTicket
             tableLabel={t('ticket.table', { n: 3 })}

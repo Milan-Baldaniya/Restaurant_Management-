@@ -2,7 +2,7 @@
 // straight to the tables, where row-level security lets only a restaurant's owners and managers through; everything that must be
 // atomic or secret (team changes, table QR secrets, imports, the dashboard) is a database function. A failed rule comes back as a
 // short stable code ("last-owner", "gst-invalid") that the screens turn into the person's language.
-import { DEFAULT_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
+import { BRAND_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
 import { LOCALES, type LocalizedText } from '@/i18n/types';
 import { supabase } from '@/lib/supabase/client';
 import type {
@@ -394,7 +394,7 @@ const settings: AdminService['settings'] = {
 
   async save(restaurant, next: RestaurantSettings) {
     // The default colour is stored as "no colour", so the app default can change for everyone who never picked one.
-    const brandSeed = next.brandSeed && isSeedHex(next.brandSeed) && next.brandSeed.toUpperCase() !== DEFAULT_SEED.toUpperCase() ? next.brandSeed.toUpperCase() : null;
+    const brandSeed = next.brandSeed && isSeedHex(next.brandSeed) && next.brandSeed.toUpperCase() !== BRAND_SEED.toUpperCase() ? next.brandSeed.toUpperCase() : null;
     if (next.brandSeed && !isSeedHex(next.brandSeed)) throw new ServiceError('colour-invalid');
     if (!next.enabledLocales.includes('en') || !next.enabledLocales.includes(next.defaultLocale) || next.enabledLocales.some((l) => !LOCALES.includes(l))) {
       throw new ServiceError('languages-invalid');

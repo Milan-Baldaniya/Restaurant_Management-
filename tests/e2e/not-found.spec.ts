@@ -23,7 +23,7 @@ test.describe('Not found', () => {
     await page.goto(MISSING);
     await settle(page);
     await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Restaurant Management, home' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Restonu, home' })).toHaveCount(0);
     await expect(page.getByTestId('restaurant-brand')).toHaveCount(0);
     await expect(page.getByTestId('not-found-home')).toContainText('Go to home');
   });
@@ -36,7 +36,7 @@ test.describe('Not found', () => {
     const brand = page.getByTestId('restaurant-brand');
     await expect(brand).toContainText('Spice Route Kitchen');
     await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Restaurant Management, home' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Restonu, home' })).toHaveCount(0);
     // The way back is that restaurant's menu.
     await expect(page.getByTestId('not-found-home')).toContainText('Open the menu');
     await expect(page.getByTestId('not-found-home')).toHaveAttribute('href', '/r/demo/menu');

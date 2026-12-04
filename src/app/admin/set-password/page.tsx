@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { SetPasswordPage } from '@/components/auth/SetPasswordPage';
 
 export const metadata: Metadata = {
-  title: 'Choose your password · Restaurant Management',
+  title: 'Choose your password · Restonu',
   robots: { index: false },
 };
 

@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { EntIcon } from '@/design-system/ent';
+import { BrandIcon } from '@/components/brand/BrandIcon';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 export interface NavItem {
   key: string;
@@ -17,17 +18,6 @@ const EXPANDED_WIDTH = 256;
 const COLLAPSED_WIDTH = 80;
 /** Width animates with the system's motion tokens, so it follows the reduced-motion setting like everything else. */
 const WIDTH_MOTION = 'width var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized)';
-
-function BrandMark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
-  const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() ?? '';
-  return logoUrl ? (
-    <Image src={logoUrl} alt="" width={40} height={40} unoptimized className="h-10 w-10 shrink-0 rounded-m3-md object-cover" />
-  ) : (
-    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-m3-md bg-primary text-m3-title-medium font-medium text-on-primary">
-      {initial}
-    </span>
-  );
-}
 
 function Placeholder({ expanded }: { expanded: boolean }) {
   return (
@@ -49,7 +39,6 @@ export function AdminNav({
   expanded,
   floating,
   brandName,
-  logoUrl,
   label,
   id,
   loading,
@@ -59,8 +48,8 @@ export function AdminNav({
   expanded: boolean;
   /** Expanded over the page rather than beside it. */
   floating: boolean;
+  /** Whose back office this is (a restaurant's name, or the company portal): read out with the logo, which says nothing about it. */
   brandName: string;
-  logoUrl: string | null;
   label: string;
   id: string;
   /** Show placeholders until the restaurant's modules are known. */
@@ -77,9 +66,11 @@ export function AdminNav({
       className={`flex h-full shrink-0 flex-col overflow-hidden bg-surface-container-low ${floating ? 'absolute inset-y-0 left-0 z-drawer-modal shadow-m3-3' : ''}`}
       style={{ width, transition: WIDTH_MOTION }}
     >
-      <div className={`flex h-16 shrink-0 items-center gap-3 ${expanded ? 'px-5' : 'justify-center'}`} data-testid="restaurant-brand">
-        <BrandMark name={brandName} logoUrl={logoUrl} />
-        {expanded ? <span className="min-w-0 truncate text-m3-title-medium font-medium text-on-surface">{brandName}</span> : <span className="sr-only">{brandName}</span>}
+      {/* The company's own logo: the full logo beside the sections, the icon alone in the narrow rail. The restaurant's own name and logo
+          belong to its guests (the menu); its name is in the top bar. */}
+      <div className={`flex h-16 shrink-0 items-center ${expanded ? 'px-5' : 'justify-center'}`} data-testid="admin-brand">
+        {expanded ? <BrandLogo height={44} priority /> : <BrandIcon height={44} priority />}
+        <span className="sr-only">{brandName}</span>
       </div>
 
       <ul className={`no-scrollbar m-0 flex min-h-0 flex-1 list-none flex-col gap-1 overflow-y-auto overflow-x-hidden p-0 pb-4 pt-2 ${expanded ? 'px-3' : 'px-1'}`}>

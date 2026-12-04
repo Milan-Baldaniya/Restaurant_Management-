@@ -82,6 +82,13 @@ host's own card/bundle surface (Ent* wrappers + materialized kit extraction), no
 library an agent should consume is `library/src` + `library/theme` as indexed by `design-system.json`._
 
 
+## Brand: the default colour is the Restonu logo orange, not the kit purple
+
+The product default (every restaurant with no colour of its own, and the company portal) is `BRAND_SEED` `#F7761A`, the orange of the Restonu
+logo, built with Material's *content* scheme so the logo orange survives (`hct.ts`). `DEFAULT_SEED` (the kit purple) is only the baseline of the
+static token CSS that `/design-system` shows; do not use it as a product default. The company's logo goes in the back offices, sign-in pages and
+loaders (`src/components/brand/`); a restaurant's own logo stays on the guest menu. Details: `docs/07-brand.md`.
+
 ## Designing screens: use the `unslop` skill, on Material 3
 
 Any time you design, redesign, polish or review a screen, load the **`unslop`** skill first

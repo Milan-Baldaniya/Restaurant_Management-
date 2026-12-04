@@ -5,7 +5,8 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase/client';
 import { PLATFORM_COLOURS } from './theme';
 
-const DEVICE_KEY = 'rm:v1:platform-colour';
+// v2: the portal's default colour became the brand orange, and a colour remembered under the old key (from before the logo) is not carried over.
+const DEVICE_KEY = 'rm:v2:platform-colour';
 const ACCOUNT_KEY = 'platform_colour';
 
 const known = (value: unknown): value is string =>
