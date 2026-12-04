@@ -73,3 +73,24 @@ describe('the colour variables a seed sets', () => {
     }
   });
 });
+
+describe('the loader colours', () => {
+  // The loader draws a disc in primary-container, a turning shape in on-primary-container, and the icon in primary-container on the shape.
+  // So the one pair that matters is those two, and it must read in every colour a restaurant can choose, light, dark and high contrast.
+  test('the disc colour and the shape colour read against each other in every preset and every mode', () => {
+    for (const preset of SEED_PRESETS) {
+      const theme = generateTheme({ brandPrimaryHex: preset.hex });
+      for (const [mode, scheme] of Object.entries({ light: theme.light, dark: theme.dark, 'light high contrast': theme.lightHighContrast, 'dark high contrast': theme.darkHighContrast })) {
+        const ratio = contrastRatio(scheme.hex['primary-container'], scheme.hex['on-primary-container']);
+        assert.ok(ratio >= 4.5, `${preset.id} ${mode}: disc and shape are ${ratio.toFixed(2)}:1 (needs 4.5:1)`);
+      }
+    }
+  });
+
+  test('with no colour of its own the disc is the logo orange in light and dark, and the shape is the same dark brown', () => {
+    for (const scheme of [brand.light, brand.dark]) {
+      assert.equal(scheme.hex['primary-container'].toLowerCase(), '#f7761a');
+      assert.equal(scheme.hex['on-primary-container'].toLowerCase(), '#582400');
+    }
+  });
+});

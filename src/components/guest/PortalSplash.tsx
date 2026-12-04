@@ -4,8 +4,9 @@ import { BrandLoader } from '@/components/brand/BrandLoader';
 import { useLocale } from '@/i18n';
 
 /**
- * Shown for the moment between scanning a QR code and the menu being ready: the Restonu icon in the middle of a turning ring, exactly at the
- * centre of the screen, with a line below saying what is happening. (It is the company's own mark: the restaurant's logo is not known yet.)
+ * Shown for the moment between scanning a QR code and the menu being ready: the Material 3 loading indicator (a shape morphing and turning
+ * on its disc) with the Restonu icon on it, the disc exactly at the centre of the screen, and a line below saying what is happening.
+ * (It is the company's own mark: the restaurant's logo is not known yet.)
  */
 export function PortalSplash() {
   const { t } = useLocale();

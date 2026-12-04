@@ -1,10 +1,12 @@
-// The loading screen is the Restonu icon exactly in the middle of a turning ring (the Material 3 circular progress). It must be centred to the
-// pixel, keep turning for people who ask for reduced motion, and carry an accessible name.
+// The loading screen is the Material 3 Expressive loading indicator (a shape that morphs through seven forms along real paths while it turns,
+// on its container disc) with the Restonu icon on it: the disc is the icon's circle, the cloche is drawn on the turning shape and the steam
+// rises from the disc. It must be centred to the pixel, take every colour from a theme token, keep moving for people who ask for reduced
+// motion, and carry an accessible name.
 import { test, expect, type Page } from '@playwright/test';
 import { settle } from './helpers/app';
 
-// Streaming leaves hidden copies of a suspended page's fallback in the document (the ring is drawn on the server too): only the one on screen counts.
-const RING = '[data-m3-circular-progress]:visible';
+// Streaming leaves hidden copies of a suspended page's fallback in the document: only the loader on screen counts.
+const INDICATOR = '[data-m3-loading-indicator]:visible';
 
 /** Keeps the entry page on its splash by stalling the restaurant lookup (the guest_entry call) for a non-demo slug. */
 async function holdSplash(page: Page) {
@@ -13,74 +15,136 @@ async function holdSplash(page: Page) {
     await route.abort();
   });
   await page.goto('/r/some-restaurant');
-  await expect(page.locator(RING).first()).toBeVisible();
+  await expect(page.locator(INDICATOR).first()).toBeVisible();
 }
 
-/** Where the ring is in its turn: the angle its head has reached changes every frame while it is moving. */
-const head = (page: Page) => page.locator(RING).first().locator('[data-m3-artwork]').first().getAttribute('data-m3-head');
+/** The outline the morph is drawing right now: it differs from frame to frame while the shape is changing form. */
+const outline = (page: Page) => page.locator(INDICATOR).first().locator('path').first().getAttribute('d');
 
 /** The copy of an element that is on screen (a suspended page's fallback also leaves hidden copies in the document). */
 const onScreen = (page: Page, testId: string) => page.locator(`[data-testid="${testId}"]:visible`).first();
 
-const centreOf = (page: Page, testId: string) =>
-  onScreen(page, testId).evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+const boxOf = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, width: b.width, height: b.height, top: b.y, bottom: b.y + b.height };
   });
 
+/** A theme token as the browser paints it ("rgb(247, 118, 26)"). */
+const token = (page: Page, name: string) =>
+  page.evaluate((n) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(--md-sys-color-${n})`;
+    document.body.appendChild(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }, name);
+
+const channels = (rgb: string) => (rgb.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+const luminance = (rgb: string) => {
+  const [r, g, b] = channels(rgb).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
 test.describe('Loading splash', () => {
-  test('is the icon inside a turning ring, and the icon is exactly at the centre of the screen', async ({ page }, testInfo) => {
+  test('is the Material 3 morphing loader with the icon on it, and the disc is exactly at the centre of the screen', async ({ page }, testInfo) => {
     await holdSplash(page);
     await settle(page);
 
-    const bar = page.locator(RING).first();
+    const bar = page.locator(INDICATOR).first();
     await expect(bar).toHaveAttribute('role', 'progressbar');
     await expect(bar).toHaveAttribute('aria-label', 'Opening the menu…');
+    await expect(bar).toHaveAttribute('data-m3-loading-indicator', 'container');
     await expect(bar).toHaveAttribute('data-m3-animated', 'true');
 
-    // The icon is drawn (a broken image would have no width) and is not announced: the ring carries the name.
-    const icon = page.locator('[data-testid="brand-icon"]:visible').first();
-    await expect(icon).toBeVisible();
-    expect(await icon.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), 'the icon image loaded').toBe(true);
-    await expect(icon).toHaveAttribute('alt', '');
-
-    // Exactly centred: the icon on the ring, and the ring on the window.
-    const viewport = page.viewportSize()!;
-    const mark = await centreOf(page, 'brand-loader-mark');
-    const iconCentre = await centreOf(page, 'brand-icon');
-    expect(Math.abs(mark.x - viewport.width / 2), 'ring is centred across').toBeLessThanOrEqual(1);
-    expect(Math.abs(mark.y - viewport.height / 2), 'ring is centred down').toBeLessThanOrEqual(1);
-    expect(Math.abs(iconCentre.x - mark.x), 'icon is centred on the ring across').toBeLessThanOrEqual(1);
-    expect(Math.abs(iconCentre.y - mark.y), 'icon is centred on the ring down').toBeLessThanOrEqual(1);
-
-    // The icon fits inside the ring's inner circle (the ring is drawn on the outside, so the icon never touches it).
-    const box = await onScreen(page, 'brand-icon').boundingBox();
-    const ring = await onScreen(page, 'brand-loader-mark').boundingBox();
-    expect(Math.hypot(box!.width, box!.height) / 2).toBeLessThan(ring!.width / 2);
-
-    // It is really turning: the ring's head is in a different place from frame to frame.
-    const heads = new Set<string | null>();
-    for (let i = 0; i < 5; i++) {
-      heads.add(await head(page));
-      if (process.env.PW_SHOTS) await page.screenshot({ path: `test-results/app-shots/splash-${i}-${testInfo.project.name}.png` });
-      await page.waitForTimeout(250);
+    // The icon: the cloche on the shape and the steam above the disc, both drawn (a missing file would leave a blank mask) and hidden from
+    // assistive technology, since the indicator carries the name.
+    for (const id of ['brand-loader-cloche', 'brand-loader-steam']) {
+      const layer = onScreen(page, id);
+      await expect(layer).toBeVisible();
+      await expect(layer).toHaveAttribute('aria-hidden', 'true');
     }
-    expect(heads.size, 'distinct ring positions over ~1s').toBeGreaterThanOrEqual(3);
+    const masks = await page.evaluate(async () => {
+      const urls = ['brand-loader-cloche', 'brand-loader-steam'].map((id) => /url\("?([^")]+)"?\)/.exec(getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!).maskImage || getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!).webkitMaskImage)?.[1]);
+      return Promise.all(urls.map(async (u) => (u ? (await fetch(u)).status : 0)));
+    });
+    expect(masks, 'both icon layers are served').toEqual([200, 200]);
+
+    // Exactly centred: the disc on the window, the cloche on the disc, the steam on the disc.
+    const viewport = page.viewportSize()!;
+    const disc = await boxOf(page, INDICATOR);
+    const cloche = await boxOf(page, '[data-testid="brand-loader-cloche"]:visible');
+    const steam = await boxOf(page, '[data-testid="brand-loader-steam"]:visible');
+    expect(Math.abs(disc.cx - viewport.width / 2), 'disc is centred across').toBeLessThanOrEqual(1);
+    expect(Math.abs(disc.cy - viewport.height / 2), 'disc is centred down').toBeLessThanOrEqual(1);
+    expect(Math.abs(cloche.cx - disc.cx), 'cloche is centred on the disc across').toBeLessThanOrEqual(1);
+    expect(Math.abs(cloche.cy - disc.cy), 'cloche sits where the artwork has it (a hair above the centre)').toBeLessThanOrEqual(disc.height * 0.08);
+    expect(Math.abs(steam.cx - disc.cx), 'steam is centred on the disc across').toBeLessThanOrEqual(1);
+    // The cloche is narrower than the narrowest form of the shape (58% of the disc), so it never leaves the shape.
+    expect(cloche.width, 'cloche fits every form of the turning shape').toBeLessThan(disc.width * 0.5);
+    // The steam rises from the disc: it reaches well above it.
+    expect(steam.top, 'steam is above the disc').toBeLessThan(disc.top - disc.height * 0.4);
+
+    // Real path interpolation: the drawn outline differs from frame to frame (a cross-fade or a rotated square would not).
+    const outlines = new Set<string | null>();
+    for (let i = 0; i < 5; i++) {
+      outlines.add(await outline(page));
+      if (process.env.PW_SHOTS) await page.screenshot({ path: `test-results/app-shots/splash-${i}-${testInfo.project.name}.png` });
+      await page.waitForTimeout(450);
+    }
+    expect(outlines.size, 'distinct outlines over ~2s').toBeGreaterThanOrEqual(4);
   });
 
-  test('stays centred and readable at phone width, in a dark theme, with the caption below the mark', async ({ page }) => {
+  test('every colour is a theme token: the disc and the icon are the primary container, the shape is the dark that reads on it', async ({ page }) => {
+    await holdSplash(page);
+    await settle(page);
+
+    const disc = await token(page, 'primary-container');
+    const shape = await token(page, 'on-primary-container');
+    const surface = await token(page, 'surface');
+    const painted = await page.evaluate(() => {
+      const indicator = document.querySelector('[data-m3-loading-indicator]:not([hidden] *)') as HTMLElement;
+      const visible = [...document.querySelectorAll<HTMLElement>('[data-m3-loading-indicator]')].find((el) => el.getBoundingClientRect().width > 0) ?? indicator;
+      const layerOf = (id: string) => getComputedStyle([...document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)].find((el) => el.getBoundingClientRect().width > 0)!).backgroundColor;
+      return {
+        disc: getComputedStyle(visible).backgroundColor,
+        shape: getComputedStyle(visible.querySelector('path')!).fill,
+        cloche: layerOf('brand-loader-cloche'),
+        steam: layerOf('brand-loader-steam'),
+        page: getComputedStyle(document.body).backgroundColor,
+      };
+    });
+    expect(painted.disc).toBe(disc);
+    expect(painted.cloche).toBe(disc);
+    expect(painted.steam).toBe(disc);
+    expect(painted.shape).toBe(shape);
+    expect(painted.page).toBe(surface);
+    // With no colour of its own the disc is the logo's own orange.
+    expect(channels(disc)).toEqual([247, 118, 26]);
+    // The icon is readable on the shape: the disc colour against the shape colour is a pair the colour scheme guarantees at 4.5:1.
+    expect(contrast(disc, shape)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('stays centred and readable at phone width, in a dark theme, with the caption below the disc', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.addInitScript(() => localStorage.setItem('rm:v1:theme', JSON.stringify({ appearance: 'dark', highContrast: false })));
     await holdSplash(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await settle(page);
 
-    const mark = await centreOf(page, 'brand-loader-mark');
-    expect(Math.abs(mark.x - 180)).toBeLessThanOrEqual(1);
-    expect(Math.abs(mark.y - 320)).toBeLessThanOrEqual(1);
-    // The caption does not take part in the centring, it hangs below the ring.
+    const disc = await boxOf(page, INDICATOR);
+    expect(Math.abs(disc.cx - 180)).toBeLessThanOrEqual(1);
+    expect(Math.abs(disc.cy - 320)).toBeLessThanOrEqual(1);
+    // The caption does not take part in the centring, it hangs below the disc.
     const caption = await onScreen(page, 'portal-splash').getByText('Opening the menu…').boundingBox();
-    const ring = await onScreen(page, 'brand-loader-mark').boundingBox();
-    expect(caption!.y).toBeGreaterThanOrEqual(ring!.y + ring!.height);
+    expect(caption!.y).toBeGreaterThanOrEqual(disc.bottom);
+    // Dark: the disc is still the logo orange and the page is the dark surface, with the icon readable on the shape.
+    const disc2 = await token(page, 'primary-container');
+    expect(channels(disc2)).toEqual([247, 118, 26]);
+    expect(contrast(disc2, await token(page, 'on-primary-container'))).toBeGreaterThanOrEqual(4.5);
+    expect(luminance(await token(page, 'surface'))).toBeLessThan(0.05);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways scrolling').toBe(true);
   });
 
@@ -89,17 +153,17 @@ test.describe('Loading splash', () => {
     await holdSplash(page);
     await settle(page);
 
-    const bar = page.locator(RING).first();
+    const bar = page.locator(INDICATOR).first();
     await expect(bar).toHaveAttribute('data-m3-animated', 'true');
-    const heads = new Set<string | null>();
-    for (let i = 0; i < 5; i++) {
-      heads.add(await head(page));
-      await page.waitForTimeout(250);
+    const outlines = new Set<string | null>();
+    for (let i = 0; i < 4; i++) {
+      outlines.add(await outline(page));
+      await page.waitForTimeout(450);
     }
-    expect(heads.size, 'distinct ring positions over ~1s').toBeGreaterThanOrEqual(3);
+    expect(outlines.size, 'distinct outlines over ~1.5s').toBeGreaterThanOrEqual(3);
   });
 
-  test('FoodLoader, used while a menu or an order loads, is the same icon in a turning ring', async ({ page }) => {
+  test('FoodLoader, used while a menu or an order loads, is the same loader with the icon on it, moving', async ({ page }) => {
     // A restaurant on the live backend: the entry lookup answers (a stub, so no real restaurant is needed), then the menu request is held so
     // the loader stays on screen. The browser asks the other origin first (a CORS preflight), so the stub answers that too.
     const restaurant = { id: 'r1', slug: 'live-test', name: 'Live Test', logoUrl: null, currency: 'INR', taxRateBps: 500, defaultLocale: 'en', enabledLocales: ['en'], brandSeed: null, plan: 'pro', features: { ordering: true } };
@@ -124,16 +188,17 @@ test.describe('Loading splash', () => {
 
     const loader = page.getByTestId('food-loader');
     await expect(loader).toBeVisible();
-    await expect(loader.locator(RING)).toHaveAttribute('data-m3-animated', 'true');
-    await expect(loader.getByTestId('brand-icon')).toBeVisible();
+    await expect(loader.locator('[data-m3-loading-indicator]')).toHaveAttribute('data-m3-animated', 'true');
+    await expect(loader.getByTestId('brand-loader-cloche')).toBeVisible();
+    await expect(loader.getByTestId('brand-loader-steam')).toBeVisible();
     // The old plate-and-spoon animation is gone.
     await expect(loader.locator('svg').filter({ has: page.locator('radialGradient') })).toHaveCount(0);
-    const heads = new Set<string | null>();
-    for (let i = 0; i < 5; i++) {
-      heads.add(await loader.locator(`${RING} [data-m3-artwork]`).first().getAttribute('data-m3-head'));
-      await page.waitForTimeout(250);
+    const outlines = new Set<string | null>();
+    for (let i = 0; i < 4; i++) {
+      outlines.add(await loader.locator('[data-m3-loading-indicator] path').first().getAttribute('d'));
+      await page.waitForTimeout(450);
     }
-    expect(heads.size, 'distinct ring positions over ~1s').toBeGreaterThanOrEqual(3);
+    expect(outlines.size, 'distinct outlines over ~1.5s').toBeGreaterThanOrEqual(3);
   });
 
   test('a CSS spinner is not frozen by the reduced-motion rule either', async ({ page }) => {

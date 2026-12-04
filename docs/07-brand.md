@@ -12,14 +12,15 @@ Three originals from the logo designer live in `brand/source/` (4000 x 4000 PNG)
 |---|---|
 | `public/brand/restonu-logo.png` | full logo (black wordmark) on light themes |
 | `public/brand/restonu-logo-dark.png` | the same with a cream wordmark, on dark themes |
-| `public/brand/restonu-icon.png` | the icon alone: loaders, the narrow sidebar, phone top bars |
+| `public/brand/restonu-icon.png` | the icon alone: the narrow sidebar and phone top bars |
+| `public/brand/restonu-glyph-steam.png`, `restonu-glyph-cloche.png` (white on transparent, cut from the icon; their sizes are in `src/components/brand/glyph.generated.ts`) | the loader: the steam and the cloche, coloured by theme tokens through a CSS mask |
 | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, on cream), `src/app/favicon.ico` (16/32/48, the circle only: the steam is noise at tab size) | favicon and home-screen icons; Next.js adds the links by file name |
 
 ## Where each logo goes
 
 - **The company's logo** (`BrandLogo`, `BrandIcon` in `src/components/brand/`): the public pages (home, sign-in, not-found, through `Wordmark`), the company-portal sign-in, the sidebar of **both back offices** (the restaurant's and the company's; the icon alone when the sidebar is narrow), the top bar on phones (no sidebar there), and the loaders.
 - **The restaurant's own logo** (`RestaurantBrand`) stays on what the restaurant's guests see: the menu, cart, orders, and the kitchen screen. A restaurant's name is in its back office's top bar.
-- **Loader** (`BrandLoader`): the icon exactly in the middle of an indeterminate Material 3 circular progress. The mark is centred on the screen (the caption hangs below it and does not take part in the centring), and it keeps turning under reduced motion. `PortalSplash` and `FoodLoader` both use it. (It replaced the Material 3 Expressive shape indicator, which is a solid shape with no room for a logo.)
+- **Loader** (`BrandLoader`): the original Material 3 Expressive loading indicator (a shape that morphs through seven forms while it turns), in its container variant, with the Restonu icon on it. The container disc is the icon's circle (the logo orange), the cloche is drawn on the turning shape and the steam rises from the disc, as in the artwork. Colours, all theme tokens: disc `primary-container`, turning shape `on-primary-container`, cloche and steam `primary-container` (so the icon is cut out of the shape: readable by construction in every restaurant colour and in dark mode, which `tests/unit/brand.test.mjs` proves for every preset), page `surface`. The disc is exactly at the centre of a full screen; the caption hangs below it and does not take part in the centring. It keeps turning under reduced motion. `PortalSplash` and `FoodLoader` both use it. The cloche is drawn narrower than in the artwork (42% of the disc, where the artwork has 72%) so it stays inside the narrowest form of the shape.
 - **Dark themes**: the logo has two images; `globals.css` shows the cream one when `data-theme` starts with `dark`. The first paint is always light (the theme is applied by script, as for every colour), so a dark-theme visitor sees the light logo for a moment before the page loads.
 
 ## The default colour
