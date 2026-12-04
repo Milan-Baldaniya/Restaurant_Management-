@@ -1,10 +1,11 @@
 // POST /api/platform/customers/<id>/owner-credentials  { mobile, email?, name? }
-// Gives a customer an owner login (loginId = email or 10-digit mobile, and password). A new person gets an account with
-// `<lowercase-alphanumeric-name>@<last4>` and is added as an owner. Someone already on this customer's team gets a NEW random 12-char
-// password (the old one stops working), unless they also belong to another restaurant (`shared-account`). Someone who already has an
-// account elsewhere is added as owner with `credentials: null` and signs in with their own password. Company staff only.
+// Gives a customer an owner login (loginId = email or 10-digit mobile, and password). A new person gets an account with a random
+// 12-character temporary password and is added as an owner. Someone already on this customer's team gets a NEW random password
+// (the old one stops working), unless they also belong to another restaurant (`shared-account`). Someone who already has an
+// account elsewhere and has chosen their own password is added as owner with `credentials: null` and signs in with it; one another
+// restaurant added who has not yet signed in and chosen their own is refused (`account-pending`). Company staff only.
 import { NextResponse, type NextRequest } from 'next/server';
-import { cleanAlphanumericName, generateCredentialPassword, parseMobile10, parseOptionalEmail } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail } from '@/lib/credentials';
 import {
   accountLookup,
   addMember,
@@ -45,7 +46,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
   if (name.length > MAX.ownerName) return fail('owner-name-required', 400);
-  if (name && !cleanAlphanumericName(name)) return fail('name-invalid', 400);
 
   // The customer must exist; asking as the caller also proves they may see it.
   const known = await who.me.rpc('platform_customer', { p_restaurant: id });
@@ -87,6 +87,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         admin,
         { email: targetEmail, mobile: targetMobile, userId: existingOnTeam.userId ?? null },
         id,
+        { allowShared: true },
       );
 
       let userId = existingOnTeam.userId;
@@ -109,7 +110,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (!name) return fail('owner-name-required', 400);
-    const password = generateCredentialPassword(name, mobile10);
     const { credentials } = await addMember(admin, {
       email,
       mobile: mobile10,
@@ -117,7 +117,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       role: 'owner',
       restaurantId: id,
       invitedBy: who.userId,
-      password,
     });
     return NextResponse.json({ credentials, existingAccount: credentials === null });
   } catch (error) {

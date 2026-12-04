@@ -1,9 +1,11 @@
 // POST /api/admin/staff/invite  { restaurantId, name, mobile, email?, role }
 // Adds a person to a restaurant's team and returns the members and, for a new account, a login ID (email ID when provided,
-// otherwise 10-digit mobile) and auto-generated password `<lowercase-alphanumeric-name>@<last4>`.
+// otherwise 10-digit mobile) and a random temporary password (12 characters; the person must choose their own at first sign-in).
+// A person who already has an account is added with no password; one another restaurant added who has not yet signed in and chosen
+// their own password is refused (`account-pending`), because that restaurant knows the temporary password.
 // Order matters: caller & rights are checked before field validation so unauthorized requests never leak validation details.
 import { NextResponse, type NextRequest } from 'next/server';
-import { cleanAlphanumericName, generateCredentialPassword, parseMobile10, parseOptionalEmail } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail } from '@/lib/credentials';
 import { addMember, caller, createServiceSupabase, fail, failFromAccount, ROLES, sameOrigin, UUID } from '../_shared';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +32,6 @@ export async function POST(request: NextRequest) {
 
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
   if (!name || name.length > 80) return fail('name-required', 400);
-  if (!cleanAlphanumericName(name)) return fail('name-invalid', 400);
 
   const mobileRaw = typeof body?.mobile === 'string' ? body.mobile.trim() : '';
   if (!mobileRaw) return fail('mobile-required', 400);
@@ -48,7 +49,6 @@ export async function POST(request: NextRequest) {
   if (email && existing.some((member) => member.email?.toLowerCase() === email)) return fail('email-duplicate', 409);
 
   try {
-    const password = generateCredentialPassword(name, mobile10);
     const { credentials } = await addMember(createServiceSupabase(), {
       email,
       mobile: mobile10,
@@ -56,7 +56,6 @@ export async function POST(request: NextRequest) {
       role,
       restaurantId,
       invitedBy: who.userId,
-      password,
     });
     const { data: members } = await who.me.rpc('staff_list', { p_restaurant: restaurantId });
     // `credentials` is null for a person who already has an account: they are on the team now and sign in with their own password.

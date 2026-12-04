@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntDialog, EntTextField } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { cleanAlphanumericName, parseMobile10, parseOptionalEmail } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail } from '@/lib/credentials';
 import type { StaffRole } from '@/lib/services/types';
 import { VENUE_ERRORS, venueErrorCode } from '@/lib/services/mock/admin-venue';
 import { VenueSelect } from './VenueSelect';
@@ -53,7 +53,6 @@ export function InviteDialog({
     const next: typeof errors = {};
     const trimmedName = name.trim();
     if (!trimmedName) next.name = t('adminVenue.staff.nameRequired');
-    else if (!cleanAlphanumericName(trimmedName)) next.name = t('adminVenue.staff.nameInvalid');
     const mobile10 = parseMobile10(mobile);
     if (!mobile.trim()) next.mobile = t('adminVenue.staff.mobileRequired');
     else if (!mobile10) next.mobile = t('adminVenue.staff.mobileInvalid');
@@ -80,9 +79,7 @@ export function InviteDialog({
                   ? { mobile: t('adminVenue.staff.mobileRequired') }
                   : code === VENUE_ERRORS.nameRequired
                     ? { name: t('adminVenue.staff.nameRequired') }
-                    : code === 'name-invalid'
-                      ? { name: t('adminVenue.staff.nameInvalid') }
-                      : { form: staffErrorText(t, error) },
+                    : { form: staffErrorText(t, error) },
       );
     } finally {
       setBusy(false);

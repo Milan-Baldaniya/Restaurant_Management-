@@ -1,9 +1,11 @@
-// Staff sign-in. The demo accounts (for the demo restaurant) are checked first and never touch the network; everything else goes
-// through `/api/auth/login` (which resolves both email IDs and 10-digit mobile numbers server-side) and Supabase Auth cookie sessions.
+// Staff sign-in. The demo accounts (for the demo restaurant) are checked first and never touch the network; everything else signs in
+// with Supabase Auth from the browser (email directly; a 10-digit mobile number via `signInWithIdentifier`, which falls back to the
+// server only for accounts that have a real email) and keeps a cookie session.
 // After signing in, the person's memberships (which restaurants they work for, and as what) are read under row-level security.
 import { isSyntheticAuthEmail } from '@/lib/credentials';
+import { signInWithIdentifier } from '@/lib/auth/signInWithIdentifier';
 import { supabase } from '@/lib/supabase/client';
-import type { Membership, SignInFailure, SignInResult, StaffRole, StaffSession } from './types';
+import type { Membership, SignInResult, StaffRole, StaffSession } from './types';
 
 const DEMO_PASSWORD = 'demo1234';
 const DEMO_ACCOUNTS: Record<string, StaffRole> = {
@@ -42,13 +44,6 @@ export function displayLoginFromUser(user: { email?: string | null; user_metadat
   return email;
 }
 
-function mapLoginError(code: string | undefined): SignInFailure {
-  if (code === 'rate-limited') return 'rate-limited';
-  if (code === 'network') return 'network';
-  if (code === 'invalid-credentials') return 'invalid-credentials';
-  return 'unknown';
-}
-
 export async function signInStaff(identifier: string, password: string): Promise<SignInResult> {
   const address = normalise(identifier);
 
@@ -74,21 +69,8 @@ export async function signInStaff(identifier: string, password: string): Promise
     return { ok: true, session };
   }
 
-  let response: Response;
-  try {
-    response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ identifier: identifier.trim(), password }),
-      credentials: 'same-origin',
-    });
-  } catch {
-    return { ok: false, reason: 'network' };
-  }
-  const json = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-  if (!response.ok || !json?.ok) {
-    return { ok: false, reason: mapLoginError(json?.error) };
-  }
+  const signedIn = await signInWithIdentifier(identifier, password);
+  if (!signedIn.ok) return { ok: false, reason: signedIn.reason };
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) {

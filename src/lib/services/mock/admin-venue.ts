@@ -2,7 +2,7 @@
 // Rules the UI explains in words (last owner, manager versus owner, deactivating yourself) are enforced here too, and
 // break with a stable code in the error message so the screen can say what happened in the user's language.
 import { isSeedHex, DEFAULT_SEED } from '@/design-system/theme/seed-presets';
-import { cleanAlphanumericName, parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import type { AdminOverview, AdminService, AdminTable, DailyRevenue, Order, RestaurantSettings, StaffMember, StaffRole, StaffSession } from '../types';
 import { readDb, updateDb } from './db';
 import { orderNow } from './orders';
@@ -19,6 +19,7 @@ export const VENUE_ERRORS = {
   emailInvalid: 'email-invalid',
   emailDuplicate: 'email-duplicate',
   accountConflict: 'account-conflict',
+  accountPending: 'account-pending',
   cannotDeleteParcel: 'cannot-delete-parcel',
   notFound: 'not-found',
   gstInvalid: 'gst-invalid',
@@ -242,7 +243,6 @@ export const adminVenue: Pick<AdminService, 'overview' | 'tables' | 'staff' | 's
     async invite(_restaurant, input) {
       const name = input.name.trim();
       if (!name) throw new Error(VENUE_ERRORS.nameRequired);
-      if (!cleanAlphanumericName(name)) throw new Error(VENUE_ERRORS.nameInvalid);
 
       const rawMobile = typeof input.mobile === 'string' ? input.mobile.trim() : '';
       if (!rawMobile) throw new Error(VENUE_ERRORS.mobileRequired);

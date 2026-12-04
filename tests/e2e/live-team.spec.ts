@@ -103,7 +103,6 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
       const email = `cook-${stamp}@e2e-team.test`;
       const mobile = `98${String(Date.now()).slice(-8)}`;
       const name = `Test Cook ${stamp}`;
-      const expectedTemp = `testcook${stamp}@${mobile.slice(-4)}`;
       const owner = await person(browser, 'team', 'owner');
       const page = owner.page;
       const contexts: BrowserContext[] = [owner.context];
@@ -121,7 +120,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await chooseOption(dialog, 'invite-role', 'kitchen');
         await dialog.getByTestId('invite-submit').click();
 
-        // The login to hand over: the ID, secondary mobile hint, auto-generated password, and WhatsApp in the recipient's language.
+        // The login to hand over: the ID, secondary mobile hint, a random temporary password, and WhatsApp in the recipient's language.
         const share = page.getByTestId('credentials-dialog');
         await expect(share).toBeVisible(SLOW);
         await expect(share).toContainText('Login for ' + name);
@@ -132,7 +131,9 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await page.getByTestId('credentials-toggle').click();
         await expect(secret).toHaveAttribute('data-visible', 'true');
         const temporary = (await secret.innerText()).trim();
-        expect(temporary).toBe(expectedTemp);
+        // Random, never built from the name or the mobile number (anyone who knows those must not be able to sign in first).
+        expect(temporary).toHaveLength(12);
+        expect(temporary.toLowerCase()).not.toContain(stamp);
         await expect(page.getByTestId('credentials-note')).toContainText('Shown only once');
 
         // WhatsApp opens from the click (nothing in the page's markup carries the password), with the ID and password in the message.
@@ -165,7 +166,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await expect(row).toContainText(mobile);
         await expect(row.getByTestId('staff-role')).toHaveAttribute('data-value', 'kitchen');
 
-        // They can sign in with their 10-digit mobile number and the auto-generated password.
+        // They can sign in with their 10-digit mobile number and the temporary password.
         const mobileCtx = await browser.newContext();
         contexts.push(mobileCtx);
         const mobileCook = await mobileCtx.newPage();
@@ -273,11 +274,11 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
       }
     });
 
-    test('inviting mobile-only staff with a short name generates <name>@<last4>, signs in with mobile, and hides synthetic email', async ({ browser }) => {
+    test('inviting mobile-only staff with a Gujarati name gives a random 12-character password, signs in with mobile, and hides synthetic email', async ({ browser }) => {
       test.setTimeout(600_000);
       const mobile = `97${String(Date.now()).slice(-8)}`;
-      const name = 'Ali';
-      const expectedTemp = `ali@${mobile.slice(-4)}`;
+      // A name may be written in any script: only an empty one is refused.
+      const name = 'અલી';
       const synthEmail = `mobile-${mobile}@phone.restaurant.local`;
       const owner = await person(browser, 'team', 'owner');
       const page = owner.page;
@@ -297,7 +298,9 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await expect(page.getByTestId('credentials-id')).toHaveText(mobile);
         await expect(page.getByTestId('credentials-mobile')).toHaveCount(0);
         await page.getByTestId('credentials-toggle').click();
-        await expect(page.getByTestId('credentials-password')).toHaveText(expectedTemp);
+        await expect(page.getByTestId('credentials-password')).toHaveAttribute('data-visible', 'true');
+        const expectedTemp = (await page.getByTestId('credentials-password').innerText()).trim();
+        expect(expectedTemp).toHaveLength(12);
         await page.getByTestId('credentials-done').click();
         await expect(share).toBeHidden();
 
@@ -314,7 +317,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         expect(leadText).toContain(mobile);
         expect(leadText).not.toContain('phone.restaurant.local');
 
-        const newPassword = `Ali-Staff-${mobile.slice(-4)}!`;
+        const newPassword = `Staff-${mobile.slice(-4)}-Pw9!`;
         await staffPage.getByLabel('New password', { exact: true }).fill(newPassword);
         await staffPage.getByLabel('Confirm password', { exact: true }).fill(newPassword);
         await staffPage.getByTestId('set-password-submit').click();
@@ -352,6 +355,81 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await resetPage.waitForURL(/\/admin\/set-password\?first=1/, SLOW);
       } finally {
         for (const context of contexts) await context.close().catch(() => undefined);
+        await deleteAccount(synthEmail);
+      }
+    });
+
+    test('a person another restaurant added who has not yet chosen a password cannot be added to a second restaurant, until they have', async ({ browser }) => {
+      // The mobile number is only typed in by whoever adds the person, never verified. Restaurant B (team) knows the temporary password until
+      // the person has signed in and chosen their own, so restaurant C (team2) is refused: it would otherwise share an account with B.
+      test.setTimeout(600_000);
+      const mobile = `94${String(Date.now()).slice(-8)}`;
+      const name = `Claim Probe ${Date.now().toString(36)}`;
+      const synthEmail = `mobile-${mobile}@phone.restaurant.local`;
+      const restaurantB = await person(browser, 'team', 'owner');
+      const restaurantC = await person(browser, TEAM2, 'owner');
+      const contexts: BrowserContext[] = [restaurantB.context, restaurantC.context];
+      /** Invites the person from one restaurant's team screen and returns the invite dialog and the server's answer. */
+      const inviteFrom = async (page: Page) => {
+        await page.goto('/admin/staff');
+        await expect(page.getByTestId('invite')).toBeVisible(SLOW);
+        await page.getByTestId('invite').click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByLabel('Name').fill(name);
+        await dialog.getByLabel(/Mobile number/i).fill(mobile);
+        await chooseOption(dialog, 'invite-role', 'kitchen');
+        const answer = page.waitForResponse((response) => response.url().includes('/api/admin/staff/invite'));
+        await dialog.getByTestId('invite-submit').click();
+        return { dialog, response: await answer };
+      };
+      try {
+        // B invites a new number: an ID and a random temporary password come back.
+        const first = await inviteFrom(restaurantB.page);
+        expect(first.response.status()).toBe(200);
+        await expect(restaurantB.page.getByTestId('credentials-dialog')).toBeVisible(SLOW);
+        await expect(restaurantB.page.getByTestId('credentials-id')).toHaveText(mobile);
+        await restaurantB.page.getByTestId('credentials-toggle').click();
+        await expect(restaurantB.page.getByTestId('credentials-password')).toHaveAttribute('data-visible', 'true');
+        const temporary = (await restaurantB.page.getByTestId('credentials-password').innerText()).trim();
+        expect(temporary).toHaveLength(12);
+        await restaurantB.page.getByTestId('credentials-done').click();
+
+        // C invites the SAME number: refused with the friendly sentence, and no password is shown.
+        const refused = await inviteFrom(restaurantC.page);
+        expect(refused.response.status()).toBe(409);
+        expect(await refused.response.json()).toEqual({ error: 'account-pending' });
+        await expect(refused.dialog.getByRole('alert')).toContainText(/already added by another restaurant/i, SLOW);
+        await expect(restaurantC.page.getByTestId('credentials-dialog')).toHaveCount(0);
+        await restaurantC.page.keyboard.press('Escape');
+        await expect(refused.dialog).toBeHidden();
+
+        // The person signs in with B's temporary password and chooses their own.
+        const phoneCtx = await browser.newContext();
+        contexts.push(phoneCtx);
+        const phone = await phoneCtx.newPage();
+        await phone.goto('/admin/login');
+        await phone.getByLabel(/^email/i).fill(mobile);
+        await phone.getByLabel('Password', { exact: true }).fill(temporary);
+        await phone.getByTestId('sign-in-submit').click();
+        await phone.waitForURL(/\/admin\/set-password\?first=1/, SLOW);
+        const chosen = `Claim-${mobile.slice(-4)}-Pw9!`;
+        await phone.getByLabel('New password', { exact: true }).fill(chosen);
+        await phone.getByLabel('Confirm password', { exact: true }).fill(chosen);
+        await phone.getByTestId('set-password-submit').click();
+        await phone.waitForURL('**/kitchen', SLOW);
+
+        // Now C can add them: they have a password of their own, so nothing is handed over, only the "already has an account" note.
+        const second = await inviteFrom(restaurantC.page);
+        expect(second.response.status()).toBe(200);
+        const share = restaurantC.page.getByTestId('credentials-dialog');
+        await expect(share).toBeVisible(SLOW);
+        await expect(share.getByTestId('existing-account-note')).toContainText(/already has an account/i);
+        await expect(share.getByTestId('credentials-password')).toHaveCount(0);
+        await restaurantC.page.getByTestId('credentials-done').click();
+        await expect(memberRow(restaurantC.page, mobile)).toContainText(name);
+      } finally {
+        for (const context of contexts) await context.close().catch(() => undefined);
+        // Deleting the account takes its membership of both restaurants with it.
         await deleteAccount(synthEmail);
       }
     });
@@ -415,6 +493,8 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
 
     test('the last owner cannot be demoted, even when the screen is out of date', async ({ browser }) => {
       const owner = await person(browser, 'team', 'owner');
+      // A second browser of the same owner: it makes this screen out of date, the way another person's change would.
+      const elsewhere = await person(browser, 'team', 'owner');
       const page = owner.page;
       try {
         await page.goto('/admin/staff');
@@ -426,16 +506,29 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         // No link for yourself either.
         await expect(row.getByTestId('staff-reset')).toHaveCount(0);
 
-        // Behind the screen's back the control is switched on: the database still says no, and says why.
-        await row.getByTestId('staff-role').evaluate((el: HTMLSelectElement) => {
-          el.disabled = false;
-        });
+        // The role list is a dropdown the page keeps shut while it is disabled, so it cannot be forced open from outside. Instead,
+        // a second owner turns the control on (the rule steps aside for roles while another owner remains)...
+        const manager = memberRow(page, tenantEmail('team', 'manager'));
+        await chooseOption(manager, 'staff-role', 'owner');
+        await expect(manager.getByTestId('staff-role')).toHaveAttribute('data-value', 'owner', SLOW);
+        await expect(row.getByTestId('staff-role')).toBeEnabled(SLOW);
+
+        // ...and behind this screen's back that second owner is demoted again (this restores the restaurant as it was found).
+        await elsewhere.page.goto('/admin/staff');
+        const managerElsewhere = memberRow(elsewhere.page, tenantEmail('team', 'manager'));
+        await expect(managerElsewhere.getByTestId('staff-role')).toHaveAttribute('data-value', 'owner', SLOW);
+        await chooseOption(managerElsewhere, 'staff-role', 'manager');
+        await expect(managerElsewhere.getByTestId('staff-role')).toHaveAttribute('data-value', 'manager', SLOW);
+
+        // The screen still shows the control on: the database still says no, and says why.
+        await expect(row.getByTestId('staff-role')).toBeEnabled();
         await chooseOption(row, 'staff-role', 'manager');
-        await expect(page.getByTestId('staff-error')).toContainText('last active owner');
+        await expect(page.getByTestId('staff-error')).toContainText('last active owner', SLOW);
         await page.reload();
         await expect(memberRow(page, tenantEmail('team', 'owner')).getByTestId('staff-role')).toHaveAttribute('data-value', 'owner', SLOW);
       } finally {
-        await owner.context.close();
+        await elsewhere.context.close().catch(() => undefined);
+        await owner.context.close().catch(() => undefined);
       }
     });
 
@@ -496,7 +589,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         const token = printedPath.split('&t=')[1];
 
         // 1. The switch is off to begin with: the plain number opens the table.
-        await page.goto('/admin/settings');
+        await page.goto('/admin/settings?section=security');
         await expect(page.getByTestId('timezone')).toBeVisible(SLOW);
         await expect(page.getByRole('switch', { name: switchName })).not.toBeChecked();
         const original = (await page.getByTestId('timezone').getAttribute('data-value')) ?? '';
@@ -534,7 +627,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await openedMenu(fresh);
 
         // 5. Put the restaurant back: the plain number works again, and the zone is the one it started with.
-        await page.goto('/admin/settings');
+        await page.goto('/admin/settings?section=security');
         await expect(page.getByTestId('timezone')).toHaveAttribute('data-value', 'Europe/London', SLOW);
         await chooseOption(page, 'timezone', original);
         await page.getByRole('switch', { name: switchName }).click();

@@ -1,6 +1,7 @@
 // POST /api/platform/customers/<id>/reset-password  { email?, mobile?, loginId? }
 // A new temporary password for any ACTIVE member of this customer's team (the old one stops working). Company staff only. Refused with
-// `shared-account` when the person also belongs to another restaurant or is one of the company's own people: they reset their own password.
+// `shared-account` only for one of the company's own people (they use the Team page). A person who works at several restaurants CAN be reset
+// here: the company is the one party trusted with all of them, and it is the only way back for someone with no email.
 import { NextResponse, type NextRequest } from 'next/server';
 import { classifyLoginIdentifier, parseMobile10, parseOptionalEmail } from '@/lib/credentials';
 import { companyCaller, createServiceSupabase, fail, failFromAccount, failFromDatabase, isCompanyAddress, resetMemberPassword, sameOrigin, UUID } from '../../../_shared';
@@ -71,6 +72,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         userId: member.userId ?? null,
       },
       id,
+      { allowShared: true },
     );
     return NextResponse.json({ credentials });
   } catch (error) {

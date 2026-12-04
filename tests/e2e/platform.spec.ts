@@ -80,12 +80,12 @@ test.describe('company portal', () => {
     expect(cross.status()).toBe(403);
   });
 
-  test('adding a customer through the stepper makes the restaurant, its owner login and a guest QR code', async ({ browser }) => {
+  test('adding a customer through the stepper makes the restaurant, its owner login (a random 12-character password) and a guest QR code', async ({ browser }) => {
     const slug = `e2e-crm-${Date.now().toString(36).slice(-6)}`;
     const email = `owner@${slug}.test`;
     const mobile = `96${String(Date.now()).slice(-8)}`;
-    const ownerName = 'Rahul Sharma';
-    const expectedPassword = `rahulsharma@${mobile.slice(-4)}`;
+    // An owner's name may be written in any script: only an empty name is refused.
+    const ownerName = 'રાહુલ શર્મા';
     const page = await (await browser.newContext()).newPage();
     try {
       await signInPortal(page, OPS);
@@ -117,12 +117,14 @@ test.describe('company portal', () => {
       await expect(page.getByTestId('created')).toBeVisible({ timeout: 60_000 });
       await expect(page.getByTestId('guest-qr').locator('svg')).toBeVisible();
       await expect(page.getByTestId('guest-link-field')).toHaveValue(new RegExp(`/r/${slug}$`));
-      // The owner's login to hand over: ID (email), mobile hint, and auto-generated password `<name>@<last4>`.
+      // The owner's login to hand over: ID (email), mobile hint, and a random 12-character temporary password (never built from the name or mobile).
       await expect(page.getByTestId('credentials-id')).toHaveText(email);
       await expect(page.getByTestId('credentials-mobile')).toContainText(mobile);
       await expect(page.getByTestId('credentials-password')).toHaveAttribute('data-visible', 'false');
       await page.getByTestId('credentials-toggle').click();
-      await expect(page.getByTestId('credentials-password')).toHaveText(expectedPassword);
+      await expect(page.getByTestId('credentials-password')).toHaveAttribute('data-visible', 'true');
+      const expectedPassword = (await page.getByTestId('credentials-password').innerText()).trim();
+      expect(expectedPassword).toHaveLength(12);
       await expect(page.getByTestId('credentials-whatsapp')).toBeVisible();
 
       // The new owner can sign in at /admin/login using BOTH their 10-digit mobile and their email ID.
@@ -158,11 +160,10 @@ test.describe('company portal', () => {
     }
   });
 
-  test('adding a customer with mobile only (no email) generates mobile login and prevents orphan restaurants on 409', async ({ browser }) => {
+  test('adding a customer with mobile only (no email) gives a random 12-character mobile login and prevents orphan restaurants on 409', async ({ browser }) => {
     const slug = `e2e-crm-m-${Date.now().toString(36).slice(-5)}`;
     const mobile = `95${String(Date.now()).slice(-8)}`;
     const synthEmail = `mobile-${mobile}@phone.restaurant.local`;
-    const expectedPassword = `priyanair@${mobile.slice(-4)}`;
     const page = await (await browser.newContext()).newPage();
     try {
       await signInPortal(page, OPS);
@@ -201,7 +202,9 @@ test.describe('company portal', () => {
       await expect(page.getByTestId('credentials-id')).toHaveText(mobile);
       await expect(page.getByTestId('credentials-mobile')).toHaveCount(0);
       await page.getByTestId('credentials-toggle').click();
-      await expect(page.getByTestId('credentials-password')).toHaveText(expectedPassword);
+      await expect(page.getByTestId('credentials-password')).toHaveAttribute('data-visible', 'true');
+      const expectedPassword = (await page.getByTestId('credentials-password').innerText()).trim();
+      expect(expectedPassword).toHaveLength(12);
 
       // New mobile-only owner signs in at /admin/login with their 10-digit mobile, sets password, and changes password in Settings (ChangePasswordCard).
       const ownerLogin = await (await browser.newContext()).newPage();

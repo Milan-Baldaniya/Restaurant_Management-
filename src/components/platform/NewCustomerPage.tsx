@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { cleanAlphanumericName, parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import { platformErrorCode, platformErrorText } from '@/lib/platform/errors';
 import { PartialCustomerError, platform } from '@/lib/platform/service';
 import { cleanSlugInput, slugProblem, suggestSlug, type SlugProblem } from '@/lib/platform/slug';
@@ -269,7 +269,6 @@ export function NewCustomerPage() {
     }
     if (which === 'owner') {
       if (!draft.ownerName.trim()) found.ownerName = t('platform.new.ownerNameRequired');
-      else if (!cleanAlphanumericName(draft.ownerName)) found.ownerName = t('platform.errors.nameInvalid');
       if (!draft.phone.trim()) found.phone = t('platform.errors.mobileRequired');
       else if (!parseMobile10(draft.phone)) found.phone = t('platform.errors.mobileInvalid');
       const emailCheck = parseOptionalEmail(draft.ownerEmail);
@@ -347,7 +346,7 @@ export function NewCustomerPage() {
       } else if (code === 'owner-name-required' || code === 'name-invalid') {
         setServerErrors({ ownerName: platformErrorText(t, error) });
         setStep('owner');
-      } else if (code === 'account-conflict') {
+      } else if (code === 'account-conflict' || code === 'account-pending') {
         setFailure(platformErrorText(t, error));
         setStep('owner');
       } else {

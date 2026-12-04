@@ -477,21 +477,39 @@ test.describe('Team', () => {
     const rahul = page.getByTestId('staff-staff-2');
     await expect(rahul.getByTestId('staff-note')).toContainText("can't deactivate yourself");
     await expect(rahul.getByRole('switch', { name: 'Active' })).toBeDisabled();
-    await expect((await openSelect(rahul, 'staff-role')).getByRole('option')).toHaveText(['Manager', 'Kitchen', 'Waiter']);
+    // The chosen option also carries its check icon's text, so each name is matched from its start.
+    await expect((await openSelect(rahul, 'staff-role')).getByRole('option')).toHaveText([/^Manager/, /^Kitchen/, /^Waiter/]);
     await closeSelect(page);
     await page.getByTestId('invite').click();
-    await expect((await openSelect(page.getByRole('dialog'), 'invite-role')).getByRole('option')).toHaveText(['Manager', 'Kitchen', 'Waiter']);
+    await expect((await openSelect(page.getByRole('dialog'), 'invite-role')).getByRole('option')).toHaveText([/^Manager/, /^Kitchen/, /^Waiter/]);
     await closeSelect(page);
     await page.keyboard.press('Escape');
 
-    // Even if the control were forced open, the service refuses.
-    await asha.getByTestId('staff-role').evaluate((el: HTMLSelectElement) => {
-      el.disabled = false;
+    // Even if the control were open, the service refuses. The role list is now a dropdown the page itself keeps shut while it is
+    // disabled, so it cannot be forced open from outside. Instead, take an owner's screen (every control on, a second owner so the
+    // first one's role can change) and, behind its back, make the session behind it a manager's.
+    await openAdmin(page, '/admin/staff');
+    await chooseOption(page.getByTestId('staff-staff-2'), 'staff-role', 'owner');
+    await expect(asha.getByTestId('staff-role')).toBeEnabled();
+    await page.evaluate(() => {
+      const key = 'rm:v1:demo-session';
+      const session = JSON.parse(window.localStorage.getItem(key)!);
+      session.role = 'manager';
+      window.localStorage.setItem(key, JSON.stringify(session));
     });
     await chooseOption(asha, 'staff-role', 'waiter');
     await expect(page.getByTestId('staff-error')).toContainText("Only an owner can change an owner's role or status");
+    await expect(asha.getByTestId('staff-role')).toHaveAttribute('data-value', 'owner');
   });
 });
+
+type SettingsSection = 'general' | 'appearance' | 'languages' | 'currency' | 'business' | 'security' | 'account' | 'plan';
+
+/** Settings shows one section at a time; the page keeps one draft and one Save bar across them, so switching needs no reload. */
+async function openSection(page: Page, id: SettingsSection) {
+  await page.getByTestId(`settings-tab-${id}`).click();
+  await expect(page.getByTestId(`settings-panel-${id}`)).toBeVisible();
+}
 
 test.describe('Settings', () => {
   test('a saved change reaches the guest menu: name, colour, languages and GST', async ({ page, context }, testInfo) => {
@@ -502,11 +520,15 @@ test.describe('Settings', () => {
 
     await page.getByLabel('Restaurant name').fill('Masala Lane Kitchen');
     await expect(page.getByTestId('save-status')).toContainText('You have unsaved changes');
+    await openSection(page, 'appearance');
     await page.getByTestId('preset-saffron').click();
     await expect(page.getByTestId('hex-input')).toHaveValue('#D95D24');
+    await openSection(page, 'languages');
     await page.getByTestId('locale-gu').getByRole('checkbox').uncheck();
-    await expect((await openSelect(page, 'default-locale')).getByRole('option')).toHaveText(['English', 'हिन्दी']);
+    // The chosen option also carries its check icon's text, so each name is matched from its start.
+    await expect((await openSelect(page, 'default-locale')).getByRole('option')).toHaveText([/^English/, /^हिन्दी/]);
     await closeSelect(page);
+    await openSection(page, 'currency');
     await page.getByTestId('gst-input').fill('12.5');
     await save.click();
     await expect(page.getByTestId('venue-toast')).toContainText('Settings saved');
@@ -553,7 +575,7 @@ test.describe('Settings', () => {
   });
 
   test('rejects a colour that is not #RRGGBB and keeps Save off until it is fixed', async ({ page }) => {
-    await openAdmin(page, '/admin/settings');
+    await openAdmin(page, '/admin/settings?section=appearance');
     const hex = page.getByTestId('hex-input');
     await hex.fill('#12');
     await expect(page.getByText('Use a # and six digits, like #D95D24')).toBeVisible();
@@ -567,6 +589,7 @@ test.describe('Settings', () => {
     await expect(page.getByText('Use a # and six digits, like #D95D24')).toHaveCount(0);
     await expect(page.getByTestId('save-settings')).toBeEnabled();
     // A GST rate outside 0 to 28, or with three decimals, is refused too.
+    await openSection(page, 'currency');
     await page.getByTestId('gst-input').fill('29');
     await expect(page.getByText('Enter a rate from 0 to 28, with up to 2 decimals')).toBeVisible();
     await page.getByTestId('gst-input').fill('5.125');
@@ -575,7 +598,7 @@ test.describe('Settings', () => {
   });
 
   test('English is always on and the default language is chosen among those offered', async ({ page }) => {
-    await openAdmin(page, '/admin/settings');
+    await openAdmin(page, '/admin/settings?section=languages');
     await expect(page.getByTestId('locale-en').getByRole('checkbox')).toBeDisabled();
     await expect(page.getByTestId('locale-en').getByRole('checkbox')).toBeChecked();
     await expect(page.getByText('Always on')).toBeVisible();
@@ -591,7 +614,7 @@ test.describe('Settings', () => {
   });
 
   test('the currency is a saved choice and reaches the guest portal', async ({ page, context }) => {
-    await openAdmin(page, '/admin/settings');
+    await openAdmin(page, '/admin/settings?section=currency');
     await chooseOption(page, 'currency', 'USD');
     await page.getByTestId('save-settings').click();
     await expect(page.getByTestId('venue-toast')).toContainText('Settings saved');
@@ -615,7 +638,7 @@ test.describe('Settings', () => {
   });
 
   test('the time zone and the table-secret switch are saved, and the switch turns away a link without the secret', async ({ page, context }) => {
-    await openAdmin(page, '/admin/settings');
+    await openAdmin(page, '/admin/settings?section=security');
     const zone = page.getByTestId('timezone');
     const secret = page.getByRole('switch', { name: 'Require the secret in table QR links' });
     await expect(zone).toHaveAttribute('data-value', 'Asia/Kolkata');
@@ -653,7 +676,7 @@ test.describe('Settings', () => {
   });
 
   test('a saved time zone outside the list is kept as an option, and one nobody knows is refused in words', async ({ page }) => {
-    await openAdmin(page, '/admin/settings');
+    await openAdmin(page, '/admin/settings?section=security');
     const setZone = async (timezone: string) => {
       await page.evaluate(
         ({ key, timezone }) => {
@@ -678,6 +701,7 @@ test.describe('Settings', () => {
     await closeSelect(page);
 
     await setZone('Mars/Phobos');
+    await openSection(page, 'general');
     await page.getByLabel('Restaurant name').fill('Anything else');
     await page.getByTestId('save-settings').click();
     await expect(page.getByTestId('save-status')).toContainText("That time zone isn't recognised");
@@ -691,6 +715,7 @@ test.describe('Settings', () => {
     await page.getByTestId('dropzone-input').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.getByTestId('dropzone-preview')).toBeVisible();
     // The preview in the colour section shows it as well.
+    await openSection(page, 'appearance');
     await expect(page.getByTestId('preview-light').locator('img')).toBeVisible();
     await page.getByTestId('save-settings').click();
     await expect(page.getByTestId('venue-toast')).toContainText('Settings saved');
@@ -724,7 +749,7 @@ test.describe('One-time links', () => {
   test('an expired or used link lands on the sign-in page with a plain message', async ({ page }) => {
     await page.goto('/admin/login?error=link');
     const note = page.getByTestId('sign-in-link-error');
-    await expect(note).toContainText('This link has expired or was already used. Ask your manager for a new one.');
+    await expect(note).toContainText('This link has expired or was already used. Choose "Forgot password?" to get a new one, or ask your administrator.');
     // It goes away once they try to sign in.
     await page.getByLabel(/^email/i).fill('someone@example.com');
     await page.getByLabel('Password', { exact: true }).fill('not-a-real-password');

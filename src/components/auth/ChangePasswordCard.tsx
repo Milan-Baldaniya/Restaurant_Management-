@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { signInWithIdentifier } from '@/lib/auth/signInWithIdentifier';
 import { supabase } from '@/lib/supabase/client';
 import { SettingsCard } from '@/components/admin/venue/SettingsCard';
 import { PasswordField } from '@/components/ui/PasswordField';
@@ -74,33 +75,23 @@ function ChangePasswordForm({ email }: { email: string }) {
     if (!matchMet) return focus('confirm-new-password');
 
     setSaving(true);
-    // Signing in again proves the person typing knows the current password; `/api/auth/login` resolves both email and 10-digit mobile.
-    let verifyRes: Response;
-    try {
-      verifyRes = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ identifier: email.trim(), password: current }),
-        credentials: 'same-origin',
-      });
-    } catch {
-      setFailure('network');
-      setSaving(false);
-      return;
-    }
-    if (!verifyRes.ok) {
-      const json = (await verifyRes.json().catch(() => null)) as { error?: string } | null;
+    // Signing in again proves the person typing knows the current password (an email signs in directly, a mobile number as the
+    // sign-in page does). It must end as the same person: whoever is signed in when the password is saved is who gets the new one.
+    const before = (await supabase.auth.getSession()).data.session;
+    const verified = await signInWithIdentifier(email, current);
+    if (!verified.ok) {
       const reason: Failure =
-        verifyRes.status === 429 || json?.error === 'rate-limited'
-          ? 'rate'
-          : verifyRes.status === 503 || json?.error === 'network'
-            ? 'network'
-            : verifyRes.status === 400 || verifyRes.status === 401 || json?.error === 'invalid-credentials'
-              ? 'wrongCurrent'
-              : 'unknown';
+        verified.reason === 'rate-limited' ? 'rate' : verified.reason === 'network' ? 'network' : verified.reason === 'invalid-credentials' ? 'wrongCurrent' : 'unknown';
       setFailure(reason);
       setSaving(false);
       if (reason === 'wrongCurrent') focus('current-password');
+      return;
+    }
+    const after = (await supabase.auth.getSession()).data.session;
+    if (before && after?.user.id !== before.user.id) {
+      await supabase.auth.setSession({ access_token: before.access_token, refresh_token: before.refresh_token }).catch(() => undefined);
+      setFailure('unknown');
+      setSaving(false);
       return;
     }
     const { error } = await supabase.auth.updateUser({ password: next, data: { must_change_password: false } });

@@ -1,4 +1,4 @@
-// Pure TypeScript/ESM contact validation and credential generation helpers.
+// Pure TypeScript/ESM contact validation helpers (temporary passwords are random: see temporaryPassword.ts).
 // Shared across client forms, server API routes, and Node unit tests (no @/ aliases, server-only, or browser globals).
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,26 +40,6 @@ export function parseOptionalEmail(
     return { ok: false, error: 'email-invalid' };
   }
   return { ok: true, email: trimmed };
-}
-
-/**
- * Strips spaces and all non-alphanumeric characters, returning lowercase ASCII alphanumerics.
- */
-export function cleanAlphanumericName(name: string): string {
-  if (typeof name !== 'string') return '';
-  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-/**
- * Generates `<lowercase-alphanumeric-name>@<last-4-digits-of-mobile>`.
- * Example: `("Rahul Sharma", "9876543210")` -> `"rahulsharma@3210"`.
- */
-export function generateCredentialPassword(name: string, mobile10: string): string {
-  const clean = cleanAlphanumericName(name);
-  if (!clean) throw new Error('name-invalid');
-  const normalizedMobile = parseMobile10(mobile10);
-  if (!normalizedMobile) throw new Error('mobile-invalid');
-  return `${clean}@${normalizedMobile.slice(-4)}`;
 }
 
 /**

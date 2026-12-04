@@ -4,13 +4,13 @@ import * as React from 'react';
 import Link from 'next/link';
 import { EntButton, EntIcon, EntTextField } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
+import { classifyLoginIdentifier } from '@/lib/credentials';
 import { supabase } from '@/lib/supabase/client';
 import { LinkButton } from '@/components/platform/ui';
 import { AuthFrame, type AuthAudience } from './AuthFrame';
 import { classifyResetError } from './passwordErrors';
 import styles from '@/components/hub/hub.module.css';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const px44 = (theme: any) => theme.spacing(11);
 
 const WHERE = {
@@ -21,27 +21,32 @@ const WHERE = {
 type Failure = 'rate' | 'network';
 
 /**
- * Forgot password, for the restaurants' staff and for the company's. Whatever address is typed, the answer is the same sentence, so
+ * Forgot password, for the restaurants' staff and for the company's. Whatever email is typed, the answer is the same sentence, so
  * nobody can use this page to find out which emails have an account; only "you asked too often" and "no connection" say anything
- * different, and neither reveals an account. Underneath, always, is the other way: ask the administrator for a new temporary password.
+ * different, and neither reveals an account. A 10-digit mobile number has no email to send a link to: it is never sent to Supabase and
+ * is answered with a calm note about asking the administrator. Underneath, always, is the same way out: ask for a new temporary password.
  */
 export function ForgotPasswordPage({ audience }: { audience: AuthAudience }) {
   const { t } = useLocale();
   const where = WHERE[audience];
-  const [email, setEmail] = React.useState('');
+  const [identifier, setIdentifier] = React.useState('');
   const [error, setError] = React.useState<string | undefined>();
   const [failure, setFailure] = React.useState<Failure | null>(null);
   const [sending, setSending] = React.useState(false);
   const [sentTo, setSentTo] = React.useState<string | null>(null);
+  const [mobileOnly, setMobileOnly] = React.useState(false);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (sending) return;
     setFailure(null);
-    const address = email.trim().toLowerCase();
-    if (!address) return setError(t('signIn.emailRequired'));
-    if (!EMAIL_PATTERN.test(address)) return setError(t('signIn.emailInvalid'));
+    const typed = classifyLoginIdentifier(identifier);
+    if (!identifier.trim()) return setError(t('signIn.identifierRequired'));
+    if (typed.kind === 'invalid') return setError(t('signIn.identifierInvalid'));
     setError(undefined);
+    // A mobile number has no email behind it to send a link to: say so and say who can help. Nothing is sent or looked up.
+    if (typed.kind === 'mobile') return setMobileOnly(true);
+    const address = typed.value;
 
     setSending(true);
     const redirectTo = `${window.location.origin}/auth/confirm?next=${encodeURIComponent(where.setPassword)}`;
@@ -52,8 +57,19 @@ export function ForgotPasswordPage({ audience }: { audience: AuthAudience }) {
     setSentTo(address);
   };
 
+  const mobileNote = (
+    <div key="mobile" role="status" className="flex items-start gap-3 rounded-m3-lg border border-outline-variant bg-surface-container-low p-4" data-testid="forgot-mobile-only">
+      <EntIcon name="support_agent" size={24} className="mt-0.5 shrink-0 text-on-surface-variant" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="m-0 text-m3-title-small">{t('account.forgot.mobileTitle')}</h2>
+        <p className="m-0 text-m3-body-medium text-on-surface-variant">{t('account.forgot.mobileBody')}</p>
+        <p className="m-0 text-m3-body-medium text-on-surface-variant">{t(where.noEmail)}</p>
+      </div>
+    </div>
+  );
+
   const noEmail = (
-    <div className="flex items-start gap-3 rounded-m3-lg border border-outline-variant bg-surface-container-low p-4" data-testid="forgot-no-email">
+    <div key="no-email" className="flex items-start gap-3 rounded-m3-lg border border-outline-variant bg-surface-container-low p-4" data-testid="forgot-no-email">
       <EntIcon name="support_agent" size={24} className="mt-0.5 shrink-0 text-on-surface-variant" />
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="m-0 text-m3-title-small">{t('account.forgot.noEmailTitle')}</h2>
@@ -101,10 +117,13 @@ export function ForgotPasswordPage({ audience }: { audience: AuthAudience }) {
 
           <EntTextField
             name="email"
-            type="email"
-            label={t('signIn.email')}
-            value={email}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+            type="text"
+            label={t('signIn.identifier')}
+            value={identifier}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              setIdentifier(e.target.value);
+              setMobileOnly(false);
+            }}
             leadingIcon="mail"
             error={!!error}
             errorText={error}
@@ -115,7 +134,7 @@ export function ForgotPasswordPage({ audience }: { audience: AuthAudience }) {
             {sending ? t('account.forgot.sending') : t('account.forgot.submit')}
           </EntButton>
 
-          {noEmail}
+          {mobileOnly ? mobileNote : noEmail}
 
           <div>
             <LinkButton component={Link} href={where.signIn} variant="text" icon="arrow_back" sx={{ minHeight: px44 }} data-testid="forgot-back">

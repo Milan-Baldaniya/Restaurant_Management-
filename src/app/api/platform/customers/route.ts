@@ -1,9 +1,10 @@
 // POST /api/platform/customers  { name, slug, plan, contact{...}, owner{ name, mobile, email? } }
 // Creates a restaurant customer: validates caller rights first, runs pre-flight account & company-staff checks BEFORE creating the
-// restaurant (preventing orphan restaurants on 409), then creates the restaurant and provisions the owner login with password
-// `<lowercase-alphanumeric-name>@<last4>`.
+// restaurant (preventing orphan restaurants on 409), then creates the restaurant and provisions the owner login with a random
+// 12-character temporary password. An owner who already has an account is added without a password; one that another restaurant added
+// and who has not yet signed in and chosen their own password is refused (`account-pending`).
 import { NextResponse, type NextRequest } from 'next/server';
-import { cleanAlphanumericName, generateCredentialPassword, parseMobile10, parseOptionalEmail } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail } from '@/lib/credentials';
 import {
   accountLookup,
   addMember,
@@ -53,7 +54,6 @@ export async function POST(request: NextRequest) {
   if (!SLUG.test(slug) || slug.length < 3 || slug.length > 40) return fail('slug-invalid', 400);
   if (plan !== 'free' && plan !== 'pro') return fail('plan-invalid', 400);
   if (!ownerName || ownerName.length > MAX.ownerName) return fail('owner-name-required', 400);
-  if (!cleanAlphanumericName(ownerName)) return fail('name-invalid', 400);
 
   const rawMobile = text(body.owner?.mobile) || text(contactIn.contactPhone);
   if (!rawMobile) return fail('mobile-required', 400);
@@ -113,6 +113,10 @@ export async function POST(request: NextRequest) {
     if (lookup.mobileMatch && (lookup.mobileMatch.isCompanyUser || (await isCompanyUser(admin, lookup.mobileMatch.userId)))) {
       return fail('mobile-company-staff', 409);
     }
+    // An account another restaurant added that has not yet signed in and chosen its own password cannot be shared: that restaurant
+    // knows the temporary password. Refused here, before the restaurant exists, so none is left without an owner.
+    const pending = [lookup.emailMatch, lookup.mobileMatch].some((match) => match && !match.claimed && match.otherMemberships > 0);
+    if (pending) return fail('account-pending', 409);
   } catch (error) {
     console.error('[platform/customers] service/account preflight failed:', error instanceof Error ? error.message : error);
     return failFromAccount(error);
@@ -131,7 +135,6 @@ export async function POST(request: NextRequest) {
   const origin = siteOrigin(request);
   const guestUrl = `${origin}/r/${madeSlug}`;
   try {
-    const password = generateCredentialPassword(ownerName, mobile10);
     const { credentials } = await addMember(admin, {
       email: ownerEmail,
       mobile: mobile10,
@@ -139,13 +142,12 @@ export async function POST(request: NextRequest) {
       role: 'owner',
       restaurantId: id,
       invitedBy: who.userId,
-      password,
     });
     return NextResponse.json({ id, slug: madeSlug, credentials, existingAccount: credentials === null, guestUrl }, { status: 201 });
   } catch (error) {
     console.error('[platform/customers] owner provisioning failed:', error);
     const code = error instanceof Error ? error.message : '';
-    if (code === 'account-conflict' || code === 'shared-account') {
+    if (code === 'account-conflict' || code === 'shared-account' || code === 'account-pending') {
       return NextResponse.json({ error: code, id, slug: madeSlug, guestUrl }, { status: 409 });
     }
     // The restaurant exists; only the owner's account is missing. Say so, with everything the screen needs to finish the job.

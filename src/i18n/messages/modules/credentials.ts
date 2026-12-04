@@ -78,7 +78,7 @@ const en = {
     readOnly: 'Only company owners can add people. Ask an owner to add someone or to reset a password.',
   },
   errors: {
-    sharedAccount: 'This person also works at another restaurant or on the company team, so their password can’t be reset from here. They can use “Forgot password” on the sign-in page.',
+    sharedAccount: 'This person also works at another restaurant or on the company team, so their password can’t be reset from here. Ask the company to reset it, or they can use “Forgot password” if they have an email.',
     accountExists: 'This email already has an account. Use a different email for a company team member.',
     notFound: 'That person is no longer on the team. Refresh the page and try again.',
   },
@@ -159,7 +159,7 @@ const hi: typeof en = {
     readOnly: 'लोगों को सिर्फ़ कंपनी के मालिक जोड़ सकते हैं। किसी को जोड़ने या पासवर्ड रीसेट करने के लिए किसी मालिक से कहें।',
   },
   errors: {
-    sharedAccount: 'यह व्यक्ति किसी दूसरे रेस्टोरेंट या कंपनी की टीम में भी है, इसलिए उनका पासवर्ड यहाँ से रीसेट नहीं हो सकता। वे साइन-इन पेज पर “पासवर्ड भूल गए” इस्तेमाल कर सकते हैं।',
+    sharedAccount: 'यह व्यक्ति किसी दूसरे रेस्टोरेंट या कंपनी की टीम में भी है, इसलिए उनका पासवर्ड यहाँ से रीसेट नहीं हो सकता। कंपनी से रीसेट करवाएँ, या ईमेल होने पर वे साइन-इन पेज पर “पासवर्ड भूल गए?” इस्तेमाल कर सकते हैं।',
     accountExists: 'इस ईमेल का खाता पहले से है। कंपनी के टीम सदस्य के लिए कोई दूसरा ईमेल इस्तेमाल करें।',
     notFound: 'यह व्यक्ति अब टीम में नहीं है। पेज ताज़ा करें और फिर कोशिश करें।',
   },
@@ -240,7 +240,7 @@ const gu: typeof en = {
     readOnly: 'લોકોને ફક્ત કંપનીના માલિકો ઉમેરી શકે છે. કોઈને ઉમેરવા કે પાસવર્ડ રીસેટ કરવા કોઈ માલિકને કહો.',
   },
   errors: {
-    sharedAccount: 'આ વ્યક્તિ બીજી રેસ્ટોરન્ટ અથવા કંપનીની ટીમમાં પણ છે, તેથી તેમનો પાસવર્ડ અહીંથી રીસેટ થઈ શકતો નથી. તેઓ સાઇન-ઇન પેજ પર “પાસવર્ડ ભૂલી ગયા” વાપરી શકે છે.',
+    sharedAccount: 'આ વ્યક્તિ બીજી રેસ્ટોરન્ટ અથવા કંપનીની ટીમમાં પણ છે, તેથી તેમનો પાસવર્ડ અહીંથી રીસેટ થઈ શકતો નથી. કંપની પાસે રીસેટ કરાવો, અથવા ઇમેઇલ હોય તો તેઓ સાઇન-ઇન પેજ પર “પાસવર્ડ ભૂલી ગયા?” વાપરી શકે છે.',
     accountExists: 'આ ઇમેઇલનું ખાતું પહેલેથી છે. કંપનીના ટીમ સભ્ય માટે બીજો ઇમેઇલ વાપરો.',
     notFound: 'આ વ્યક્તિ હવે ટીમમાં નથી. પેજ રિફ્રેશ કરો અને ફરી પ્રયાસ કરો.',
   },

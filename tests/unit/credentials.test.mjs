@@ -5,8 +5,6 @@ import {
   parseMobile10,
   isValidMobile10,
   parseOptionalEmail,
-  cleanAlphanumericName,
-  generateCredentialPassword,
   resolveLoginId,
   syntheticAuthEmail,
   isSyntheticAuthEmail,
@@ -69,33 +67,6 @@ describe('credentials helpers', () => {
 
       const overlong = `${'a'.repeat(EMAIL_MAX_LENGTH)}@example.com`;
       assert.deepEqual(parseOptionalEmail(overlong), { ok: false, error: 'email-invalid' });
-    });
-  });
-
-  describe('cleanAlphanumericName & generateCredentialPassword', () => {
-    test('strips spaces and non-alphanumeric characters and lowercases', () => {
-      assert.equal(cleanAlphanumericName('Rahul Sharma'), 'rahulsharma');
-      assert.equal(cleanAlphanumericName("O'Connor & Co."), 'oconnorco');
-      assert.equal(cleanAlphanumericName('Ali'), 'ali');
-      assert.equal(cleanAlphanumericName('Chef_01!'), 'chef01');
-      assert.equal(cleanAlphanumericName('---'), '');
-      assert.equal(cleanAlphanumericName('   '), '');
-    });
-
-    test('formats <lowercase-alphanumeric-name>@<last-4-digits-of-mobile>', () => {
-      assert.equal(generateCredentialPassword('Rahul Sharma', '9876543210'), 'rahulsharma@3210');
-      assert.equal(generateCredentialPassword('Ali', '9876543210'), 'ali@3210');
-      assert.equal(generateCredentialPassword('Al', '9876543210'), 'al@3210');
-      assert.equal(generateCredentialPassword("O'Connor & Co.", '9876501234'), 'oconnorco@1234');
-      assert.equal(generateCredentialPassword('Priya', '98765-43210'), 'priya@3210');
-    });
-
-    test('throws on non-alphanumeric names or invalid mobile numbers', () => {
-      assert.throws(() => generateCredentialPassword('---', '9876543210'), /name-invalid/);
-      assert.throws(() => generateCredentialPassword('   ', '9876543210'), /name-invalid/);
-      assert.throws(() => generateCredentialPassword('', '9876543210'), /name-invalid/);
-      assert.throws(() => generateCredentialPassword('Rahul', '12345'), /mobile-invalid/);
-      assert.throws(() => generateCredentialPassword('Rahul', '98765432101'), /mobile-invalid/);
     });
   });
 

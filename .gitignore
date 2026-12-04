@@ -53,3 +53,6 @@ supabase/backups/
 /playwright-report/
 /probe-*.png
 /*.log
+
+# supabase CLI scratch files
+supabase/.temp/

@@ -46,6 +46,8 @@ export function staffErrorText(t: Translate, error: unknown, subject: 'change' |
       return t('adminVenue.staff.nameInvalid');
     case VENUE_ERRORS.accountConflict:
       return t('adminVenue.staff.accountConflict');
+    case VENUE_ERRORS.accountPending:
+      return t('adminVenue.staff.accountPending');
     default:
       return changeErrorText(t, error);
   }

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntDialog, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { cleanAlphanumericName, parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
+import { parseMobile10, parseOptionalEmail, resolveLoginId } from '@/lib/credentials';
 import { platformErrorText } from '@/lib/platform/errors';
 import { platform } from '@/lib/platform/service';
 import type { CustomerDetail, CustomerTeamMember, LoginCredentials } from '@/lib/platform/types';
@@ -59,11 +59,7 @@ function OwnerLoginDialog({
     (m) => (mobile10 && m.mobile === mobile10) || (emailCheck.ok && emailCheck.email && m.email?.toLowerCase() === emailCheck.email),
   );
   const existingOnTeam = Boolean(matchedMember);
-  const nameProblem = !name.trim() && !existingOnTeam
-    ? t('platform.errors.ownerNameRequired')
-    : name.trim() && !cleanAlphanumericName(name)
-      ? t('platform.errors.nameInvalid')
-      : undefined;
+  const nameProblem = !name.trim() && !existingOnTeam ? t('platform.errors.ownerNameRequired') : undefined;
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();

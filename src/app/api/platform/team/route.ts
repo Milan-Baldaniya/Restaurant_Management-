@@ -1,7 +1,7 @@
 // POST /api/platform/team  { email, name, role: 'owner' | 'support' }
 // Adds one of the company's own people: makes their account with an ID (the email) and a temporary password, then lists them as company
-// staff. Only a company OWNER may. An address that already has an account is refused (`account-exists`): this screen never hands out
-// access to an account that is somebody else's.
+// staff. Only a company OWNER may. An address that already has an account is refused (`account-exists`, also when it is one a restaurant
+// added whose person has not yet signed in): this screen never hands out access to an account that is somebody else's.
 import { NextResponse, type NextRequest } from 'next/server';
 import { companyOwnerCaller, createServiceSupabase, discardAccount, EMAIL, fail, failFromAccount, MAX, provisionMember, sameOrigin } from '../_shared';
 
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json({ credentials }, { status: 201 });
   } catch (error) {
+    if (error instanceof Error && error.message === 'account-pending') return fail('account-exists', 409);
     return failFromAccount(error);
   }
 }

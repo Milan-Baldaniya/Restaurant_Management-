@@ -2,7 +2,6 @@
 // under row-level security), and only for what a browser cannot do: creating an account and setting its temporary password.
 // Nothing here logs or stores a password; it is returned in the one response that hands it to the person who asked.
 import 'server-only';
-import { randomInt } from 'node:crypto';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -15,6 +14,7 @@ import {
   syntheticAuthEmail,
 } from '@/lib/credentials';
 import { createServerSupabase, createServiceSupabase } from '@/lib/supabase/server';
+import { generatePassword } from '@/lib/temporaryPassword';
 
 export const ROLES = ['owner', 'manager', 'kitchen', 'waiter'] as const;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,26 +62,7 @@ export interface Credentials {
   password: string;
 }
 
-const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const LOWER = 'abcdefghijkmnopqrstuvwxyz';
-const DIGITS = '23456789';
-const ANY = UPPER + LOWER + DIGITS;
-const PASSWORD_LENGTH = 12;
-
-/**
- * A temporary password: 12 characters from an alphabet with nothing easily mistaken (no 0 O 1 l I), at least one capital, one small letter
- * and one digit, drawn with the operating system's random numbers. It is given to the person who asked and is never logged or kept.
- */
-export function generatePassword(): string {
-  const pick = (set: string) => set[randomInt(set.length)];
-  const chars = [pick(UPPER), pick(LOWER), pick(DIGITS)];
-  while (chars.length < PASSWORD_LENGTH) chars.push(pick(ANY));
-  for (let i = chars.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [chars[i], chars[j]] = [chars[j], chars[i]];
-  }
-  return chars.join('');
-}
+export { generatePassword };
 
 export interface AccountLookupMatch {
   userId: string;
@@ -90,6 +71,8 @@ export interface AccountLookupMatch {
   hasRealEmail: boolean;
   /** The person has confirmed the address or signed in at least once. */
   confirmed: boolean;
+  /** The person has really signed in AND chosen their own password, so the one they were first given is no longer valid. */
+  claimed: boolean;
   /** How many restaurants they belong to apart from the one asking. */
   otherMemberships: number;
   isCompanyUser: boolean;
@@ -151,9 +134,9 @@ export function assertNoAccountConflict(
 async function setTemporaryPassword(
   admin: SupabaseClient,
   userId: string,
-  options?: { password?: string | null; mobile?: string | null; hasRealEmail?: boolean },
+  options?: { mobile?: string | null; hasRealEmail?: boolean },
 ): Promise<string> {
-  const password = options?.password || generatePassword();
+  const password = generatePassword();
   const userMetadata: Record<string, unknown> = { must_change_password: true };
   if (options?.mobile) userMetadata.mobile = options.mobile;
   if (typeof options?.hasRealEmail === 'boolean') userMetadata.has_real_email = options.hasRealEmail;
@@ -182,12 +165,20 @@ export interface Provisioned {
  *
  * Preserves `provisionMember(admin, email, exceptRestaurant, options?)` compatibility for `/api/platform/team` while
  * supporting mobile-first and mobile+optional-email provisioning with strict 1:1 mobile-to-auth-user conflict rules.
+ *
+ * A mobile number or email is only CLAIMED by whoever types it in, never verified, so the password a restaurant was handed for a person
+ * who has not yet signed in and chosen their own is not a secret that restaurant alone holds. For an account that already exists:
+ *   - one of the company's own people, or a person who has signed in and chosen their own password (`claimed`): added with no password;
+ *   - not claimed, and a member of another restaurant: refused (`account-pending`), or that other restaurant's owner, who knows the
+ *     temporary password, could sign in to this one;
+ *   - not claimed, and a member of no other restaurant: a new random temporary password is set and handed over.
+ * The password is always random (`generatePassword`); it is never built from a name or a phone number.
  */
 export async function provisionMember(
   admin: SupabaseClient,
   email: string | null,
   exceptRestaurant: string | null = null,
-  options?: { mobile?: string | null; password?: string | null },
+  options?: { mobile?: string | null },
 ): Promise<Provisioned> {
   const parsedEmail = parseOptionalEmail(email);
   if (!parsedEmail.ok) throw new Error('email-invalid');
@@ -201,12 +192,12 @@ export async function provisionMember(
 
   const existing = lookup.emailMatch ?? lookup.mobileMatch;
   if (existing) {
-    if (existing.confirmed || existing.otherMemberships > 0 || existing.isCompanyUser || (await isCompanyUser(admin, existing.userId))) {
+    if (existing.isCompanyUser || (await isCompanyUser(admin, existing.userId)) || existing.claimed) {
       return { userId: existing.userId, credentials: null, created: false };
     }
+    if (existing.otherMemberships > 0) throw new Error('account-pending');
     const mobile = normalizedMobile ?? existing.mobile ?? null;
     const password = await setTemporaryPassword(admin, existing.userId, {
-      password: options?.password ?? null,
       mobile,
       hasRealEmail: existing.hasRealEmail,
     });
@@ -218,7 +209,7 @@ export async function provisionMember(
     };
   }
 
-  const password = options?.password || generatePassword();
+  const password = generatePassword();
   const hasRealEmail = Boolean(normalizedEmail);
   const authEmail = normalizedEmail ?? syntheticAuthEmail(normalizedMobile!);
   const userMetadata: Record<string, unknown> = { must_change_password: true, has_real_email: hasRealEmail };
@@ -232,11 +223,17 @@ export async function provisionMember(
   });
   if (made.error || !made.data.user) {
     console.error('[staff] createUser failed:', made.error?.message ?? 'no user returned');
-    // Someone made the account a moment ago: treat it as an existing one (no password), never overwrite it.
+    // Someone made the account a moment ago: never overwrite it. It is theirs to hand over, so this request gets no password; and unless
+    // the person has already chosen their own, it is not safe to add them here either (the other request holds the temporary one).
     const again = await accountLookup(admin, normalizedEmail, normalizedMobile, exceptRestaurant);
     assertNoAccountConflict(again, normalizedEmail, normalizedMobile);
     const raceUser = again.emailMatch ?? again.mobileMatch;
-    if (raceUser) return { userId: raceUser.userId, credentials: null, created: false };
+    if (raceUser) {
+      if (raceUser.claimed || raceUser.isCompanyUser || (await isCompanyUser(admin, raceUser.userId))) {
+        return { userId: raceUser.userId, credentials: null, created: false };
+      }
+      throw new Error('account-pending');
+    }
     throw new Error('create-failed');
   }
 
@@ -266,12 +263,10 @@ export async function addMember(
     role: string;
     restaurantId: string;
     invitedBy: string;
-    password?: string | null;
   },
 ): Promise<{ credentials: Credentials | null }> {
   const { userId, credentials, created } = await provisionMember(admin, input.email ?? null, input.restaurantId, {
     mobile: input.mobile ?? null,
-    password: input.password ?? null,
   });
   const added = await admin.rpc('staff_add_member', {
     p_restaurant: input.restaurantId,
@@ -320,6 +315,7 @@ export async function resetMemberPassword(
   admin: SupabaseClient,
   target: ResetTarget,
   restaurantId: string,
+  options?: { allowShared?: boolean },
 ): Promise<Credentials> {
   const { email, mobile } = normalizeResetTarget(target);
   if (!email && !mobile) throw new Error('not-found');
@@ -337,7 +333,9 @@ export async function resetMemberPassword(
     .maybeSingle();
   if (member.error || !member.data) throw new Error('not-found');
 
-  if (match.otherMemberships > 0 || match.isCompanyUser || (await isCompanyUser(admin, match.userId))) {
+  // A person who works at several restaurants can be reset only by the COMPANY (`allowShared`), who is trusted with all of them: a restaurant
+  // resetting a shared account would sign its owner in to the other restaurants too. The company's own people are never reset from here.
+  if ((!options?.allowShared && match.otherMemberships > 0) || match.isCompanyUser || (await isCompanyUser(admin, match.userId))) {
     throw new Error('shared-account');
   }
 
@@ -376,6 +374,7 @@ export function failFromAccount(error: unknown) {
   const code = error instanceof Error ? error.message : '';
   if (code === 'shared-account') return fail('shared-account', 409);
   if (code === 'account-conflict') return fail('account-conflict', 409);
+  if (code === 'account-pending') return fail('account-pending', 409);
   if (code === 'not-found') return fail('not-found', 404);
   if (code === 'email-invalid' || code === 'mobile-invalid' || code === 'contact-required' || code === 'name-invalid') {
     return fail(code, 400);
