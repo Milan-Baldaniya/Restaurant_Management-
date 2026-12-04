@@ -24,6 +24,9 @@ export function LanguageSwitcher({ fullWidth = false }: { fullWidth?: boolean })
         width: fullWidth ? '100%' : undefined,
         height: (theme: any) => theme.spacing(11),
         '& .MuiToggleButton-root.MuiToggleButton-root': {
+          // The names of the languages come from two 2 KB subsets (globals.css); the interface stack names the full Noto faces, which
+          // would make every page download about 230 KB to draw these three words.
+          fontFamily: 'var(--font-flex, "Roboto Flex"), "Restonu Language Names", Roboto, system-ui, sans-serif',
           height: 'auto',
           minHeight: (theme: any) => theme.spacing(11),
           flex: fullWidth ? 1 : undefined,

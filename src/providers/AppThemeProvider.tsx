@@ -1,19 +1,14 @@
 'use client';
 
-// App-level theme for the restaurant routes: one place that keeps the three colour systems in agreement
+// App-level theme for every route: one place that keeps the three colour systems in agreement
 // (token CSS via [data-theme], MUI via data-mui-color-scheme, the seed overrides) and mounts both component layers
-// (M3* through the DsThemeScope's provider, Ent* through EntThemeProvider).
-//
-// It reuses DsThemeScope, the implementation the /design-system shell already verifies, rather than a second copy.
-// /design-system* keeps its own scope, so this provider steps aside there; two scopes writing the same <html>
-// attributes would fight each other.
+// (M3* through the ThemeScope's provider, Ent* through EntThemeProvider).
 //
 // Tailwind's `dark` class is deliberately left alone (syncDarkClass={false}): the legacy pages still hard-code it.
 // The final cleanup step removes both together.
 
 import * as React from 'react';
-import { usePathname } from 'next/navigation';
-import { DsThemeScope, composeMode } from '@/design-system/docs/DsThemeScope';
+import { ThemeScope, composeMode } from '@/providers/ThemeScope';
 import { EntThemeProvider } from '@/design-system/ent';
 import { BRAND_SEED, isSeedHex } from '@/design-system/theme';
 
@@ -78,7 +73,6 @@ function writePrefs(p: StoredPrefs) {
 }
 
 export function AppThemeProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [stored, setStored] = React.useState<StoredPrefs>(DEFAULT_STORED);
   // Not part of the stored choices: starts at the app default on every load and follows the restaurant on screen.
   const [seed, setSeedState] = React.useState(APP_DEFAULT_SEED);
@@ -127,18 +121,13 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   );
 
   const mode = composeMode(resolvedDark, prefs.highContrast);
-  const insideDesignSystem = pathname?.startsWith('/design-system') ?? false;
   return (
     <AppThemeContext.Provider value={value}>
-      {insideDesignSystem ? (
-        children
-      ) : (
-        <DsThemeScope mode={mode} seed={prefs.seed} syncDarkClass={false}>
-          <EntThemeProvider mode={mode} baseline={false}>
-            {children}
-          </EntThemeProvider>
-        </DsThemeScope>
-      )}
+      <ThemeScope mode={mode} seed={prefs.seed} syncDarkClass={false}>
+        <EntThemeProvider mode={mode} baseline={false}>
+          {children}
+        </EntThemeProvider>
+      </ThemeScope>
     </AppThemeContext.Provider>
   );
 }

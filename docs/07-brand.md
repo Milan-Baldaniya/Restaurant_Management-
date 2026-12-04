@@ -28,7 +28,7 @@ Three originals from the logo designer live in `brand/source/` (4000 x 4000 PNG)
 
 ## The default colour
 
-`BRAND_SEED = '#F7761A'` (`src/design-system/theme/seed-presets.ts`) is the default of every restaurant that has not chosen a colour (`restaurants.brand_seed` is `null`) and of the company portal. `DEFAULT_SEED` (the Material kit's purple) still names the baseline of the static token CSS that the design-system documentation shows; it is not the product default.
+`BRAND_SEED = '#F7761A'` (`src/design-system/theme/seed-presets.ts`) is the default of every restaurant that has not chosen a colour (`restaurants.brand_seed` is `null`) and of the company portal. `DEFAULT_SEED` (the Material kit's purple) still names the baseline of the static token CSS; it is not the product default.
 
 Every other seed contributes only its **hue** (Material's tonal-spot scheme), which would turn this orange into a muted brown (#8C4E29). The brand seed alone is built with Material's **content** scheme (`hct.ts`), so the logo's orange survives:
 

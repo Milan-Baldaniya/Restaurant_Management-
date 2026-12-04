@@ -66,9 +66,9 @@ test.describe('Admin frame', () => {
       await sheet.getByRole('link', { name: 'Settings' }).click();
       await page.waitForURL('**/admin/settings');
     } else if (width < 1200) {
-      // Tablet: the 80px rail with every section the restaurant has.
+      // Tablet: the 80px rail with every section the restaurant has: nine screens (Invoices among them) and the kitchen display.
       const rail = page.getByRole('navigation', { name: 'Admin sections' });
-      await expect(rail.getByRole('link')).toHaveCount(9);
+      await expect(rail.getByRole('link')).toHaveCount(10);
       const box = await rail.boundingBox();
       expect(box!.width).toBeLessThanOrEqual(96);
       await rail.getByRole('link', { name: 'Tables' }).click();

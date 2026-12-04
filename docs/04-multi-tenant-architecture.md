@@ -191,7 +191,7 @@ existing 116 orders (numbered by time, `subtotal = old total`, `tax = 0`, becaus
   React 18. `npm audit --omit=dev` now reports **0 vulnerabilities** (nested `postcss` is forced to a patched version through `overrides`). The
   development-only tools (Lighthouse, Playwright) still report advisories; they never ship to a server or a browser.
 * Baseline security headers are sent on every response (`next.config.mjs`): no content-type sniffing, strict referrer policy, camera/microphone/location
-  off, HSTS, and no framing by other sites (except `/design-system/embed`). There is deliberately **no Content-Security-Policy yet**: the design system
+  off, HSTS, and no framing by other sites (no exceptions; the `/design-system` pages and their embed were removed on 2026-12-05). There is deliberately **no Content-Security-Policy yet**: the component library
   injects styles at runtime, so a policy needs a nonce set-up and its own testing pass.
 * Supabase's "leaked password" check needs the Pro plan; until then the 10-character minimum is the only password rule.
 * `supabase/migrations/` builds on the schema that already existed; there is no baseline migration of that earlier schema, so a brand-new

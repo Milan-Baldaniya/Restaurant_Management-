@@ -1,6 +1,6 @@
 // The CSS custom properties a brand seed sets, for one mode: both colour systems (the token CSS `--md-sys-color-*`, with its space-separated
 // `-rgb` channels for Tailwind, and the MUI palette `--md-palette-*` every M3* component reads). One list, used by the browser when the
-// theme changes (docs/DsThemeScope) and by the server for the very first paint (brand-css.ts), so the two can never disagree.
+// theme changes (providers/ThemeScope) and by the server for the very first paint (brand-css.ts), so the two can never disagree.
 import type { GeneratedScheme } from './hct';
 
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());

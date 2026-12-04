@@ -1,5 +1,7 @@
 # 03 — Phased Execution Roadmap & Objective Verification Plan
 
+> Note (2026-12-05): the public `/design-system` pages (`/design-system`, `/design-system/embed`, `/design-system/showcase-app`) were removed. The component library under `src/design-system` stays; wherever this document points at that route, read it as history.
+
 **Status:** Pre-Implementation Review Gate (`R5` Deliverable)  
 **Target Workspace:** `C:\Users\MILAN\teamwork_projects\restaurant_management`  
 **Audited Baseline Commit:** `fb9c87accaee9fa0801a8d4988eb3a5b185282b3` (`main`)  

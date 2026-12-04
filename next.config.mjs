@@ -5,8 +5,9 @@ import nextConstants from 'next/constants.js';
 const { PHASE_DEVELOPMENT_SERVER } = nextConstants;
 
 // Sent with every response. They stop a browser guessing a file's type, leaking full addresses to other sites, using the camera or
-// microphone, or (below) letting another site frame these pages. HSTS only means something over HTTPS and is ignored on http://.
+// microphone, or letting another site frame these pages (clickjacking). HSTS only means something over HTTPS and is ignored on http://.
 const SECURITY_HEADERS = [
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
@@ -25,8 +26,12 @@ const nextConfig = (phase) => ({
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
-      // No other site may frame these pages (clickjacking), except the design-system embed, which exists to be framed.
-      { source: '/((?!design-system/embed).*)', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      // The product's own screens are not content for search engines (the home page is): they are never indexed, even when another
+      // site links to one.
+      ...['/admin/:path*', '/platform/:path*', '/kitchen/:path*', '/r/:path*', '/auth/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
     ];
   },
   images: {

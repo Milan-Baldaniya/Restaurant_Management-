@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { usePathname } from 'next/navigation';
 import en, { type Messages } from './messages/en';
 import hi from './messages/hi';
 import gu from './messages/gu';
@@ -65,8 +64,12 @@ function detectInitial(allowed: readonly Locale[]): Locale {
   return (pick as Locale | undefined) ?? DEFAULT_LOCALE;
 }
 
+function translate(locale: Locale, key: MessageKey, vars?: Record<string, string | number>): string {
+  const raw = lookup(DICTIONARIES[locale], key) ?? lookup(en, key) ?? key;
+  return vars ? raw.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : raw;
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [allowed, setAllowed] = React.useState<readonly Locale[]>(LOCALES);
   const [currencyCode, setCurrencyCode] = React.useState('INR');
   // First render is English on server and client so the markup matches; the guest's language is applied after mount.
@@ -83,11 +86,10 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     if (!allowed.includes(locale)) setLocaleState(DEFAULT_LOCALE);
   }, [allowed, locale]);
 
-  // <html lang> drives the script-aware typography in tokens/scripts.css. /design-system manages its own.
+  // <html lang> drives the script-aware typography in tokens/scripts.css.
   React.useEffect(() => {
-    if (pathname?.startsWith('/design-system')) return;
     document.documentElement.lang = locale;
-  }, [locale, pathname]);
+  }, [locale]);
 
   const setLocale = React.useCallback((next: Locale) => {
     setLocaleState(next);
@@ -111,10 +113,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       setLocale,
       setAllowedLocales,
       setCurrencyCode,
-      t: (key, vars) => {
-        const raw = lookup(DICTIONARIES[locale], key) ?? lookup(en, key) ?? key;
-        return vars ? raw.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : raw;
-      },
+      t: (key, vars) => translate(locale, key, vars),
       currency: (amount, code) => formatCurrency(amount, locale, code ?? currencyCode),
       number: (v) => formatNumber(v, locale),
       time: (d) => formatTime(d, locale),
@@ -124,4 +123,32 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+/**
+ * Shows a part of a page in another language than the rest of it (a demo phone in Gujarati on a page read in English). Everything
+ * inside reads `useLocale()` as if the visitor had chosen `locale`; nothing is saved and the page's own language is untouched. The
+ * wrapper carries `lang`, which the script-aware typography (tokens/scripts.css) follows.
+ */
+export function LocaleScope({ locale, className, children }: { locale: Locale; className?: string; children: React.ReactNode }) {
+  const parent = useLocale();
+  const value = React.useMemo<LocaleContextValue>(
+    () => ({
+      ...parent,
+      locale,
+      t: (key, vars) => translate(locale, key, vars),
+      currency: (amount, code) => formatCurrency(amount, locale, code ?? 'INR'),
+      number: (v) => formatNumber(v, locale),
+      time: (d) => formatTime(d, locale),
+      date: (d) => formatDate(d, locale),
+    }),
+    [parent, locale],
+  );
+  return (
+    <LocaleContext.Provider value={value}>
+      <div lang={locale} className={className}>
+        {children}
+      </div>
+    </LocaleContext.Provider>
+  );
 }

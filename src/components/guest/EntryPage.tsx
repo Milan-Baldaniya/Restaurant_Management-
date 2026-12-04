@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { EntButton } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import { readGuest, saveEntry } from '@/lib/guest-session';
+import { cleanQrToken } from '@/lib/qr-token';
 import { getServices, guestDetailsRequired, type RestaurantInfo } from '@/lib/services';
 import { NotFoundPage } from '@/components/not-found/NotFoundPage';
 import { GuestShell } from './GuestShell';
@@ -53,7 +54,7 @@ export function EntryPage() {
     setState({ kind: 'loading' });
 
     getServices(slug)
-      .menu.resolveEntry(slug, tableParam, searchParams.get('t'))
+      .menu.resolveEntry(slug, tableParam, cleanQrToken(searchParams.get('t')))
       .then((result) => {
         if (cancelled) return;
         if (result.status === 'not-found' || result.status === 'invalid-table') return setState({ kind: 'missing' });

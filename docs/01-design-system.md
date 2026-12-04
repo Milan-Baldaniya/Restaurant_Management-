@@ -1,5 +1,7 @@
 # 01 — Responsive Multi-Script Design System Specification
 
+> Note (2026-12-05): the public `/design-system` pages (`/design-system`, `/design-system/embed`, `/design-system/showcase-app`) were removed. The component library under `src/design-system` stays; wherever this document points at that route, read it as history.
+
 **Status:** Technical Foundation Specification (Pre-Implementation Review Gate)  
 **Target Workspace:** `C:\Users\MILAN\teamwork_projects\restaurant_management`  
 **Cross-Project Baseline Inspected:** `D:\dev\design system\Enterprise M3 Design System.zip` (read-only)  

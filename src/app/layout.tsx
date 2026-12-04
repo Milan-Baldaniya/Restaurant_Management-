@@ -2,35 +2,21 @@ import './globals.css';
 import '@/design-system/tokens/index.css';
 import '@/styles/print.css';
 import type { Metadata } from 'next';
-import { Roboto, Noto_Sans_Devanagari, Noto_Sans_Gujarati, Roboto_Mono } from 'next/font/google';
+import { Noto_Sans_Devanagari, Noto_Sans_Gujarati, Roboto_Flex, Roboto_Mono, Roboto_Serif } from 'next/font/google';
 import { BRAND_FIRST_PAINT_CSS } from '@/design-system/theme/brand-css';
 import EmotionRegistry from './EmotionRegistry';
 
-const roboto = Roboto({
-  weight: ['400', '500', '700'],
-  subsets: ['latin'],
-  variable: '--font-latin',
-  display: 'swap',
-});
-
-const devanagari = Noto_Sans_Devanagari({
-  subsets: ['devanagari'],
-  variable: '--font-devanagari',
-  display: 'swap',
-});
-
-const gujarati = Noto_Sans_Gujarati({
-  subsets: ['gujarati'],
-  variable: '--font-gujarati',
-  display: 'swap',
-});
-
-const robotoMono = Roboto_Mono({
-  weight: ['400', '500'],
-  subsets: ['latin'],
-  variable: '--font-mono',
-  display: 'swap',
-});
+// Every face is served from this site (next/font), so no request waits on fonts.googleapis.com, and each is fetched only when text in
+// it is first drawn. Only Roboto Flex, the face of all interface text, is preloaded: the page used to preload two Indic faces (about
+// 230 KB) and pull the full variable Roboto Serif (about 150 KB) through render-blocking links, 857 KB of fonts in all. The families
+// are reached through the --md-ref-typeface-* tokens (tokens/fonts.css, tokens/scripts.css).
+const flex = Roboto_Flex({ subsets: ['latin'], axes: ['opsz'], display: 'swap', variable: '--font-flex' });
+// The brand serif, for large headlines only, in its one weight.
+const serif = Roboto_Serif({ subsets: ['latin'], weight: '400', display: 'swap', variable: '--font-serif', preload: false });
+const mono = Roboto_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--font-mono', preload: false });
+// Hindi and Gujarati: two static weights each (a variable file is larger), loaded through unicode-range only for those scripts.
+const devanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], weight: ['400', '700'], display: 'swap', variable: '--font-devanagari', preload: false });
+const gujarati = Noto_Sans_Gujarati({ subsets: ['gujarati'], weight: ['400', '700'], display: 'swap', variable: '--font-gujarati', preload: false });
 
 export const metadata: Metadata = {
   title: 'Restonu',
@@ -45,7 +31,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${roboto.variable} ${devanagari.variable} ${gujarati.variable} ${robotoMono.variable}`}
+      className={`${flex.variable} ${serif.variable} ${mono.variable} ${devanagari.variable} ${gujarati.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -54,16 +40,6 @@ export default function RootLayout({
         {/* Icon font: a ~50 KB subset served from this origin (was a 5 MB Google download). Preloaded so icons are
             ready with the first paint. Regenerate with `npm run icons` after adding an icon. */}
         <link rel="preload" href="/fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {/* The design system's plain and brand faces (tokens/fonts.css). Its @import does not survive the CSS pipeline, so
-            without these links --md-ref-typeface-plain silently falls back to Roboto, which is 8-11% wider. */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Serif:opsz,wght@8..144,100..900&display=swap"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap"
-        />
       </head>
       <body suppressHydrationWarning style={{ fontSynthesis: 'none' }}>
         <EmotionRegistry>

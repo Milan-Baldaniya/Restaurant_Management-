@@ -23,7 +23,21 @@ const DIET_LABEL: Record<Dietary, 'menu.vegShort' | 'menu.nonVegShort' | 'menu.e
  * `action` is what a guest can do with the dish where one can order (an Add button or a quantity stepper), at the right end of the price
  * line. The dietary marker, the "popular" and "sold out" notes are each a shape or icon plus a word, never colour alone.
  */
-export function MenuDishRow({ item, testIdPrefix = 'dish', action = null }: { item: MenuItem; testIdPrefix?: string; action?: React.ReactNode }) {
+export function MenuDishRow({
+  item,
+  testIdPrefix = 'dish',
+  action = null,
+  photoOpens = true,
+  compact = false,
+}: {
+  item: MenuItem;
+  testIdPrefix?: string;
+  action?: React.ReactNode;
+  /** False draws the photo without making it a button (no dialog): for the demo phone on the home page. */
+  photoOpens?: boolean;
+  /** Phone sizing whatever the window's width is (the demo phone sits inside a wide page): 104px photo, 16px sides. */
+  compact?: boolean;
+}) {
   const { t, locale, currency } = useLocale();
   const [photoOpen, setPhotoOpen] = React.useState(false);
   const name = resolveLocalizedText(item.name, locale);
@@ -38,7 +52,7 @@ export function MenuDishRow({ item, testIdPrefix = 'dish', action = null }: { it
   ) : null;
 
   return (
-    <article data-testid={`${testIdPrefix}-${item.id}`} aria-label={name} className="flex items-start gap-4 px-4 py-4 m3-medium:px-6">
+    <article data-testid={`${testIdPrefix}-${item.id}`} aria-label={name} className={`flex items-start gap-4 px-4 py-4 ${compact ? '' : 'm3-medium:px-6'}`}>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {item.dietary || popular ? (
           <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1">
@@ -74,7 +88,13 @@ export function MenuDishRow({ item, testIdPrefix = 'dish', action = null }: { it
         </div>
       </div>
 
-      {item.imageUrl ? (
+      {item.imageUrl && !photoOpens ? (
+        <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-m3-md bg-surface-container-high" data-testid={`${testIdPrefix}-photo-${item.id}`}>
+          <Image src={item.imageUrl} alt="" fill unoptimized sizes="104px" className={`object-cover ${item.isAvailable ? '' : 'grayscale'}`} />
+        </div>
+      ) : null}
+
+      {item.imageUrl && photoOpens ? (
         <>
           {/* 104px (120 from a tablet up): a fixed square, so the row does not move when the photo arrives. */}
           <button
@@ -83,7 +103,7 @@ export function MenuDishRow({ item, testIdPrefix = 'dish', action = null }: { it
             aria-haspopup="dialog"
             aria-label={t('guestPortal.viewPhoto', { name })}
             data-testid={`${testIdPrefix}-photo-${item.id}`}
-            className="md-state-layer relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-m3-md border-0 bg-surface-container-high p-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-secondary m3-medium:h-[120px] m3-medium:w-[120px]"
+            className={`md-state-layer relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-m3-md border-0 bg-surface-container-high p-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-secondary ${compact ? '' : 'm3-medium:h-[120px] m3-medium:w-[120px]'}`}
           >
             <Image src={item.imageUrl} alt="" fill unoptimized sizes="120px" className={`object-cover ${item.isAvailable ? '' : 'grayscale'}`} />
           </button>

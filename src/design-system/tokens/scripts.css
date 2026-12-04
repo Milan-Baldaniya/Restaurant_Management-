@@ -5,12 +5,12 @@
    stay on the Latin face inside a nested section. */
 
 :lang(hi) {
-  --md-ref-typeface-plain: var(--font-devanagari), "Noto Sans Devanagari", "Roboto Flex", Roboto, "Nirmala UI", "Kohinoor Devanagari", sans-serif;
+  --md-ref-typeface-plain: var(--font-devanagari, "Noto Sans Devanagari"), var(--font-flex, "Roboto Flex"), Roboto, "Nirmala UI", "Kohinoor Devanagari", sans-serif;
   --md-sys-typescale-font-plain: var(--md-ref-typeface-plain);
 }
 
 :lang(gu) {
-  --md-ref-typeface-plain: var(--font-gujarati), "Noto Sans Gujarati", "Roboto Flex", Roboto, "Nirmala UI", "Shruti", sans-serif;
+  --md-ref-typeface-plain: var(--font-gujarati, "Noto Sans Gujarati"), var(--font-flex, "Roboto Flex"), Roboto, "Nirmala UI", "Shruti", sans-serif;
   --md-sys-typescale-font-plain: var(--md-ref-typeface-plain);
 }
 

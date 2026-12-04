@@ -1,5 +1,7 @@
 # 02 — System Architecture, Supabase Data Model, i18n, Storage, Realtime & RLS Specification
 
+> Note (2026-12-05): the public `/design-system` pages (`/design-system`, `/design-system/embed`, `/design-system/showcase-app`) were removed. The component library under `src/design-system` stays; wherever this document points at that route, read it as history.
+
 **Status:** Technical Foundation Specification (Pre-Implementation Review Gate)  
 **Target Workspace:** `C:\Users\MILAN\teamwork_projects\restaurant_management`  
 **Remote Supabase Baseline:** `kmqdezdtwlzwziajcpyg` (`Restaurant_Managment`, `ap-south-1`, Postgres `17.6.1.063`, PostgREST `14.1`)  

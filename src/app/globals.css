@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The names of the languages in the language switcher (हिन्दी, ગુજરાતી, and their short forms हिं, ગુ) are drawn from two tiny subsets of
+   Noto Sans (SIL Open Font License), about 2 KB each, that hold only those glyphs. Every page has the switcher, and until now every
+   page downloaded the whole Devanagari and Gujarati faces (about 230 KB) just to draw these words. The names are in LOCALE_META
+   (src/i18n/types.ts); tests/unit/autonym-font.test.mjs fails when a name needs a glyph these files do not have, and the files are
+   regenerated from Google Fonts with the `text=` parameter. */
+@font-face {
+  font-family: 'Restonu Language Names';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/autonym-hi.woff2') format('woff2');
+  unicode-range: U+0902, U+0926, U+0928, U+0939, U+093F-0940, U+094D;
+}
+@font-face {
+  font-family: 'Restonu Language Names';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/autonym-gu.woff2') format('woff2');
+  unicode-range: U+0A97, U+0A9C, U+0AA4, U+0AB0, U+0ABE, U+0AC0-0AC1;
+}
+
 @layer components {
   /* The full logo comes in two colourings (black wordmark and cream wordmark). The dark one is hidden until the active theme is a dark one:
      `data-theme` is the attribute the theme switch sets on <html> ("dark" and "dark-high-contrast" both start with "dark"). */

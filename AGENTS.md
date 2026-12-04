@@ -86,7 +86,7 @@ library an agent should consume is `library/src` + `library/theme` as indexed by
 
 The product default (every restaurant with no colour of its own, and the company portal) is `BRAND_SEED` `#F7761A`, the orange of the Restonu
 logo, built with Material's *content* scheme so the logo orange survives (`hct.ts`). `DEFAULT_SEED` (the kit purple) is only the baseline of the
-static token CSS that `/design-system` shows; do not use it as a product default. The company's logo goes in the back offices, sign-in pages and
+static token CSS; do not use it as a product default. The company's logo goes in the back offices, sign-in pages and
 loaders (`src/components/brand/`); a restaurant's own logo stays on the guest menu. Details: `docs/07-brand.md`.
 
 ## Designing screens: use the `unslop` skill, on Material 3
@@ -96,3 +96,12 @@ Any time you design, redesign, polish or review a screen, load the **`unslop`** 
 `.agents/rules/design-unslop.md`. That file says how the skill's taste rules map onto this project's M3 tokens, type, icons and
 motion. In short: audit, write the Direction and wait for the user's answer, then fix in order, using the M3 system for every
 colour, font, icon, radius and transition. unslop is by Damir Sokolovsky (@heydamir), CC BY 4.0.
+
+## Motion, 3D and haptics: use the `immersive-web` skill, after unslop
+
+Any time a screen needs scroll-driven motion, a pinned story, a 3D or coverflow object, tilt, a hero scene or vibration feedback, run
+`unslop` first (Direction approved), then load **`immersive-web`** (`.agents/skills/immersive-web/SKILL.md`, or
+`.claude/skills/immersive-web/SKILL.md` for Claude Code) and follow `.agents/rules/design-immersive.md`. In short: CSS first, CSS 3D made of
+real product objects, no loops or scroll-jacking, haptics only through `src/lib/haptics.ts` with a visual twin, Hindi and Gujarati as DOM
+text, and a measured budget on a throttled Indian mid-range profile. The public `/design-system` pages no longer exist (removed 2026-12-05);
+the component library under `src/design-system` is the product’s own UI foundation and stays.

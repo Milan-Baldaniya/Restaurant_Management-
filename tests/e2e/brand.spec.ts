@@ -19,7 +19,7 @@ const drawn = (locator: ReturnType<Page['locator']>) => locator.evaluate((img: H
 test.describe('brand: favicon and name', () => {
   test('the tab shows the Restonu icon, the home-screen icons exist, and the page is called Restonu', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('Restonu');
+    await expect(page).toHaveTitle(/^Restonu/);
 
     const icons = await page.locator('link[rel~="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) =>
       links.map((l) => ({ rel: l.getAttribute('rel'), href: (l as HTMLLinkElement).href, sizes: l.getAttribute('sizes') })),

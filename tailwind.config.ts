@@ -31,7 +31,7 @@ const config: Config = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-    // The /design-system shell, readme and card renderers live here; without this their utility classes are never generated.
+    // The component library lives here; without this its utility classes are never generated.
     './src/design-system/**/*.{js,ts,jsx,tsx}',
   ],
   darkMode: 'class',

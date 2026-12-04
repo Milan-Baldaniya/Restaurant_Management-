@@ -67,7 +67,6 @@ const en = {
     kitchenText: 'New orders arrive as tickets. Move each one from preparing to ready.',
     backOffice: 'Back office',
     backOfficeText: 'Edit the menu and offers, print table QR codes and set your brand colour.',
-    designSystem: 'Design system',
     demoNote: 'Demo data: Spice Route Kitchen',
   },
   signIn: {
