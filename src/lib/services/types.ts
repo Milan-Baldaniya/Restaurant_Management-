@@ -35,6 +35,26 @@ export interface TableRef {
   isParcel: boolean;
 }
 
+/**
+ * How one language of a dish, category or offer stands for the owner (the worst of its fields):
+ *   manual   the owner wrote it; it is never overwritten
+ *   auto     translated automatically; the owner may correct it (then it becomes manual)
+ *   pending  waiting to be translated; guests read the original text meanwhile
+ *   failed   could not be translated (the owner can try again); guests read the original text
+ *   skipped  no translation engine handles this language
+ * A language with no entry has no text and nothing queued (for example automatic translation is off).
+ */
+export type TranslationState = 'manual' | 'auto' | 'pending' | 'failed' | 'skipped';
+export type TranslationStates = Partial<Record<Locale, TranslationState>>;
+
+export interface TranslationStatus {
+  enabled: boolean;
+  /** Waiting or being translated right now. */
+  pending: number;
+  /** Given up on (the owner can try again). */
+  failed: number;
+}
+
 export interface MenuItem {
   id: string;
   categoryId: string;
@@ -50,6 +70,8 @@ export interface MenuItem {
   spiceLevel?: 0 | 1 | 2 | 3 | null;
   /** Typical minutes from order to table; `null` or absent when unknown. */
   prepMinutes?: number | null;
+  /** Read-only: where each language stands (see TranslationState). Absent for the demo restaurant and for a dish not yet saved. */
+  translationState?: TranslationStates;
 }
 
 export interface MenuCategory {
@@ -57,6 +79,8 @@ export interface MenuCategory {
   name: LocalizedText;
   sortOrder: number;
   items: MenuItem[];
+  /** Read-only: where each language of the category name stands. */
+  translationState?: TranslationStates;
 }
 
 /** Outcome of scanning a QR link: `/r/{slug}?table=5`, `?table=parcel`, or no table at all. */
@@ -127,6 +151,8 @@ export interface Offer {
   /** Admin only. How many orders may use it in total; `null` or absent means unlimited. */
   maxRedemptions?: number | null;
   redeemedCount?: number;
+  /** Admin only, read-only: where each language of the title and description stands. */
+  translationState?: TranslationStates;
 }
 
 /** One dish in a cart or an order, snapshotted so the name and price shown never change under the guest. */
@@ -495,6 +521,14 @@ export interface AdminService {
     bulkDelete(restaurant: RestaurantInfo, itemIds: string[]): Promise<void>;
     /** Creates or updates dishes from spreadsheet rows (up to 500); bad rows are reported and never block good ones. */
     importRows(restaurant: RestaurantInfo, rows: MenuImportRow[]): Promise<MenuImportResult>;
+  };
+
+  /** Automatic translation of what the owner writes. Off (and harmless) until a translation engine key is set on the server. */
+  translation: {
+    /** Whether translation is switched on, and how many are waiting or could not be made. The demo restaurant is always off. */
+    status(restaurant: RestaurantInfo): Promise<TranslationStatus>;
+    /** Queues every missing language and every failed one ("Translate what is missing" / "Try again"), starts the worker, and returns the new status. */
+    fillMissing(restaurant: RestaurantInfo): Promise<TranslationStatus>;
   };
 
   orders: {

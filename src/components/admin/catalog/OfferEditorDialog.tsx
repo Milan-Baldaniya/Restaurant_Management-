@@ -8,7 +8,7 @@ import { CatalogDialog } from './CatalogDialog';
 import { FormAlert } from './FormAlert';
 import { LanguageTabs } from './LanguageTabs';
 import { OfferBanner } from './OfferBanner';
-import { OFFER_CODE_PATTERN, amountText, emptyTexts, fromLocalInput, localizedOf, parseAmount, parseWhole, px44, saveErrorKey, textsOf, toLocalInput, type TabStatus, type Texts } from './catalog-utils';
+import { OFFER_CODE_PATTERN, amountText, emptyTexts, fromLocalInput, hasAnyText, localizedOf, parseAmount, parseWhole, px44, saveErrorKey, textsOf, toLocalInput, visibleStates, type TabStatus, type Texts } from './catalog-utils';
 
 interface Draft {
   code: string;
@@ -55,7 +55,7 @@ function draftOf(offer: Offer | null): Draft {
   };
 }
 
-function problemsOf(draft: Draft, takenCodes: string[]): Problems {
+function problemsOf(draft: Draft, takenCodes: string[], auto: boolean): Problems {
   const found: Problems = {};
   const code = draft.code.trim().toUpperCase();
   if (!/^[A-Z0-9]*$/.test(code)) found.code = 'adminCatalog.offers.codeInvalid';
@@ -78,7 +78,8 @@ function problemsOf(draft: Draft, takenCodes: string[]): Problems {
   if (draft.startsAt.trim() && !starts) found.startsAt = 'adminCatalog.offers.timeInvalid';
   if (draft.endsAt.trim() && !ends) found.endsAt = 'adminCatalog.offers.timeInvalid';
   else if (starts && ends && Date.parse(ends) <= Date.parse(starts)) found.endsAt = 'adminCatalog.offers.endBeforeStart';
-  if (!draft.titles.en.trim()) found.title = 'adminCatalog.offers.titleRequired';
+  // With automatic translation any one language is enough (the others are made from it); without it English is the one that is required.
+  if (auto ? !hasAnyText(draft.titles) : !draft.titles.en.trim()) found.title = auto ? 'adminCatalog.offers.titleRequiredAny' : 'adminCatalog.offers.titleRequired';
   return found;
 }
 
@@ -92,6 +93,9 @@ function offerErrorKey(error: unknown): MessageKey {
 /**
  * The promo code builder: the code itself, the discount, and a title and description per language, with the banner a guest sees
  * beside (or, on a narrow window, below) the form. The code is forced to upper case as it is typed and must be new.
+ *
+ * With `autoTranslate` on (the server translates the languages left empty) one language with a title is enough, and the tabs show
+ * where each language stands.
  */
 export function OfferEditorDialog({
   open,
@@ -99,6 +103,7 @@ export function OfferEditorDialog({
   takenCodes,
   onClose,
   onSave,
+  autoTranslate = false,
 }: {
   open: boolean;
   /** The offer being edited, or null for a new one. */
@@ -108,17 +113,20 @@ export function OfferEditorDialog({
   onClose: () => void;
   /** Rejects when the service refuses, so the form can say so and keep what was typed. */
   onSave: (offer: Offer, previousCode?: string) => Promise<void>;
+  /** Automatic translation is on for this restaurant: one language is enough, and the others are made from it. */
+  autoTranslate?: boolean;
 }) {
   const { t, currency, number } = useLocale();
   const zone = React.useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
-  const [draft, setDraft] = React.useState(() => draftOf(offer));
+  const [saved] = React.useState(() => draftOf(offer));
+  const [draft, setDraft] = React.useState(saved);
   const [lang, setLang] = React.useState<Locale>('en');
   const [attempted, setAttempted] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState<MessageKey | null>(null);
   const [focus, setFocus] = React.useState<{ field: Field } | null>(null);
 
-  const problems = problemsOf(draft, takenCodes);
+  const problems = problemsOf(draft, takenCodes, autoTranslate);
   const shown: Problems = attempted ? problems : {};
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setText = (key: 'titles' | 'descriptions', value: string) => setDraft((d) => ({ ...d, [key]: { ...d[key], [lang]: value } }));
@@ -130,11 +138,14 @@ export function OfferEditorDialog({
 
   const status = Object.fromEntries(
     LOCALES.map((l): [Locale, TabStatus] => {
+      // Automatic translation: nothing is "missing" (the others are made), and a missing title is missing in every language.
+      if (autoTranslate) return [l, shown.title ? 'error' : 'ok'];
       if (l === 'en') return [l, shown.title ? 'error' : 'ok'];
       const missing = !draft.titles[l].trim() || (!!draft.descriptions.en.trim() && !draft.descriptions[l].trim());
       return [l, missing ? 'incomplete' : 'ok'];
     }),
   ) as Record<Locale, TabStatus>;
+  const states = autoTranslate && offer ? visibleStates(offer.translationState, [draft.titles, draft.descriptions], [saved.titles, saved.descriptions]) : undefined;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -320,17 +331,17 @@ export function OfferEditorDialog({
           </fieldset>
 
           <div className="flex flex-col gap-4">
-            <LanguageTabs value={lang} onChange={setLang} status={status} />
+            <LanguageTabs value={lang} onChange={setLang} status={status} auto={autoTranslate} states={states} />
             <div key={lang} role="tabpanel" aria-label={LOCALE_META[lang].autonym} lang={lang} className="flex flex-col gap-4">
               <EntTextField
                 id="offer-title"
                 name={`title-${lang}`}
                 label={t('adminCatalog.offers.title')}
-                required={lang === 'en'}
+                required={autoTranslate ? !hasAnyText(draft.titles) : lang === 'en'}
                 value={draft.titles[lang]}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setText('titles', e.target.value)}
-                error={lang === 'en' && !!shown.title}
-                errorText={lang === 'en' ? text(shown.title) : undefined}
+                error={(autoTranslate || lang === 'en') && !!shown.title}
+                errorText={autoTranslate || lang === 'en' ? text(shown.title) : undefined}
                 slotProps={{ htmlInput: { maxLength: 80, autoComplete: 'off' } }}
               />
               <EntTextField

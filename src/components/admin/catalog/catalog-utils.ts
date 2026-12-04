@@ -1,6 +1,6 @@
 import type { MessageKey } from '@/i18n';
 import { LOCALES, type Locale, type LocalizedText } from '@/i18n/types';
-import type { Offer } from '@/lib/services/types';
+import type { MenuCategory, Offer, TranslationStates } from '@/lib/services/types';
 
 /** Every control in the admin keeps the 44px floor; MUI's spacing unit is 4px. */
 export const px44 = (theme: any) => theme.spacing(11);
@@ -43,6 +43,82 @@ export type TabStatus = 'ok' | 'incomplete' | 'error';
 
 export function languagesNeedingText(status: Record<Locale, TabStatus>): Locale[] {
   return LOCALES.filter((l) => l !== 'en' && status[l] === 'incomplete');
+}
+
+// ── Automatic translation ───────────────────────────────────────────────────────────────────────────────────────────────
+// When the server translates what the owner leaves empty, one language with text is enough and the tabs say where each language
+// stands. With it off (the demo restaurant) none of this applies and English stays the required one.
+
+/** True when at least one language has text: with automatic translation on, that is all a name or title needs. */
+export const hasAnyText = (texts: Texts): boolean => LOCALES.some((l) => texts[l].trim() !== '');
+
+/**
+ * What each language should say about itself. The saved state is shown only while it is still true of what is on screen: text the
+ * owner has since changed is theirs now (the server records it as written by hand on save), and a machine translation they have
+ * cleared is about to be made again, so neither keeps its "auto-translated" note. `now` and `before` list the fields of the form
+ * (name, description) as typed now and as loaded.
+ */
+export function visibleStates(saved: TranslationStates | undefined, now: Texts[], before: Texts[]): TranslationStates {
+  const out: TranslationStates = {};
+  for (const locale of LOCALES) {
+    const state = saved?.[locale];
+    if (!state || state === 'manual') continue;
+    const current = now.map((texts) => texts[locale].trim());
+    const loaded = before.map((texts) => texts[locale].trim());
+    if (current.some((value, i) => value !== loaded[i])) continue;
+    if (state === 'auto' && current.every((value) => !value)) continue;
+    out[locale] = state;
+  }
+  return out;
+}
+
+/** True when any of these dishes, categories or offers has a language still waiting to be translated. */
+export const anyPendingTranslation = (states: Array<TranslationStates | undefined>): boolean => states.some((s) => !!s && Object.values(s).includes('pending'));
+
+/** The one thing worth saying about all of an item's languages together: that one failed, else that one is being made. */
+export function worstOpenState(states: TranslationStates | undefined): 'failed' | 'pending' | undefined {
+  const all = Object.values(states ?? {});
+  return all.includes('failed') ? 'failed' : all.includes('pending') ? 'pending' : undefined;
+}
+
+const sameWords = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Takes only the words (and where each language stands) from a fresh read of the menu and leaves everything else as the screen has
+ * it. A read taken while the screen waits for translations must not undo a price or switch the owner has just changed and not yet
+ * saved. Anything that did not change keeps its object, so rows that did not change are not redrawn.
+ */
+export function withFreshWords(current: MenuCategory[], fresh: MenuCategory[]): MenuCategory[] {
+  const categories = new Map(fresh.map((c) => [c.id, c] as const));
+  const dishes = new Map(fresh.flatMap((c) => c.items).map((i) => [i.id, i] as const));
+  let changed = false;
+  const next = current.map((category) => {
+    const newer = categories.get(category.id);
+    const items = category.items.map((item) => {
+      const f = dishes.get(item.id);
+      if (!f || (sameWords(item.name, f.name) && sameWords(item.description, f.description) && sameWords(item.translationState, f.translationState))) return item;
+      changed = true;
+      return { ...item, name: f.name, description: f.description, translationState: f.translationState };
+    });
+    const wordsChanged = !!newer && !(sameWords(category.name, newer.name) && sameWords(category.translationState, newer.translationState));
+    if (!wordsChanged && items.every((item, i) => item === category.items[i])) return category;
+    changed = true;
+    return { ...category, items, ...(wordsChanged ? { name: newer.name, translationState: newer.translationState } : {}) };
+  });
+  return changed ? next : current;
+}
+
+/** The same for offers: their titles, descriptions and where each language stands. */
+export function withFreshOfferWords(current: Offer[], fresh: Offer[]): Offer[] {
+  const byCode = new Map(fresh.map((o) => [o.code, o] as const));
+  let changed = false;
+  const next = current.map((offer) => {
+    const f = byCode.get(offer.code);
+    if (!f || (sameWords(offer.title, f.title) && sameWords(offer.description, f.description) && sameWords(offer.translationState, f.translationState))) return offer;
+    changed = true;
+    return { ...offer, title: f.title, description: f.description, translationState: f.translationState };
+  });
+  return changed ? next : current;
 }
 
 /** An integer number of minutes from 1 to 240, as typed. Empty is "not said" and is checked by the caller. */

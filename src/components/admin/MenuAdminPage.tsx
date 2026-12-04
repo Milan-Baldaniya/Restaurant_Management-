@@ -19,9 +19,10 @@ import { FilterPanel } from './catalog/FilterPanel';
 import { ImportDialog } from './catalog/ImportDialog';
 import { downloadCsv, menuToCsv } from './catalog/csv';
 import { NO_FILTERS, buildView, filtersFromParams, isChanged, isFiltering, panelCount, queryWith, searchIndex, type MenuFilters } from './catalog/menu-view';
-import { px44 } from './catalog/catalog-utils';
+import { anyPendingTranslation, px44, withFreshWords } from './catalog/catalog-utils';
 import { useCatalogSnackbar } from './catalog/useCatalogSnackbar';
 import { useDialogTarget } from './catalog/useDialogTarget';
+import { useTranslationPolling, useTranslationStatus } from './catalog/useTranslationStatus';
 
 /** A menu this long opens with only its first category expanded; a shorter one opens fully. */
 const EXPAND_ALL_BELOW = 40;
@@ -68,6 +69,7 @@ function MenuAdmin() {
   const [bulkBusy, setBulkBusy] = React.useState(false);
   const [deleteFailed, setDeleteFailed] = React.useState(false);
   const [announcement, setAnnouncement] = React.useState('');
+  const [translating, setTranslating] = React.useState(false);
   const dishEditor = useDialogTarget<{ item: MenuItem | null; copyOf?: string }>();
   const dishDelete = useDialogTarget<MenuItem>();
   const bulkDelete = useDialogTarget<string[]>();
@@ -96,6 +98,20 @@ function MenuAdmin() {
   React.useEffect(() => {
     void reload();
   }, [reload]);
+
+  // ── Automatic translation ──────────────────────────────────────────────────────────────────────────────────────────────
+  // While a language is waiting to be translated the menu is read again every few seconds (for two minutes at the most), so the
+  // words appear without a refresh. Those reads take only the words and are silent: a failed one is not an error worth showing, and
+  // one that lands while the owner changes a price must not undo it.
+  const translation = useTranslationStatus();
+  const refreshTranslation = translation.refresh;
+  const waitingForTranslation = React.useMemo(() => anyPendingTranslation((categories ?? []).flatMap((c) => [c.translationState, ...c.items.map((i) => i.translationState)])), [categories]);
+  const pollMenu = React.useCallback(async () => {
+    if (!admin || !restaurant) return;
+    const [fresh] = await Promise.all([admin.menu.list(restaurant).catch(() => null), refreshTranslation()]);
+    if (fresh) setCategories((current) => (current ? withFreshWords(current, fresh) : fresh));
+  }, [admin, restaurant, refreshTranslation]);
+  const restartPolling = useTranslationPolling(waitingForTranslation, pollMenu);
 
   // ── Filters and the address ────────────────────────────────────────────────────────────────────────────────────────
   // The filters live in state (typing must not wait for a navigation) and are copied into the query string a moment after they
@@ -277,6 +293,21 @@ function MenuAdmin() {
       show(t('adminCatalog.shared.saveError'));
     }
   };
+
+  // Queues every missing and every failed translation. The same call serves "Translate missing languages" and "Try again".
+  const translateMissing = async () => {
+    if (translating) return;
+    setTranslating(true);
+    try {
+      if (!(await translation.fillMissing())) return show(t('adminCatalog.translation.startError'));
+      show(t('adminCatalog.translation.started'));
+      await pollMenu();
+      restartPolling();
+    } finally {
+      setTranslating(false);
+    }
+  };
+  const failedTranslations = translation.enabled ? (translation.status?.failed ?? 0) : 0;
 
   const defaultCategoryId = filters.cat && list.some((c) => c.id === filters.cat) ? filters.cat : (list[0]?.id ?? '');
 
@@ -473,7 +504,27 @@ function MenuAdmin() {
           <EntButton variant="text" icon="download" onClick={exportCsv} sx={{ minHeight: px44 }} data-testid="export-csv">
             {t('adminCatalog.menu.exportCsv')}
           </EntButton>
+          {translation.enabled ? (
+            <EntButton variant="text" icon="translate" loading={translating} onClick={() => void translateMissing()} sx={{ minHeight: px44 }} data-testid="translate-missing">
+              {t('adminCatalog.translation.action')}
+            </EntButton>
+          ) : null}
         </div>
+
+        {/* Quiet and not in the way: the menu is fully usable, and guests meanwhile read the original text. */}
+        {failedTranslations > 0 ? (
+          <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-m3-md border border-outline-variant bg-surface-container-low py-1 ps-4 pe-2 text-on-surface" data-testid="translation-failed">
+            <span className="flex text-error">
+              <EntIcon name="error" size={20} />
+            </span>
+            <p className="m-0 min-w-0 flex-1 basis-48 text-m3-body-medium">
+              {failedTranslations === 1 ? t('adminCatalog.translation.failedOne') : t('adminCatalog.translation.failedMany', { count: number(failedTranslations) })}
+            </p>
+            <EntButton variant="text" loading={translating} onClick={() => void translateMissing()} sx={{ minHeight: px44 }} data-testid="translation-retry">
+              {t('common.retry')}
+            </EntButton>
+          </div>
+        ) : null}
 
         {/* With no category there is nothing to filter or sort yet. */}
         {panelVisible && !(categories !== null && list.length === 0) ? <FilterPanel id={FILTERS_PANEL_ID} filters={filters} categories={list} onChange={update} /> : null}
@@ -634,7 +685,7 @@ function MenuAdmin() {
       />
 
       {categoryEditor.target ? (
-        <CategoryEditorDialog key={categoryEditor.version} open={categoryEditor.open} category={categoryEditor.target.category} onClose={categoryEditor.hide} onSave={saveCategory} />
+        <CategoryEditorDialog key={categoryEditor.version} open={categoryEditor.open} category={categoryEditor.target.category} onClose={categoryEditor.hide} onSave={saveCategory} autoTranslate={translation.enabled} />
       ) : null}
 
       {categoryDelete.target ? (
@@ -663,6 +714,7 @@ function MenuAdmin() {
           onSave={saveDish}
           onDelete={() => dishEditor.target?.item && askDeleteDish(dishEditor.target.item)}
           onCreateCategory={createCategoryForDish}
+          autoTranslate={translation.enabled}
         />
       ) : null}
 

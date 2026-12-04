@@ -14,4 +14,14 @@ const modules: AdminService['modules'] = {
   },
 };
 
-export const mockAdmin: AdminService = { ...adminCatalog, ...adminVenue, ...adminOrders, ...adminInvoices, modules };
+/** The demo restaurant has no translation engine behind it: its owner writes every language, as before. */
+const translation: AdminService['translation'] = {
+  async status() {
+    return { enabled: false, pending: 0, failed: 0 };
+  },
+  async fillMissing() {
+    return { enabled: false, pending: 0, failed: 0 };
+  },
+};
+
+export const mockAdmin: AdminService = { ...adminCatalog, ...adminVenue, ...adminOrders, ...adminInvoices, modules, translation };

@@ -19,7 +19,7 @@ function readEnv(): Record<string, string> {
 
 const env = readEnv();
 
-export type Tenant = 'live' | 'menu' | 'orders' | 'team';
+export type Tenant = 'live' | 'menu' | 'orders' | 'team' | 'i18n';
 export type LiveRole = 'owner' | 'manager' | 'kitchen' | 'waiter';
 
 /** True when the test restaurants exist (node scripts/tenants.mjs e2e-setup). */

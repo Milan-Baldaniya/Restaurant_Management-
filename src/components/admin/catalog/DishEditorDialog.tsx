@@ -11,7 +11,7 @@ import { CatalogDialog } from './CatalogDialog';
 import { CategoryEditorDialog } from './CategoryEditorDialog';
 import { FormAlert } from './FormAlert';
 import { LanguageTabs } from './LanguageTabs';
-import { MAX_PRICE, amountText, emptyTexts, localizedOf, parseAmount, parsePrepMinutes, px44, saveErrorKey, textsOf, type TabStatus, type Texts } from './catalog-utils';
+import { MAX_PRICE, amountText, emptyTexts, hasAnyText, localizedOf, parseAmount, parsePrepMinutes, px44, saveErrorKey, textsOf, visibleStates, type TabStatus, type Texts } from './catalog-utils';
 
 type DietChoice = Dietary | 'none';
 /** 'none' is "not said"; the rest are the stored levels, 0 (mild) to 3 (extra hot). */
@@ -64,9 +64,10 @@ function draftOf(item: MenuItem | null, categoryId: string): Draft {
   };
 }
 
-function problemsOf(draft: Draft, categories: MenuCategory[]): Problems {
+function problemsOf(draft: Draft, categories: MenuCategory[], auto: boolean): Problems {
   const found: Problems = {};
-  if (!draft.names.en.trim()) found.name = 'adminCatalog.dish.nameRequired';
+  // With automatic translation any one language is enough (the others are made from it); without it English is the one that is required.
+  if (auto ? !hasAnyText(draft.names) : !draft.names.en.trim()) found.name = auto ? 'adminCatalog.dish.nameRequiredAny' : 'adminCatalog.dish.nameRequired';
   const price = parseAmount(draft.price);
   if (price === null || price <= 0) found.price = 'adminCatalog.dish.priceInvalid';
   else if (price > MAX_PRICE) found.price = 'adminCatalog.dish.priceTooHigh';
@@ -78,8 +79,11 @@ function problemsOf(draft: Draft, categories: MenuCategory[]): Problems {
 /**
  * The dish form, in a modal dialog (a full-screen one on a phone). The name and description are written per language in tabs:
  * English is required, Hindi and Gujarati fall back to it. Typed values stay when a save fails, and a failed check moves focus to
- * the first field that needs attention (switching to the English tab when that is where it is). A refusal from the service is
+ * the first field that needs attention (switching to the first tab when that is where it is). A refusal from the service is
  * explained by its code ("that photo is too large"), and a generic line is the last resort.
+ *
+ * With `autoTranslate` on (the server translates the languages left empty) one language with a name is enough, the tabs show where
+ * each language stands (machine translation, being made, failed), and a calm note replaces the "missing languages" warning.
  *
  * A dish with no `id` is a new one: empty from "Add dish", or prefilled as a copy (then `copyOf` names the original).
  *
@@ -97,6 +101,7 @@ export function DishEditorDialog({
   onSave,
   onDelete,
   onCreateCategory,
+  autoTranslate = false,
 }: {
   open: boolean;
   /** The dish being edited; null for a blank new one. With an empty `id` it is a copy, saved as a new dish. */
@@ -111,9 +116,12 @@ export function DishEditorDialog({
   onDelete: () => void;
   /** Creates a category and resolves with it once the list has been refreshed. Without it the form cannot add categories. */
   onCreateCategory?: (name: LocalizedText) => Promise<MenuCategory>;
+  /** Automatic translation is on for this restaurant: one language is enough, and the others are made from it. */
+  autoTranslate?: boolean;
 }) {
   const { t, locale, number } = useLocale();
-  const [draft, setDraft] = React.useState(() => draftOf(item, defaultCategoryId));
+  const [saved] = React.useState(() => draftOf(item, defaultCategoryId));
+  const [draft, setDraft] = React.useState(saved);
   const [lang, setLang] = React.useState<Locale>('en');
   const [attempted, setAttempted] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -123,7 +131,7 @@ export function DishEditorDialog({
   const alertBox = React.useRef<HTMLDivElement>(null);
 
   const isNew = !item?.id;
-  const problems = problemsOf(draft, categories);
+  const problems = problemsOf(draft, categories, autoTranslate);
   const shown: Problems = attempted ? problems : {};
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setText = (key: 'names' | 'descriptions', value: string) => setDraft((d) => ({ ...d, [key]: { ...d[key], [lang]: value } }));
@@ -140,11 +148,15 @@ export function DishEditorDialog({
 
   const status = Object.fromEntries(
     LOCALES.map((l): [Locale, TabStatus] => {
+      // Automatic translation: nothing is "missing" (the others are made), and a missing name is missing in every language.
+      if (autoTranslate) return [l, shown.name ? 'error' : 'ok'];
       if (l === 'en') return [l, shown.name ? 'error' : 'ok'];
       const missing = !draft.names[l].trim() || (!!draft.descriptions.en.trim() && !draft.descriptions[l].trim());
       return [l, missing ? 'incomplete' : 'ok'];
     }),
   ) as Record<Locale, TabStatus>;
+  // A copy is a new dish: the machine's work on the original says nothing about it.
+  const states = autoTranslate && item?.id ? visibleStates(item.translationState, [draft.names, draft.descriptions], [saved.names, saved.descriptions]) : undefined;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,17 +231,17 @@ export function DishEditorDialog({
           ) : null}
 
           <div className="flex flex-col gap-4">
-            <LanguageTabs value={lang} onChange={setLang} status={status} />
+            <LanguageTabs value={lang} onChange={setLang} status={status} auto={autoTranslate} states={states} />
             <div key={lang} role="tabpanel" aria-label={LOCALE_META[lang].autonym} lang={lang} className="flex flex-col gap-4">
               <EntTextField
                 id="dish-name"
                 name={`name-${lang}`}
                 label={t('adminCatalog.dish.name')}
-                required={lang === 'en'}
+                required={autoTranslate ? !hasAnyText(draft.names) : lang === 'en'}
                 value={draft.names[lang]}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setText('names', e.target.value)}
-                error={lang === 'en' && !!shown.name}
-                errorText={lang === 'en' ? fieldText(shown.name) : undefined}
+                error={(autoTranslate || lang === 'en') && !!shown.name}
+                errorText={autoTranslate || lang === 'en' ? fieldText(shown.name) : undefined}
                 autoFocus={isNew && lang === 'en'}
                 slotProps={{ htmlInput: { maxLength: 80, autoComplete: 'off' } }}
               />
@@ -366,6 +378,7 @@ export function DishEditorDialog({
         <CategoryEditorDialog
           open
           category={null}
+          autoTranslate={autoTranslate}
           onClose={() => setAddingCategory(false)}
           onSave={async (names) => {
             const created = await onCreateCategory(names);

@@ -10,9 +10,11 @@ import { AdminPage } from './AdminPage';
 import { ConfirmDialog } from './catalog/ConfirmDialog';
 import { OfferEditorDialog } from './catalog/OfferEditorDialog';
 import { OfferStatusChip } from './catalog/OfferStatusChip';
-import { offerStatus, px44, saveErrorKey } from './catalog/catalog-utils';
+import { TranslationHint } from './catalog/LanguageTabs';
+import { anyPendingTranslation, offerStatus, px44, saveErrorKey, withFreshOfferWords, worstOpenState } from './catalog/catalog-utils';
 import { useCatalogSnackbar } from './catalog/useCatalogSnackbar';
 import { useDialogTarget } from './catalog/useDialogTarget';
+import { useTranslationPolling, useTranslationStatus } from './catalog/useTranslationStatus';
 
 /** Promo codes: the list as guests would read it, with each offer's state, and the builder to add, change and delete them. */
 export function OffersAdminPage() {
@@ -44,6 +46,17 @@ export function OffersAdminPage() {
   React.useEffect(() => {
     void load();
   }, [load]);
+
+  // While a title or description is waiting to be translated the list is read again every few seconds (two minutes at the most). Those
+  // reads are silent and take only the words, so they never undo a switch the owner has just flipped.
+  const translation = useTranslationStatus();
+  const waitingForTranslation = React.useMemo(() => anyPendingTranslation((offers ?? []).map((o) => o.translationState)), [offers]);
+  const pollOffers = React.useCallback(async () => {
+    if (!admin || !restaurant) return;
+    const fresh = await admin.offers.list(restaurant).catch(() => null);
+    if (fresh) setOffers((current) => (current ? withFreshOfferWords(current, fresh) : fresh));
+  }, [admin, restaurant]);
+  useTranslationPolling(waitingForTranslation, pollOffers);
 
   React.useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
@@ -163,6 +176,7 @@ export function OffersAdminPage() {
                     {summary(o)}
                   </p>
                   <p className="m-0 text-m3-body-medium">{resolveLocalizedText(o.description, locale)}</p>
+                  <TranslationHint state={worstOpenState(o.translationState)} testId={`offer-translation-${o.code}`} />
                   <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-m3-body-small text-on-surface-variant">
                     <span className="inline-flex items-center gap-1" data-testid="offer-schedule">
                       <EntIcon name="schedule" size={16} />
@@ -207,6 +221,7 @@ export function OffersAdminPage() {
           takenCodes={(offers ?? []).map((o) => o.code).filter((code) => code !== editing?.code)}
           onClose={editor.hide}
           onSave={save}
+          autoTranslate={translation.enabled}
         />
       ) : null}
 

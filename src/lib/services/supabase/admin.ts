@@ -7,15 +7,18 @@ import { LOCALES, type LocalizedText } from '@/i18n/types';
 import { supabase } from '@/lib/supabase/client';
 import type {
   AdminOverview, AdminService, AdminTable, AuditEntry, Invoice, InvoicePage, MenuCategory, MenuImportResult, MenuItem, Offer, OrderFilters, OrderPage, RestaurantInfo,
-  RestaurantSettings, StaffCredentials, StaffInvite, StaffMember,
+  RestaurantSettings, StaffCredentials, StaffInvite, StaffMember, TranslationStates, TranslationStatus,
 } from '../types';
+import { aggregateStates, type StateRow } from '@/lib/translate/states';
 import { callRpc, ServiceError, unwrap } from './rpc';
 import { RESTAURANT_COLUMNS, toSettings, type RestaurantRow } from './restaurant';
 
 // ── Translations ──────────────────────────────────────────────────────────────────────────────────────────────────────
-// The English text is the column itself; Hindi and Gujarati live in `translations` as { hi: { name, description }, gu: {...} }.
+// The English text is the column itself; every other language lives in `translations` as { hi: { name, description }, gu: {...}, mr: {...} }.
+// The screens edit Hindi and Gujarati; a language they do not show (one a restaurant added) is kept exactly as stored. What the owner
+// leaves empty is filled in by the translation worker (see supabase/migrations/20261205120000_auto_translation.sql).
 const TRANSLATED = ['hi', 'gu'] as const;
-type Translations = Partial<Record<(typeof TRANSLATED)[number], Record<string, string>>>;
+type Translations = Record<string, Record<string, string>>;
 
 function readLocalized(base: string | null, translations: Translations | null, field: string): LocalizedText {
   const text: LocalizedText = { en: base ?? '' };
@@ -26,9 +29,13 @@ function readLocalized(base: string | null, translations: Translations | null, f
   return text;
 }
 
-/** `{ hi: { name, description }, gu: {...} }` from the languages the person filled in; an empty language is simply absent. */
-function writeTranslations(fields: Record<string, LocalizedText>): Translations {
+/**
+ * `{ hi: { name, description }, gu: {...} }` from the languages the person filled in; an empty language is simply absent (the worker
+ * then fills it). Languages the screens do not edit are carried over from `existing`.
+ */
+function writeTranslations(fields: Record<string, LocalizedText>, existing?: Translations | null): Translations {
   const out: Translations = {};
+  for (const [locale, value] of Object.entries(existing ?? {})) if (!(TRANSLATED as readonly string[]).includes(locale)) out[locale] = value;
   for (const locale of TRANSLATED) {
     const entry: Record<string, string> = {};
     for (const [field, text] of Object.entries(fields)) {
@@ -41,6 +48,50 @@ function writeTranslations(fields: Record<string, LocalizedText>): Translations 
 }
 
 const english = (text: LocalizedText | undefined) => (text?.en ?? '').trim();
+/** True when the text is written in at least one language: the others are made from it. */
+const hasAnyText = (text: LocalizedText | undefined) => Object.values(text ?? {}).some((value) => (value ?? '').trim() !== '');
+
+/** Tells the server to translate what is waiting. Never awaited and never fails a save: the text is saved either way. */
+function kickTranslation(restaurantId: string, retry = false): void {
+  if (typeof window === 'undefined') return;
+  void fetch('/api/admin/translate', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ restaurantId, retry }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
+/** Where each language of each saved text stands, keyed `"menu_item:<id>"`. Reads in pages of 1000 (the most the API returns at once). */
+async function loadStates(restaurantId: string, ids?: string[]): Promise<Map<string, TranslationStates>> {
+  const rows: StateRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    let query = supabase.from('content_translations').select('entity, entity_id, field, locale, origin, status').eq('restaurant_id', restaurantId).order('entity_id').range(from, from + 999);
+    if (ids) query = query.in('entity_id', ids);
+    const page = (unwrap(await query) ?? []) as StateRow[];
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
+  return aggregateStates(rows) as Map<string, TranslationStates>;
+}
+
+async function translationStatus(restaurant: RestaurantInfo, retry: boolean): Promise<TranslationStatus> {
+  try {
+    const response = retry
+      ? await fetch('/api/admin/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ restaurantId: restaurant.id, retry: true }) })
+      : await fetch(`/api/admin/translate?restaurantId=${encodeURIComponent(restaurant.id)}`);
+    if (!response.ok) return { enabled: false, pending: 0, failed: 0 };
+    const json = (await response.json()) as { enabled?: boolean; counts?: Record<string, number> };
+    return { enabled: json.enabled === true, pending: (json.counts?.pending ?? 0) + (json.counts?.working ?? 0), failed: json.counts?.failed ?? 0 };
+  } catch {
+    return { enabled: false, pending: 0, failed: 0 };
+  }
+}
+
+const translation: AdminService['translation'] = {
+  status: (restaurant) => translationStatus(restaurant, false),
+  fillMissing: (restaurant) => translationStatus(restaurant, true),
+};
 
 // ── Images: the editors hand over a resized data URL; the database stores a short public link to a file in storage ────
 const EXTENSION: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' };
@@ -61,7 +112,7 @@ async function hostImage(restaurantId: string, url: string | null | undefined, f
 const ITEM_COLUMNS = 'id, category_id, name, description, price, image_url, dietary, is_available, is_popular, spice_level, prep_minutes, sort_order, translations';
 const CATEGORY_SELECT = `id, name, sort_order, translations, menu_items ( ${ITEM_COLUMNS} )`;
 
-function toItem(row: any): MenuItem {
+function toItem(row: any, states?: Map<string, TranslationStates>): MenuItem {
   return {
     id: row.id,
     categoryId: row.category_id,
@@ -74,17 +125,27 @@ function toItem(row: any): MenuItem {
     isPopular: row.is_popular === true,
     spiceLevel: row.spice_level ?? null,
     prepMinutes: row.prep_minutes ?? null,
+    translationState: states?.get(`menu_item:${row.id}`),
   };
 }
 
-function toCategory(row: any): MenuCategory {
+function toCategory(row: any, states?: Map<string, TranslationStates>): MenuCategory {
   const items = [...(row.menu_items ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
-  return { id: row.id, name: readLocalized(row.name, row.translations, 'name'), sortOrder: row.sort_order, items: items.map(toItem) };
+  return {
+    id: row.id,
+    name: readLocalized(row.name, row.translations, 'name'),
+    sortOrder: row.sort_order,
+    items: items.map((item: any) => toItem(item, states)),
+    translationState: states?.get(`category:${row.id}`),
+  };
 }
 
 async function listMenu(restaurant: RestaurantInfo): Promise<MenuCategory[]> {
-  const rows = unwrap(await supabase.from('categories').select(CATEGORY_SELECT).eq('restaurant_id', restaurant.id).order('sort_order'));
-  return (rows as any[]).map(toCategory);
+  const [rows, states] = await Promise.all([
+    supabase.from('categories').select(CATEGORY_SELECT).eq('restaurant_id', restaurant.id).order('sort_order'),
+    loadStates(restaurant.id).catch(() => undefined),
+  ]);
+  return (unwrap(rows) as any[]).map((row) => toCategory(row, states));
 }
 
 async function nextSortOrder(table: 'categories' | 'menu_items', scope: Record<string, string>): Promise<number> {
@@ -98,19 +159,23 @@ const menu: AdminService['menu'] = {
   list: listMenu,
 
   async saveCategory(restaurant, category) {
+    // Written in any one language is enough: an empty English name is filled in by the database (and later translated).
+    if (!hasAnyText(category.name)) throw new ServiceError('name-required');
     const name = english(category.name);
-    if (!name) throw new ServiceError('name-required');
-    const values = { name, translations: writeTranslations({ name: category.name }) };
 
     let id = category.id;
     if (id) {
+      const before = unwrap(await supabase.from('categories').select('translations').eq('id', id).eq('restaurant_id', restaurant.id).single()) as { translations: Translations };
+      const values = { name, translations: writeTranslations({ name: category.name }, before.translations) };
       unwrap(await supabase.from('categories').update(values).eq('id', id).eq('restaurant_id', restaurant.id));
     } else {
+      const values = { name, translations: writeTranslations({ name: category.name }) };
       const created = unwrap(
         await supabase.from('categories').insert({ ...values, restaurant_id: restaurant.id, sort_order: await nextSortOrder('categories', { restaurant_id: restaurant.id }) }).select('id').single(),
       ) as { id: string };
       id = created.id;
     }
+    kickTranslation(restaurant.id);
 
     if (category.sortOrder !== undefined) {
       // `sortOrder` is the position the category should take (1 is first).
@@ -118,8 +183,9 @@ const menu: AdminService['menu'] = {
       ids.splice(Math.min(Math.max(category.sortOrder - 1, 0), ids.length), 0, id);
       await callRpc('categories_reorder', { p_restaurant: restaurant.id, p_ids: ids });
     }
-    const saved = unwrap(await supabase.from('categories').select(CATEGORY_SELECT).eq('id', id).single());
-    return toCategory(saved);
+    const saved = unwrap(await supabase.from('categories').select(CATEGORY_SELECT).eq('id', id).single()) as any;
+    const states = await loadStates(restaurant.id, [id, ...(saved.menu_items ?? []).map((item: any) => item.id)]).catch(() => undefined);
+    return toCategory(saved, states);
   },
 
   async deleteCategory(restaurant, categoryId) {
@@ -127,13 +193,13 @@ const menu: AdminService['menu'] = {
   },
 
   async saveItem(restaurant, item) {
-    const name = english(item.name);
-    if (!name) throw new ServiceError('name-required');
+    // Written in any one language is enough: an empty English name is filled in by the database (and later translated).
+    if (!hasAnyText(item.name)) throw new ServiceError('name-required');
     if (!Number.isFinite(item.price) || item.price <= 0) throw new ServiceError('price-invalid');
 
     const values = {
       category_id: item.categoryId,
-      name,
+      name: english(item.name),
       description: english(item.description) || null,
       price: Math.round(item.price * 100) / 100,
       image_url: await hostImage(restaurant.id, item.imageUrl, 'dishes'),
@@ -142,20 +208,25 @@ const menu: AdminService['menu'] = {
       is_popular: item.isPopular,
       spice_level: item.spiceLevel ?? null,
       prep_minutes: item.prepMinutes ?? null,
-      translations: writeTranslations({ name: item.name, description: item.description }),
     };
+    const fields = { name: item.name, description: item.description };
 
+    let saved: any;
     if (item.id) {
       // A dish moved to another category goes to the end of that category.
-      const before = unwrap(await supabase.from('menu_items').select('category_id').eq('id', item.id).eq('restaurant_id', restaurant.id).single()) as { category_id: string };
+      const before = unwrap(await supabase.from('menu_items').select('category_id, translations').eq('id', item.id).eq('restaurant_id', restaurant.id).single()) as { category_id: string; translations: Translations };
       const moved = before.category_id !== item.categoryId ? { sort_order: await nextSortOrder('menu_items', { category_id: item.categoryId }) } : {};
-      const saved = unwrap(await supabase.from('menu_items').update({ ...values, ...moved }).eq('id', item.id).eq('restaurant_id', restaurant.id).select(ITEM_COLUMNS).single());
-      return toItem(saved);
+      saved = unwrap(
+        await supabase.from('menu_items').update({ ...values, ...moved, translations: writeTranslations(fields, before.translations) }).eq('id', item.id).eq('restaurant_id', restaurant.id).select(ITEM_COLUMNS).single(),
+      );
+    } else {
+      saved = unwrap(
+        await supabase.from('menu_items').insert({ ...values, translations: writeTranslations(fields), restaurant_id: restaurant.id, sort_order: await nextSortOrder('menu_items', { category_id: item.categoryId }) }).select(ITEM_COLUMNS).single(),
+      );
     }
-    const saved = unwrap(
-      await supabase.from('menu_items').insert({ ...values, restaurant_id: restaurant.id, sort_order: await nextSortOrder('menu_items', { category_id: item.categoryId }) }).select(ITEM_COLUMNS).single(),
-    );
-    return toItem(saved);
+    kickTranslation(restaurant.id);
+    const states = await loadStates(restaurant.id, [saved.id]).catch(() => undefined);
+    return toItem(saved, states);
   },
 
   async deleteItem(restaurant, itemId) {
@@ -185,14 +256,19 @@ const menu: AdminService['menu'] = {
     unwrap(await supabase.from('menu_items').delete().in('id', itemIds).eq('restaurant_id', restaurant.id));
   },
 
-  importRows: (restaurant, rows): Promise<MenuImportResult> => callRpc('menu_import', { p_restaurant: restaurant.id, p_rows: rows }),
+  async importRows(restaurant, rows): Promise<MenuImportResult> {
+    const result = await callRpc<MenuImportResult>('menu_import', { p_restaurant: restaurant.id, p_rows: rows });
+    kickTranslation(restaurant.id);
+    return result;
+  },
 };
 
 // ── Offers ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const OFFER_CODE = /^[A-Z0-9]{4,16}$/;
 
-function toOffer(row: any): Offer {
+function toOffer(row: any, states?: Map<string, TranslationStates>): Offer {
   return {
+    translationState: states?.get(`offer:${row.id}`),
     code: row.code,
     title: readLocalized(row.title, row.translations, 'title'),
     description: readLocalized(row.description, row.translations, 'description'),
@@ -208,8 +284,11 @@ function toOffer(row: any): Offer {
 }
 
 async function listOffers(restaurant: RestaurantInfo): Promise<Offer[]> {
-  const rows = unwrap(await supabase.from('offers').select('*').eq('restaurant_id', restaurant.id).order('created_at'));
-  return (rows as any[]).map(toOffer);
+  const [rows, states] = await Promise.all([
+    supabase.from('offers').select('*').eq('restaurant_id', restaurant.id).order('created_at'),
+    loadStates(restaurant.id).catch(() => undefined),
+  ]);
+  return (unwrap(rows) as any[]).map((row) => toOffer(row, states));
 }
 
 const offers: AdminService['offers'] = {
@@ -218,17 +297,24 @@ const offers: AdminService['offers'] = {
   async save(restaurant, offer, previousCode) {
     const code = offer.code.trim().toUpperCase();
     if (!OFFER_CODE.test(code)) throw new Error('An offer code is 4 to 16 letters or digits (A to Z, 0 to 9).');
+    // Written in any one language is enough: an empty English title is filled in by the database (and later translated).
+    if (!hasAnyText(offer.title)) throw new Error('An offer needs a title.');
     const title = english(offer.title);
-    if (!title) throw new Error('An offer needs a title in English.');
     if (!Number.isFinite(offer.percentOff) || offer.percentOff < 1 || offer.percentOff > 100) throw new Error('Percent off must be from 1 to 100.');
     if (!Number.isFinite(offer.minSubtotal) || offer.minSubtotal < 0) throw new Error('The minimum order cannot be negative.');
     if (offer.maxDiscount !== null && !(offer.maxDiscount > 0)) throw new Error('The maximum discount must be above zero, or left out.');
+
+    const previous = previousCode === undefined ? undefined : previousCode.trim().toUpperCase();
+    const existing =
+      previous === undefined
+        ? null
+        : ((await supabase.from('offers').select('translations').eq('restaurant_id', restaurant.id).eq('code', previous).maybeSingle()).data as { translations: Translations } | null)?.translations ?? null;
 
     const values = {
       code,
       title,
       description: english(offer.description),
-      translations: writeTranslations({ title: offer.title, description: offer.description }),
+      translations: writeTranslations({ title: offer.title, description: offer.description }, existing),
       percent_off: offer.percentOff,
       min_subtotal: offer.minSubtotal,
       max_discount: offer.maxDiscount,
@@ -238,7 +324,6 @@ const offers: AdminService['offers'] = {
       ...(offer.maxRedemptions !== undefined ? { max_redemptions: offer.maxRedemptions } : {}),
     };
 
-    const previous = previousCode === undefined ? undefined : previousCode.trim().toUpperCase();
     const result =
       previous === undefined
         ? await supabase.from('offers').insert({ ...values, restaurant_id: restaurant.id })
@@ -248,6 +333,7 @@ const offers: AdminService['offers'] = {
       if (result.error.message.includes('offers_window')) throw new Error('The offer must end after it starts.');
       throw new ServiceError(result.error.message, result.error.code ?? null);
     }
+    kickTranslation(restaurant.id);
     return listOffers(restaurant);
   },
 
@@ -402,6 +488,7 @@ export const liveAdmin: AdminService = {
   overview: (restaurant): Promise<AdminOverview> => callRpc('admin_overview', { p_restaurant: restaurant.id }),
   menu,
   offers,
+  translation,
   tables,
   staff,
   settings,
