@@ -29,6 +29,7 @@ export function MenuDishRow({
   action = null,
   photoOpens = true,
   compact = false,
+  nameAsHeading = true,
 }: {
   item: MenuItem;
   testIdPrefix?: string;
@@ -37,8 +38,11 @@ export function MenuDishRow({
   photoOpens?: boolean;
   /** Phone sizing whatever the window's width is (the demo phone sits inside a wide page): 104px photo, 16px sides. */
   compact?: boolean;
+  /** False sets the dish's name as plain text, not an h3: for the demo phone, which sits in a page with an outline of its own (the row is still named by its article). */
+  nameAsHeading?: boolean;
 }) {
   const { t, locale, currency } = useLocale();
+  const Name = nameAsHeading ? 'h3' : 'p';
   const [photoOpen, setPhotoOpen] = React.useState(false);
   const name = resolveLocalizedText(item.name, locale);
   const description = resolveLocalizedText(item.description, locale);
@@ -67,7 +71,7 @@ export function MenuDishRow({
         ) : null}
 
         <div className="flex flex-col gap-1">
-          <h3 className="m-0 text-m3-title-medium">{name}</h3>
+          <Name className="m-0 text-m3-title-medium">{name}</Name>
           {description ? <p className="m-0 line-clamp-3 text-m3-body-medium text-on-surface-variant">{description}</p> : null}
         </div>
 

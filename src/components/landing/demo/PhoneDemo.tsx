@@ -65,7 +65,7 @@ function PhoneScreen({ lang, setLang, activeId, setActiveId, quantities, setQuan
       </header>
 
       <section aria-label={t('menu.popular')} className="pt-3">
-        <h3 className="m-0 px-4 pb-1 text-m3-label-large text-on-surface-variant">{t('menu.popular')}</h3>
+        <p className="m-0 px-4 pb-1 text-m3-label-large text-on-surface-variant">{t('menu.popular')}</p>
         <Coverflow items={DEMO_DISHES} activeId={dish.id} onActive={setActiveId} label={t('menu.popular')} prevLabel={prev} nextLabel={next} />
       </section>
 
@@ -76,6 +76,7 @@ function PhoneScreen({ lang, setLang, activeId, setActiveId, quantities, setQuan
           testIdPrefix="demo-dish"
           compact
           photoOpens={false}
+          nameAsHeading={false}
           action={
             quantity > 0 ? (
               <QuantityStepper name={name} quantity={quantity} onChange={(q) => setQuantity(dish.id, q)} />

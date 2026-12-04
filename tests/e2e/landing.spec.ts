@@ -43,6 +43,19 @@ test.describe('Home /', () => {
     }
   });
 
+  test('the headings go down one level at a time, so a screen reader lists them without gaps', async ({ page }) => {
+    await page.goto('/?lang=en');
+    await settle(page);
+    // Shown headings only, in page order (axe's `heading-order` is "moderate", so the serious-only check above does not see it).
+    const levels = await page.locator('h1, h2, h3, h4, h5, h6, [role="heading"]').evaluateAll((els) =>
+      els.filter((el) => el.getClientRects().length > 0).map((el) => (el.matches('[role="heading"]') ? Number(el.getAttribute('aria-level') ?? 2) : Number(el.tagName.slice(1)))),
+    );
+    expect(levels[0], 'the page opens with its h1').toBe(1);
+    levels.forEach((level, i) => {
+      if (i > 0) expect(level, `heading ${i + 1} follows level ${levels[i - 1]}`).toBeLessThanOrEqual(levels[i - 1] + 1);
+    });
+  });
+
   test('language choice switches the page and is remembered', async ({ page }) => {
     await page.goto('/?lang=en');
     await settle(page);
