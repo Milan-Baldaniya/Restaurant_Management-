@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { EntButton } from '@/design-system/ent';
 import { DEMO_ORDERING_HREF } from '@/lib/site';
+import { NoPrefetchLink } from '../NoPrefetchLink';
 import { useLandingCopy } from '../copy';
 import styles from '../landing.module.css';
 import { HeroStage } from './HeroStage';
@@ -32,10 +32,10 @@ export function Hero({ qr }: { qr: React.ReactNode }) {
         ) : null}
         <p className="m-0 max-w-[36rem] text-m3-body-large text-on-surface-variant">{c.hero.lead}</p>
         <div className="flex flex-col gap-3 m3-medium:flex-row">
-          <EntButton component={Link} href={DEMO_ORDERING_HREF} size="medium" icon="menu_book" data-testid="hub-primary" sx={CTA_SX}>
+          <EntButton component={NoPrefetchLink} href={DEMO_ORDERING_HREF} size="medium" icon="menu_book" data-testid="hub-primary" sx={CTA_SX}>
             {c.hero.primary}
           </EntButton>
-          <EntButton component={Link} href="/kitchen" variant="outlined" size="medium" data-testid="hub-secondary" sx={CTA_SX}>
+          <EntButton component={NoPrefetchLink} href="/kitchen" variant="outlined" size="medium" data-testid="hub-secondary" sx={CTA_SX}>
             {c.hero.secondary}
           </EntButton>
         </div>

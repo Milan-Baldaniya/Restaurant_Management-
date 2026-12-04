@@ -62,6 +62,21 @@ node scripts/check-landing-budget.mjs --max-total-kb=250   # fail over a budget
 npx lighthouse https://<site>/ --only-categories=performance --form-factor=mobile --chrome-flags="--headless=new"
 ```
 
+## Measured after the stage (2026-12-05, production build on localhost, Lighthouse mobile preset)
+
+| | Old hub | Now |
+|---|---|---|
+| Perf score (simulated throttling) | 65 | 73 |
+| LCP, simulated (Lantern) | 7.0 s | about 6.3 s |
+| LCP, DevTools throttling (4x CPU, slow 4G applied to the real page load) | - | 1.9 s (equal to FCP) |
+| TBT | 400 ms | 140 ms |
+| Fonts | 857 KB | 237 KB |
+| Scripts / total transferred | 520 KB / 1,471 KB | 480 KB / 1,122 KB |
+
+**Read the two LCPs together.** Lighthouse's default score is simulated: it replays the page's requests on a model of a slow phone, and for this page that model is bounded below by the shared root layout (MUI, Emotion, Ent, the i18n messages: about 342 KB gzip that every route ships) plus the total bytes. The page painted its headline at 1.9 s when the same throttling was applied to a real load. The simulated gate (LCP <= 3.0 s, score >= 85) will not be met by anything on the page; it needs the layout diet above. That is a refactor of every route's layout, so it waits for the owner's yes.
+
+Links on the page use `prefetch={false}` (and `NoPrefetchLink` for the two hero buttons): a visitor to the home page is not yet in the product, and prefetching the demo menu, the sign-in page and the kitchen would pull their bundles over the same slow link before the page is idle.
+
 ## Small fixes shipped with the removal
 
 - `EntryPage` trims stray punctuation around the `t` secret of a table QR (`src/lib/qr-token.ts`): a link copied with a trailing `/` used to be refused as "invalid table".
@@ -69,7 +84,7 @@ npx lighthouse https://<site>/ --only-categories=performance --form-factor=mobil
 
 ## Fonts (phase 1)
 
-Every face is served from this site by `next/font` (`src/app/layout.tsx`); the two render-blocking Google `<link>`s are gone. Roboto Flex (the interface, with its optical-size axis, 85 KB for Latin) is the only face preloaded. Roboto Serif (large headlines only, one weight, 26 KB), Roboto Mono (32 KB) and the two Indic faces (Noto Sans Devanagari 120 KB, Gujarati 112 KB, through `unicode-range`) are fetched when text in them is first drawn. The families are reached through the `--md-ref-typeface-*` tokens (`tokens/fonts.css`, `tokens/scripts.css`).
+Every face is served from this site by `next/font` (`src/app/layout.tsx`); the two render-blocking Google `<link>`s are gone. Roboto Flex (the interface, with its optical-size axis, 85 KB for Latin) and Roboto Serif (the home headline only, one weight, 26 KB) are the only faces preloaded. The serif is `display: 'optional'`: if it has not arrived a moment after the first paint, the headline keeps its metric-matched fallback for that visit instead of repainting later (Lighthouse counts that repaint as the page's Largest Contentful Paint), and the font is cached for the next one. Roboto Mono (32 KB) and the two Indic faces (Noto Sans Devanagari 120 KB, Gujarati 112 KB, through `unicode-range`) are fetched when text in them is first drawn. The families are reached through the `--md-ref-typeface-*` tokens (`tokens/fonts.css`, `tokens/scripts.css`).
 
 **The language names.** Every page has the language switcher, and its Hindi and Gujarati names used to make every page download both Indic faces (about 230 KB). They now come from two tiny subsets of Noto Sans (SIL Open Font License), `public/fonts/autonym-hi.woff2` (2.9 KB) and `autonym-gu.woff2` (2 KB), declared as the family "Restonu Language Names" in `globals.css`. When a language name (`LOCALE_META` in `src/i18n/types.ts`) needs a glyph they do not hold, `tests/unit/autonym-font.test.mjs` fails; regenerate them from Google Fonts with the `text=` parameter (the names and their short forms, as UTF-8 in the URL).
 

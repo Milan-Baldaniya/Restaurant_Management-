@@ -44,6 +44,7 @@ export function LandingHeader() {
         <ThemeToggle />
         <Link
           href="/admin/login"
+          prefetch={false}
           data-testid="site-sign-in"
           className="md-state-layer inline-flex min-h-11 items-center rounded-m3-full px-4 text-m3-label-large font-medium text-primary no-underline hover:text-primary hover:no-underline"
         >

@@ -30,6 +30,14 @@ export function Coverflow({
   const { locale, number } = useLocale();
   const trackRef = React.useRef<HTMLDivElement>(null);
   const index = Math.max(0, items.findIndex((item) => item.id === activeId));
+  // Only the first three photos are fetched with the page; the rest follow when the browser is idle, so they do not compete with the
+  // headline, the fonts and the scripts on a slow connection (the page waited on 350 KB of photos nobody could see yet).
+  const [allPhotos, setAllPhotos] = React.useState(false);
+  React.useEffect(() => {
+    const show = () => setAllPhotos(true);
+    const handle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(show, { timeout: 4000 }) : window.setTimeout(show, 2500);
+    return () => (typeof window.cancelIdleCallback === 'function' ? window.cancelIdleCallback(handle) : window.clearTimeout(handle));
+  }, []);
 
   const center = React.useCallback((i: number) => {
     const slide = trackRef.current?.children[i] as HTMLElement | undefined;
@@ -93,7 +101,7 @@ export function Coverflow({
                   center(i);
                 }}
               >
-                {item.imageUrl ? <Image src={item.imageUrl} alt="" fill unoptimized sizes="152px" className="object-cover" priority={i === 0} /> : null}
+                {item.imageUrl && (i < 3 || allPhotos) ? <Image src={item.imageUrl} alt="" fill unoptimized sizes="152px" className="object-cover" priority={i === 0} /> : null}
               </button>
             </div>
           );

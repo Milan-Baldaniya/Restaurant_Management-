@@ -20,13 +20,13 @@ export function Footer() {
           <p className="m-0 text-m3-body-small text-on-surface-variant">{c.footer.tagline}</p>
         </div>
         <nav aria-label={t('hub.entriesTitle')} className="flex flex-wrap items-center gap-1">
-          <Link href={DEMO_ORDERING_HREF} className={LINK_CLASS}>
+          <Link href={DEMO_ORDERING_HREF} prefetch={false} className={LINK_CLASS}>
             {c.nav.demo}
           </Link>
-          <Link href="/kitchen" className={LINK_CLASS}>
+          <Link href="/kitchen" prefetch={false} className={LINK_CLASS}>
             {t('hub.kitchen')}
           </Link>
-          <Link href="/admin/login" className={LINK_CLASS}>
+          <Link href="/admin/login" prefetch={false} className={LINK_CLASS}>
             {t('hub.backOffice')}
           </Link>
         </nav>

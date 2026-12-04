@@ -38,6 +38,7 @@ export function TryItLive({ qr }: { qr: React.ReactNode }) {
               <li key={entry.id}>
                 <Link
                   href={entry.href}
+                  prefetch={false}
                   data-testid={`entry-${entry.id}`}
                   className="md-state-layer grid min-h-[72px] grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-m3-lg px-2 py-3 text-on-surface no-underline hover:text-on-surface hover:no-underline m3-expanded:grid-cols-[48px_200px_minmax(0,1fr)_auto]"
                 >
