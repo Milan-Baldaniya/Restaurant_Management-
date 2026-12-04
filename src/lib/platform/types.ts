@@ -185,3 +185,58 @@ export interface PartialCustomer {
 /** The sources a customer can be recorded as coming from. Stored as these keys, shown in the person's language. */
 export const SOURCES = ['referral', 'visit', 'call', 'website', 'social', 'event', 'other'] as const;
 export type Source = (typeof SOURCES)[number];
+
+// ── The shared translation memory (see supabase/migrations/20261206120000_translation_memory.sql) ─────────────────────────────
+/** Who wrote a remembered wording: a translation engine ('engine', shown as Machine) or a company person ('staff', shown as Company). */
+export type TranslationOrigin = 'engine' | 'staff';
+
+/** What the list is narrowed to by review state. */
+export type TranslationReview = 'all' | 'unchecked' | 'checked';
+
+export interface TranslationFilters {
+  q: string;
+  review: TranslationReview;
+  /** A language code, or '' for every language. */
+  target: string;
+  limit: number;
+  offset: number;
+}
+
+export interface TranslationEntry {
+  /** The tidied source text the entry is matched by; with the two languages it names the entry. */
+  key: string;
+  sourceLocale: string;
+  targetLocale: string;
+  sourceText: string;
+  text: string;
+  origin: TranslationOrigin;
+  verified: boolean;
+  uses: number;
+  updatedAt: string;
+}
+
+export interface TranslationStats {
+  entries: number;
+  checked: number;
+  unchecked: number;
+  uses: number;
+  charsSaved: number;
+}
+
+export interface TranslationPage {
+  total: number;
+  rows: TranslationEntry[];
+  stats: TranslationStats;
+}
+
+/** What the save route takes. The checked flag is true unless a caller says otherwise (Save and mark as checked). */
+export interface TranslationSaveInput {
+  sourceLocale: string;
+  targetLocale: string;
+  sourceText: string;
+  text: string;
+  verified?: boolean;
+}
+
+/** The longest source text and translation the memory takes (the database enforces the same limits). */
+export const TRANSLATION_MAX = { source: 120, text: 500 } as const;

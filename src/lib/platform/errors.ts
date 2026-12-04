@@ -26,6 +26,15 @@ export const PLATFORM_CODES = [
   'owner-name-required',
   'contact-invalid',
   'owner-failed',
+  // The translation memory: the database's codes, then the reasons the server gives when a translation fails its checks (see
+  // src/lib/translate/validate.ts), so a wording that would be wrong in a menu is refused with a sentence, not stored.
+  'locale-invalid',
+  'source-invalid',
+  'text-invalid',
+  'empty',
+  'wrong-script',
+  'numbers-changed',
+  'too-long',
   'network',
 ] as const;
 export type PlatformCode = (typeof PLATFORM_CODES)[number] | 'unknown';
@@ -71,10 +80,28 @@ const KEY: Record<PlatformCode, MessageKey> = {
   'owner-name-required': 'platform.errors.ownerNameRequired',
   'contact-invalid': 'platform.errors.contactInvalid',
   'owner-failed': 'platform.errors.ownerFailed',
+  'locale-invalid': 'platform.errors.localeInvalid',
+  'source-invalid': 'platform.errors.sourceInvalid',
+  'text-invalid': 'platform.errors.textInvalid',
+  empty: 'platform.errors.translationEmpty',
+  'wrong-script': 'platform.errors.translationWrongScript',
+  'numbers-changed': 'platform.errors.translationNumbersChanged',
+  'too-long': 'platform.errors.translationTooLong',
   network: 'platform.errors.network',
   unknown: 'platform.errors.unknown',
 };
 
 export function platformErrorText(t: (key: MessageKey) => string, error: unknown): string {
   return t(KEY[platformErrorCode(error)]);
+}
+
+/**
+ * The same for the Translations page, where two codes need their own wording: "not found" there is an entry that is already gone (not a
+ * customer), and a wrong script is clearer with the language named.
+ */
+export function translationErrorText(t: (key: MessageKey, vars?: Record<string, string | number>) => string, error: unknown, language?: string): string {
+  const code = platformErrorCode(error);
+  if (code === 'not-found') return t('platform.translations.errors.gone');
+  if (code === 'wrong-script' && language) return t('platform.translations.errors.wrongScriptFor', { language });
+  return t(KEY[code]);
 }

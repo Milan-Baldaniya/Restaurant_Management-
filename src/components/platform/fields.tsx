@@ -14,6 +14,7 @@ export function Field({
   onChange,
   hint,
   error,
+  invalid,
   max,
   type,
   autoComplete,
@@ -32,6 +33,8 @@ export function Field({
   onChange: (value: string) => void;
   hint?: string;
   error?: string | null;
+  /** Marks the field as wrong without a message of its own (the page says what is wrong, e.g. in an alert above the buttons). */
+  invalid?: boolean;
   max?: number;
   type?: string;
   autoComplete?: string;
@@ -53,7 +56,7 @@ export function Field({
       value={value}
       onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
       supportingText={hint}
-      error={!!error}
+      error={!!error || !!invalid}
       errorText={error ?? undefined}
       leadingIcon={icon}
       type={type}

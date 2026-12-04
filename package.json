@@ -15,7 +15,7 @@
     "test:lh": "lighthouse http://localhost:3000/design-system --output=json --output-path=./lighthouse-report.json --chrome-flags=\"--headless\"",
     "translate:check": "node --experimental-strip-types --no-warnings scripts/translate-check.mjs",
     "test:unit": "node --experimental-strip-types --no-warnings --test --test-reporter=spec tests/unit/*.test.mjs",
-    "test:db": "node scripts/tenants.mjs e2e-setup bistro cafe i18n && node --experimental-strip-types --no-warnings --test --test-reporter=spec \"tests/db/*.test.mjs\"",
+    "test:db": "node scripts/tenants.mjs e2e-setup bistro cafe i18n platform && node --experimental-strip-types --no-warnings --test --test-reporter=spec \"tests/db/*.test.mjs\"",
     "tenants": "node scripts/tenants.mjs",
     "scale": "node scripts/scale-test.mjs"
   },

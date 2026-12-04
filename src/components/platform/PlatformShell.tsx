@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { EntAdaptiveNavigation, EntBottomSheet, EntIcon, useWindowSizeClass } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
@@ -13,11 +14,12 @@ const NAV_KEY = 'rm:v1:platform-nav';
 const NAV_ID = 'platform-nav';
 const SLOT_MOTION = 'width var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized)';
 
-type Section = 'dashboard' | 'customers' | 'team' | 'settings';
+type Section = 'dashboard' | 'customers' | 'team' | 'translations' | 'settings';
 const SECTIONS: { key: Section; href: string; icon: string }[] = [
   { key: 'dashboard', href: '/platform', icon: 'dashboard' },
   { key: 'customers', href: '/platform/customers', icon: 'storefront' },
   { key: 'team', href: '/platform/team', icon: 'groups' },
+  { key: 'translations', href: '/platform/translations', icon: 'translate' },
   { key: 'settings', href: '/platform/settings', icon: 'settings' },
 ];
 
@@ -25,6 +27,7 @@ function sectionFor(pathname: string): Section | null {
   if (pathname === '/platform') return 'dashboard';
   if (pathname.startsWith('/platform/customers')) return 'customers';
   if (pathname.startsWith('/platform/team')) return 'team';
+  if (pathname.startsWith('/platform/translations')) return 'translations';
   if (pathname.startsWith('/platform/settings')) return 'settings';
   return null;
 }
@@ -83,12 +86,15 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const navLabel = (key: Section) => (key === 'settings' ? t('account.nav.settings') : t(`platform.nav.${key}`));
   const items: NavItem[] = SECTIONS.map((s) => ({ key: s.key, label: navLabel(s.key), icon: s.icon, href: s.href, active: s.key === current }));
 
+  // The bottom bar takes at most five destinations: four sections and More. Any section beyond the fourth is listed in the More sheet.
+  const barItems = items.slice(0, 4);
+  const overflow = items.slice(4);
   const moreItem = { value: 'more', label: t('platform.shell.more'), icon: 'more_horiz' };
   const bar = (
     <EntAdaptiveNavigation
-      items={[...items.map((i) => ({ value: i.key, label: i.label, icon: i.icon, href: i.href })), moreItem]}
+      items={[...barItems.map((i) => ({ value: i.key, label: i.label, icon: i.icon, href: i.href })), moreItem]}
       sections={[{ items: [] }]}
-      value={items.find((i) => i.active)?.key ?? ''}
+      value={overflow.some((i) => i.active) ? 'more' : (items.find((i) => i.active)?.key ?? '')}
       onChange={(next: string) => {
         if (next === 'more') return setMoreOpen(true);
         const target = items.find((i) => i.key === next);
@@ -96,6 +102,8 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
       }}
       drawerFrom="large"
       aria-label={t('platform.shell.navLabel')}
+      // Five destinations share the phone's width: the default 80px minimum per destination made the bar 400px wide and clipped the first label.
+      sx={{ '& .MuiBottomNavigationAction-root': { minWidth: 0, paddingInline: 0.5 } }}
     />
   );
 
@@ -150,6 +158,19 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col gap-1 p-4 pb-8" data-testid="more-sheet">
           <h2 className="m-0 mb-2 text-m3-title-large">{t('platform.shell.more')}</h2>
           <p className="m-0 px-2 pb-2 text-m3-body-medium text-on-surface-variant">{who.email}</p>
+          {overflow.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              onClick={() => setMoreOpen(false)}
+              aria-current={item.active ? 'page' : undefined}
+              data-testid={`more-${item.key}`}
+              className="md-state-layer flex min-h-14 items-center gap-4 rounded-m3-full px-4 text-m3-label-large text-on-surface no-underline hover:text-on-surface hover:no-underline"
+            >
+              <EntIcon name={item.icon} size={24} />
+              {item.label}
+            </Link>
+          ))}
           <div className="px-2 pt-1">
             <LanguageSwitcher fullWidth />
           </div>

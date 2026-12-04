@@ -63,7 +63,14 @@ test.describe('automatic translation, end to end (fake engine)', () => {
   });
 
   test.afterAll(async () => {
-    if (client) await client.from('menu_items').delete().eq('restaurant_id', tenantId('i18n')).like('name', `%${tag}%`);
+    if (client) {
+      await client.from('menu_items').delete().eq('restaurant_id', tenantId('i18n')).like('name', `%${tag}%`);
+      // The shared translation memory belongs to every restaurant: nothing the fake engine said may stay in it. Its answers are marked
+      // ("हि ", "ગુ ", "मरा ", "EN "), and it also translates the test restaurant's untagged sample dishes.
+      await client.from('translation_memory').delete().like('source_key', `%${tag.toLowerCase()}%`);
+      for (const mark of ['हि %', 'ગુ %', 'मरा %']) await client.from('translation_memory').delete().eq('origin', 'engine').like('text', mark);
+      await client.from('translation_memory').delete().eq('origin', 'engine').eq('target_locale', 'en').like('text', 'EN %');
+    }
     if (fake) await fake.close();
   });
 

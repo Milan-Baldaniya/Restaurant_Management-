@@ -19,6 +19,9 @@ import type {
   PartialCustomer,
   PlatformOverview,
   Plan,
+  TranslationFilters,
+  TranslationPage,
+  TranslationSaveInput,
 } from './types';
 
 /** Re-throws a database failure as one of ours, so the code travels with it and nothing else leaks to the screen. */
@@ -97,4 +100,24 @@ export const platform = {
 
   /** A new temporary password for one of the company's own people (company owners only, never for themselves). */
   resetTeamPassword: (userId: string) => post<CredentialsResult>('/api/platform/team/reset-password', { userId }),
+
+  /** The shared translation memory: a page of entries (most reused first) and the totals. All company staff may read it. */
+  translations: (filters: TranslationFilters) =>
+    rpc<TranslationPage>('platform_translation_memory', {
+      p_filters: { q: filters.q.trim() || undefined, review: filters.review === 'all' ? undefined : filters.review, target: filters.target || undefined, limit: filters.limit, offset: filters.offset },
+    }),
+
+  /**
+   * Writes or corrects one entry. It goes through the server (which checks the wording first: right script, same numbers, a length that
+   * fits) and answers how many automatic translations in restaurants' menus were refreshed.
+   */
+  saveTranslation: (input: TranslationSaveInput) => post<{ refreshed: number }>('/api/platform/translations', input),
+
+  /** "This wording is right." */
+  verifyTranslation: (entry: { sourceLocale: string; targetLocale: string; key: string }) =>
+    rpc<void>('platform_translation_memory_verify', { p_source_locale: entry.sourceLocale, p_target_locale: entry.targetLocale, p_key: entry.key }),
+
+  /** Forgets an entry. Menus that already use it keep their text; the text is asked of an engine again next time. */
+  deleteTranslation: (entry: { sourceLocale: string; targetLocale: string; key: string }) =>
+    rpc<void>('platform_translation_memory_delete', { p_source_locale: entry.sourceLocale, p_target_locale: entry.targetLocale, p_key: entry.key }),
 };

@@ -34,6 +34,10 @@ const STATUS: Record<string, number> = {
   'name-required': 400,
   'mobile-invalid': 400,
   'not-found': 404,
+  // The translation memory (platform_translation_memory_save).
+  'locale-invalid': 400,
+  'source-invalid': 400,
+  'text-invalid': 400,
 };
 
 export function failFromDatabase(message: string | undefined) {
