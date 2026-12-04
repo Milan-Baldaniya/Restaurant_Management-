@@ -95,6 +95,12 @@ test.describe('Home stage', () => {
 test.describe('Home stage on a touch phone', () => {
   test.use({ hasTouch: true });
 
+  // A forced tier is final. Left alone, the page measures its own frame rate after it settles and can drop to `static` (which never
+  // vibrates) on a busy machine: these tests are about the haptics, not about how fast the runner is.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as { __RESTONU_MOTION_TIER__: string }).__RESTONU_MOTION_TIER__ = 'lite'));
+  });
+
   test('Add, Place order and the arriving ticket each vibrate, once the visitor has touched the page', async ({ page }) => {
     await page.addInitScript(RECORDER);
     await page.addInitScript(() => localStorage.setItem('rm:v1:haptics', 'on'));
@@ -125,8 +131,9 @@ test.describe('Home stage on a touch phone', () => {
     // Switching it on is itself a haptic (the tap that does it is also the permission), and the next action vibrates.
     await page.getByTestId('haptics-toggle').tap();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('rm:v1:haptics'))).toBe('on');
+    await page.waitForTimeout(120); // the switch's own tick and the next tap are one haptic if they are closer than 60 ms
     await page.getByTestId('phone-screen').getByTestId('add').tap();
-    expect(await vibes(page)).toContainEqual(20);
+    await expect.poll(() => vibes(page)).toContainEqual(20);
   });
 
   test('a phone without vibration shows no switch', async ({ page }) => {
