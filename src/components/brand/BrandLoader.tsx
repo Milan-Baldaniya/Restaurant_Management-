@@ -2,7 +2,7 @@
 
 // Imported from its own file, not the @/design-system barrel: the loader is the first thing a guest sees, so it must not pull the whole
 // component library into that route.
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { M3LoadingIndicator } from '@/design-system/src/communication/M3LoadingIndicator';
 import { GLYPH } from './glyph.generated';
 
@@ -22,8 +22,8 @@ const CLOCHE_WIDTH = 0.42; // of the disc's diameter
 const layer = (src: string, token: string, style: CSSProperties): CSSProperties => ({
   position: 'absolute',
   backgroundColor: `var(--md-sys-color-${token})`,
-  WebkitMaskImage: `url(${src})`,
-  maskImage: `url(${src})`,
+  WebkitMaskImage: `url("${src}")`,
+  maskImage: `url("${src}")`,
   WebkitMaskRepeat: 'no-repeat',
   maskRepeat: 'no-repeat',
   WebkitMaskSize: '100% 100%',
@@ -47,11 +47,25 @@ const layer = (src: string, token: string, style: CSSProperties): CSSProperties 
  * steam stays still while the shape turns and morphs behind the cloche, so the mark is always readable. Both layers hide from assistive
  * technology: the indicator carries the role and the name.
  *
+ * It must be alive from the very first paint, not when the page's script has loaded (that was a second or more on a hard refresh):
+ *   - the two icon layers are embedded in the page as data URIs (glyph.generated.ts), so they are in the first paint and never fetched;
+ *   - until the script takes over, the shape is turned by a CSS animation (`.brand-loader-spin`, globals.css); when the page has loaded the
+ *     animation is stopped at the angle it had reached, and the indicator's own turning and morphing carry on from there, without a jump.
+ *
  * The caption hangs below the mark instead of taking part in the centring, so the DISC is what sits at the middle of a full screen, whatever
  * the caption says. It keeps turning when the browser asks for reduced motion: a frozen loader reads as a hung page.
  */
 export function BrandLoader({ label, caption, size = 'lg' }: { label: string; caption?: string; size?: keyof typeof LOADER_SIZES }) {
   const disc = LOADER_SIZES[size];
+  const turner = useRef<HTMLDivElement>(null);
+  // Hand over from the CSS turn to the indicator's own: freeze at the angle the CSS animation has reached (the indicator starts from 0 on top of it).
+  useEffect(() => {
+    const el = turner.current;
+    if (!el) return;
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    el.classList.remove('brand-loader-spin');
+    el.style.transform = `rotate(${(Math.atan2(matrix.b, matrix.a) * 180) / Math.PI}deg)`;
+  }, []);
   const steamWidth = GLYPH.steam.widthInDiscs * disc;
   const steamHeight = (steamWidth * GLYPH.steam.height) / GLYPH.steam.width;
   const clocheWidth = CLOCHE_WIDTH * disc;
@@ -62,7 +76,9 @@ export function BrandLoader({ label, caption, size = 'lg' }: { label: string; ca
   return (
     <div className="relative shrink-0" style={{ width: disc, height: disc }} data-testid="brand-loader">
       <div data-testid="brand-loader-mark" className="relative" style={{ width: disc, height: disc }}>
-        <M3LoadingIndicator showContainer label={label} size={disc} reducedMotion={false} />
+        <div ref={turner} className="brand-loader-spin" style={{ width: disc, height: disc }}>
+          <M3LoadingIndicator showContainer label={label} size={disc} reducedMotion={false} />
+        </div>
         <span
           aria-hidden="true"
           data-testid="brand-loader-steam"

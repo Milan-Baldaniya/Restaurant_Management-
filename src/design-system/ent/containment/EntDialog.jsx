@@ -32,7 +32,9 @@ export function EntDialog({ open = true, icon, title, children, actions, destruc
         'aria-labelledby': titleId,
         'aria-describedby': bodyId,
         ...paperProps,
-        sx: { maxWidth: 560, textAlign: icon ? 'center' : 'start', ...sx, ...(paperProps && paperProps.sx) },
+        // The paper must not scroll: MUI gives it `overflow-y: auto` as well as the body, so a long form had TWO scrollbars, and the buttons (inside
+        // the paper) scrolled away with the outer one. Only the body scrolls; the title and the buttons stay where they are.
+        sx: { maxWidth: 560, textAlign: icon ? 'center' : 'start', overflowY: 'hidden', ...sx, ...(paperProps && paperProps.sx) },
       } }}
       {...rest}>
       {icon ? <Box sx={{ display: 'grid', placeItems: 'center', paddingBlockStart: 6 }}><EntIcon name={icon} size={24} color="var(--md-palette-secondary-main)" /></Box> : null}

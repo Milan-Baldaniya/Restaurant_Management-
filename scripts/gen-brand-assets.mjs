@@ -104,7 +104,7 @@ const steamCanvas = await sharp({ create: { width: cw, height: 2 * Math.round(cy
   .composite([{ input: steamFull, left: 0, top: 0 }]).png().toBuffer();
 const steamOut = await png(sharp(steamCanvas).resize({ width: 256 })).toBuffer();
 const steamMeta = await sharp(steamOut).metadata();
-write(path.join(PUBLIC_BRAND, 'restonu-glyph-steam.png'), steamOut);
+// (not written as a file: the loader needs these at its very first paint, so they are embedded in the page as data URIs, see below)
 const clocheFull = await sharp(clochePx, { raw: { width: cw, height: ch, channels: 4 } }).png().toBuffer();
 const clocheTrim = await sharp(clocheFull).trim({ threshold: 1 }).toBuffer({ resolveWithObject: true });
 // where the cloche's own centre is, relative to the circle's centre, in circle diameters (trim's offsets are negative)
@@ -112,10 +112,9 @@ const clocheLeft = -(clocheTrim.info.trimOffsetLeft ?? 0), clocheTop = -(clocheT
 const clocheCentre = { x: (clocheLeft + clocheTrim.info.width / 2 - cx) / (2 * radius), y: (clocheTop + clocheTrim.info.height / 2 - cy) / (2 * radius) };
 const clocheOut = await png(sharp(clocheTrim.data).resize({ width: 192 })).toBuffer();
 const clocheMeta = await sharp(clocheOut).metadata();
-write(path.join(PUBLIC_BRAND, 'restonu-glyph-cloche.png'), clocheOut);
 const glyph = {
-  steam: { src: '/brand/restonu-glyph-steam.png', width: steamMeta.width, height: steamMeta.height, widthInDiscs: cw / (2 * radius) },
-  cloche: { src: '/brand/restonu-glyph-cloche.png', width: clocheMeta.width, height: clocheMeta.height, widthInDiscs: clocheTrim.info.width / (2 * radius), centre: clocheCentre },
+  steam: { src: 'data:image/png;base64,' + steamOut.toString('base64'), width: steamMeta.width, height: steamMeta.height, widthInDiscs: cw / (2 * radius) },
+  cloche: { src: 'data:image/png;base64,' + clocheOut.toString('base64'), width: clocheMeta.width, height: clocheMeta.height, widthInDiscs: clocheTrim.info.width / (2 * radius), centre: clocheCentre },
 };
 fs.writeFileSync(
   path.join(ROOT, 'src/components/brand/glyph.generated.ts'),
@@ -126,7 +125,7 @@ fs.writeFileSync(
     '',
   ].join('\n'),
 );
-console.log('glyph', JSON.stringify(glyph));
+console.log('glyph layers embedded:', steamOut.length + clocheOut.length, 'bytes of PNG');
 
 // 3. Favicons. A square canvas for the full icon (tab, Android), the same on cream for iOS (which fills transparency with black), and the
 // circle alone for the tiny sizes where the steam would only be noise.

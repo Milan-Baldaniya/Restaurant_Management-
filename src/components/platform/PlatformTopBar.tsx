@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { EntIconButton, EntMenu, type EntMenuProps } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { BrandIcon } from '@/components/brand/BrandIcon';
+import Link from 'next/link';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import type { CompanyRole } from '@/lib/platform/types';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
@@ -59,7 +60,7 @@ export function PlatformTopBar({
   ];
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-1 bg-surface px-2 m3-medium:gap-2 m3-medium:px-4" data-testid="platform-topbar">
+    <header className="flex h-16 shrink-0 items-center gap-2 bg-surface px-3 m3-medium:px-4" data-testid="platform-topbar">
       {showNavToggle ? (
         <EntIconButton
           icon={navExpanded ? 'menu_open' : 'menu'}
@@ -71,17 +72,21 @@ export function PlatformTopBar({
           sx={{ width: px44, height: px44 }}
         />
       ) : (
-        // No sidebar on a phone, so the company's icon stands where the sidebar's logo would.
-        <span className="flex h-11 shrink-0 items-center pl-2">
-          <BrandIcon height={36} />
-        </span>
+        // No sidebar on a phone, so the company's full logo stands at the left, where the sidebar's logo would be (and it links home).
+        <Link
+          href="/platform"
+          className="flex min-h-11 shrink-0 items-center rounded-m3-sm pl-1 no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        >
+          <BrandLogo height={32} priority />
+        </Link>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col justify-center px-2 leading-tight">
-        <h1 className="m-0 truncate text-m3-title-large" data-testid="platform-title">
+      {/* On a phone the page name is centred between the logo and the buttons (the logo already says whose portal this is); from a tablet up it starts at the left. */}
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-1 text-center leading-tight m3-medium:items-start m3-medium:px-2 m3-medium:text-start">
+        <h1 className="m-0 max-w-full truncate text-m3-title-medium m3-medium:text-m3-title-large" data-testid="platform-title">
           {title}
         </h1>
-        <p className="m-0 truncate text-m3-label-medium text-on-surface-variant">{t('platform.shell.subtitle')}</p>
+        <p className="m-0 hidden truncate text-m3-label-medium text-on-surface-variant m3-medium:block">{t('platform.shell.subtitle')}</p>
       </div>
 
       <div className="flex items-center gap-1 m3-medium:gap-2">

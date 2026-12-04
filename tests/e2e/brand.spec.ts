@@ -128,7 +128,7 @@ test.describe('brand: the logo in the back offices', () => {
   });
   test.setTimeout(120_000);
 
-  test("a restaurant's back office shows the company logo, the icon when the sidebar is narrow, and the icon in the top bar on a phone", async ({ page }) => {
+  test("a restaurant's back office shows the company logo, the icon when the sidebar is narrow, and the full logo at the left of the top bar on a phone", async ({ page }) => {
     await signInLive(page, 'i18n', 'owner');
     await page.goto('/admin');
     const brand = page.getByTestId('admin-brand');
@@ -146,11 +146,62 @@ test.describe('brand: the logo in the back offices', () => {
     // The brand colour reaches the back office of a restaurant that has chosen none.
     expect(await rootVar(page, '--md-sys-color-primary-container')).toBe(ORANGE);
 
-    await page.setViewportSize({ width: 375, height: 740 });
-    const bar = page.getByTestId('admin-topbar');
-    await expect(bar.getByTestId('brand-icon')).toBeVisible();
-    expect(await drawn(bar.getByTestId('brand-icon'))).toBe(true);
-    await expectNoHorizontalOverflow(page);
+    // On a phone (no sidebar): the full logo at the left, the page name centred between it and the buttons, the theme button and the profile at
+    // the right, with room between the three. Also at 360px, the width of a Galaxy S24.
+    for (const width of [375, 360]) {
+      await page.setViewportSize({ width, height: 740 });
+      const bar = page.getByTestId('admin-topbar');
+      await expect(bar.getByTestId('brand-logo')).toBeVisible();
+      expect(await drawn(bar.locator('img.brand-logo-light'))).toBe(true);
+      const logo = await bar.getByTestId('brand-logo').boundingBox();
+      const title = await bar.getByRole('heading', { level: 1 }).boundingBox();
+      const profile = await bar.getByTestId('account-menu').boundingBox();
+      expect(logo!.x, 'the logo is at the left').toBeLessThan(24);
+      expect(title!.x, 'the page name starts after the logo, with room').toBeGreaterThanOrEqual(logo!.x + logo!.width + 4);
+      expect(title!.x + title!.width, 'and ends before the buttons, with room').toBeLessThanOrEqual(profile!.x - 4);
+      expect(Math.abs(title!.x + title!.width / 2 - width / 2), 'the page name is about in the middle of the bar').toBeLessThan(width * 0.1);
+      expect(profile!.x + profile!.width, 'the profile is at the right edge, inside the screen').toBeLessThanOrEqual(width);
+      await expectNoHorizontalOverflow(page);
+    }
+    // The bottom bar: every destination is whole on a 360px screen (five used to need 400px, so the first and the last were cut off).
+    const items = await page.locator('.MuiBottomNavigationAction-root').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right }; }));
+    expect(items.length).toBeGreaterThanOrEqual(4);
+    for (const item of items) {
+      expect(item.left, 'no destination starts off the left edge').toBeGreaterThanOrEqual(0);
+      expect(item.right, 'no destination ends off the right edge').toBeLessThanOrEqual(360);
+    }
+  });
+
+  test('the Add dish window scrolls in one place only, and Save and Cancel stay where they are', async ({ page }) => {
+    await signInLive(page, 'i18n', 'owner');
+    await page.setViewportSize({ width: 1280, height: 560 }); // short, so the form is taller than the window
+    await page.goto('/admin/menu');
+    await page.getByTestId('add-dish').click({ timeout: 60_000 });
+    const dialog = page.getByTestId('dish-editor');
+    await expect(dialog).toBeVisible();
+    await expect(page.getByTestId('dish-save')).toBeVisible();
+    await settle(page);
+
+    // Exactly one thing scrolls inside the window: the form area. (The window itself used to scroll as well, so there were two scrollbars
+    // and the buttons scrolled away with the outer one.)
+    const scrollers = await dialog.evaluate((root) =>
+      [...root.querySelectorAll<HTMLElement>('*')]
+        .filter((el) => /(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1)
+        .map((el) => el.className.toString().split(' ').find((c) => c.startsWith('Mui')) ?? el.tagName),
+    );
+    expect(scrollers).toEqual(['MuiDialogContent-root']);
+    const paperOverflow = await page.locator('.MuiDialog-paper').first().evaluate((el) => getComputedStyle(el).overflowY);
+    expect(paperOverflow, 'the window itself does not scroll').toBe('hidden');
+
+    // Scrolling the form moves the form, not the buttons.
+    const save = page.getByTestId('dish-save');
+    const before = await save.boundingBox();
+    await page.locator('.MuiDialogContent-root').first().evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await page.waitForTimeout(200);
+    const after = await save.boundingBox();
+    expect(after!.y, 'Save has not moved').toBeCloseTo(before!.y, 0);
+    expect(after!.y + after!.height, 'Save is inside the window').toBeLessThanOrEqual(560);
+    await expect(page.getByTestId('dish-cancel')).toBeVisible();
   });
 
   test('the company portal shows the company logo and wears the brand colour by default', async ({ page }) => {
@@ -166,8 +217,9 @@ test.describe('brand: the logo in the back offices', () => {
     await expect(page.getByTestId('platform-topbar')).toContainText('Restonu');
     expect(await rootVar(page, '--md-sys-color-primary-container')).toBe(ORANGE);
 
-    await page.setViewportSize({ width: 375, height: 740 });
-    await expect(page.getByTestId('platform-topbar').getByTestId('brand-icon')).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect(page.getByTestId('platform-topbar').getByTestId('brand-logo')).toBeVisible();
+    await expect(page.getByTestId('platform-title')).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 });

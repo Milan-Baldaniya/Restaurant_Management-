@@ -60,7 +60,7 @@ export function EntNavigationBar({ items = [], value, onChange, sx, ...rest }) {
       {items.slice(0, 5).map(item => {
         const on = item.value === value;
         const glyph = (
-          <span style={{ display: 'grid', placeItems: 'center', width: 64, height: 32, borderRadius: 1000,
+          <span style={{ display: 'grid', placeItems: 'center', width: 64, maxWidth: '100%', height: 32, borderRadius: 1000,
             background: on ? 'var(--md-palette-secondary-container)' : 'transparent',
             color: on ? 'var(--md-palette-secondary-onContainer)' : 'inherit',
             transition: 'background var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized)' }}>
@@ -71,7 +71,12 @@ export function EntNavigationBar({ items = [], value, onChange, sx, ...rest }) {
           <BottomNavigationAction key={item.value} value={item.value} label={item.label}
             component="a" href={item.href || '#'} aria-current={on ? 'page' : undefined}
             icon={item.badge != null ? <Badge color="error" variant={item.badge === true ? 'dot' : 'standard'} badgeContent={item.badge === true ? undefined : item.badge}>{glyph}</Badge> : glyph}
-            sx={{ textDecoration: 'none', color: on ? 'm3.onSurface' : 'm3.onSurfaceVariant', '&.Mui-selected': { color: 'm3.onSurface' } }} />
+            sx={{ textDecoration: 'none', color: on ? 'm3.onSurface' : 'm3.onSurfaceVariant', '&.Mui-selected': { color: 'm3.onSurface' },
+              // MUI gives every destination a minimum of 80px. Five of them are 400px, which does not fit a 360px phone (a Galaxy S24): the first
+              // and the last were pushed 20px off the screen. The destinations share the width instead, and a long label is cut with an ellipsis
+              // rather than pushed into its neighbour.
+              minWidth: 0, maxWidth: 'none', flex: '1 1 0', paddingInline: 0.5,
+              '& .MuiBottomNavigationAction-label, &.Mui-selected .MuiBottomNavigationAction-label': { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.75rem' } }} />
         );
       })}
     </BottomNavigation>

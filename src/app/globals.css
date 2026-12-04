@@ -23,3 +23,16 @@
     @apply min-h-screen bg-surface font-display text-on-surface;
   }
 }
+
+/* The loader turns from its very first paint, before the page's script has loaded (BrandLoader stops this at the angle it has reached when
+   the script takes over). Not for people who ask for reduced motion: the indicator's own motion, which does not stop for them, takes over. */
+@keyframes brand-loader-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-loader-spin {
+    animation: brand-loader-turn 3.5s linear infinite;
+  }
+}

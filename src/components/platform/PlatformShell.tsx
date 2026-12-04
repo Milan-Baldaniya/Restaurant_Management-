@@ -102,8 +102,6 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
       }}
       drawerFrom="large"
       aria-label={t('platform.shell.navLabel')}
-      // Five destinations share the phone's width: the default 80px minimum per destination made the bar 400px wide and clipped the first label.
-      sx={{ '& .MuiBottomNavigationAction-root': { minWidth: 0, paddingInline: 0.5 } }}
     />
   );
 

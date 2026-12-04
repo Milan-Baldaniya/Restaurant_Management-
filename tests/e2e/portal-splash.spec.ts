@@ -66,15 +66,18 @@ test.describe('Loading splash', () => {
       await expect(layer).toBeVisible();
       await expect(layer).toHaveAttribute('aria-hidden', 'true');
     }
-    const masks = await page.evaluate(async () => {
-      const urls = ['brand-loader-cloche', 'brand-loader-steam'].map((id) => /url\("?([^")]+)"?\)/.exec(getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!).maskImage || getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!).webkitMaskImage)?.[1]);
-      return Promise.all(urls.map(async (u) => (u ? (await fetch(u)).status : 0)));
-    });
-    expect(masks, 'both icon layers are served').toEqual([200, 200]);
+    // The icon layers are inside the page itself (data URIs), so they are there at the first paint and are never fetched.
+    const masks = await page.evaluate(() =>
+      ['brand-loader-cloche', 'brand-loader-steam'].map((id) => {
+        const style = getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!);
+        return (style.maskImage || style.webkitMaskImage).startsWith('url("data:image/png;base64,');
+      }),
+    );
+    expect(masks, 'both icon layers are embedded images').toEqual([true, true]);
 
     // Exactly centred: the disc on the window, the cloche on the disc, the steam on the disc.
     const viewport = page.viewportSize()!;
-    const disc = await boxOf(page, INDICATOR);
+    const disc = await boxOf(page, '[data-testid="brand-loader-mark"]:visible'); // the fixed-size box (the indicator inside it is turned, which changes its bounding box)
     const cloche = await boxOf(page, '[data-testid="brand-loader-cloche"]:visible');
     const steam = await boxOf(page, '[data-testid="brand-loader-steam"]:visible');
     expect(Math.abs(disc.cx - viewport.width / 2), 'disc is centred across').toBeLessThanOrEqual(1);
@@ -134,7 +137,7 @@ test.describe('Loading splash', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await settle(page);
 
-    const disc = await boxOf(page, INDICATOR);
+    const disc = await boxOf(page, '[data-testid="brand-loader-mark"]:visible'); // the fixed-size box (the indicator inside it is turned, which changes its bounding box)
     expect(Math.abs(disc.cx - 180)).toBeLessThanOrEqual(1);
     expect(Math.abs(disc.cy - 320)).toBeLessThanOrEqual(1);
     // The caption does not take part in the centring, it hangs below the disc.
@@ -199,6 +202,39 @@ test.describe('Loading splash', () => {
       await page.waitForTimeout(450);
     }
     expect(outlines.size, 'distinct outlines over ~1.5s').toBeGreaterThanOrEqual(3);
+  });
+
+  test('is alive at the very first paint: the shape is already turning and the icon is already there before any script has run', async ({ browser }) => {
+    // With scripts off, only the server's HTML and the style sheet exist: this is the state a hard refresh paints first, for as long as the
+    // page's script takes to load.
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 780 } });
+    const page = await context.newPage();
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.goto('/r/some-restaurant', { waitUntil: 'domcontentloaded' });
+
+    const turner = page.locator('.brand-loader-spin:visible').first();
+    await expect(turner).toBeVisible();
+    expect(await turner.evaluate((el) => getComputedStyle(el).animationName)).toBe('brand-loader-turn');
+    const angleOf = () => turner.evaluate((el) => { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); return (Math.atan2(m.b, m.a) * 180) / Math.PI; });
+    const first = await angleOf();
+    await page.waitForTimeout(400);
+    expect(Math.abs((await angleOf()) - first), 'the shape has turned on its own, with no script').toBeGreaterThan(10);
+    // The icon is there too: both layers carry their picture in the page, so no image had to be fetched for them.
+    for (const id of ['brand-loader-cloche', 'brand-loader-steam']) {
+      const mask = await page.locator(`[data-testid="${id}"]:visible`).first().evaluate((el) => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage);
+      expect(mask.startsWith('url("data:image/png;base64,')).toBe(true);
+    }
+    expect(requests.filter((url) => /glyph|restonu-icon/.test(url)), 'no image request for the loader').toEqual([]);
+    await context.close();
+  });
+
+  test('when the script takes over, the turn carries on from where the CSS had got to: nothing is left running twice', async ({ page }) => {
+    await holdSplash(page);
+    await settle(page);
+    // The CSS animation has been handed over (stopped at its angle) and the indicator's own motion is running.
+    await expect(page.locator('.brand-loader-spin:visible')).toHaveCount(0);
+    await expect(page.locator(INDICATOR).first()).toHaveAttribute('data-m3-animated', 'true');
   });
 
   test('a CSS spinner is not frozen by the reduced-motion rule either', async ({ page }) => {
