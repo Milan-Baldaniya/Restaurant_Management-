@@ -11,8 +11,11 @@ import { guestDetailsRequired, type Dietary, type MenuItem } from '@/lib/service
 import { useCart } from '@/store/cart.store';
 import { CallWaiterControl } from '@/components/restaurant/CallWaiterControl';
 import { CartLines } from '@/components/restaurant/CartLines';
+import { MenuDishRow } from '@/components/restaurant/MenuDishRow';
 import { MenuItemCard } from '@/components/restaurant/MenuItemCard';
+import { MenuSection } from '@/components/restaurant/MenuSection';
 import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
+import { AddButton, QuantityStepper } from '@/components/restaurant/QuantityStepper';
 import { StickyCartBar } from '@/components/restaurant/StickyCartBar';
 import { FoodLoader } from '@/components/ui/FoodLoader';
 import { MenuOnlyPage } from './MenuOnlyPage';
@@ -81,6 +84,24 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
     />
   );
 
+  // A dish in the list: the same row as the menu-only page, with what a guest can do with it at the end of the price line.
+  const row = (item: MenuItem) => {
+    const name = resolveLocalizedText(item.name, locale);
+    const quantity = cart.quantityOf(item.id);
+    return (
+      <MenuDishRow
+        item={item}
+        action={
+          !item.isAvailable ? null : quantity > 0 ? (
+            <QuantityStepper name={name} quantity={quantity} onChange={(q) => cart.setQuantity(item.id, q)} />
+          ) : (
+            <AddButton name={name} onAdd={() => cart.add(item)} />
+          )
+        }
+      />
+    );
+  };
+
   return (
     <OrderingShell entry={entry} headerExtra={idContext} reserveBottom={cart.count > 0}>
       <div className="grid gap-6 m3-large:grid-cols-[minmax(0,1fr)_22rem] m3-large:gap-8">
@@ -119,7 +140,7 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
 
           {load.kind === 'ready' && visible.length > 0 ? (
             <nav aria-label={t('menu.categories')} className="sticky top-16 z-sticky -mx-4 bg-surface px-4 py-2 m3-medium:-mx-6 m3-medium:px-6" data-testid="category-nav">
-              <div className="no-scrollbar flex gap-2 overflow-x-auto">
+              <div className="no-scrollbar relative flex gap-2 overflow-x-auto">
                 {visible.map((c) => {
                   const active = c.id === activeId;
                   return (
@@ -161,7 +182,7 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
           {load.kind === 'ready' && !filtering && popular.length >= 2 ? (
             <section aria-labelledby="popular-title" data-testid="popular">
               <h2 id="popular-title" className="mb-3 mt-0 text-m3-title-large">{t('menu.popular')}</h2>
-              <ul className="no-scrollbar m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-1">
+              <ul className="no-scrollbar relative m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-1">
                 {popular.map((item) => (
                   <li key={item.id} className="w-72 shrink-0 snap-start">{card(item, 'popular')}</li>
                 ))}
@@ -170,10 +191,15 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
           ) : null}
 
           {visible.map((c) => (
-            <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`cat-title-${c.id}`} className="scroll-mt-32">
-              <h2 id={`cat-title-${c.id}`} className="mb-3 mt-2 text-m3-title-large">{resolveLocalizedText(c.name, locale)}</h2>
-              <div className="grid gap-3 m3-medium:grid-cols-2 m3-large:grid-cols-2 m3-xlarge:grid-cols-3">{c.items.map((item) => card(item))}</div>
-            </section>
+            <MenuSection key={c.id} id={c.id} title={resolveLocalizedText(c.name, locale)} count={c.items.length} className="scroll-mt-32">
+              <ul className="m-0 grid list-none grid-cols-1 p-0 m3-xlarge:grid-cols-2 m3-xlarge:[&>li:nth-child(odd)]:border-e m3-xlarge:[&>li:nth-child(odd)]:border-outline-variant">
+                {c.items.map((item) => (
+                  <li key={item.id} className="min-w-0 border-t border-outline-variant">
+                    {row(item)}
+                  </li>
+                ))}
+              </ul>
+            </MenuSection>
           ))}
         </div>
 

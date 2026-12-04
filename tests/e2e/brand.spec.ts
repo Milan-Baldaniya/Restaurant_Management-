@@ -135,8 +135,17 @@ test.describe('brand: the logo in the back offices', () => {
     await expect(brand).toBeVisible({ timeout: 45_000 });
     await expect(brand.getByTestId('brand-logo')).toBeVisible();
     expect(await drawn(brand.locator('img.brand-logo-light'))).toBe(true);
-    // The restaurant's own name is in the top bar, not in the company's logo slot.
-    await expect(page.getByTestId('topbar-restaurant')).toContainText('E2E');
+    // The restaurant's name and its plan are not written in the top bar (it looked crowded); they are in the profile menu, under the profile button.
+    const bar = page.getByTestId('admin-topbar');
+    await expect(bar).not.toContainText('E2E');
+    await expect(bar).not.toContainText(/plan/i);
+    await page.getByTestId('account-menu').click();
+    const menu = page.getByTestId('account-menu-list');
+    await expect(menu).toContainText('owner@e2e-i18n.test');
+    await expect(menu).toContainText('E2E');
+    await expect(menu).toContainText('Pro plan');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
 
     await page.getByTestId('nav-toggle').click();
     await expect(brand.getByTestId('brand-icon')).toBeVisible();
@@ -150,7 +159,6 @@ test.describe('brand: the logo in the back offices', () => {
     // the right, with room between the three. Also at 360px, the width of a Galaxy S24.
     for (const width of [375, 360]) {
       await page.setViewportSize({ width, height: 740 });
-      const bar = page.getByTestId('admin-topbar');
       await expect(bar.getByTestId('brand-logo')).toBeVisible();
       expect(await drawn(bar.locator('img.brand-logo-light'))).toBe(true);
       const logo = await bar.getByTestId('brand-logo').boundingBox();
@@ -191,7 +199,7 @@ test.describe('brand: the logo in the back offices', () => {
     );
     expect(scrollers).toEqual(['MuiDialogContent-root']);
     const paperOverflow = await page.locator('.MuiDialog-paper').first().evaluate((el) => getComputedStyle(el).overflowY);
-    expect(paperOverflow, 'the window itself does not scroll').toBe('hidden');
+    expect(paperOverflow, 'the window itself cannot scroll, not even by script').toBe('clip');
 
     // Scrolling the form moves the form, not the buttons.
     const save = page.getByTestId('dish-save');
@@ -202,6 +210,19 @@ test.describe('brand: the logo in the back offices', () => {
     expect(after!.y, 'Save has not moved').toBeCloseTo(before!.y, 0);
     expect(after!.y + after!.height, 'Save is inside the window').toBeLessThanOrEqual(560);
     await expect(page.getByTestId('dish-cancel')).toBeVisible();
+
+    // Choosing a photo. Clicking the photo box focuses its hidden file field, and the browser scrolls whatever it can to reach the field: it used
+    // to scroll the WINDOW (the field stuck out below the form), pushing the title off the top and the buttons into the middle. Now only the form
+    // moves, the window has nothing to scroll, and nothing is left floating.
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('dropzone').locator('label').click()]);
+    await chooser.setFiles({ name: 'dish.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+    await expect(page.getByTestId('dropzone-preview')).toBeVisible();
+    const window = await page.locator('.MuiDialog-paper').first().evaluate((el) => ({ scrolled: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, top: el.getBoundingClientRect().top }));
+    expect(window.scrolled, 'the window itself has not scrolled').toBe(0);
+    expect(window.scrollHeight, 'nothing sticks out of the window').toBe(window.clientHeight);
+    const titleBox = await page.locator('.MuiDialogTitle-root').first().boundingBox();
+    expect(titleBox!.y, 'the title is still at the top of the window').toBeCloseTo(window.top, 0);
+    expect((await save.boundingBox())!.y, 'Save has not moved').toBeCloseTo(before!.y, 0);
   });
 
   test('the company portal shows the company logo and wears the brand colour by default', async ({ page }) => {
@@ -214,7 +235,11 @@ test.describe('brand: the logo in the back offices', () => {
     const brand = page.getByTestId('admin-brand');
     await expect(brand.getByTestId('brand-logo')).toBeVisible({ timeout: 45_000 });
     expect(await drawn(brand.locator('img.brand-logo-light'))).toBe(true);
-    await expect(page.getByTestId('platform-topbar')).toContainText('Restonu');
+    // The top bar carries the page name and the buttons, nothing else; who is signed in is in the profile menu.
+    await expect(page.getByTestId('platform-title')).toBeVisible();
+    await page.getByTestId('account-menu').click();
+    await expect(page.getByTestId('account-menu-list')).toContainText('ops@e2e-platform.test');
+    await page.keyboard.press('Escape');
     expect(await rootVar(page, '--md-sys-color-primary-container')).toBe(ORANGE);
 
     await page.setViewportSize({ width: 360, height: 740 });

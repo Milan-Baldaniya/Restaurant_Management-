@@ -11,12 +11,15 @@ export function EntMenu({ open = true, items = [], value, onSelect, anchorEl, on
   const rows = items.map((item, i) => item.divider
     ? <Divider key={'d' + i} sx={{ marginBlock: 2 }} />
     : (
-      <MenuItem key={item.value} disabled={item.disabled} selected={item.value === value}
+      // A row with no value (an information row) is never "the selected one": undefined === undefined used to highlight it.
+      <MenuItem key={item.value ?? 'row' + i} disabled={item.disabled} selected={item.value !== undefined && item.value === value}
         onClick={() => { if (onSelect) onSelect(item.value); if (onClose) onClose(); }}
         sx={{ minHeight: 48, paddingInline: 3, gap: 3, color: item.destructive ? 'error.main' : 'm3.onSurface',
           '&.Mui-selected': { bgcolor: 'secondary.container', color: 'secondary.onContainer' },
-          ...stateLayer({ bgcolor: item.value === value ? 'secondary.container' : 'transparent',
-            color: item.destructive ? 'error.main' : item.value === value ? 'secondary.onContainer' : 'm3.onSurface' }) }}>
+          // An information row is not an action (it is disabled so it cannot be clicked or focused), but it must stay readable.
+          ...(item.info ? { '&.Mui-disabled': { opacity: 1 } } : null),
+          ...stateLayer({ bgcolor: item.value !== undefined && item.value === value ? 'secondary.container' : 'transparent',
+            color: item.destructive ? 'error.main' : item.value !== undefined && item.value === value ? 'secondary.onContainer' : 'm3.onSurface' }) }}>
         {item.icon ? <ListItemIcon sx={{ minWidth: 0, color: item.destructive ? 'error.main' : 'm3.onSurfaceVariant' }}><EntIcon name={item.icon} size={24} /></ListItemIcon> : null}
         <ListItemText>{item.label}</ListItemText>
         {item.shortcut ? <Typography sx={{ typography: 'labelLarge', color: 'm3.onSurfaceVariant', marginInlineStart: 3 }}>{item.shortcut}</Typography> : null}

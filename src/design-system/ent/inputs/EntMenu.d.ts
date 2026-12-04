@@ -14,6 +14,8 @@ export interface EntMenuItem {
   /** Trailing keyboard shortcut text. */
   shortcut?: string;
   disabled?: boolean;
+  /** A row that only tells something (who is signed in, which plan): not an action, but read at full strength instead of faded like a disabled one. */
+  info?: boolean;
   destructive?: boolean;
   submenu?: boolean;
   /** Renders a 1 dp outline-variant divider with 8 dp vertical margins. */

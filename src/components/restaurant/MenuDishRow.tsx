@@ -1,7 +1,8 @@
 'use client';
 
+import * as React from 'react';
 import Image from 'next/image';
-import { EntIcon } from '@/design-system/ent';
+import { EntButton, EntDialog, EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import type { Dietary, MenuItem } from '@/lib/services/types';
 import { DietaryMarker } from './DietaryMarker';
@@ -14,27 +15,34 @@ const DIET_LABEL: Record<Dietary, 'menu.vegShort' | 'menu.nonVegShort' | 'menu.e
 };
 
 /**
- * One dish as a line on a printed menu: the facts on the left, a small photo on the right when there is one, a hairline between
- * dishes instead of a box around each. Read-only by design (the free plan's menu has nothing to add to). The dietary marker, the
- * "popular" and "sold out" notes are each a shape or icon plus a word, never colour alone.
+ * One dish as a line of a printed menu: the facts on the left, a square photo on the right when the restaurant gave one, a hairline
+ * between dishes. The text comes first because it is what a guest scans (a menu cannot promise a photo for every dish, so the photo is
+ * the secondary thing and sits at the right); a dish without a photo simply has no photo slot and uses the full width, rather than
+ * carrying a grey placeholder that would say nothing. A photo is a button: it opens the dish large, with its description and price.
+ *
+ * `action` is what a guest can do with the dish where one can order (an Add button or a quantity stepper), at the right end of the price
+ * line. The dietary marker, the "popular" and "sold out" notes are each a shape or icon plus a word, never colour alone.
  */
-export function MenuDishRow({ item, testIdPrefix = 'dish' }: { item: MenuItem; testIdPrefix?: string }) {
+export function MenuDishRow({ item, testIdPrefix = 'dish', action = null }: { item: MenuItem; testIdPrefix?: string; action?: React.ReactNode }) {
   const { t, locale, currency } = useLocale();
+  const [photoOpen, setPhotoOpen] = React.useState(false);
   const name = resolveLocalizedText(item.name, locale);
   const description = resolveLocalizedText(item.description, locale);
   const popular = item.isPopular && item.isAvailable;
 
+  const marker = item.dietary ? (
+    <span className="inline-flex items-center gap-1">
+      <DietaryMarker type={item.dietary} size={20} />
+      <span className="text-m3-label-large text-on-surface-variant">{t(DIET_LABEL[item.dietary])}</span>
+    </span>
+  ) : null;
+
   return (
-    <article data-testid={`${testIdPrefix}-${item.id}`} aria-label={name} className="flex items-start gap-4 py-4">
+    <article data-testid={`${testIdPrefix}-${item.id}`} aria-label={name} className="flex items-start gap-4 px-4 py-4 m3-medium:px-6">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {item.dietary || popular ? (
           <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1">
-            {item.dietary ? (
-              <span className="inline-flex items-center gap-1">
-                <DietaryMarker type={item.dietary} size={20} />
-                <span className="text-m3-label-large text-on-surface-variant">{t(DIET_LABEL[item.dietary])}</span>
-              </span>
-            ) : null}
+            {marker}
             {popular ? (
               <span className="inline-flex items-center gap-1 rounded-m3-sm bg-secondary-container px-2 py-0.5 text-m3-label-large text-on-secondary-container">
                 <EntIcon name="star" size={16} fill={1} />
@@ -51,22 +59,57 @@ export function MenuDishRow({ item, testIdPrefix = 'dish' }: { item: MenuItem; t
 
         <DishMeta item={item} />
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="m-0 font-mono text-m3-title-medium tabular-nums">{currency(item.price)}</p>
-          {/* A sold-out dish keeps its full contrast: the note says it, in an icon and a word, and its photo loses its colour. */}
-          {!item.isAvailable ? (
-            <span className="inline-flex items-center gap-1 rounded-m3-sm bg-surface-container-highest px-2 py-0.5 text-m3-label-large text-on-surface">
-              <EntIcon name="block" size={16} />
-              {t('menu.soldOut')}
-            </span>
-          ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="m-0 font-mono text-m3-title-medium tabular-nums">{currency(item.price)}</p>
+            {/* A sold-out dish keeps its full contrast: the note says it, in an icon and a word, and its photo loses its colour. */}
+            {!item.isAvailable ? (
+              <span className="inline-flex items-center gap-1 rounded-m3-sm bg-surface-container-highest px-2 py-0.5 text-m3-label-large text-on-surface">
+                <EntIcon name="block" size={16} />
+                {t('menu.soldOut')}
+              </span>
+            ) : null}
+          </div>
+          {action}
         </div>
       </div>
 
       {item.imageUrl ? (
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-m3-md bg-surface-container-high m3-medium:h-28 m3-medium:w-28">
-          <Image src={item.imageUrl} alt="" fill unoptimized sizes="112px" className={`object-cover ${item.isAvailable ? '' : 'grayscale'}`} />
-        </div>
+        <>
+          {/* 104px (120 from a tablet up): a fixed square, so the row does not move when the photo arrives. */}
+          <button
+            type="button"
+            onClick={() => setPhotoOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={t('guestPortal.viewPhoto', { name })}
+            data-testid={`${testIdPrefix}-photo-${item.id}`}
+            className="md-state-layer relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-m3-md border-0 bg-surface-container-high p-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-secondary m3-medium:h-[120px] m3-medium:w-[120px]"
+          >
+            <Image src={item.imageUrl} alt="" fill unoptimized sizes="120px" className={`object-cover ${item.isAvailable ? '' : 'grayscale'}`} />
+          </button>
+          <EntDialog
+            open={photoOpen}
+            onClose={() => setPhotoOpen(false)}
+            title={name}
+            data-testid={`${testIdPrefix}-photo-dialog`}
+            actions={
+              <EntButton variant="text" onClick={() => setPhotoOpen(false)} sx={{ minHeight: (theme: any) => theme.spacing(11) }} data-testid="photo-close">
+                {t('common.close')}
+              </EntButton>
+            }
+          >
+            <div className="flex flex-col gap-3">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-m3-lg bg-surface-container-high">
+                <Image src={item.imageUrl} alt={name} fill unoptimized sizes="(min-width: 600px) 520px, 100vw" className={`object-cover ${item.isAvailable ? '' : 'grayscale'}`} />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {marker}
+                <p className="m-0 font-mono text-m3-title-medium tabular-nums text-on-surface">{currency(item.price)}</p>
+              </div>
+              {description ? <p className="m-0 text-m3-body-large text-on-surface">{description}</p> : null}
+            </div>
+          </EntDialog>
+        </>
       ) : null}
     </article>
   );

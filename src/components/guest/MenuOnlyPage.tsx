@@ -8,6 +8,7 @@ import type { Dietary } from '@/lib/services';
 import type { GuestEntry } from '@/lib/guest-session';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { MenuDishRow } from '@/components/restaurant/MenuDishRow';
+import { MenuSection } from '@/components/restaurant/MenuSection';
 import { RestaurantMark } from '@/components/restaurant/RestaurantBrand';
 import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
 import { FoodLoader } from '@/components/ui/FoodLoader';
@@ -73,7 +74,7 @@ export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
         {offers.length > 0 ? (
           <section aria-labelledby="offers-title" className="pt-6 m3-medium:pt-8">
             <h2 id="offers-title" className="m-0 mb-3 text-m3-title-medium">{t('guestPortal.offersTitle')}</h2>
-            <ul className="no-scrollbar m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0" data-testid="offers">
+            <ul className="no-scrollbar relative m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0" data-testid="offers">
               {offers.map((o) => (
                 <li key={o.code} className="min-w-0 shrink-0 basis-72 flex-1 snap-start">
                   <div className="flex h-full items-start gap-3 rounded-m3-lg border border-outline-variant bg-surface-container-low p-4">
@@ -120,7 +121,7 @@ export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
 
         {load.kind === 'ready' && visible.length > 0 ? (
           <nav aria-label={t('menu.categories')} className="sticky top-0 z-sticky -mx-4 mt-4 border-b border-outline-variant bg-surface px-4 py-2 m3-medium:mx-0 m3-medium:px-0" data-testid="category-nav">
-            <div className="no-scrollbar flex gap-2 overflow-x-auto">
+            <div className="no-scrollbar relative flex gap-2 overflow-x-auto">
               {visible.map((c) => {
                 const active = c.id === browse.activeId;
                 return (
@@ -168,16 +169,16 @@ export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
         ) : null}
 
         {visible.map((c) => (
-          <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`cat-title-${c.id}`} className="scroll-mt-20 pt-6 m3-medium:pt-8">
-            <h2 id={`cat-title-${c.id}`} className="m-0 pb-2 text-m3-title-large">{resolveLocalizedText(c.name, locale)}</h2>
-            <ul className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 m3-expanded:grid-cols-2">
+          <MenuSection key={c.id} id={c.id} title={resolveLocalizedText(c.name, locale)} count={c.items.length} className="scroll-mt-20 pt-6 m3-medium:pt-8">
+            {/* Two columns from a laptop up, with a hairline between them: the first column's rows end in it, so the grid reads as one ruled table. */}
+            <ul className="m-0 grid list-none grid-cols-1 p-0 m3-expanded:grid-cols-2 m3-expanded:[&>li:nth-child(odd)]:border-e m3-expanded:[&>li:nth-child(odd)]:border-outline-variant">
               {c.items.map((item) => (
                 <li key={item.id} className="min-w-0 border-t border-outline-variant">
                   <MenuDishRow item={item} />
                 </li>
               ))}
             </ul>
-          </section>
+          </MenuSection>
         ))}
       </main>
     </div>

@@ -60,8 +60,10 @@ export function AdminTopBar({
   const close = () => setAnchor(null);
 
   const items = [
-    { label: email, icon: 'account_circle', disabled: true },
-    ...(role ? [{ label: `${t(`adminVenue.staff.roles.${role}`)} · ${subtitle}`, icon: 'storefront', disabled: true }] : []),
+    // Who is signed in, at which restaurant, and on which plan: shown here, when the profile is opened, and not in the bar itself.
+    { label: email, icon: 'account_circle', disabled: true, info: true },
+    ...(subtitle ? [{ label: role ? `${t(`adminVenue.staff.roles.${role}`)} · ${subtitle}` : subtitle, icon: 'storefront', disabled: true, info: true }] : []),
+    ...(plan ? [{ label: t(`adminShell.plan.${plan}`), icon: plan === 'pro' ? 'workspace_premium' : 'qr_code_2', disabled: true, info: true }] : []),
     { divider: true },
     { value: 'signout', label: t('adminShell.nav.signOut'), icon: 'logout', destructive: true },
   ];
@@ -91,14 +93,6 @@ export function AdminTopBar({
       {/* On a phone the page name is centred between the logo and the buttons; from a tablet up it starts at the left, beside the sidebar. */}
       <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-1 text-center leading-tight m3-medium:items-start m3-medium:px-2 m3-medium:text-start">
         <h1 className="m-0 max-w-full truncate text-m3-title-medium m3-medium:text-m3-title-large">{title}</h1>
-        <p className="m-0 flex min-w-0 max-w-full items-center justify-center gap-2 text-m3-label-medium text-on-surface-variant m3-medium:justify-start" data-testid="topbar-restaurant">
-          <span className="truncate">{subtitle}</span>
-          {plan === 'free' ? (
-            <span className="shrink-0 rounded-m3-sm bg-secondary-container px-1.5 py-0.5 text-m3-label-small text-on-secondary-container" data-testid="plan-chip">
-              {t('adminShell.plan.free')}
-            </span>
-          ) : null}
-        </p>
       </div>
 
       <div className="flex items-center gap-1 m3-medium:gap-2">

@@ -7,6 +7,8 @@ const en = {
   offersTitle: 'Offers',
   dishOne: '1 dish',
   dishMany: '{count} dishes',
+  /** Name of the button that opens a dish's photo in a larger view. */
+  viewPhoto: 'View photo of {name}',
   emptyTitle: 'The menu is being prepared',
   emptyBody: 'Dishes will appear here as soon as the restaurant adds them.',
   /** Read out before the level, so a screen reader hears "Spice level: Medium" while the page shows a flame and "Medium". */
@@ -26,6 +28,7 @@ const hi: typeof en = {
   offersTitle: 'ऑफ़र',
   dishOne: '1 व्यंजन',
   dishMany: '{count} व्यंजन',
+  viewPhoto: '{name} की फ़ोटो देखें',
   emptyTitle: 'मेन्यू तैयार हो रहा है',
   emptyBody: 'रेस्टोरेंट के व्यंजन जोड़ते ही वे यहाँ दिखने लगेंगे।',
   spiceLevel: 'तीखापन',
@@ -43,6 +46,7 @@ const gu: typeof en = {
   offersTitle: 'ઑફર',
   dishOne: '1 વાનગી',
   dishMany: '{count} વાનગીઓ',
+  viewPhoto: '{name} નો ફોટો જુઓ',
   emptyTitle: 'મેનુ તૈયાર થઈ રહ્યું છે',
   emptyBody: 'રેસ્ટોરન્ટ વાનગીઓ ઉમેરશે કે તરત તે અહીં દેખાશે.',
   spiceLevel: 'તીખાશ',

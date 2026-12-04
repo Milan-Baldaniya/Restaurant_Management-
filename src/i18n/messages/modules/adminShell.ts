@@ -26,7 +26,7 @@ const en = {
   openKitchen: 'Open the kitchen display',
   moreTitle: 'More',
   account: { label: 'Account menu for {email}' },
-  plan: { free: 'Free plan' },
+  plan: { free: 'Free plan', pro: 'Pro plan' },
   moduleOffTitle: 'This section isn’t part of your plan',
   moduleOffBody: 'Ask whoever set up your restaurant to add it.',
 };
@@ -55,7 +55,7 @@ const hi: typeof en = {
   openKitchen: 'किचन डिस्प्ले खोलें',
   moreTitle: 'और',
   account: { label: '{email} का अकाउंट मेन्यू' },
-  plan: { free: 'फ्री प्लान' },
+  plan: { free: 'फ्री प्लान', pro: 'प्रो प्लान' },
   moduleOffTitle: 'यह हिस्सा आपके प्लान में शामिल नहीं है',
   moduleOffBody: 'अपना रेस्टोरेंट सेट करने वाले से इसे जुड़वाने के लिए कहें।',
 };
@@ -84,7 +84,7 @@ const gu: typeof en = {
   openKitchen: 'કિચન ડિસ્પ્લે ખોલો',
   moreTitle: 'વધુ',
   account: { label: '{email} માટે એકાઉન્ટ મેનુ' },
-  plan: { free: 'ફ્રી પ્લાન' },
+  plan: { free: 'ફ્રી પ્લાન', pro: 'પ્રો પ્લાન' },
   moduleOffTitle: 'આ વિભાગ તમારા પ્લાનમાં સામેલ નથી',
   moduleOffBody: 'તમારી રેસ્ટોરન્ટ સેટ કરનારને તેને ઉમેરવા કહો.',
 };

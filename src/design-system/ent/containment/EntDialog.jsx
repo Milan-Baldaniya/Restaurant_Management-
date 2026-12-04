@@ -34,12 +34,17 @@ export function EntDialog({ open = true, icon, title, children, actions, destruc
         ...paperProps,
         // The paper must not scroll: MUI gives it `overflow-y: auto` as well as the body, so a long form had TWO scrollbars, and the buttons (inside
         // the paper) scrolled away with the outer one. Only the body scrolls; the title and the buttons stay where they are.
-        sx: { maxWidth: 560, textAlign: icon ? 'center' : 'start', overflowY: 'hidden', ...sx, ...(paperProps && paperProps.sx) },
+        // `clip`, not `hidden`: a hidden box can still be scrolled by script, and the browser does that to bring a focused field into view (it
+        // pushed the title off the top when the photo box was clicked). A clipped box cannot scroll at all.
+        sx: { maxWidth: 560, textAlign: icon ? 'center' : 'start', overflow: 'clip', ...sx, ...(paperProps && paperProps.sx) },
       } }}
       {...rest}>
       {icon ? <Box sx={{ display: 'grid', placeItems: 'center', paddingBlockStart: 6 }}><EntIcon name={icon} size={24} color="var(--md-palette-secondary-main)" /></Box> : null}
       <DialogTitle id={titleId}>{title}</DialogTitle>
-      <DialogContent>
+      {/* position: relative makes the body the anchor of everything positioned inside it (a visually hidden file input, a "screen reader only"
+          label). Without it their anchor was the paper, so they stuck out below the body and made the paper itself scrollable: the cause of the
+          second scrollbar, and of the title jumping off the top when the photo box was clicked. */}
+      <DialogContent sx={{ position: 'relative' }}>
         <DialogContentText component="div" id={bodyId} sx={{ typography: 'bodyMedium', color: 'm3.onSurfaceVariant' }}>{children}</DialogContentText>
       </DialogContent>
       {actions ? <DialogActions>{actions}</DialogActions> : null}

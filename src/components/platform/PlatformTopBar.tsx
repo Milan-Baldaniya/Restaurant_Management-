@@ -53,8 +53,8 @@ export function PlatformTopBar({
   const close = () => setAnchor(null);
 
   const items = [
-    { label: name && name !== email.split('@')[0] ? `${name} · ${email}` : email, icon: 'account_circle', disabled: true },
-    ...(role ? [{ label: t(`platform.team.roles.${role}`), icon: 'badge', disabled: true }] : []),
+    { label: name && name !== email.split('@')[0] ? `${name} · ${email}` : email, icon: 'account_circle', disabled: true, info: true },
+    ...(role ? [{ label: t(`platform.team.roles.${role}`), icon: 'badge', disabled: true, info: true }] : []),
     { divider: true },
     { value: 'signout', label: t('platform.shell.signOut'), icon: 'logout', destructive: true },
   ];
@@ -86,7 +86,6 @@ export function PlatformTopBar({
         <h1 className="m-0 max-w-full truncate text-m3-title-medium m3-medium:text-m3-title-large" data-testid="platform-title">
           {title}
         </h1>
-        <p className="m-0 hidden truncate text-m3-label-medium text-on-surface-variant m3-medium:block">{t('platform.shell.subtitle')}</p>
       </div>
 
       <div className="flex items-center gap-1 m3-medium:gap-2">
