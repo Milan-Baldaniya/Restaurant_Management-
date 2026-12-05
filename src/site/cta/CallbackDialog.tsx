@@ -317,7 +317,10 @@ export function CallbackDialog({ open, onClose, onSent, getToken, whatsappNumber
                   </p>
                 ) : null}
                 <p id={id('notice')} className={styles.notice}>
-                  {copy.notice}
+                  {copy.notice}{' '}
+                  <a href="/privacy" target="_blank" rel="noopener" className={styles.noticeLink}>
+                    {copy.privacy}
+                  </a>
                 </p>
               </div>
             </div>

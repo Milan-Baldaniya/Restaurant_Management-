@@ -1,0 +1,147 @@
+/* The FAQ (src/site/sections/Faq.tsx): a list of native <details>. Calm and typographic: an ink rule over the list, a hairline between the questions, a plus that
+   becomes a minus. Targets are 64 px high (D4.29 asks 44). The focus ring on <summary> and links is the site's global one (site.css, D4.22): nothing here turns it
+   off. Root tokens only; no colour literal. */
+
+.faq {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: var(--section-pad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-8);
+}
+
+.head {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+}
+
+.list {
+  border-top: 2px solid var(--ink);
+}
+
+.item {
+  border-bottom: 1px solid var(--line);
+}
+
+/* The question is the whole row: a 64 px target with the plus at its end. Onest 600 at the lead size (a control's weight, D4.6). */
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: 64px;
+  max-width: none;
+  margin: 0;
+  padding-block: var(--s-4);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.text {
+  min-width: 0;
+}
+
+/* The plus (2 px ink strokes, round caps, always beside a word: the icon rules of GL1). Its upright bar shrinks away when the answer is open. */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.item[open] .bar {
+  transform: scaleY(0);
+}
+
+/* A plain control press (D4.6.1): the row dims while it is pressed. */
+.question:active {
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .question:hover .text {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.answer {
+  margin: 0;
+  padding: 0 var(--s-10) var(--s-6) 0;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+/* The native open, softened where the browser can animate it (Chromium: ::details-content and interpolate-size). Elsewhere the answer simply appears. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .item {
+      interpolate-size: allow-keywords;
+    }
+
+    html:not([data-motion='static']) .item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--t-state) var(--ease-settle),
+        content-visibility var(--t-state) allow-discrete;
+    }
+
+    html:not([data-motion='static']) .item[open]::details-content {
+      block-size: auto;
+    }
+
+    html:not([data-motion='static']) .bar {
+      transition: transform var(--t-state) var(--ease-settle);
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+
+  .head {
+    grid-column: 1 / span 4;
+  }
+
+  .list {
+    grid-column: 6 / span 7;
+  }
+}
+
+@media (max-width: 520px) {
+  .answer {
+    padding-right: 0;
+  }
+}

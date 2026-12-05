@@ -1,0 +1,182 @@
+/* The counter lab's own page chrome (DELETE BEFORE LAUNCH): the header, the Halka switch, the closing call to action and the dev overlay. The stage
+   itself is styled in src/site/counter/counter.module.css. Every colour of the file is one of the custom properties below; no other rule has a
+   colour literal. */
+.lab {
+  --bg: #f3f0ea;
+  --paper: #fffdf9;
+  --ink: #1c2326;
+  --muted: #5d676b;
+  --line: #e0d9cd;
+  --orange: #f7761a; /* a FILL: dark ink on it is 6.4:1, but as text on cream it is only 2.7:1 */
+  --overlay: rgb(255 253 249 / 0.94);
+  /* The stage leaves this much room under its words for the dev overlay (the two lines in the bottom corner). */
+  --counter-bottom-gutter: 44px;
+  /* `clip`, never `hidden`: an `overflow: hidden` ancestor would stop the stage from sticking. */
+  overflow-x: clip;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* The skip link of the microcopy kit: off screen until it has the keyboard's focus. */
+.skip {
+  position: absolute;
+  z-index: 40;
+  top: 8px;
+  left: -10000px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip:focus-visible {
+  left: 8px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.head {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 16px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.note {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The Halka switch: a plain control. No transition, no wobble, no haptic of its own (interaction lesson 11): it only shows its state. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle:disabled {
+  cursor: default;
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.switchTrack {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.toggle[aria-checked='true'] .switchTrack {
+  background: var(--orange);
+}
+
+.toggle[aria-checked='true'] .thumb {
+  left: 23px;
+}
+
+/* The closing call to action: the real WhatsApp (hidden until the company has a number) and call-back buttons. */
+.cta {
+  display: grid;
+  gap: 20px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 16px 120px;
+}
+
+.ctaHeading {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* The dev overlay: small, in the bottom corner, and never in the way of a tap. */
+.overlay {
+  position: fixed;
+  z-index: 30;
+  bottom: 8px;
+  left: 8px;
+  display: grid;
+  max-width: calc(100vw - 16px);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--overlay);
+  color: var(--ink);
+  font:
+    0.6875rem/1.3 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Nothing on the lab's own chrome moves either. */
+@media (prefers-reduced-motion: reduce) {
+  .lab,
+  .lab * {
+    transition: none !important;
+  }
+}
+
+:global(html[data-motion='static']) .lab,
+:global(html[data-motion='static']) .lab * {
+  transition: none !important;
+}

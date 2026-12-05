@@ -1,0 +1,124 @@
+/* Layout helpers the sections of this folder share: the page margin, a full-bleed breakout on a phone, and the framed plate with the ONE layer that moves
+   inside it. Every colour, space, radius and curve is a root token (src/site/tokens.css); this file has no colour literal. The type roles are the global
+   `t-*` classes of src/app/(site)/site.css. Spec: docs/website/design/design-system-site.md sections 2, 4 and 6, d4-amendments.md. */
+
+.wrap {
+  width: 100%;
+  padding-inline: var(--page-margin);
+}
+
+/* Plates run edge to edge on a phone and sit framed from 768 px (D4.25). The breakout is exactly the page margin, so it never makes the page scroll sideways. */
+.bleed {
+  margin-inline: calc(var(--page-margin) * -1);
+}
+
+@media (min-width: 768px) {
+  .bleed {
+    margin-inline: 0;
+  }
+}
+
+/* A section heading's rule: one 1 px hairline above each h2 (graphic-language GL1 "numerals and section markers": a rule, no numerals, no caps). */
+.head {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+/* ---- The framed plate ------------------------------------------------------------------------------------------------------------------------ */
+
+/* The frame crops; the layer inside it is the only thing that ever moves. `overflow: clip` (after the `hidden` fallback) does NOT make the frame a scroll
+   container, which matters: a scroll-driven push on the layer would otherwise take the frame, which never scrolls, as its scroller and never run. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--sand);
+}
+
+@media (min-width: 768px) {
+  .frame {
+    border-radius: var(--r-lg);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+/* <Plate> and its stand-in draw one <span> (aspect-ratio set inline for the picture's own shape). Inside a layer it fills the frame instead and the picture
+   is cropped with object-fit: cover; `--focus` moves the crop to where the picture's subject is. */
+.layer > span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer img {
+  object-position: var(--focus, 50% 50%);
+}
+
+/* ---- The AI caption's place: bottom-left of the figure, inside the plate's margin, the bottom-right corner left empty (D4.7.6) ----------------------------------- */
+
+.caption {
+  position: absolute;
+  z-index: 1;
+  left: var(--s-3);
+  bottom: var(--s-3);
+  max-width: min(var(--measure-caption), calc(100% - 2 * var(--s-3)));
+}
+
+/* ---- The pushes (D4.43 item 3, d4-amendments: the card pushes in 3 to 5 %) ---------------------------------------------------------------------------- */
+/* Time-based on load for the hero object, scroll-linked (linear: it follows the finger) for the plates below the fold. One layer, transform only, never a
+   scroll hijack. Off in Halka mode and under reduced motion; browsers without scroll-driven animations simply show the plate still. */
+
+@keyframes loadPush {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes scrubPush {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes scrubPushSoft {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='static']) .loadPush {
+    animation: loadPush 1.2s var(--ease-settle) both;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .scrubPush {
+      animation: scrubPush linear both;
+      animation-timeline: view();
+    }
+
+    html:not([data-motion='static']) .scrubPushSoft {
+      animation: scrubPushSoft linear both;
+      animation-timeline: view();
+    }
+  }
+}

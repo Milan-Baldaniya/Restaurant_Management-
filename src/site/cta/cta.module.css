@@ -1,17 +1,18 @@
-/* The WhatsApp / call-back buttons and the call-back dialog (src/site/cta). The site's fonts and final palette are not decided yet (D4), so this
-   file borrows the neutral tokens of the jelly lab and site.css: cream paper, warm ink, the brand orange. Nothing here comes from the product's
-   Material 3 tokens, MUI or Tailwind. Every colour of the file is one of the custom properties below; no other rule has a colour literal. */
+/* The WhatsApp / call-back buttons and the call-back dialog (src/site/cta). The colours, sizes and curves are the site's tokens (src/site/tokens.css,
+   design-system-site.md D4): each --cta-* property below REFERENCES the root token and keeps the value the buttons were approved with as the
+   var() fallback, so the file still works where the root tokens are not loaded (a ::backdrop in an older browser, a page outside the site layout).
+   Those fallbacks are the only colour literals of this file. Nothing here comes from the product's Material 3 tokens, MUI or Tailwind. */
 .cta,
 .btn,
 .dialog,
 .dialog::backdrop {
-  --paper: #fffdf9;
-  --ink: #1c2326;
-  --muted: #5d676b;
-  --line: #e0d9cd;
-  --orange: #f7761a; /* a FILL: dark ink on it is 5.74:1, but as text on cream it is only 2.7:1 */
-  --danger: #b42318; /* the one colour added: an error line needs a red that holds 4.5:1 on the paper (6.4:1) */
-  --scrim: rgb(28 35 38 / 0.55);
+  --cta-paper: var(--paper, #fffdf9);
+  --cta-ink: var(--ink, #1c2326);
+  --cta-muted: var(--muted, #5d676b);
+  --cta-line: var(--line, #e0d9cd);
+  --cta-orange: var(--orange, #f7761a); /* a FILL: dark ink on it is 5.74:1, but as text on cream it is only 2.7:1 */
+  --cta-danger: var(--danger, #b42318); /* an error line needs a red that holds 4.5:1 on the paper (it is 6.47:1) */
+  --cta-scrim: var(--scrim, rgb(28 35 38 / 0.55));
 }
 
 /* ---- The button pair ------------------------------------------------------------------------------------------------------------------- */
@@ -35,6 +36,24 @@
   }
 }
 
+/* The persistent pair of the top bar (<CtaButtons compact>): it keeps its natural width and one row at every width, and below 1280 px only the
+   primary button is drawn, so logo + button fit 328 px (design-system-site.md D4.35). Specificity is two classes so the 520 px rule above and
+   the Jelly slot's own display (another stylesheet) never win. */
+.compact {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.compact .slot {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1279px) {
+  .compact .wideOnly {
+    display: none;
+  }
+}
+
 /* A button fills its jelly body exactly (a block, not a line of text with a descender gap), so the wobble sits on the button's own bottom edge. */
 .btn {
   display: flex;
@@ -46,9 +65,9 @@
   border: 0;
   border-radius: 20px;
   background: transparent;
-  color: var(--ink);
+  color: var(--cta-ink);
   font: inherit;
-  font-size: 1.125rem;
+  font-size: var(--fs-button, 1.125rem);
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -59,17 +78,18 @@
 }
 
 .primary {
-  background: var(--orange);
+  background: var(--cta-orange);
 }
 
 .secondary {
-  background: var(--paper);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  background: var(--cta-paper);
+  box-shadow: inset 0 0 0 2px var(--cta-ink);
 }
 
+/* The small buttons keep their 16 px (the large ones follow --fs-button). --cta-pad-x lets the top bar tighten them on a 320 px screen. */
 .small {
   min-height: 44px;
-  padding: 8px 20px;
+  padding: 8px var(--cta-pad-x, 20px);
   border-radius: 14px;
   font-size: 1rem;
 }
@@ -79,17 +99,27 @@
   opacity: 0.7;
 }
 
+/* The focus ring of the site (D4.22): a 3 px ink outline, 3 px off, with a paper halo that fills the gap so it reads the same over a plate or an
+   orange button. An outline rather than a shadow because forced-colors mode keeps outlines. The halo is a box-shadow, so a control that already has
+   one (the outlined button's ring, an invalid field's border) lists its own first, below. */
 .btn:focus-visible,
 .close:focus-visible,
 .input:focus-visible,
 .success:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: var(--focus-ring, 3px solid var(--cta-ink));
+  outline-offset: var(--focus-offset, 3px);
+  box-shadow: var(--focus-halo, 0 0 0 3px var(--cta-paper));
+}
+
+.secondary:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--cta-ink),
+    var(--focus-halo, 0 0 0 3px var(--cta-paper));
 }
 
 /* Controls inside the dialog get a quick press and no wobble (jelly is for the page's main buttons only). */
 .plain {
-  transition: transform 0.12s ease-out;
+  transition: transform var(--t-press, 120ms) var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .plain:active:not(:disabled) {
@@ -111,9 +141,9 @@
   padding: 0;
   border: 0;
   border-radius: 26px;
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line);
-  color: var(--ink);
+  background: var(--cta-paper);
+  box-shadow: 0 0 0 1px var(--cta-line);
+  color: var(--cta-ink);
   font-size: 1rem;
   line-height: 1.5;
   overflow-x: hidden;
@@ -122,10 +152,10 @@
   opacity: 0;
   translate: 0 var(--rise);
   transition:
-    opacity 0.22s ease-out,
-    translate 0.22s ease-out,
-    overlay 0.22s allow-discrete,
-    display 0.22s allow-discrete;
+    opacity var(--t-state, 200ms) var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1)),
+    translate var(--t-state, 200ms) var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1)),
+    overlay var(--t-state, 200ms) allow-discrete,
+    display var(--t-state, 200ms) allow-discrete;
 }
 
 .dialog[open] {
@@ -143,13 +173,13 @@
 .dialog::backdrop {
   background: transparent;
   transition:
-    background-color 0.22s ease-out,
-    overlay 0.22s allow-discrete,
-    display 0.22s allow-discrete;
+    background-color var(--t-state, 200ms) var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1)),
+    overlay var(--t-state, 200ms) allow-discrete,
+    display var(--t-state, 200ms) allow-discrete;
 }
 
 .dialog[open]::backdrop {
-  background: var(--scrim);
+  background: var(--cta-scrim);
 }
 
 @starting-style {
@@ -207,7 +237,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink);
+  color: var(--cta-ink);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -239,23 +269,29 @@
   width: 100%;
   min-height: 52px;
   padding: 0 14px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--cta-ink);
   border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--cta-paper);
+  color: var(--cta-ink);
   font: inherit;
   font-size: 1rem;
   line-height: 1.5;
 }
 
 .input[aria-invalid='true'] {
-  border-color: var(--danger);
-  box-shadow: inset 0 0 0 1px var(--danger);
+  border-color: var(--cta-danger);
+  box-shadow: inset 0 0 0 1px var(--cta-danger);
+}
+
+.input[aria-invalid='true']:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--cta-danger),
+    var(--focus-halo, 0 0 0 3px var(--cta-paper));
 }
 
 .error {
   margin: 0;
-  color: var(--danger);
+  color: var(--cta-danger);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
@@ -288,9 +324,9 @@
 .checkBox {
   position: absolute;
   inset: 8px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--cta-ink);
   border-radius: 8px;
-  background: var(--paper);
+  background: var(--cta-paper);
   pointer-events: none;
 }
 
@@ -298,13 +334,13 @@
   content: '';
   position: absolute;
   inset: 3px;
-  background: var(--ink);
+  background: var(--cta-ink);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   opacity: 0;
 }
 
 .checkInput:checked + .checkBox {
-  background: var(--orange);
+  background: var(--cta-orange);
 }
 
 .checkInput:checked + .checkBox::after {
@@ -312,13 +348,20 @@
 }
 
 .checkInput:focus-visible + .checkBox {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: var(--focus-ring, 3px solid var(--cta-ink));
+  outline-offset: var(--focus-offset, 3px);
+  box-shadow: var(--focus-halo, 0 0 0 3px var(--cta-paper));
 }
 
 .checkInput[aria-invalid='true'] + .checkBox {
-  border-color: var(--danger);
-  box-shadow: inset 0 0 0 1px var(--danger);
+  border-color: var(--cta-danger);
+  box-shadow: inset 0 0 0 1px var(--cta-danger);
+}
+
+.checkInput[aria-invalid='true']:focus-visible + .checkBox {
+  box-shadow:
+    inset 0 0 0 1px var(--cta-danger),
+    var(--focus-halo, 0 0 0 3px var(--cta-paper));
 }
 
 .consentText {
@@ -338,7 +381,7 @@
 
 .notice {
   margin: 0;
-  color: var(--muted);
+  color: var(--cta-muted);
   font-size: 0.875rem;
   line-height: 1.45;
 }
@@ -356,7 +399,7 @@
 /* The one live region. It is shown when a send failed, and only spoken (visually hidden) when a field failed: that message is under the field. */
 .alert {
   padding: 12px 14px;
-  border: 2px solid var(--danger);
+  border: 2px solid var(--cta-danger);
   border-radius: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -395,6 +438,16 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
+}
+
+/* ---- Forced colours ---------------------------------------------------------------------------------------------------------------------- */
+
+/* The outlined button's ring is an inset shadow, which forced-colors mode drops; the filled one loses its orange. Both get a real 2 px border in
+   the system's button colour so neither turns into bare text (design-system-site.md section 7.1). The size is unchanged: the box is border-box. */
+@media (forced-colors: active) {
+  .btn {
+    border: 2px solid ButtonText;
+  }
 }
 
 /* ---- Reduced motion and the static tier ------------------------------------------------------------------------------------------------ */
@@ -437,4 +490,11 @@
 :global(html[data-motion='static']) .dialog,
 :global(html[data-motion='static']) .dialog::backdrop {
   transition: none;
+}
+
+/* The link to the privacy page inside the notice: inline text, underlined, the notice's own colour. */
+.noticeLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

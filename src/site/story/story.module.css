@@ -1,0 +1,1300 @@
+/* The story stage of the public website (src/site/story): S2 Problems, S3 Solution and S4 How it works as ONE scroll-driven "Counter saaf" stage, and
+   its static tier. The colours, sizes and curves are the site's tokens (src/site/tokens.css, design-system-site.md D4): each --st-* property below
+   REFERENCES the root token and keeps the value it was approved with as the var() fallback, so the file renders before the tokens load. Those fallbacks
+   (and --st-mask, which is only an alpha, and --st-onion, the one red prop of the stand-in art) are the only colour literals of this file. Saffron is
+   used by two things only, both of which exist from the turn on: the Pro chip and the stepper (D4.17). Nothing here comes from the product's Material 3
+   tokens, MUI or Tailwind. No gradient is drawn: the two gradient() calls below are the alpha MASK of a patch's feathered edge (a technical mask that
+   hides the seam against the empty plate), never a visible gradient. No glow, no blur, no emoji, no shadow.
+
+   Layers of the picture window, bottom to top: the empty plate (z 0) and its patches (z 1 to 3), the cool grade (z 3), the full-stage pictures (z 4),
+   the one grain tile (z 5), the tally and the AI line (z 6). UI never gets grain (texture-material-light-2026-12.md section 4). */
+
+.root {
+  --st-paper: var(--paper, #fffdf9);
+  --st-ink: var(--ink, #1c2326);
+  --st-muted: var(--muted, #5d676b);
+  --st-line: var(--line, #e0d9cd);
+  --st-sand: var(--sand, #f6efe3);
+  --st-cool: var(--cool, #f1f3f1);
+  --st-bluegrey: var(--bluegrey, #4f6572);
+  --st-saffron: var(--saffron, #f7761a);
+  --st-onion: #9c3a4b;
+  --st-mask: #000;
+  --st-settle: var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1));
+  --st-leave: var(--ease-leave, cubic-bezier(0.32, 0, 0.67, 0));
+  --st-t-state: var(--t-state, 200ms);
+  --st-t-arc: var(--t-arc, 480ms);
+  --st-r-sm: var(--r-sm, 14px);
+  --st-r-lg: var(--r-lg, 26px);
+  --st-bar: var(--bar-h, 52px);
+  --st-dock: var(--dock-h, 56px);
+  --st-pad: var(--scroll-pad-top, 80px);
+  color: var(--st-ink);
+  font-family: var(--font-body, system-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---- The tall track and its sticky stage ----------------------------------------------------------------------------------------------------- */
+
+/* Without the script (and before it runs) the stage is an ordinary block and every line flows, one after another. The script marks the track
+   `data-enhanced` before the first client paint; only then is it tall, the stage pinned and the scenes stacked. Nothing here may sit inside an ancestor
+   with overflow hidden or auto: use `overflow-x: clip` (the shell's page does). */
+.track {
+  position: relative;
+  background: var(--st-paper);
+}
+
+.track[data-enhanced='true'] {
+  --travel: calc((var(--track, 6.5) - 1) * 100svh);
+  height: calc(var(--track, 6.5) * 100vh);
+  height: calc(var(--track, 6.5) * 100svh);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  background: var(--st-paper);
+}
+
+.track[data-enhanced='true'] .stage {
+  position: sticky;
+  top: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100svh;
+  padding-top: var(--st-bar);
+  overflow: hidden;
+}
+
+/* Colour is the arc (D4.18): the Problems sit on the cool ground, at the turn it crossfades to paper in 480 ms (opacity only). */
+.wash {
+  position: absolute;
+  inset: 0;
+  background: var(--st-cool);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wash[data-on='true'] {
+  opacity: 1;
+}
+
+.track:not([data-enhanced='true']) .wash {
+  display: none;
+}
+
+.track[data-enhanced='true'] .wash {
+  transition: opacity var(--st-t-arc) var(--st-settle);
+}
+
+/* Skip, never stack: a step applied with data-snap has no transition at all (LiveStage writes it for two frames). */
+.track[data-snap='true'] *,
+.track[data-snap='true'] *::before,
+.track[data-snap='true'] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* ---- The tracker's geometry (invisible) ------------------------------------------------------------------------------------------------------- */
+
+/* Five chapter sentinels, their anchors and the start mark are positioned by the track's percentage (p), so the shell's order tracker (an
+   IntersectionObserver band at 40 to 45 % of the viewport, anchor links to #scan ... #bill) reads the pinned story as if it were in the flow:
+   - a sentinel is band-correct: chapter k is "current" exactly while the stage shows chapter k (top = p0 * travel + 45svh, bottom = the next top
+     minus the 5svh band); the last one runs to the bottom of the track;
+   - an anchor is where #scan lands: the browser puts its top at the shell's scroll padding (80px), so the page stops at the chapter's first pixel;
+   - the start mark enters the top 80 % of the viewport when the S4 lead appears. */
+.sentinel,
+.anchor,
+.startMark {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  display: none;
+  pointer-events: none;
+}
+
+.track[data-enhanced='true'] .sentinel,
+.track[data-enhanced='true'] .anchor,
+.track[data-enhanced='true'] .startMark {
+  display: block;
+}
+
+.sentinel {
+  visibility: hidden;
+  top: calc(var(--from) * var(--travel) + 45svh);
+  height: calc((var(--to) - var(--from)) * var(--travel) - 5svh);
+}
+
+.sentinelLast {
+  height: calc((1 - var(--from)) * var(--travel) + 55svh);
+}
+
+.startMark {
+  visibility: hidden;
+  height: 1px;
+  top: calc(var(--from) * var(--travel) + 80svh);
+}
+
+.anchor {
+  height: 1px;
+  opacity: 0;
+  top: calc(var(--from) * var(--travel) + var(--st-pad) + 2px);
+}
+
+/* ---- The picture window ------------------------------------------------------------------------------------------------------------------------ */
+
+.frameCol {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.track:not([data-enhanced='true']) .frameCol {
+  display: block;
+  padding: 0 var(--page-margin, 16px);
+}
+
+/* The window shows part of a 9:16 picture. It is a size container, so the picture inside (.box) can cover it with cq units. */
+.frame {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: var(--st-line);
+}
+
+.track:not([data-enhanced='true']) .frame {
+  max-width: 560px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 5;
+}
+
+/* The one grain tile (texture-material-light-2026-12.md 4: 192 px, 8 grey levels, alpha 10/255, shown at 192 / DPR px), over plates, patches and faces and
+   under the tally and the AI line. Static, so it stays in the static tier. */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url('./grain.png') 0 0 / 96px 96px;
+}
+
+@media (min-resolution: 2.5dppx) {
+  .frame::after {
+    background-size: 64px 64px;
+  }
+}
+
+/* A 9:16 picture that COVERS the window (cq units: the window's own size) and is anchored by --anchor: 0 shows its top, 1 its bottom. Everything on the
+   plate is placed in percent of this box. Without container units the box simply fills the window. */
+.box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+}
+
+@supports (width: 1cqw) {
+  .box {
+    left: 50%;
+    width: max(100cqw, 56.25cqh);
+    translate: -50% min(0px, calc((100cqh - 100%) * var(--anchor, 1)));
+  }
+
+  /* The tent card macro is 10% larger than its window, so the hero jelly's squash and bulge never show the layer below. */
+  .box.big {
+    width: calc(max(100cqw, 56.25cqh) * 1.1);
+  }
+}
+
+.plateBox {
+  z-index: 0;
+}
+
+/* A picture from <Plate> fills whatever box it is put in (the picture's own aspect-ratio is the box's). */
+.baseLayer,
+.patchInner {
+  position: absolute;
+  inset: 0;
+}
+
+.baseLayer > .pic,
+.patchInner > .pic,
+.box > .pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto !important;
+}
+
+/* A patch: the picture of one object (a copy of the whole 9:16 plate, cut to the object's region by this box and softened by a feathered mask) that can
+   leave the counter on its own. The inner box is the whole plate, offset so that the CROP lands on the region. */
+.patch {
+  --fx: calc(var(--f) * 1%);
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  overflow: hidden;
+  opacity: 1;
+  translate: 0 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--st-mask) var(--fx), var(--st-mask) calc(100% - var(--fx)), transparent),
+    linear-gradient(to bottom, transparent, var(--st-mask) var(--fx), var(--st-mask) calc(100% - var(--fx)), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--st-mask) var(--fx), var(--st-mask) calc(100% - var(--fx)), transparent),
+    linear-gradient(to bottom, transparent, var(--st-mask) var(--fx), var(--st-mask) calc(100% - var(--fx)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.patch .patchInner {
+  inset: auto;
+  left: calc(-100% * var(--cx) / var(--cw));
+  top: calc(-100% * var(--cy) / var(--ch));
+  width: calc(100% * 100 / var(--cw));
+  height: calc(100% * 100 / var(--ch));
+}
+
+/* The tray stands in front of the slips; the phone lies in front of the tray. (Indexes are OBJ in timeline.ts.) */
+.patch[data-patch='2'],
+.patch[data-patch='6'] {
+  z-index: 2;
+}
+
+.patch[data-patch='5'] {
+  z-index: 3;
+}
+
+/* An object that has answered a row leaves with a PLAIN 200 ms slide toward frame right and a fade over the last 60 % (D4.42): no overshoot, no wobble,
+   no scale, no jelly. Scrolling back reverses it in 200 ms with the settle curve. The script only flips data-on and data-gone. */
+.patch[data-gone='true'] {
+  opacity: 0;
+  visibility: hidden;
+  translate: calc(var(--exit) * 1%) 0;
+}
+
+.track[data-enhanced='true'] .patch {
+  transition:
+    translate var(--st-t-state) var(--st-settle),
+    opacity var(--st-t-state) var(--st-settle),
+    visibility 0s;
+}
+
+.track[data-enhanced='true'] .patch[data-on='false'] {
+  opacity: 0;
+  visibility: hidden;
+  translate: calc(var(--enter) * 1%) 0;
+  transition:
+    translate 0s linear var(--st-t-state),
+    opacity var(--st-t-state) var(--st-leave),
+    visibility 0s linear var(--st-t-state);
+}
+
+.track[data-enhanced='true'] .patch[data-gone='true'] {
+  transition:
+    translate var(--st-t-state) var(--st-leave),
+    opacity 120ms var(--st-leave) 80ms,
+    visibility 0s linear var(--st-t-state);
+}
+
+/* In the plain flowing markup the full counter is drawn: what comes after the turn is not on it yet. */
+.track:not([data-enhanced='true']) .patch[data-late='true'] {
+  display: none;
+}
+
+/* The set is a half step cooler through the Problems (D4.18, film-script 4.4): one flat veil over the plate stack, opacity only. It stands in for the
+   baked cool plate variants of the art pipeline and never covers a face (the faces are full-stage pictures above it). */
+.grade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--st-bluegrey);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.grade[data-on='true'] {
+  opacity: 0.1;
+}
+
+.track[data-enhanced='true'] .grade {
+  transition: opacity var(--st-t-arc) var(--st-settle);
+}
+
+/* ---- The full-stage pictures: the owner's face, the arm, the tent card macro ------------------------------------------------------------------ */
+
+.cutin {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cutin[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.track[data-enhanced='true'] .cutin {
+  transition:
+    opacity var(--st-t-state) var(--st-leave),
+    visibility 0s linear var(--st-t-state);
+}
+
+.track[data-enhanced='true'] .cutin[data-on='true'] {
+  transition:
+    opacity var(--st-t-state) var(--st-settle),
+    visibility 0s;
+}
+
+/* The tent card lands with the one hero jelly: its own animation (opacity, rise, wobble) carries the arrival, so the layer itself switches on at once. */
+.track[data-enhanced='true'] .cutin[data-view='macro'][data-on='true'] {
+  transition: none;
+}
+
+.landing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.glowLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.glowLayer[data-on='true'] {
+  opacity: 1;
+}
+
+/* The glow arrives in 250 ms: a12 -> a13 (T-3, the only place saffron is allowed to appear before the chips). */
+.track[data-enhanced='true'] .glowLayer {
+  transition: opacity 250ms var(--st-settle);
+}
+
+/* ---- Table 7's three calls and the AI line, over the picture ------------------------------------------------------------------------------------ */
+
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+}
+
+.track[data-enhanced='true'] .hud {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--st-t-state) var(--st-leave),
+    visibility 0s linear var(--st-t-state);
+}
+
+.track[data-enhanced='true'] .hud[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--st-t-state) var(--st-settle),
+    visibility 0s;
+}
+
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  border: 2px solid var(--st-ink);
+  border-radius: var(--st-r-sm);
+  background: var(--st-paper);
+  color: var(--st-ink);
+}
+
+.tallyLabel {
+  color: var(--st-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dash {
+  color: var(--st-muted);
+  font-weight: 700;
+}
+
+.num {
+  font-size: var(--fs-title, 1.625rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: var(--track-title, -0.02em);
+  line-height: 1;
+}
+
+/* The fourth call never comes: its slot is drawn and stays empty. */
+.slotBox {
+  width: 18px;
+  height: 28px;
+  border: 2px dashed var(--st-muted);
+  border-radius: 6px;
+}
+
+/* A mark arrives: opacity and 8 px of rise, 200 ms, settle (D4 7.4). Its twin is the `tick`. */
+.track[data-enhanced='true'] .pop {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 8px;
+  transition:
+    opacity var(--st-t-state) var(--st-leave),
+    translate 0s linear var(--st-t-state),
+    visibility 0s linear var(--st-t-state);
+}
+
+.track[data-enhanced='true'] .pop[data-on='true'],
+.track[data-enhanced='true'] .pop[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--st-t-state) var(--st-settle),
+    translate var(--st-t-state) var(--st-settle),
+    visibility 0s;
+}
+
+/* The persistent AI line (D4 7.6): a solid paper pill, bottom left, inside the picture window. */
+.aiLine {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 6;
+  max-width: min(15em, calc(100% - 16px));
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--st-r-sm);
+  background: var(--st-paper);
+  color: var(--st-muted);
+}
+
+/* ---- The words ----------------------------------------------------------------------------------------------------------------------------------- */
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--s-6, 24px);
+  padding: var(--s-4, 16px) var(--page-margin, 16px);
+}
+
+.h2 {
+  margin: 0 0 var(--s-2, 8px);
+}
+
+.h3 {
+  margin: 0 0 var(--s-1, 4px);
+}
+
+.heavy {
+  font-weight: 600;
+}
+
+.groups,
+.scenes,
+.rows,
+.chapters {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups {
+  gap: var(--s-4, 16px);
+}
+
+.scenes {
+  gap: var(--s-2, 8px);
+}
+
+.scene {
+  margin: 0;
+}
+
+.rows {
+  gap: var(--s-3, 12px);
+}
+
+.chapters {
+  gap: var(--s-6, 24px);
+}
+
+/* On the pinned stage the blocks are stacked in one cell and one shows at a time: the old one fades out (120 ms), the new one fades in and rises 8 px
+   (200 ms, settle, after 80 ms). Transform and opacity only. A block that is not active is also visibility:hidden, so it is not in the accessibility
+   tree and cannot be found by a test as visible. */
+.track[data-enhanced='true'] .copy {
+  gap: 0;
+}
+
+.track[data-enhanced='true'] .groups,
+.track[data-enhanced='true'] .scenes,
+.track[data-enhanced='true'] .rows,
+.track[data-enhanced='true'] .chapters {
+  gap: 0;
+}
+
+.track[data-enhanced='true'] .phase,
+.track[data-enhanced='true'] .group,
+.track[data-enhanced='true'] .scene,
+.track[data-enhanced='true'] .row,
+.track[data-enhanced='true'] .chapter {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 8px;
+  transition:
+    opacity 120ms var(--st-leave),
+    translate 0s linear 120ms,
+    visibility 0s linear 120ms;
+}
+
+.track[data-enhanced='true'] .phase[data-active='true'],
+.track[data-enhanced='true'] .group[data-active='true'],
+.track[data-enhanced='true'] .scene[data-active='true'],
+.track[data-enhanced='true'] .row[data-active='true'],
+.track[data-enhanced='true'] .chapter[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--st-t-state) var(--st-settle) 80ms,
+    translate var(--st-t-state) var(--st-settle) 80ms,
+    visibility 0s linear 80ms;
+}
+
+/* ---- Chip, Pehle -> Ab card, chapter, status stepper (D4 7.2, 7.3, 7.5) ---------------------------------------------------------------------- */
+
+/* Free: paper. Pro: saffron, the one fill that is allowed to be orange here (D4.17), with the same 2 px ink ring. The word is the meaning; colour never alone. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 2px solid var(--st-ink);
+  border-radius: var(--st-r-sm);
+  background: var(--st-paper);
+  color: var(--st-ink);
+}
+
+.chip[data-plan='Pro'] {
+  background: var(--st-saffron);
+}
+
+.cardSlot {
+  display: block;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--st-r-lg);
+}
+
+.pehle {
+  padding: 12px 16px;
+  background: var(--st-cool);
+}
+
+.ab {
+  position: relative;
+  padding: 14px 16px 16px;
+  background: var(--st-sand);
+}
+
+.label {
+  display: block;
+  font-weight: 600;
+}
+
+.pehleLabel {
+  color: var(--st-bluegrey);
+}
+
+.pehleLine {
+  margin: 2px 0 0;
+  color: var(--st-muted);
+}
+
+.abHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.abLine {
+  margin: 4px 0 0;
+  color: var(--st-ink);
+}
+
+/* The arrow sits on the seam and adds no height. It points down where Pehle is above Ab, right where they sit side by side. */
+.arrow {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  translate: 0 -50%;
+  rotate: 90deg;
+  color: var(--st-ink);
+}
+
+.chapterHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.chapterWord {
+  margin: 0;
+}
+
+.chapterLine {
+  margin: 4px 0 0;
+}
+
+/* The payoff line of the story, a solid paper pill under the tally (no text over a picture without one, D4.20). */
+.slot4Note {
+  margin: 0;
+  max-width: var(--measure-caption, 22em);
+  padding: 6px 10px;
+  border: 2px solid var(--st-ink);
+  border-radius: var(--st-r-sm);
+  background: var(--st-paper);
+  color: var(--st-ink);
+  font-weight: 600;
+}
+
+@supports (width: 1cqw) {
+  .slot4Note {
+    max-width: min(var(--measure-caption, 22em), calc(100cqw - 20px));
+  }
+}
+
+.track[data-enhanced='true'] .slot4Note {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 8px;
+  transition:
+    opacity var(--st-t-state) var(--st-leave),
+    translate 0s linear var(--st-t-state),
+    visibility 0s linear var(--st-t-state);
+}
+
+.track[data-enhanced='true'] .slot4Note[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--st-t-state) var(--st-settle),
+    translate var(--st-t-state) var(--st-settle),
+    visibility 0s;
+}
+
+/* Five numbered blocks: todo = outline, current = saffron inside the ink ring, done = ink with a paper check. Opacity layers, so a block lights on the
+   compositor. aria-hidden: the Serve sentence says it, the strip illustrates it. */
+.stepper {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 30px;
+  overflow: hidden;
+  border: 2px solid var(--st-ink);
+  border-radius: 8px;
+  background: var(--st-paper);
+}
+
+.block::before,
+.block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.block::before {
+  background: var(--st-saffron);
+}
+
+.block::after {
+  background: var(--st-ink);
+}
+
+.block[data-state='current']::before {
+  opacity: 1;
+}
+
+.block[data-state='done']::after {
+  opacity: 1;
+}
+
+.blockNum {
+  position: relative;
+  z-index: 1;
+  font-size: var(--fs-small, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.block[data-state='done'] .blockNum {
+  opacity: 0;
+}
+
+.blockCheck {
+  position: absolute;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  color: var(--st-paper);
+  opacity: 0;
+}
+
+.block[data-state='done'] .blockCheck {
+  opacity: 1;
+}
+
+.track[data-enhanced='true'] .block::before,
+.track[data-enhanced='true'] .block::after,
+.track[data-enhanced='true'] .blockNum,
+.track[data-enhanced='true'] .blockCheck {
+  transition: opacity var(--st-t-state) var(--st-settle);
+}
+
+/* ---- The counter, drawn when the art is not there yet ------------------------------------------------------------------------------------------ */
+
+.sBase,
+.sBase > * {
+  position: absolute;
+}
+
+.sBase {
+  inset: 0;
+  background: var(--st-sand);
+}
+
+.sWall {
+  inset: 0 0 40% 0;
+  background: var(--st-cool);
+}
+
+.sRoom {
+  inset: 38% 0 40% 0;
+}
+
+.sBlob {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--bx) * 1%);
+  width: calc(var(--bw) * 1%);
+  height: calc(var(--bh) * 1%);
+  border-radius: 46% 46% 6px 6px / 38% 38% 6px 6px;
+  background: var(--st-line);
+}
+
+.sSlab {
+  inset: 60% 0 0 0;
+  border-top: 4px solid var(--st-ink);
+  background: var(--st-paper);
+}
+
+.sTable {
+  top: 64%;
+  left: 72%;
+  width: 26%;
+  height: 8%;
+  border: 2px solid var(--st-ink);
+  border-radius: 8px;
+  background: var(--st-sand);
+}
+
+.sMenu,
+.sOnion,
+.sTray,
+.sSpike,
+.sBell,
+.sPhone,
+.sTent {
+  position: absolute;
+  display: block;
+}
+
+.sMenu {
+  inset: 6% 6%;
+  border: 2px solid var(--st-ink);
+  border-radius: 6px;
+  background: var(--st-paper);
+}
+
+.sMenuLine {
+  position: absolute;
+  top: 16%;
+  right: 14%;
+  left: 14%;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--st-line);
+}
+
+.sMenuLineShort {
+  top: 32%;
+  right: 34%;
+}
+
+.sMenuPrice {
+  position: absolute;
+  bottom: 16%;
+  left: 14%;
+  width: 46%;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--st-muted);
+}
+
+.sStrike {
+  position: absolute;
+  top: 50%;
+  right: -10%;
+  left: -10%;
+  height: 2px;
+  translate: 0 -50%;
+  rotate: -10deg;
+  background: var(--st-ink);
+}
+
+.sOnion {
+  inset: 22% 10% 8% 10%;
+  border: 2px solid var(--st-ink);
+  border-radius: 50% 50% 48% 48%;
+  background: var(--st-onion);
+}
+
+.sOnionTip {
+  position: absolute;
+  top: -22%;
+  left: 50%;
+  width: 18%;
+  height: 28%;
+  translate: -50% 0;
+  border: 2px solid var(--st-ink);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--st-onion);
+}
+
+.sTray {
+  inset: 56% 4% 10% 4%;
+  border: 2px solid var(--st-ink);
+  border-radius: 999px;
+  background: var(--st-line);
+}
+
+.sGlass {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  width: 8%;
+  height: 130%;
+  border: 2px solid var(--st-ink);
+  border-radius: 3px 3px 6px 6px;
+  background: var(--st-paper);
+}
+
+.sGlassOne {
+  left: 22%;
+}
+
+.sGlassTwo {
+  left: 44%;
+}
+
+.sGlassThree {
+  left: 66%;
+}
+
+.sSpike {
+  inset: 6% 12% 4% 12%;
+}
+
+.sStick {
+  position: absolute;
+  top: 4%;
+  bottom: 8%;
+  left: 50%;
+  width: 4px;
+  translate: -50% 0;
+  background: var(--st-ink);
+}
+
+.sSlip {
+  position: absolute;
+  left: 8%;
+  width: 84%;
+  height: 12%;
+  border: 2px solid var(--st-ink);
+  border-radius: 3px;
+  background: var(--st-paper);
+}
+
+.sSlipOne {
+  bottom: 14%;
+  rotate: -3deg;
+}
+
+.sSlipTwo {
+  bottom: 30%;
+  rotate: 2deg;
+}
+
+.sSlipThree {
+  bottom: 46%;
+  rotate: -2deg;
+}
+
+.sSpikeBase {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9%;
+  border-radius: 4px;
+  background: var(--st-ink);
+}
+
+.sBell {
+  inset: 10% 8% 8% 8%;
+}
+
+.sKnob {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--st-ink);
+}
+
+.sDome {
+  position: absolute;
+  top: 12%;
+  right: 6%;
+  bottom: 18%;
+  left: 6%;
+  border: 2px solid var(--st-ink);
+  border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px;
+  background: var(--st-muted);
+}
+
+.sBellBase {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 16%;
+  border-radius: 4px;
+  background: var(--st-ink);
+}
+
+.sPhone {
+  inset: 8% 14%;
+  border: 2px solid var(--st-ink);
+  border-radius: 12px;
+  background: var(--st-ink);
+}
+
+.sScreen {
+  position: absolute;
+  inset: 6%;
+  border-radius: 8px;
+  background: var(--st-saffron);
+}
+
+.sTent {
+  inset: 0;
+  border: 2px solid var(--st-ink);
+  border-radius: 10px 10px 4px 4px;
+  background: var(--st-saffron);
+}
+
+.sBlock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--st-line);
+  color: var(--st-ink);
+  text-align: center;
+}
+
+.sBlock[data-lit='true'] {
+  background: var(--st-saffron);
+}
+
+.sBlockLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---- The static tier ---------------------------------------------------------------------------------------------------------------------------- */
+
+/* Halka mode, reduced motion: a designed sequence in the flow, nothing pinned, nothing moving, nothing hidden. */
+.static {
+  background: var(--st-paper);
+}
+
+.sSection {
+  padding: var(--section-pad, 64px) var(--page-margin, 16px);
+}
+
+.sCool {
+  background: var(--st-cool);
+}
+
+.sPair,
+.sChapters,
+.sLead,
+.sEnd {
+  max-width: var(--content-max, 1200px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.sPair,
+.sChapter {
+  display: grid;
+  gap: var(--s-6, 24px);
+}
+
+.sChapters {
+  display: grid;
+  gap: var(--s-9, 48px);
+}
+
+.sFigure {
+  margin: 0;
+}
+
+.sFrame {
+  flex: none;
+  aspect-ratio: 4 / 5;
+  max-height: 80svh;
+  border-radius: var(--st-r-lg);
+}
+
+.sWords {
+  display: grid;
+  gap: var(--s-5, 20px);
+  align-content: center;
+}
+
+.sLead {
+  margin-bottom: var(--s-6, 24px);
+}
+
+.sEnd {
+  margin-top: var(--s-9, 48px);
+}
+
+.printed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.printedNumbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Wider screens ------------------------------------------------------------------------------------------------------------------------------ */
+
+@media (min-width: 768px) {
+  .card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pehle,
+  .ab {
+    padding: 20px 24px;
+  }
+
+  .arrow {
+    top: 50%;
+    left: 0;
+    translate: -50% -50%;
+    rotate: 0deg;
+  }
+
+  .stepper {
+    gap: 6px;
+  }
+
+  .block {
+    width: 36px;
+    height: 32px;
+  }
+
+  /* From 768 the plate is framed (radius 26) and keeps the page margin; below it is full-bleed (D4.25). */
+  .frame {
+    border-radius: var(--st-r-lg);
+  }
+
+  .track[data-enhanced='true'] .frameCol {
+    padding: var(--s-3, 12px) var(--page-margin, 32px) 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .sPair,
+  .sChapter {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+
+  .track[data-enhanced='true'] .stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding-bottom: var(--s-6, 24px);
+  }
+
+  .track[data-enhanced='true'] .frameCol {
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-4, 16px) var(--s-6, 24px) 0 var(--page-margin, 40px);
+  }
+
+  .track[data-enhanced='true'] .frame {
+    height: 100%;
+  }
+
+  .track[data-enhanced='true'] .copy {
+    align-self: center;
+    padding: 0 var(--page-margin, 40px) 0 var(--s-6, 24px);
+  }
+}
+
+/* A phone: the dock (S4 on) covers the bottom of the stage, so the S4 words keep clear of it; and the headlines of the stage are a little smaller, so
+   the picture keeps most of a 360 x 640 screen. */
+@media (max-width: 767px) {
+  .track[data-enhanced='true'] .how {
+    padding-bottom: calc(var(--st-dock) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .track[data-enhanced='true'] .copy {
+    padding-top: var(--s-3, 12px);
+    padding-bottom: var(--s-3, 12px);
+  }
+
+  .track[data-enhanced='true'] .h2 {
+    font-size: calc(var(--fs-headline, 2.25rem) * 0.85);
+  }
+
+  .track[data-enhanced='true'] .chapterWord {
+    font-size: calc(var(--fs-chapter, 2.75rem) * 0.85);
+  }
+}
+
+/* A short phone (360 x 640 is the owner's low-end test): tighter cards and chapter blocks. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .pehle {
+    padding: 8px 14px;
+  }
+
+  .ab {
+    padding: 10px 14px 12px;
+  }
+}
+
+/* ---- The dev overlay (?dev=1 only) -------------------------------------------------------------------------------------------------------------- */
+
+.devOverlay {
+  position: fixed;
+  z-index: 30;
+  bottom: 8px;
+  left: 8px;
+  display: grid;
+  max-width: calc(100vw - 16px);
+  padding: 4px 8px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  background: var(--st-paper);
+  color: var(--st-ink);
+  font:
+    0.6875rem/1.3 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---- Forced colours, and the static tier belt ------------------------------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .chip,
+  .tally,
+  .aiLine,
+  .block {
+    border: 2px solid CanvasText;
+  }
+}
+
+/* Nothing on the story transitions in the static tier (the page swaps the stage for the static sequence; this is the belt for the moment before it does). */
+:global(html[data-motion='static']) .root,
+:global(html[data-motion='static']) .root *,
+:global(html[data-motion='static']) .root *::before,
+:global(html[data-motion='static']) .root *::after {
+  transition: none !important;
+}

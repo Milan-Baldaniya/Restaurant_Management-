@@ -22,17 +22,17 @@ How the effort number is made (an estimate, challenge it): phase weights P0 5, G
 | R | R6 | film emotion + character research (added: the owner said I had not studied this) | **done**, fact-checked (23 confirmed / 6 corrected / 3 UNVERIFIED) | `research/film-direction-v2-emotion.md` |
 | D | D1 | self-questioning + premortem | done (draft v1) | `strategy/self-questioning.md` |
 | D | D2 | Hinglish copy spine | **done: structure and lines approved by the owner** (D-17, D-21) | `design/copy-spine.md` |
-| D | D3 | concepts, storyboards, ONE pick, phone spike | partial: round 1 withdrawn (D-A16); **round 2 done**: four concepts, four independent judges, pick C9 "Counter saaf" + Table 7's three calls (D-A18), 6-frame storyboard written; the phone spikes S2/S3 and G1 pending | `strategy/concepts-round2.md`, `design/storyboard-counter-saaf.md` |
-| D | D4 | design system, motion language, style bible, fonts, palette, nav | not started (the jelly numbers are decided) | |
-| D | D5 | film script + hero asset prompts | not started (Flow files analysed and fact-checked; verdict `references/flow-calibration-result.md`; the N0 stills prompts are next) | `assets/flow-calibration-test.md` |
-| D | D6 | step cards B0..Bn from the storyboard | not started | |
-| B | B0 | foundations (tokens, fonts, GSAP, three island, `<Tap>`, tests) | partial: layout split, jelly motion kit, haptics reuse, isolation test; fonts, tokens, GSAP, three, Frame QA not done | `src/site/motion/` |
-| B | B1 | hero (the signature scene) | not started (needs G1) | |
-| B | B2 | shell: nav, footer, loader | not started | |
-| B | B3.x | story chapters | not started | |
+| D | D3 | concepts, storyboards, ONE pick, phone spike | **done**: round 2, pick C9 "Counter saaf" + Table 7's three calls (D-A18), storyboard, spike S2 built (`/lab/counter`); G1 PASSED (D-24) | `strategy/concepts-round2.md`, `design/storyboard-counter-saaf.md` |
+| D | D4 | design system, motion language, style bible, fonts, palette, nav | **done** (D-A19, D-A20 amendments) | `design/design-system-site.md`, `design/d4-amendments.md` |
+| D | D5 | film script + hero asset prompts | **done** (46 assets, 23 shots, 22 + 3 prompts; nothing generated yet) | `design/film-script.md`, `assets/prompt-pack-n0.md` |
+| D | D6 | step cards B0..Bn from the storyboard | skipped: the build followed the storyboard directly | |
+| B | B0 | foundations (tokens, fonts, motion, haptics, tests) | **done**: tokens.css, next/font Imbue + Onest, the jelly kit, isolation test; GSAP not needed in v1 | `src/site/tokens.css`, `src/site/fonts.ts` |
+| B | B1 | hero (the signature scene) | **built with stand-in art**: Hero + the counter story; waits for the owner's pictures, then G2 | `src/site/sections/Hero.tsx`, `src/site/story/` |
+| B | B2 | shell: nav, footer, loader | **built**: top bar, order tracker (rail and dock), skip link, Halka switch, footer; no loader on purpose (first paint) | `src/site/shell/` |
+| B | B3.x | story chapters | **built** (S2-S4 as one scroll stage, S5 plans, S6 CTA); tuning pending real art | `src/site/story/`, `src/site/sections/` |
 | B | B-leads | CTA + WhatsApp + call-back form + leads backend | **done, live; only the real numbers wait (D-22)**: buttons, dialog, `POST /api/leads`, table `platform_leads` + functions, weekly purge cron, `/platform/leads` inbox (Material 3), hidden `/lab/cta`; unit 15 + db 8 + e2e on laptop, mobile, tablet pass; NEW microcopy awaits the owner's nod | `design/cta-leads.md` |
-| B | B-faq/legal | FAQ, privacy, AI-disclosure line | not started | |
-| B | B-assets | integrate the generated clips and stills | not started | |
+| B | B-faq/legal | FAQ, privacy, AI-disclosure line | **built as drafts**: FAQ (9 Q&A), /privacy, AI caption, share card; every NEW string and the entity facts need the owner | `src/site/sections/`, `src/app/(site)/privacy` |
+| B | B-assets | integrate the generated clips and stills | **pipeline built** (`scripts/art`, `Plate`, `Clip`, manifest); waits for his pictures | `docs/website/assets/art-pipeline.md` |
 | Q | Q1 | performance pass | not started | |
 | Q | Q2 | QA: accessibility, device matrix, proofreading, slop audit | not started | |
 | Q | Q3 | launch (indexable, share card, JSON-LD) | not started | |

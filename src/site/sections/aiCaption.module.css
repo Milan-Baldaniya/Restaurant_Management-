@@ -1,0 +1,15 @@
+/* The AI caption pill (D4 7.6): small 400 in --muted on a solid --paper pill, radius 14, padding 6 x 10 (5.71:1). One state only: no hover, press or focus,
+   identical in Halka mode. Forced colours keep a real border. */
+.pill {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--muted);
+}
+
+@media (forced-colors: active) {
+  .pill {
+    border: 1px solid CanvasText;
+  }
+}

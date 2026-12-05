@@ -1,0 +1,47 @@
+/* The word-mask rise of the h1 and the h2s (docs/website/design/d4-amendments.md, D-A20): each word sits in its own clip mask and rises from below it, once.
+   CSS only: the words are in the server HTML as real text with real spaces between them, nothing waits for a script, and nothing is hidden by a script class.
+   The h1 rises on load (the first word starts at once, so the h1's first paint is never delayed); an h2 rises as it scrolls into view (a scroll-driven
+   animation, so a browser without them shows the heading as plain text). Off in Halka mode and under reduced motion. No colour literal in this file. */
+
+/* The mask. The padding gives the Didone's ascenders and descenders room (line-height is under 1), the negative margin takes it back out of the layout.
+   `vertical-align: top` and `overflow: clip`: a hidden-overflow inline-block puts its baseline on its bottom edge, which would shove every line. */
+.word {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  overflow: clip;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+
+.inner {
+  display: inline-block;
+}
+
+/* A headline of two beats ("Ek message bhejiye." / "Baaki hum dekh lenge") puts each beat on its own line. */
+.beat {
+  display: block;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(130%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='static']) .load .inner {
+    animation: rise var(--t-arc) var(--ease-settle) calc(var(--i, 0) * 60ms) backwards;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Scrubbed, linear: the word follows the scroll from the moment the heading touches the bottom of the screen, each word a little after the one before. */
+    html:not([data-motion='static']) .scroll .inner {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: cover calc(var(--i, 0) * 1.2%) cover calc(24% + var(--i, 0) * 1.2%);
+    }
+  }
+}

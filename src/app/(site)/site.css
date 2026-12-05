@@ -1,5 +1,7 @@
-/* The public website's own base styles (docs/website/.agents rules: design-site.md). Nothing here comes from the product's Material 3
-   tokens; the website brings its own fonts, colours and motion as it is built, one step at a time. */
+/* The public website's own base styles (design-site.md; design-system-site.md D4). The tokens are in src/site/tokens.css (imported first by the layout)
+   and the two fonts come from src/site/fonts.ts (their variables are on <html>). Nothing here comes from the product's Material 3 tokens.
+   Every rule that applies to everything is kept at zero specificity (:where) or at element level, so a component's own CSS module always wins: the
+   hidden lab pages (DELETE BEFORE LAUNCH) keep their own look. */
 *,
 *::before,
 *::after {
@@ -9,12 +11,106 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Neither face has an italic or a faux bold to borrow: a missing weight is an error to fix, never a smear to ship (D4.6). */
+  font-synthesis: none;
+  /* A focused or jumped-to element stays out from under the fixed bars (WCAG 2.2 focus not obscured, D4.36). */
+  scroll-padding-top: var(--scroll-pad-top);
+  scroll-padding-bottom: var(--scroll-pad-bottom);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: #fff;
-  color: #111;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  /* Onest first; its own size-adjusted fallback face comes with the variable, then the system face. */
+  font-family: var(--font-body, system-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-synthesis: none;
+}
+
+/* The site's focus ring (D4.22): ink on paper, 15.69:1, an outline (forced colours keep outlines) with a paper halo that fills the gap. A component
+   with a box-shadow of its own lists the halo after it. Never `outline: none` on a control. A container that only receives focus from a script
+   (tabindex="-1": the skip link's target, a success line) is not a control and draws no ring of its own. */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+/* Motion tiers (D4.43, D4.45). The one programmatic scroll is an anchor jump: smooth in the full tier, instant otherwise (reduced motion, Halka mode,
+   no script). html[data-motion] is set before first paint by the inline script in the layout. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---- The nine type roles (D4.7, D4.8, section 2.2) ------------------------------------------------------------------------------------------ */
+/* For section builders: put a role class on the element and lay it out in the section's own CSS module. Imbue is for what is said, Onest for what is
+   done. next/font cannot pin an axis, so Imbue's optical size is pinned here: font-optical-sizing is off and opsz is --display-opsz (D4.10). */
+
+.t-display,
+.t-chapter,
+.t-headline {
+  font-family: var(--font-display, 'Times New Roman'), 'Times New Roman', serif;
+  font-weight: var(--display-wght);
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' var(--display-opsz);
+  letter-spacing: 0;
+  word-spacing: var(--word-space-display);
+  text-wrap: balance;
+}
+
+.t-display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+}
+
+.t-chapter {
+  font-size: var(--fs-chapter);
+  line-height: var(--lh-chapter);
+}
+
+.t-headline {
+  font-size: var(--fs-headline);
+  line-height: var(--lh-headline);
+}
+
+.t-title {
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: var(--lh-title);
+  letter-spacing: var(--track-title);
+  text-wrap: balance;
+}
+
+.t-lead {
+  max-width: var(--measure-lead);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: var(--lh-lead);
+  text-wrap: pretty;
+}
+
+.t-body {
+  max-width: var(--measure-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+.t-small {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  line-height: var(--lh-small);
+}
+
+.t-chip {
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  line-height: var(--lh-chip);
+  white-space: nowrap;
 }

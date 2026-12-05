@@ -1,0 +1,87 @@
+/* S6, the call to action (src/site/sections/Cta.tsx). Phone first: the headline, the two buttons, then the closing picture edge to edge. From 1024 px the text and
+   the picture sit side by side, the text centred against the picture. Root tokens only; no colour literal. */
+
+.cta {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: var(--section-pad);
+}
+
+/* The skip link lands here. The section is not a control, so it draws no ring; the heading underlines while it holds keyboard focus instead (a cue that is not colour). */
+.cta:focus {
+  outline: none;
+}
+
+.cta:focus-visible .title {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.12em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-8);
+}
+
+.copy {
+  display: grid;
+  align-content: center;
+  gap: var(--s-8);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  margin: 0;
+}
+
+.plate {
+  position: relative;
+  margin-block: 0;
+}
+
+/* 4:5 on a phone: the owner's head sits in the top third of the native 9:16 still, so the crop is biased there. */
+.frame {
+  --focus: 50% 35%;
+  aspect-ratio: 4 / 5;
+}
+
+/* <Cta phonePlate={false}>: the picture is left out below 768 px (the page-length lever). */
+@media (max-width: 767px) {
+  .plate[data-phone='hidden'] {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .plate {
+    width: 100%;
+    max-width: 26rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+  }
+
+  .copy {
+    grid-column: 1 / span 6;
+  }
+
+  /* The native 9:16 plate, sized by its height so it never outgrows the screen: 80 % of the viewport, at most 40 rem. */
+  .plate {
+    grid-column: 8 / span 5;
+    justify-self: end;
+    width: min(100%, calc(min(80svh, 40rem) * 9 / 16));
+    max-width: none;
+  }
+
+  .frame {
+    --focus: 50% 50%;
+    aspect-ratio: 9 / 16;
+  }
+}

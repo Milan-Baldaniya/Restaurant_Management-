@@ -1,0 +1,176 @@
+/* S5, product and plans clarity (src/site/sections/Plans.tsx). Phone first: the heading, the Free card, the Pro card, the payment line, the closing line with
+   the WhatsApp button, then the picture edge to edge. From 1024 px the text sits in 7 columns and the picture in 4, beside it. Roots tokens only; no colour
+   literal. The chips are the only saffron here (the picture carries its own glow). */
+
+.plans {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: var(--section-pad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-8);
+}
+
+.head {
+  margin: 0;
+}
+
+.title,
+.lead {
+  margin: 0;
+}
+
+/* ---- Free | Pro ------------------------------------------------------------------------------------------------------------------------------------- */
+
+.compare {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* A quiet card (D4.7.3): sand, radius 26, no border, no shadow. The chip names it. */
+.col {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--sand);
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  margin: 0;
+  max-width: none;
+}
+
+.fact + .fact {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+/* ---- The plan-neutral rows and the closing line ---------------------------------------------------------------------------------------------------------- */
+
+.plain {
+  display: grid;
+  gap: var(--s-4);
+  padding-block: var(--s-5);
+  border-block: 1px solid var(--line);
+}
+
+.row {
+  margin: 0;
+}
+
+.price {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.priceLine {
+  margin: 0;
+  max-width: 18em;
+}
+
+/* The WhatsApp button fills the row on a phone (like the CTA pair does) and keeps its own width from 520 px. */
+@media (max-width: 520px) {
+  .action > div {
+    display: block;
+    width: 100%;
+  }
+}
+
+/* ---- The picture ---------------------------------------------------------------------------------------------------------------------------------------- */
+
+.plate {
+  position: relative;
+  margin-block: 0;
+}
+
+/* Square on a phone (the macro's card is in the middle), 4:5 from 768 px. */
+.frame {
+  aspect-ratio: 1 / 1;
+}
+
+/* <Plans phonePlate={false}>: the picture is left out below 768 px (the page-length lever). */
+@media (max-width: 767px) {
+  .plate[data-phone='hidden'] {
+    display: none;
+  }
+}
+
+/* The columns arrive in place: opacity and 8 px (d4-amendments), scrubbed with the scroll where the browser has scroll-driven animations, and the second column a
+   few percent after the first. Without them, or in Halka mode, or with reduced motion, the columns are simply there. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .col {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: cover calc(var(--n, 0) * 4%) cover calc(18% + var(--n, 0) * 4%);
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+
+  .col {
+    padding: var(--s-6) var(--s-7);
+  }
+
+  .price {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-8);
+  }
+
+  .plate {
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .frame {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    grid-auto-flow: row;
+  }
+
+  .head,
+  .compare,
+  .plain,
+  .price {
+    grid-column: 1 / span 7;
+  }
+
+  .plate {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 4;
+    align-self: start;
+    max-width: none;
+  }
+}

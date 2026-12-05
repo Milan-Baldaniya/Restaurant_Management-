@@ -1,0 +1,54 @@
+/* The shell lab's stand-in sections (DELETE BEFORE LAUNCH): only enough height and grouping for the tracker, the dock and the persistent CTA to be
+   felt. Every colour and size is a token of src/site/tokens.css. The real sections are built in B3. */
+.hero,
+.problems,
+.solution,
+.plans,
+.closing {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+  padding: var(--s-9) var(--page-margin);
+}
+
+.hero {
+  min-height: calc(100svh - var(--bar-h));
+  align-content: center;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.problems {
+  min-height: 120svh;
+  background: var(--cool);
+}
+
+.solution {
+  min-height: 100svh;
+}
+
+.how {
+  margin: 0;
+  padding: var(--s-9) var(--page-margin) var(--s-7);
+}
+
+/* Five chapters of about half a screen each: they tile S4's scroll range. */
+.chapter {
+  display: grid;
+  align-content: center;
+  gap: var(--s-3);
+  min-height: 52svh;
+  padding: 0 var(--page-margin);
+}
+
+.plans {
+  min-height: 60svh;
+}
+
+.closing {
+  min-height: 70svh;
+  align-content: center;
+}

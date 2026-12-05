@@ -16,6 +16,8 @@ export interface CtaCopy {
   consent: string;
   /** The line under the consent, small and muted (NEW, a legal statement). */
   notice: string;
+  /** The link text after the notice (to /privacy). */
+  privacy: string;
   /** The submit button (NEW) and its label while the request is on its way (NEW). */
   submit: string;
   sending: string;
@@ -36,7 +38,8 @@ export const CTA_COPY: Readonly<CtaCopy> = {
   callback: 'Call-back chahiye',
   fields: { name: 'Naam', restaurant: 'Restaurant ka naam', city: 'Shehar', mobile: 'Mobile number' },
   consent: 'Mujhe phone ya WhatsApp par jawaab chahiye.',
-  notice: 'Aapka naam aur number sirf aapko jawaab dene ke liye 12 mahine tak rakha jaata hai.',
+  notice: 'Aapka naam, restaurant, shehar aur number sirf aapko jawaab dene ke liye 12 mahine tak rakhe jaate hain.',
+  privacy: 'Privacy',
   submit: 'Bhejiye',
   sending: 'Bhej rahe hain...',
   success: 'Mil gaya. Hum aapko phone karenge.',

@@ -1,0 +1,154 @@
+/* S1, the hero (src/site/sections/Hero.tsx). Phone first: the text, then the two plates. From 768 px the plates are framed; from 1024 px the h1 spans the top
+   and the line, buttons and plates sit side by side under it. Every colour, space and curve is a root token (src/site/tokens.css); no colour literal. The
+   shell's <div class=page> already pads the page below the fixed bar, so this section only adds its own space. */
+
+.hero {
+  background: var(--paper);
+  color: var(--ink);
+  padding-top: var(--s-4);
+  padding-bottom: var(--s-8);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-4);
+}
+
+.title {
+  margin: 0;
+}
+
+.copy {
+  display: grid;
+  align-content: start;
+  gap: var(--s-6);
+}
+
+.line {
+  margin: 0;
+}
+
+/* The CTA row keeps its own look (src/site/cta); this only adds how it arrives. */
+.halka {
+  margin-top: calc(var(--s-3) - var(--s-6));
+}
+
+/* ---- The figure: two plates side by side, one caption ----------------------------------------------------------------------------------------------- */
+
+.plates {
+  position: relative;
+  margin-block: var(--s-4) 0;
+}
+
+/* On a phone the pair runs edge to edge with a 2 px gap of paper between the plates; both are native 9:16 so nothing is cropped. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--paper);
+}
+
+.frame {
+  aspect-ratio: 9 / 16;
+}
+
+/* The glow (off by default): the card lit, crossfaded over the blank one as the push ends. */
+.glow {
+  position: absolute;
+  inset: 0;
+}
+
+.glow > span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes glowIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+/* The load sequence behind the h1 (craft-details CR1 1.2): the line fades up at 240 ms, the buttons settle at 420 ms. Plain CSS, so nothing waits for a script,
+   and the buttons are visible from the first frame (they only move 12 px). Not <Jelly arrive>: that hides its shape after hydration and would flash. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='static']) .line {
+    animation: rise 560ms var(--ease-settle) 240ms backwards;
+  }
+
+  html:not([data-motion='static']) .cta {
+    animation: settle 480ms var(--ease-settle) 420ms backwards;
+  }
+
+  html:not([data-motion='static']) .glow {
+    animation: glowIn var(--t-arc) var(--ease-settle) 900ms backwards;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-10);
+  }
+
+  .grid {
+    row-gap: var(--s-6);
+  }
+
+  .plates {
+    width: 100%;
+    max-width: 32rem;
+    margin-block-start: var(--s-2);
+  }
+
+  .pair {
+    gap: var(--s-3);
+    background: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding-top: var(--s-8);
+  }
+
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--s-7);
+  }
+
+  /* The h1 spans 9 of the 12 columns (D4.12): two lines at every width, and never beside a picture. */
+  .title {
+    grid-column: 1 / span 9;
+    grid-row: 1;
+  }
+
+  .copy {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+  }
+
+  .plates {
+    grid-column: 7 / span 6;
+    grid-row: 2;
+    justify-self: end;
+    margin-block-start: 0;
+  }
+}

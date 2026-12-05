@@ -1,5 +1,8 @@
+import '@/site/tokens.css';
 import './site.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { fontBody, fontDisplay } from '@/site/fonts';
+import { MOTION_BOOT_SCRIPT } from '@/site/shell/motionMode';
 
 // The public website has its own root layout: no Material 3 tokens, no MUI/Emotion, no Roboto, no theme or locale providers.
 // The product's screens (back office, kitchen, guest menu) keep theirs in `(app)/layout.tsx`. Two root layouts means a link between
@@ -10,9 +13,17 @@ export const metadata: Metadata = {
   description: 'Scan. Explore. Enjoy. QR menus and ordering for restaurants.',
 };
 
+// Light only for launch (design-system-site.md D4.23): native controls, scrollbars and the dialog stay light under an OS dark setting.
+export const viewport: Viewport = { colorScheme: 'light' };
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi-Latn">
+    // suppressHydrationWarning: the inline script below writes <html data-motion> before React hydrates (the same trade next-themes makes).
+    <html lang="hi-Latn" className={`${fontDisplay.variable} ${fontBody.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Halka mode: the stored choice, else the phone's reduced-motion setting, written BEFORE first paint so the full tier never flashes (D4.45). */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

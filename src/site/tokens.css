@@ -1,0 +1,136 @@
+/* The public website's design tokens (docs/website/design/design-system-site.md, decision D4). Defined ONCE, on :root, light only (D4.23).
+   This is the only file in src/site and src/app/(site) that holds colour literals, apart from the call-back buttons' own var() fallbacks in
+   src/site/cta/cta.module.css and the lab pages' own scratch palettes (DELETE BEFORE LAUNCH). Nothing here comes from the product's Material 3
+   tokens, MUI or Tailwind. Section numbers (3.1, 2.2 ...) and ids (D4.n) are the document's. */
+
+:root {
+  /* D4.23: native controls, scrollbars and the dialog stay light under an OS dark setting (the layout's `viewport` export says the same). */
+  color-scheme: light;
+
+  /* ---- Colour (3.1, D4.14 to D4.20) ---------------------------------------------------------------------------------------------------- */
+  --paper: #fffdf9; /* page background, the secondary button, the dialog, the caption pill, the bars */
+  --ink: #1c2326; /* text, 2 px strokes, the focus ring, the tracker fill */
+  --muted: #5d676b; /* small text, the "Pehle" line, the caption: never under 14 px */
+  --line: #e0d9cd; /* 1 px hairlines and the tracker's unfilled track: decoration only (1.38:1 on paper) */
+  --danger: #b42318; /* error lines and invalid borders */
+  --orange: #f7761a; /* the CTA fill, always. A FILL: dark ink on it is 5.74:1; as text on paper it fails (D4.15, D4.16) */
+  --saffron: #f7761a; /* the same hex as --orange, named so a grep can police it: only components that exist from the turn on (D4.17) */
+  --orange-large: #de6a17; /* orange as text, 24 px or larger, on paper only (3.34:1); no use planned */
+  --orange-text: #c24a00; /* orange as normal text, on paper only (4.84:1; 4.30 on sand fails); no use planned */
+  --sand: #f6efe3; /* the "Ab" half of a card, quiet surfaces */
+  --cool: #f1f3f1; /* the S2 section background, the "Pehle" half of a card */
+  --bluegrey: #4f6572; /* the "Pehle" label word and the S2 hairlines: the page's one cool text colour */
+  --teal: #1f6b66; /* costume swatch (the waiter's shirt): stills only, never UI */
+  --navy: #1d2f4a; /* costume swatch (the cook's cap): stills only, never UI */
+  --monk-5: #d7bd96; /* skin reference, cook: stills QA only, never placed under text */
+  --monk-6: #a07e56; /* skin reference, guest: stills QA only */
+  --monk-7: #825c43; /* skin reference, owner and waiter: stills QA only */
+  --scrim: rgb(28 35 38 / 0.55); /* the dialog backdrop */
+
+  /* ---- Type (2.2, D4.7, D4.8) ------------------------------------------------------------------------------------------------------------ */
+  /* Fluid between a 360 px and a 1440 px viewport, linear, clamped at both ends; rem-based so a text-size setting scales them. The display
+     maximum is exactly 2.5x its minimum (D4.7). */
+  --fs-display: clamp(3rem, 1.5rem + 6.6667vw, 7.5rem); /* 48 to 120 px: the h1 only */
+  --fs-chapter: clamp(2.75rem, 1.6667rem + 4.8148vw, 6rem); /* 44 to 96 px: "Scan." to "Bill." */
+  --fs-headline: clamp(2.25rem, 1.5rem + 3.3333vw, 4.5rem); /* 36 to 72 px: the h2s */
+  --fs-title: clamp(1.625rem, 1.3333rem + 1.2963vw, 2.5rem); /* 26 to 40 px: h3, tally numerals */
+  --fs-lead: clamp(1.0625rem, 0.9583rem + 0.463vw, 1.375rem); /* 17 to 22 px */
+  --fs-body: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem); /* 16 to 18 px */
+  --fs-small: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem); /* 14 to 15 px */
+  --fs-button: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem); /* 18 to 20 px: the large CTA buttons (small buttons stay 16) */
+  --fs-chip: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem); /* 14 to 15 px: Free / Pro chips, tracker labels */
+
+  --lh-display: 0.96;
+  --lh-chapter: 1;
+  --lh-headline: 1.04;
+  --lh-title: 1.12;
+  --lh-lead: 1.45;
+  --lh-body: 1.55;
+  --lh-small: 1.45;
+  --lh-button: 1.25;
+  --lh-chip: 1.2;
+
+  --display-wght: 300; /* the one switch G2 may flip: 400 ... (D4.11) */
+  --display-opsz: 100; /* ... together with 60. next/font cannot pin an axis, so the pin is CSS */
+  --word-space-display: 0.06em; /* Imbue: tracking 0, word-spacing +0.06em (-0.01em closed up "dekh lenge") */
+  --track-title: -0.02em; /* Onest 800 titles */
+
+  /* Line length (D4.28): body about 66 characters, lead about 55, caption two lines on a phone. */
+  --measure-body: 31em;
+  --measure-lead: 26em;
+  --measure-caption: 22em;
+
+  /* ---- Space (4, D4.24) ------------------------------------------------------------------------------------------------------------------ */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 48px;
+  --s-10: 64px;
+  --s-11: 96px;
+  --s-12: 128px;
+  --section-pad: clamp(4rem, 3.3333rem + 2.963vw, 6rem); /* 64 px at 360, 96 px at 1440 */
+
+  /* ---- Radius (4, D4.25) ----------------------------------------------------------------------------------------------------------------- */
+  --r-xs: 8px; /* the checkbox */
+  --r-sm: 14px; /* small button, input, alert, chip */
+  --r-md: 20px; /* large button */
+  --r-lg: 26px; /* card, dialog, a framed plate */
+  --r-round: 50%; /* tracker nodes */
+
+  /* ---- Grid (4, D4.27): 4 / 8 / 12 columns at 360 / 768 / 1280; content never exceeds 1200 px --------------------------------------------- */
+  --content-max: 1200px;
+  --page-margin: 16px;
+  --gutter: 16px;
+  --cols: 4;
+
+  /* ---- Bars and dock (5, D4.30) ---------------------------------------------------------------------------------------------------------- */
+  --bar-h: 52px; /* the fixed top bar */
+  --dock-h: 56px; /* the phone dock, before env(safe-area-inset-bottom) */
+  --scroll-pad-top: 80px; /* a focused or jumped-to element stays out from under the bars (WCAG 2.2 focus not obscured, D4.36) */
+  --scroll-pad-bottom: 72px;
+  --z-bar: 30; /* D4.26: bars 30, skip link 40, the dialog is in the top layer */
+  --z-skip: 40;
+
+  /* ---- Motion (6.1, D4.38, D4.39): two verbs, two curves; the ladder 120 / 200 / 320 / 480 ms. Jelly's numbers live in src/site/motion/settings.ts ---- */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* everything that arrives or changes state */
+  --ease-leave: cubic-bezier(0.32, 0, 0.67, 0); /* everything that goes away */
+  --t-press: 120ms; /* plain control press */
+  --t-state: 200ms; /* tracker steps, exits, bars leaving, the dialog */
+  --t-appear: 320ms; /* bars and dock arriving, tally numerals, caption and chip fades */
+  --t-arc: 480ms; /* the section tint crossfade at the turn, still-to-still crossfades */
+
+  /* ---- Focus ring (3.3, D4.22): ink on paper, 15.69:1. An outline, not a shadow, so forced-colors mode keeps it; the paper halo fills the offset
+     gap so the ring reads the same over a plate or an orange button. A component writes: outline: var(--focus-ring); outline-offset: var(--focus-offset);
+     box-shadow: var(--focus-halo); (a component that already has a box-shadow lists the halo after its own). ------------------------------------- */
+  --focus-ring: 3px solid var(--ink);
+  --focus-offset: 3px;
+  --focus-halo: 0 0 0 3px var(--paper);
+}
+
+/* The grid, the bars and the margins by viewport (D4.27, D4.30). The tokens above are still defined once: only their values follow the screen. */
+@media (min-width: 768px) {
+  :root {
+    --page-margin: 32px;
+    --gutter: 24px;
+    --cols: 8;
+    --bar-h: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --bar-h: 72px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --page-margin: max(40px, calc((100vw - var(--content-max)) / 2));
+    --cols: 12;
+  }
+}

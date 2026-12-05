@@ -1,0 +1,23 @@
+/* The Free / Pro chip (design-system-site.md 7.2). The ring is a real 2 px border (not a shadow), so forced-colours mode keeps it. Free: paper fill, ink text
+   15.69:1. Pro: --saffron fill, ink text 5.74:1. The size, weight and line-height come from the `t-chip` role (14 to 15 px, 600, no wrap). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  min-height: 28px;
+  padding: var(--s-1) 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.free {
+  background: var(--paper);
+}
+
+.pro {
+  background: var(--saffron);
+}

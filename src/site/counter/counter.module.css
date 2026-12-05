@@ -1,0 +1,1016 @@
+/* "Counter saaf" (spike S2): the stand-in art and the layout of the counter stage (src/site/counter). Flat shapes in the site's neutrals on purpose:
+   the art comes later, this file is about how the scroll FEELS. No gradients, no glows, no shadows that fake depth. Brand orange is a FILL with dark
+   ink on it (the blank tent card, the Pro chips, the lit status blocks), never a text colour. Saffron appears only from the turn on.
+   Every colour of the file is one of the custom properties below; no other rule has a colour literal. Nothing here comes from the product's
+   Material 3 tokens, MUI or Tailwind. */
+.palette {
+  --bg: #f3f0ea;
+  --paper: #fffdf9;
+  --ink: #1c2326;
+  --muted: #5d676b;
+  --line: #e0d9cd;
+  --orange: #f7761a; /* a FILL: dark ink on it is 6.4:1, but as text on cream it is only 2.7:1 */
+  --wall-cool: #e4e9e9; /* the set is a half step cooler through the Problems */
+  --room: #d9d2c4; /* the soft people behind the counter */
+  --onion: #9c3a4b; /* the one red object */
+  /* The two named easings of this stage. Leave: the plain 200 ms slide of an object off the counter and every fade. Pop: the tick of a tally mark. */
+  --ease-leave: cubic-bezier(0.3, 0, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ---- The tall section and its sticky stage ---------------------------------------------------------------------------------------------------- */
+
+/* Without the script (and before it runs) the stage is an ordinary block and every line flows, one after another. The script marks the section
+   `data-enhanced` before the first client paint; only then is it six viewports tall, the stage pinned and the scenes stacked. */
+.track {
+  position: relative;
+  background: var(--bg);
+}
+
+.track[data-enhanced='true'] {
+  height: 600vh;
+  height: 600svh;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  background: var(--bg);
+}
+
+.track[data-enhanced='true'] .stage {
+  position: sticky;
+  top: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* A thin rail along the top of the stage: scroll progress as one CSS variable (--p) on one element, scaled with a transform. */
+.rail {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--line);
+}
+
+.railFill {
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+
+.frameCol {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  padding: 8px 12px 0;
+}
+
+/* One counter, one frame. The frame is the size container of its objects (the tent card's width follows it). */
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--bg);
+}
+
+.track:not([data-enhanced='true']) .frame {
+  min-height: 460px;
+}
+
+/* The cool layer of the Problems: opacity only, over the warm wall. */
+.wallCool {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--wall-cool);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wallCool[data-on='true'] {
+  opacity: 1;
+}
+
+.track[data-enhanced='true'] .wallCool {
+  transition: opacity 200ms var(--ease-leave);
+}
+
+.hud,
+.back,
+.plate,
+.aiLine {
+  position: relative;
+  z-index: 1;
+}
+
+.hud {
+  z-index: 2;
+  padding: 8px 12px 0;
+}
+
+/* ---- Table 7's three calls ----------------------------------------------------------------------------------------------------------------- */
+
+.tally {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.tallyLabel {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.marks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dash {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.markBox {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The fourth call never comes: its slot is drawn and stays empty. */
+.slotBox {
+  width: 40px;
+  height: 40px;
+  border: 2px dashed var(--muted);
+  border-radius: 50%;
+}
+
+.devNote {
+  flex: 1 0 100%;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* On the pinned stage the caption hangs under the tally, over the wall (it only shows in Serve, when the wall is empty), so it reserves no height. */
+.track[data-enhanced='true'] .devNote {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms var(--ease-leave),
+    visibility 0s linear 200ms;
+}
+
+.track[data-enhanced='true'] .devNote[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms var(--ease-leave),
+    visibility 0s;
+}
+
+/* A mark pops in: opacity and scale, 180 ms, a hair of overshoot. Its twin is the `tick` haptic. */
+.track[data-enhanced='true'] .pop {
+  opacity: 0;
+  scale: 0.5;
+  visibility: hidden;
+  transition:
+    opacity 120ms var(--ease-leave),
+    scale 180ms var(--ease-pop),
+    visibility 0s linear 180ms;
+}
+
+.track[data-enhanced='true'] .pop[data-on='true'],
+.track[data-enhanced='true'] .pop[data-shown='true'] {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  transition:
+    opacity 120ms var(--ease-leave),
+    scale 180ms var(--ease-pop),
+    visibility 0s;
+}
+
+/* ---- The wall behind the counter: the owner (still) and the room --------------------------------------------------------------------------- */
+
+.back {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 96px;
+  padding: 8px 12px 0;
+}
+
+/* On the pinned stage the wall takes whatever height is left (and gives it up first when a screen is short). */
+.track[data-enhanced='true'] .back {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ownerSlot {
+  position: relative;
+  flex: 0 0 30%;
+  align-self: flex-end;
+  height: clamp(76px, 15vh, 140px);
+  height: clamp(76px, 15svh, 140px);
+}
+
+/* A flat block where a still of the owner will be cut in: calm-proud at the start, at ease at the end. */
+.owner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 14px 14px 0 0;
+  background: var(--line);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.owner[data-on='false'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.track[data-enhanced='true'] .owner {
+  transition:
+    opacity 200ms var(--ease-leave),
+    visibility 0s;
+}
+
+.track[data-enhanced='true'] .owner[data-on='false'] {
+  transition:
+    opacity 200ms var(--ease-leave),
+    visibility 0s linear 200ms;
+}
+
+/* The room: seven soft people, never driven by the scroll, so it is exactly as full at the end as at the start. */
+.room {
+  --blob-h: clamp(52px, 11vh, 96px);
+  --blob-h: clamp(52px, 11svh, 96px);
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 4px;
+  min-width: 0;
+}
+
+.blob {
+  position: relative;
+  flex: 0 1 var(--bw);
+  min-width: 18px;
+  height: calc(var(--blob-h) * var(--bh));
+  border-radius: 46% 46% 6px 6px / 38% 38% 6px 6px;
+  background: var(--room);
+}
+
+.blob::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 6px);
+  left: 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--room);
+}
+
+/* ---- The counter plate and its objects ------------------------------------------------------------------------------------------------------ */
+
+.plate {
+  display: grid;
+  gap: 10px;
+  margin: 0 10px 6px;
+  padding: 12px 10px 10px;
+  border: 2px solid var(--ink);
+  border-top-width: 4px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.obj {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.objShape {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+}
+
+.objLabel {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* An object answered by a row leaves with a PLAIN 200 ms eased slide and fade (translate and opacity only; no jelly, no overshoot): the script
+   only flips data-gone, this is the whole animation. Each one leaves toward its own side and is clipped by the frame. */
+.obj[data-object='menuCard'] {
+  --exit-x: -160%;
+}
+
+.obj[data-object='redOnion'] {
+  --exit-x: -320%;
+}
+
+.obj[data-object='servingTray'] {
+  --exit-x: -130%;
+}
+
+.obj[data-object='slipSpike'] {
+  --exit-x: 300%;
+}
+
+.obj[data-object='serviceBell'] {
+  --exit-x: 180%;
+}
+
+.obj[data-gone='true'] {
+  opacity: 0;
+  visibility: hidden;
+  translate: var(--exit-x, -160%) 0;
+}
+
+.track[data-enhanced='true'] .obj {
+  transition:
+    translate 200ms var(--ease-leave),
+    opacity 200ms var(--ease-leave),
+    visibility 0s;
+}
+
+.track[data-enhanced='true'] .obj[data-gone='true'] {
+  transition:
+    translate 200ms var(--ease-leave),
+    opacity 200ms var(--ease-leave),
+    visibility 0s linear 200ms;
+}
+
+/* The menu card, with the struck-out price scribbled on it. */
+.menuCard {
+  position: relative;
+  display: block;
+  width: 78%;
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.menuLines {
+  position: absolute;
+  top: 14%;
+  right: 14%;
+  left: 14%;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  box-shadow:
+    0 11px 0 var(--line),
+    0 22px 0 var(--line);
+}
+
+.menuPrice {
+  position: absolute;
+  bottom: 14%;
+  left: 14%;
+  width: 46%;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--muted);
+}
+
+.menuStrike {
+  position: absolute;
+  top: 50%;
+  right: -10%;
+  left: -10%;
+  height: 2px;
+  translate: 0 -50%;
+  rotate: -10deg;
+  background: var(--ink);
+}
+
+/* The red onion. */
+.onion {
+  position: relative;
+  display: block;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 50% 50% 48% 48%;
+  background: var(--onion);
+}
+
+.onionTip {
+  position: absolute;
+  top: -18%;
+  left: 50%;
+  width: 16%;
+  height: 26%;
+  translate: -50% 0;
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--onion);
+}
+
+/* The tray of glasses (the rush that buries a slip). */
+.tray {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.glass {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  width: 9%;
+  aspect-ratio: 2 / 3;
+  border: 2px solid var(--ink);
+  border-radius: 3px 3px 6px 6px;
+  background: var(--paper);
+}
+
+.glassOne {
+  left: 20%;
+}
+
+.glassTwo {
+  left: 36%;
+}
+
+/* The spike of order slips. */
+.spike {
+  position: relative;
+  display: block;
+  width: 66%;
+  aspect-ratio: 4 / 5;
+}
+
+.spikeStick {
+  position: absolute;
+  top: 4%;
+  bottom: 8%;
+  left: 50%;
+  width: 4px;
+  translate: -50% 0;
+  background: var(--ink);
+}
+
+.slip {
+  position: absolute;
+  left: 12%;
+  width: 76%;
+  height: 13%;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+.slipOne {
+  bottom: 14%;
+  rotate: -3deg;
+}
+
+.slipTwo {
+  bottom: 30%;
+  rotate: 2deg;
+}
+
+.slipThree {
+  bottom: 46%;
+  rotate: -2deg;
+}
+
+.spikeBase {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9%;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+/* The service bell. */
+.bell {
+  position: relative;
+  display: block;
+  width: 72%;
+  aspect-ratio: 5 / 4;
+}
+
+.bellKnob {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.bellDome {
+  position: absolute;
+  top: 10%;
+  right: 6%;
+  bottom: 18%;
+  left: 6%;
+  border: 2px solid var(--ink);
+  border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px;
+  background: var(--muted);
+}
+
+.bellBase {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 18%;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+/* The spot of the blank tent card (always drawn, so nothing moves when the card lands) and the card itself: orange fill, dark ink. */
+.tentCell {
+  display: grid;
+  width: 84px;
+  width: clamp(60px, 21cqw, 104px);
+}
+
+.tentGhost {
+  grid-area: 1 / 1;
+  aspect-ratio: 3 / 4;
+  border: 2px dashed var(--muted);
+  border-radius: 10px 10px 4px 4px;
+}
+
+.tentFill {
+  grid-area: 1 / 1;
+  display: block;
+}
+
+.tentJelly {
+  grid-area: 1 / 1;
+}
+
+.tent {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0 2px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 10px 4px 4px;
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.tentFold {
+  position: absolute;
+  right: 0;
+  bottom: 30%;
+  left: 0;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.tentLabel {
+  position: relative;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.aiLine {
+  margin: 0;
+  padding: 2px 12px 10px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+/* ---- The words ------------------------------------------------------------------------------------------------------------------------------- */
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 14px 16px calc(14px + var(--counter-bottom-gutter, 0px));
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.25rem, 5.6vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.h3 {
+  margin: 0 0 4px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.group + .group {
+  margin-top: 16px;
+}
+
+.scene {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.scene + .scene {
+  margin-top: 6px;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.before {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-decoration: line-through;
+}
+
+.after {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.serveLine {
+  margin: 0 0 12px;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.status {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Five blank blocks (the order status on the guest's phone): a block lights by fading an orange layer in. */
+.statusBlock {
+  position: relative;
+  width: 36px;
+  height: 28px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.statusBlock::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  opacity: 0;
+}
+
+.statusBlock[data-lit='true']::after {
+  opacity: 1;
+}
+
+.track[data-enhanced='true'] .statusBlock::after {
+  transition: opacity 200ms var(--ease-leave);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.chip[data-plan='Pro'] {
+  background: var(--orange);
+}
+
+/* On the pinned stage the scenes are stacked in one cell and one shows at a time: the old one fades out (80 ms), then the new one fades in. */
+.track[data-enhanced='true'] .copy {
+  gap: 0;
+}
+
+.track[data-enhanced='true'] .groups,
+.track[data-enhanced='true'] .scenes,
+.track[data-enhanced='true'] .rows {
+  display: grid;
+}
+
+.track[data-enhanced='true'] .group + .group,
+.track[data-enhanced='true'] .scene + .scene {
+  margin-top: 0;
+}
+
+.track[data-enhanced='true'] .row {
+  padding: 0;
+  border-top: 0;
+}
+
+.track[data-enhanced='true'] .phase,
+.track[data-enhanced='true'] .group,
+.track[data-enhanced='true'] .scene,
+.track[data-enhanced='true'] .row {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 80ms var(--ease-leave),
+    visibility 0s linear 80ms;
+}
+
+.track[data-enhanced='true'] .phase[data-active='true'],
+.track[data-enhanced='true'] .group[data-active='true'],
+.track[data-enhanced='true'] .scene[data-active='true'],
+.track[data-enhanced='true'] .row[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 120ms var(--ease-leave) 80ms,
+    visibility 0s linear 80ms;
+}
+
+/* ---- The static pair (Halka mode, reduced motion, html[data-motion='static']) -------------------------------------------------------------- */
+
+.staticPair {
+  display: grid;
+  gap: 24px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 12px 40px;
+  background: var(--bg);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.figure {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  margin: 0;
+}
+
+.staticPair .frame {
+  min-height: 300px;
+}
+
+.figcap {
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.captions {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  list-style: none;
+}
+
+.caption {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.staticTally {
+  padding: 4px 0;
+}
+
+.staticPair .copy {
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+}
+
+/* ---- Wider and shorter screens ---------------------------------------------------------------------------------------------------------------- */
+
+@media (min-width: 640px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* A laptop: the counter on the left, the words on the right, both inside the one pinned screen. */
+@media (min-width: 900px) {
+  .track[data-enhanced='true'] .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .frameCol {
+    padding: 16px;
+  }
+
+  .track[data-enhanced='true'] .copy {
+    align-self: center;
+    padding: 24px 32px calc(24px + var(--counter-bottom-gutter, 0px)) 16px;
+    border-top: 0;
+    background: var(--bg);
+  }
+
+  .h2 {
+    font-size: 2rem;
+  }
+
+  .h3 {
+    font-size: 1.25rem;
+  }
+
+  .scene,
+  .after,
+  .serveLine {
+    font-size: 1.25rem;
+  }
+}
+
+/* A short phone (360 x 640 is the owner's low-end test): smaller props so the wall behind the counter still has room. */
+@media (max-height: 700px) {
+  .ownerSlot {
+    height: 64px;
+  }
+
+  .room {
+    --blob-h: 52px;
+  }
+
+  .plate {
+    gap: 6px;
+    padding: 8px 8px 8px;
+  }
+
+  .menuCard {
+    width: 66%;
+  }
+
+  .spike {
+    width: 58%;
+  }
+
+  .tentCell {
+    width: 68px;
+    width: clamp(52px, 17cqw, 84px);
+  }
+}
+
+/* ---- Reduced motion and the static tier --------------------------------------------------------------------------------------------------------- */
+
+/* Nothing moves: no transition anywhere on the stage (the page swaps the stage for the static pair, this is the belt for the moment before it does). */
+@media (prefers-reduced-motion: reduce) {
+  .palette,
+  .palette *,
+  .palette *::before,
+  .palette *::after {
+    transition: none !important;
+  }
+}
+
+:global(html[data-motion='static']) .palette,
+:global(html[data-motion='static']) .palette *,
+:global(html[data-motion='static']) .palette *::before,
+:global(html[data-motion='static']) .palette *::after {
+  transition: none !important;
+}

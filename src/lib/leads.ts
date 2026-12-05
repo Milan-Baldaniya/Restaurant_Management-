@@ -6,7 +6,7 @@ import { parseMobile10 } from './credentials.ts';
 export const LEAD_LIMITS = { name: 80, restaurant: 120, city: 60, notes: 2000 } as const;
 
 /** Which wording of the consent line and notice the person saw. Bump it whenever either changes: it is stored with every lead. */
-export const LEAD_CONSENT_VERSION = 'callback-2026-12-a';
+export const LEAD_CONSENT_VERSION = 'callback-2026-12-b';
 
 /** Where a lead came from. Stored as the `source` column. */
 export const LEAD_SOURCE = 'callback-form';

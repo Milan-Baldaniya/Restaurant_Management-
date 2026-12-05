@@ -60,3 +60,9 @@ supabase/.temp/
 # website v2: third-party reference material (screenshots, frames, downloaded videos) and scratch tools are never committed
 docs/website/references/_*/
 .research-tmp/
+
+# website v2 art ingest (docs/website/assets/art-pipeline.md): the owner's raw stills and clips stay in his own folder OUTSIDE the repo and are never committed; the
+# scripts' local scratch (the C5/C7 check previews, crop checks) goes to scratch-art/ and is ignored. Our OWN processed art in public/site/art/ (WebP, AVIF, MP4,
+# WebM, frames and manifest.json) IS committed, so it is listed here as not ignored in case a broader rule is ever added above.
+/scratch-art/
+!/public/site/art/

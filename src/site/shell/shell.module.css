@@ -1,0 +1,458 @@
+/* The site's frame (src/site/shell): the skip link, the top bar, the order tracker (the `rail` in the bar from 768 px, the `dock` below it), the bar's
+   persistent CTA and the Halka switch. design-system-site.md sections 5 and 6 (D4.26 to D4.37, D4.45). Every colour, size, radius and curve is a
+   token of src/site/tokens.css. No gradient, glow, blur or shadow blur. Elevation is separation: a solid paper bar with a 1 px line edge (D4.26).
+
+   TIERS. The default rules are the static tier: with no script every control is visible and nothing moves (D4.37). What hides or moves something
+   is written under html[data-motion] (set before first paint by the layout's inline script; absent without JavaScript), and what animates is written
+   under html[data-motion='full'] inside prefers-reduced-motion: no-preference. A phone that asks for reduced motion, or a visitor who chose Halka
+   mode, gets the discrete states: instant, no fill animation, no slide. */
+
+/* ---- Skip link (D4.34): first in the DOM, off screen until it has focus, then an ink pill with paper text above the bars ---------------------------- */
+
+.skip {
+  position: fixed;
+  z-index: var(--z-skip);
+  top: var(--s-2);
+  left: var(--s-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  text-decoration: none;
+  white-space: nowrap;
+  /* Never display:none or visibility:hidden: it has to stay focusable. */
+  transform: translateY(calc(-100% - var(--s-4)));
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* ---- The top bar (D4.30): the logo, the tracker rail from 768 px, the persistent CTA ----------------------------------------------------------------- */
+
+.bar {
+  --bar-gap: var(--s-3);
+  --cta-pad-x: 20px; /* read by the small CTA buttons (src/site/cta/cta.module.css) */
+  position: fixed;
+  z-index: var(--z-bar);
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bar-gap);
+  min-height: var(--bar-h);
+  padding: 0 var(--page-margin);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+/* 28 px high and 79 px wide on a phone, 32 and 91 from 1024 px (the file is 1200 x 424). The tagline inside the artwork is not meant to be read at this size. */
+.logo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 28px;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    --bar-gap: var(--s-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    --bar-gap: var(--s-6);
+  }
+
+  .logo {
+    height: 32px;
+  }
+}
+
+/* A 320 px screen (the reflow width) has 288 px of content: a smaller logo and tighter buttons keep logo + CTA on one row. */
+@media (max-width: 359px) {
+  .bar {
+    --bar-gap: var(--s-2);
+    --cta-pad-x: 12px;
+  }
+
+  .logo {
+    height: 24px;
+  }
+}
+
+.barCta {
+  flex: none;
+  --hide-y: calc(-1 * var(--s-3));
+}
+
+/* ---- Showing and hiding the bars (D4.31, D4.35, D4.37) -------------------------------------------------------------------------------------------- */
+
+/* The tracker and the bar's CTA start hidden when a script is present and show when the page says so (data-shown). Hidden is visibility:hidden, so
+   the control is out of the tab order and the accessibility tree (an `inert` that costs nothing); on wide screens the space stays reserved. Where a
+   hidden control slides to is its own --hide-x / --hide-y (the bar's CTA and the rail up, the dock down). */
+:global(html[data-motion]) .presence[data-shown='false'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Full tier: bars and dock arrive in 320 ms with `settle` and leave in 200 ms with `leave`. The visibility flips at the end of a leave, at the start of an arrival. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .presence {
+    transition:
+      transform var(--t-appear) var(--ease-settle),
+      opacity var(--t-appear) var(--ease-settle),
+      visibility 0s linear 0s;
+  }
+
+  :global(html[data-motion='full']) .presence[data-shown='false'] {
+    transform: translate(var(--hide-x, 0px), var(--hide-y, 0px));
+    transition:
+      transform var(--t-state) var(--ease-leave),
+      opacity var(--t-state) var(--ease-leave),
+      visibility 0s linear var(--t-state);
+  }
+}
+
+/* A visitor who chose the full tier on a phone that asks for reduced motion: opacity only, nothing slides. */
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-motion='full']) .presence {
+    transition:
+      opacity var(--t-state) var(--ease-settle),
+      visibility 0s linear 0s;
+  }
+
+  :global(html[data-motion='full']) .presence[data-shown='false'] {
+    transition:
+      opacity var(--t-state) var(--ease-leave),
+      visibility 0s linear var(--t-state);
+  }
+}
+
+/* ---- The order tracker (D4.30 to D4.33, D4.21) ------------------------------------------------------------------------------------------------------ */
+
+.tracker {
+  --node: 26px;
+}
+
+.trackerInner {
+  position: relative;
+  height: 56px;
+}
+
+/* The track runs from the first node's centre to the last one's (80 % of the width: five equal cells, the nodes at 10, 30, 50, 70 and 90 %), so the
+   fill 0, .25, .5, .75, 1 meets Scan, Order, Kitchen, Serve, Bill. */
+.track {
+  position: absolute;
+  z-index: 0;
+  top: 16px;
+  left: 10%;
+  width: 80%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* The fill is a transform, so it stays on the compositor. --p is the discrete step the script writes (0, .25, .5, .75, 1). */
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+
+.steps {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  min-width: 0;
+}
+
+/* Every cell is one link, at least 44 px high (65.6 x 55 on a phone, 68 x 56 on a tablet, 104 x 56 from 1024). The hit area never moves. */
+.stepLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  min-height: 44px;
+  padding: 5px 0 0;
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* todo: an outline and its numeral. current: the saffron node inside the ink ring, the numeral in 800 (and the label is underlined below).
+   done: an ink node with a check. Orange never carries a state alone: the ring, the numeral and the check do (D4.15, D4.21). */
+.node {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-round);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepLink[data-state='current'] .node {
+  background: var(--saffron);
+  font-weight: 800;
+}
+
+.stepLink[data-state='done'] .node {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.check {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.label {
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  line-height: var(--lh-chip);
+  white-space: nowrap;
+}
+
+.stepLink[data-state='current'] .label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .stepLink[data-state='todo']:hover .node {
+    background: var(--sand);
+  }
+}
+
+/* The static tier still answers a press (interaction-lessons 13): a plain dim, no wobble. */
+.stepLink:active {
+  opacity: 0.7;
+}
+
+/* The rail: in the top bar from 768 px, five cells of 68 px with the node over its label; from 1024, five cells of 104 px with the node and label
+   inline. Below 768 it is not drawn at all (the dock takes its place), so it is out of the tab order there. */
+.rail {
+  --hide-y: calc(-1 * var(--s-3));
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .rail {
+    display: block;
+    flex: none;
+    width: 340px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    width: 520px;
+  }
+
+  .rail .stepLink {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: var(--s-2);
+    padding-top: 0;
+  }
+
+  .rail .track {
+    top: calc(50% - 2px);
+    left: calc(var(--node) / 2);
+  }
+}
+
+/* The dock: fixed to the bottom of a phone, 56 px plus the safe area, solid paper with a 1 px line edge. It slides up when S4 is reached. */
+.dock {
+  --hide-y: 100%;
+  position: fixed;
+  z-index: var(--z-bar);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0 var(--page-margin) env(safe-area-inset-bottom, 0px);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.dock .trackerInner {
+  height: calc(var(--dock-h) - 1px);
+}
+
+@media (min-width: 768px) {
+  .dock {
+    display: none;
+  }
+}
+
+/* The fill and the states. Discrete path (every tier by default): the fill steps to --p. Static tier and reduced motion: instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .fill {
+    transition: transform var(--t-state) var(--ease-settle);
+  }
+
+  :global(html[data-motion='full']) .node {
+    transition:
+      background-color var(--t-state) var(--ease-settle),
+      color var(--t-state) var(--ease-settle);
+  }
+
+  :global(html[data-motion='full']) .stepLink {
+    transition: opacity var(--t-press) var(--ease-settle);
+  }
+}
+
+/* Scroll-driven path: where the browser supports it, the fill follows the scroll position between --s4-start and --s4-end (px, written on <html>
+   by the shell as the chapters resize). The states above never depend on it. */
+@keyframes fillScroll {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :global(html[data-motion='full']) .fill {
+      transition: none;
+      animation: fillScroll linear both;
+      animation-timeline: scroll(root block);
+      animation-range: var(--s4-start, 0px) var(--s4-end, 100%);
+    }
+  }
+}
+
+/* ---- The page and the footer ---------------------------------------------------------------------------------------------------------------------- */
+
+/* The bar is fixed, so the page starts below it; below 768 px the dock must not cover the end of the page. A wobbling button or card bulges past its
+   row for a moment: `clip` (not `hidden`, which would make this a scroll container and break the pinned stage's position: sticky) keeps the page
+   from ever scrolling sideways. A browser without `clip` just ignores the line. */
+.page {
+  padding-top: var(--bar-h);
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-7) var(--page-margin);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+/* ---- The Halka switch (D4.45): 44 px high, no jelly, no transition, no press dim of its own (interaction-lessons 11) ---------------------------------- */
+
+.halka {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.halkaTrack {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  background: var(--paper);
+}
+
+.halkaThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-round);
+  background: var(--ink);
+}
+
+.halka[aria-checked='true'] .halkaTrack {
+  background: var(--ink);
+}
+
+.halka[aria-checked='true'] .halkaThumb {
+  left: 21px;
+  background: var(--paper);
+}
+
+/* Forced colours drop the fills, not the borders or the system colours: the switch, the nodes and the skip link keep their shape. */
+@media (forced-colors: active) {
+  .skip {
+    border: 2px solid ButtonText;
+  }
+
+  .halkaTrack {
+    background: Canvas;
+  }
+
+  .halkaThumb {
+    background: ButtonText;
+  }
+
+  .halka[aria-checked='true'] .halkaTrack {
+    background: ButtonText;
+  }
+
+  .halka[aria-checked='true'] .halkaThumb {
+    background: Canvas;
+  }
+}

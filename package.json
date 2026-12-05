@@ -18,7 +18,9 @@
     "test:unit": "node --experimental-strip-types --no-warnings --test --test-reporter=spec tests/unit/*.test.mjs",
     "test:db": "node scripts/tenants.mjs e2e-setup bistro cafe i18n platform && node --experimental-strip-types --no-warnings --test --test-reporter=spec \"tests/db/*.test.mjs\"",
     "tenants": "node scripts/tenants.mjs",
-    "scale": "node scripts/scale-test.mjs"
+    "scale": "node scripts/scale-test.mjs",
+    "art:stills": "node scripts/art/process-stills.mjs",
+    "art:clips": "node scripts/art/process-clips.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
