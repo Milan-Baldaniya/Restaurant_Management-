@@ -94,8 +94,12 @@ describe('call-back requests', { skip: ready ? false : 'fixtures missing (node s
     });
 
     test('three new requests per address per hour, the fourth is throttled; another address is not', async () => {
-      for (let i = 0; i < 3; i++) ok(await submit(payload(), ip(3)));
+      const known = payload();
+      ok(await submit(known, ip(3)));
+      for (let i = 0; i < 2; i++) ok(await submit(payload(), ip(3)));
       assert.equal((await submit(payload(), ip(3))).error?.message, 'too-many');
+      // A throttled address gets the same refusal for a number that already has an open request, so the merge cannot be used to ask "is it known?".
+      assert.equal((await submit(known, ip(3))).error?.message, 'too-many');
       ok(await submit(payload(), ip(4)));
     });
 
@@ -145,6 +149,10 @@ describe('call-back requests', { skip: ready ? false : 'fixtures missing (node s
       assert.ok(found.stats.new >= 1 && found.stats.open >= found.stats.new);
 
       assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: lead.phone.slice(2, 8) } })).rows.some((r) => r.id === made.id), true, 'a part of the number finds it');
+      const written = `+91 ${lead.phone.slice(0, 5)} ${lead.phone.slice(5)}`;
+      assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: written } })).rows.some((r) => r.id === made.id), true, 'a number written with +91 and a space finds it');
+      assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: `0${lead.phone}` } })).rows.some((r) => r.id === made.id), true, 'a leading 0 is ignored');
+      assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: 'Zzz Table 7' } })).total, 0, 'a digit inside a text query is not matched against every number');
       assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: '%' } })).total, 0, 'wildcards are not patterns');
       assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: `Staff View ${TAG}`, status: 'open' } })).total, 1);
       assert.equal(ok(await ops.rpc('platform_leads', { p_filters: { q: `Staff View ${TAG}`, status: 'spam' } })).total, 0);

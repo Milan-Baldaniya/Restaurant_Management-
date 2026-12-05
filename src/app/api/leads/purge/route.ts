@@ -19,7 +19,11 @@ function authorised(request: NextRequest): boolean | null {
 
 async function handle(request: NextRequest) {
   const ok = authorised(request);
-  if (ok === null) return fail('not-configured', 503);
+  if (ok === null) {
+    // Without CRON_SECRET nothing is ever deleted, and the notice under the form promises 12 months: say so in the logs, every week.
+    console.warn('[leads] purge skipped: CRON_SECRET is not set on the server');
+    return fail('not-configured', 503);
+  }
   if (!ok) return fail('unauthorized', 401);
   const { data, error } = await createServiceSupabase().rpc('operator_leads_purge', { p_months: RETENTION_MONTHS });
   if (error) {

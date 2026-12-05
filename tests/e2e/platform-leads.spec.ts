@@ -1,7 +1,7 @@
 // The company portal's Leads inbox in a real browser, against the real Supabase project. A call-back request is made the way the website's route
 // makes it (the database function, with the service key), then company staff find it by search, see its number and its call and WhatsApp links,
 // and move it to "contacted" from its card; a restaurant owner is turned away. The one lead it makes carries a random tag in its name and
-// restaurant, and its row is deleted at the end. Needs the company test account: node scripts/tenants.mjs e2e-setup platform
+// restaurant, and its row is deleted at the end. Needs the e2e fixtures (the company account and the live restaurant's owner): node scripts/tenants.mjs e2e-setup live platform
 //
 //   PW_PORT=3160 npx playwright test tests/e2e/platform-leads.spec.ts --project=laptop --project=mobile --project=tablet
 import fs from 'node:fs';

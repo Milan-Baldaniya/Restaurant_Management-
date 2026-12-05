@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   if (!secret) return fail('not-configured', 503);
 
   const raw = await request.text().catch(() => '');
-  if (raw.length > LEAD_MAX_BODY_BYTES) return fail('invalid', 413);
+  if (Buffer.byteLength(raw) > LEAD_MAX_BODY_BYTES) return fail('invalid', 413);
   let body: Record<string, unknown> | null = null;
   try {
     const parsed: unknown = JSON.parse(raw);

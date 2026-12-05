@@ -90,6 +90,11 @@ begin
   -- One submission at a time: the counts below are then exact (the volume is a handful an hour).
   perform pg_advisory_xact_lock(hashtext('platform_leads:submit'));
 
+  -- The throttle comes FIRST, for every caller: a throttled address always gets the same refusal, so it cannot use the merge below to ask
+  -- whether a number already has an open request.
+  if (select count(*) from public.platform_leads t where t.ip_hash = v_ip and t.created_at > now() - interval '1 hour') >= 3 then raise exception 'too-many'; end if;
+  if (select count(*) from public.platform_leads t where t.created_at > now() - interval '1 hour') >= 60 then raise exception 'busy'; end if;
+
   update public.platform_leads l
      set repeat_count = least(l.repeat_count + 1, 20),
          updated_at   = now(),
@@ -101,9 +106,6 @@ begin
       order by x.created_at desc limit 1)
   returning l.id into v_id;
   if v_id is not null then return jsonb_build_object('id', v_id, 'duplicate', true); end if;
-
-  if (select count(*) from public.platform_leads t where t.ip_hash = v_ip and t.created_at > now() - interval '1 hour') >= 3 then raise exception 'too-many'; end if;
-  if (select count(*) from public.platform_leads t where t.created_at > now() - interval '1 hour') >= 60 then raise exception 'busy'; end if;
 
   insert into public.platform_leads (name, restaurant, city, phone, source, locale, consent_at, consent_version, ip_hash)
   values (v_name, v_restaurant, v_city, v_mobile, left(v_source, 40), left(v_locale, 20), now(), left(v_version, 40), v_ip)
@@ -120,7 +122,9 @@ create or replace function public.platform_leads(p_filters jsonb default '{}'::j
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
   v_q      text    := lower(nullif(btrim(coalesce(p_filters ->> 'q', '')), ''));
-  v_digits text    := nullif(regexp_replace(coalesce(p_filters ->> 'q', ''), '\D', '', 'g'), '');
+  -- A query made only of digits and phone punctuation is a number: it is matched against the stored ten digits, ignoring a +91, 91 or leading 0
+  -- (at least three digits, so "Table 7" or a lone "7" never matches every number). Anything with letters in it only searches the texts.
+  v_digits text    := case when v_q ~ '^[0-9+()\s.-]+$' then nullif(case when length(regexp_replace(v_q, '\D', '', 'g')) >= 11 then right(regexp_replace(v_q, '\D', '', 'g'), 10) else regexp_replace(v_q, '\D', '', 'g') end, '') end;
   v_status text    := coalesce(nullif(btrim(coalesce(p_filters ->> 'status', '')), ''), 'all');
   v_limit  integer := greatest(1, least(coalesce(nullif(p_filters ->> 'limit', '')::integer, 50), 200));
   v_offset integer := greatest(0, coalesce(nullif(p_filters ->> 'offset', '')::integer, 0));
@@ -132,7 +136,7 @@ begin
       select l.* from public.platform_leads l
        where (v_q is null
               or position(v_q in lower(l.name)) > 0 or position(v_q in lower(l.restaurant)) > 0 or position(v_q in lower(l.city)) > 0
-              or (v_digits is not null and position(v_digits in l.phone) > 0))
+              or (v_digits is not null and length(v_digits) >= 3 and position(v_digits in l.phone) > 0))
          and (v_status = 'all' or (v_status = 'open' and l.status in ('new', 'contacted')) or l.status = v_status)
     )
     select jsonb_build_object(
