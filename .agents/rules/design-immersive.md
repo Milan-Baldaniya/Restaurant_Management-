@@ -4,6 +4,8 @@ trigger: always_on
 
 # Motion, 3D and haptics: use the `immersive-web` skill, after unslop
 
+> **Scope (owner ruling, 2026-12-05):** this file governs product screens and is the research base. For the **public website** the owner asked for heavy motion (parallax, scrollytelling, motion graphics, Lottie, video, three.js 3D, haptics) and quality before performance, so the restrictions below (no ambient motion, no GSAP/Lenis/three.js/Lottie without approval, M3 tokens only) are lifted there and replaced by `.agents/rules/design-site.md`. Performance is improved in a later pass (Q), not by cutting creative scope.
+
 **Every agent working on UI in this project follows this file.** When a screen needs scroll-driven motion, a pinned story, a 3D or
 coverflow object, tilt, a hero scene or vibration feedback (or when someone mentions GSAP, Lenis, three.js, Lottie, Rive, Spline):
 

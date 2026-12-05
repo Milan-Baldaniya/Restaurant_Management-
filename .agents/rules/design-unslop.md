@@ -15,6 +15,10 @@ The process, in short: audit against `references/signs.md` → write the five-li
 moments, signature) → **show it to the user and wait** → fix in the nine passes (spacing, color, icons, copy, type, layout,
 details, visuals, motion) → run the checklist → report.
 
+## Exception: the public website (`/`) follows `design-site.md`, not this file
+
+On 2026-12-05 the owner rejected the first home page and asked for a new, unique, animation-rich site with its own design language. For the **public website only** (`/`, `src/site`, `src/app/(site)`): the Material 3 token rule, the "no parallax / no looping motion" motion rules and the "show the Direction and wait" step are replaced by `.agents/rules/design-site.md` (the owner delegated the decisions: "khudse hi decision lo"; the Direction is shown at gate G1 with a 24-hour silence rule). unslop's taste principles (one bright moment, deliberate copy, no template look, the 10 slop tells) still apply there. Product screens (admin, kitchen, platform, guest menu) keep everything below.
+
 ## The design system is Material 3. It decides the materials; unslop decides the taste.
 
 The user's standing instruction is "use the M3 design system". Where unslop's `references/tokens.md` names concrete values

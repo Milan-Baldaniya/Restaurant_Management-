@@ -1,13 +1,13 @@
 # AGENTS.md — how to consume this design system (written for AI code agents)
 
+## Public website (`/`)? Read this section first and skip the Material 3 export material below
+
+The home page is being rebuilt from scratch (the first design was rejected and removed on 2026-12-05; `/` is blank until the new one is ready). **For any work on `/`, `src/site`, `src/app/(site)` or a marketing visual: read `docs/website/RESUME-HERE.md` first** (state, next action, locked decisions, non-negotiables), then `docs/website/PLAN.md`. **Precedence:** `.agents/rules/design-site.md` wins over every Material 3, unslop-on-M3 and immersive rule in this file; those govern the product screens (admin, kitchen, platform, guest menu). Update the docs at the end of every step.
+
 This folder is a **variant-complete Material 3 (M3 Expressive) React component library**, built
 against the Material 3 Design Kit .fig file with a self-verifying proof registry. Everything an agent
 needs is indexed in **`design-system.json`** — the single machine-readable manifest. Read it first;
 this page explains the conventions it assumes.
-
-## Public website (`/`): work from `docs/website/RESUME-HERE.md`
-
-The home page is being rebuilt from scratch (the first design was rejected and removed on 2026-12-05; `/` is blank until the new one is ready). **Before touching `/`, anything under `src/app/(site)`/`src/site`, or any marketing visual, read `docs/website/RESUME-HERE.md`** (state, next action, locked decisions, non-negotiables), then `docs/website/PLAN.md`. The public site has its own design language and rules (`.agents/rules/design-site.md`); the Material 3 rules in this file apply to the product screens (admin, kitchen, platform, guest menu). Update the docs at the end of every step.
 
 ## What is where
 
@@ -93,7 +93,7 @@ logo, built with Material's *content* scheme so the logo orange survives (`hct.t
 static token CSS; do not use it as a product default. The company's logo goes in the back offices, sign-in pages and
 loaders (`src/components/brand/`); a restaurant's own logo stays on the guest menu. Details: `docs/07-brand.md`.
 
-## Designing screens: use the `unslop` skill, on Material 3
+## Designing screens: use the `unslop` skill, on Material 3 (product screens; the public site follows `design-site.md`)
 
 Any time you design, redesign, polish or review a screen, load the **`unslop`** skill first
 (`.agents/skills/unslop/SKILL.md`, or `.claude/skills/unslop/SKILL.md` for Claude Code) and follow
@@ -101,7 +101,7 @@ Any time you design, redesign, polish or review a screen, load the **`unslop`** 
 motion. In short: audit, write the Direction and wait for the user's answer, then fix in order, using the M3 system for every
 colour, font, icon, radius and transition. unslop is by Damir Sokolovsky (@heydamir), CC BY 4.0.
 
-## Motion, 3D and haptics: use the `immersive-web` skill, after unslop
+## Motion, 3D and haptics: use the `immersive-web` skill, after unslop (product screens; the public site follows `design-site.md`, which lifts its restrictions)
 
 Any time a screen needs scroll-driven motion, a pinned story, a 3D or coverflow object, tilt, a hero scene or vibration feedback, run
 `unslop` first (Direction approved), then load **`immersive-web`** (`.agents/skills/immersive-web/SKILL.md`, or

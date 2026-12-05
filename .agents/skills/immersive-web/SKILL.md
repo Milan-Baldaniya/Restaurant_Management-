@@ -5,6 +5,8 @@ description: Smooth scroll motion, CSS 3D objects and haptic (vibration) feedbac
 
 # Immersive web (Restonu)
 
+> **Scope note (2026-12-05):** the hard rules below are the research base for product screens. For the public website (`/`) the owner lifted the "no parallax / no ambient motion / no GSAP, Lenis, three.js, Lottie" restrictions and asked for quality before performance: follow `.agents/rules/design-site.md` and the skill `restonu-site-craft` there. Still true everywhere: content works without JS, reduced motion is a path (not a switch-off), Hindi/Gujarati text is DOM text, haptics only through `src/lib/haptics.ts` with a visual twin.
+
 Built from a deep-research pass on 2026-12-05 (sources and numbers: `references/research-2026-12.md`). It decides **how** motion, 3D and
 haptics are built here. `unslop` decides **whether and what**: run its audit and get the Direction approved first
 (`.agents/rules/design-unslop.md`; the places where this skill relaxes an unslop default are in `.agents/rules/design-immersive.md`).

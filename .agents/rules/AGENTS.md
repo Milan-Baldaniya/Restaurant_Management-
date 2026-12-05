@@ -1,13 +1,13 @@
 # AGENTS.md — how to consume this design system (written for AI code agents)
 
+## Public website (`/`)? Read this section first and skip the Material 3 export material below
+
+The home page is being rebuilt from scratch (the first design was rejected and removed on 2026-12-05; `/` is blank until the new one is ready). **For any work on `/`, `src/site`, `src/app/(site)` or a marketing visual: read `docs/website/RESUME-HERE.md` first** (state, next action, locked decisions, non-negotiables), then `docs/website/PLAN.md`. **Precedence:** `.agents/rules/design-site.md` wins over every Material 3, unslop-on-M3 and immersive rule in this file; those govern the product screens (admin, kitchen, platform, guest menu). Update the docs at the end of every step.
+
 This folder is a **variant-complete Material 3 (M3 Expressive) React component library**, built
 against the Material 3 Design Kit .fig file with a self-verifying proof registry. Everything an agent
 needs is indexed in **`design-system.json`** — the single machine-readable manifest. Read it first;
 this page explains the conventions it assumes.
-
-## Public website (`/`): work from `docs/website/RESUME-HERE.md`
-
-The home page is being rebuilt from scratch (the first design was rejected and removed on 2026-12-05; `/` is blank until the new one is ready). **Before touching `/`, anything under `src/app/(site)`/`src/site`, or any marketing visual, read `docs/website/RESUME-HERE.md`** (state, next action, locked decisions, non-negotiables), then `docs/website/PLAN.md`. The public site has its own design language and rules (`.agents/rules/design-site.md`); the Material 3 rules in this file apply to the product screens (admin, kitchen, platform, guest menu). Update the docs at the end of every step.
 
 ## What is where
 

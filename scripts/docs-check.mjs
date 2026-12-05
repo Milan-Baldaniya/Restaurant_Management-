@@ -18,13 +18,20 @@ const resume = readFileSync(join(ROOT, 'RESUME-HERE.md'), 'utf8');
 const lines = resume.split('\n').length;
 if (lines > 80) problems.push(`RESUME-HERE.md has ${lines} lines (max 80; aim for 60)`);
 
-const sha = resume.match(/last code SHA: `([0-9a-f]{7,40})`/)?.[1];
-if (!sha) problems.push('RESUME-HERE.md has no "last code SHA: `<sha>`" stamp');
+const sha = resume.match(/last (?:site-)?code SHA: `([0-9a-f]{7,40})`/)?.[1];
+if (!sha) problems.push('RESUME-HERE.md has no "last site-code SHA: `<sha>`" stamp');
 else {
   try {
     execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
   } catch {
     problems.push(`stamped SHA ${sha} is not a commit in this repo`);
+  }
+  // The stamp is the last commit that touched src/. Newer src commits mean the docs are behind the code (a warning, not a failure).
+  try {
+    const newer = execFileSync('git', ['log', '--oneline', `${sha}..HEAD`, '--', 'src'], { encoding: 'utf8' }).trim();
+    if (newer) console.warn(`docs:check warning: src/ changed after the stamped SHA; update RESUME-HERE.md:\n${newer}`);
+  } catch {
+    /* an unknown SHA is already reported above */
   }
 }
 
