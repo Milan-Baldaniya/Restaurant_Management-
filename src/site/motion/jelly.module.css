@@ -1,0 +1,29 @@
+/* The slot never moves (it owns the pointer and the layout box); the body inside it wobbles and sits on its bottom edge, so the bottom of the
+   shape stays exactly where it is while the top comes down and the sides bulge. See Jelly.tsx. */
+.slot {
+  display: block;
+}
+
+.slotInline {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.body {
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+
+/* A shape that has not risen into view yet. Set by the script only when motion is allowed and only on shapes that are still below the fold, so
+   without the script, with reduced motion or in the static tier everything is simply there. */
+.body[data-arrive='pending'] {
+  opacity: 0;
+  translate: 0 var(--arrive-rise, 28px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body[data-arrive='pending'] {
+    opacity: 1;
+    translate: none;
+  }
+}

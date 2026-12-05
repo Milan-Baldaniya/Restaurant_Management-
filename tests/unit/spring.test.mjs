@@ -3,7 +3,8 @@
 // `linear()` would each show up as a broken tap on a phone, so they fail here first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { jellyFrames, springEasing, springValue } from '../../src/site/motion/spring.ts';
+import { arriveFrames, jellyFrames, springEasing, springValue } from '../../src/site/motion/spring.ts';
+import { JELLY_DEFAULTS, arriveOptions, hoverOptions, pressOptions } from '../../src/site/motion/settings.ts';
 
 const peak = (bounce, duration = 0.5) => {
   let top = 0;
@@ -69,4 +70,47 @@ test('an amplitude of 0 is a flat wobble, and absurd inputs are clamped', () => 
   // A fast, long wobble still gets enough keyframes per cycle: 1.2 s at 6 wobbles a second is 7.2 cycles.
   assert.equal(jellyFrames({ amplitude: 0.1, frequency: 6, decay: 4, duration: 1.2 }).length, 58);
   assert.ok(wild.every(({ scale }) => Math.abs(Number(scale.split(' ')[0]) - 1) <= 0.4 + 1e-3), 'the amplitude was not clamped to 0.4');
+});
+
+test('the defaults are the numbers the owner tried on his phone and called perfect', () => {
+  assert.deepEqual(pressOptions(JELLY_DEFAULTS), { amplitude: 0.14, frequency: 4, decay: 4.5, duration: 0.8 });
+});
+
+test('a hover is a smaller, quicker wobble than a press, and never a lift', () => {
+  const press = pressOptions(JELLY_DEFAULTS);
+  const hover = hoverOptions(JELLY_DEFAULTS);
+  assert.ok(hover.amplitude < press.amplitude && hover.amplitude > 0, 'a hover must wobble, but less than a press');
+  assert.ok(hover.duration < press.duration, 'a hover is over sooner');
+  // The first swing is a squash (the shape gets wider and shorter) so that the top comes DOWN first, with the bottom held by transform-origin.
+  const first = jellyFrames(hover)[1].scale.split(' ').map(Number);
+  assert.ok(first[0] > 1 && first[1] < 1, `the first swing is not a squash: ${first}`);
+});
+
+test('arriving: hidden and below its place, climbs with an ease-out, lands at rest, then wobbles and settles', () => {
+  const options = arriveOptions(JELLY_DEFAULTS);
+  const frames = arriveFrames(options);
+  assert.equal(frames[0].offset, 0);
+  assert.equal(frames[0].opacity, 0);
+  assert.equal(frames[0].translate, '0 28px');
+  assert.ok(frames[0].easing?.startsWith('cubic-bezier('), 'the rise is eased');
+  const landing = options.riseDuration / (options.riseDuration + options.jelly.duration);
+  assert.ok(Math.abs(frames[1].offset - landing) < 1e-3, 'the second keyframe is the landing');
+  assert.equal(frames[1].translate, '0 0px');
+  assert.equal(frames[1].opacity, 1);
+  assert.ok(frames.slice(1).every((f) => f.translate === '0 0px' && f.opacity === 1), 'after landing it only wobbles');
+  assert.ok(frames.slice(2).every((f) => f.easing === undefined), 'the wobble is sampled linearly');
+  assert.equal(frames[frames.length - 1].offset, 1);
+  assert.equal(frames[frames.length - 1].scale, '1 1');
+  for (let i = 1; i < frames.length; i++) assert.ok(frames[i].offset > frames[i - 1].offset, 'offsets must increase');
+  const swing = frames.slice(2).map(({ scale }) => {
+    const [x, y] = scale.split(' ').map(Number);
+    assert.ok(Math.abs(x * y - 1) < 0.002, `area changed at ${scale}`);
+    return Math.abs(x - 1);
+  });
+  assert.ok(Math.max(...swing) <= JELLY_DEFAULTS.amplitude * 0.6 + 1e-3 && Math.max(...swing) > 0.03, 'the landing wobble is 60% of a press');
+});
+
+test('with no rise a card only fades in place', () => {
+  const frames = arriveFrames({ ...arriveOptions(JELLY_DEFAULTS), rise: 0 });
+  assert.equal(frames[0].translate, '0 0px');
 });

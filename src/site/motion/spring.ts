@@ -30,6 +30,25 @@ export interface JellyFrame {
   scale: string;
 }
 
+export interface ArriveOptions {
+  /** How far below its place the shape starts, in px. */
+  rise: number;
+  /** Seconds the rise takes (an ease-out) before the shape lands and wobbles. */
+  riseDuration: number;
+  /** The wobble it lands with. */
+  jelly: JellyOptions;
+}
+
+export interface ArriveFrame {
+  offset: number;
+  /** The CSS `translate` property: "x y". */
+  translate: string;
+  scale: string;
+  opacity: number;
+  /** The easing of the segment that starts at this keyframe. */
+  easing?: string;
+}
+
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const SETTLED = 0.01;
 
@@ -95,6 +114,28 @@ export function jellyFrames({ amplitude, frequency, decay, duration, samples }: 
     const t = offset * duration;
     const sx = i === count - 1 ? 1 : 1 + peak * Math.exp(-decay * t) * Math.sin(2 * Math.PI * frequency * t);
     frames.push({ offset: round(offset), scale: `${round(sx)} ${round(1 / sx)}` });
+  }
+  return frames;
+}
+
+/**
+ * Keyframes for rising into view: the shape starts `rise` px below its place and transparent, climbs with an ease-out, and when it lands it
+ * wobbles like jelly (a squash first, then the stretch, dying out). Translate, scale and opacity are separate CSS properties, so it composes
+ * with a hover or press wobble that plays on `scale` later (one animation at a time per element). Play it with
+ * `element.animate(frames, { duration: (riseDuration + jelly.duration) * 1000, fill: 'backwards' })`: `backwards` keeps the first keyframe
+ * (hidden) through a stagger delay, and afterwards the element is simply in its normal place, so a page that never runs this is fully visible.
+ */
+export function arriveFrames({ rise, riseDuration, jelly }: ArriveOptions): ArriveFrame[] {
+  const settle = jellyFrames(jelly);
+  const total = riseDuration + jelly.duration;
+  const landing = riseDuration / total;
+  const frames: ArriveFrame[] = [
+    { offset: 0, translate: `0 ${Math.max(0, rise)}px`, scale: '1 1', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+    { offset: Number(landing.toFixed(4)), translate: '0 0px', scale: '1 1', opacity: 1 },
+  ];
+  // The wobble starts at the landing; its first keyframe is "1 1" at offset 0, so it is the landing keyframe above.
+  for (let i = 1; i < settle.length; i++) {
+    frames.push({ offset: Number((landing + settle[i].offset * (1 - landing)).toFixed(4)), translate: '0 0px', scale: settle[i].scale, opacity: 1 });
   }
   return frames;
 }
