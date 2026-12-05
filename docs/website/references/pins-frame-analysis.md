@@ -1,5 +1,7 @@
 # The three Pinterest videos, read frame by frame (first pass, 2026-12-05)
 
+> **Superseded.** The dense, challenger-verified pages are `pin-a-rosso.md`, `pin-b-menu-3d.md` and `pin-c-wake-the-beans.md` (first-pass timings here were wrong in several places, for example pin A has four scroll moves, not one). Kept as history; do not quote numbers from this page.
+
 **How this was read:** `scripts/framelab/framelab.mjs prepare` downloaded each MP4 (URLs in `pins-dribbble-and-sites.md`), extracted EVERY frame at 480 px (kept in git-ignored `_frames/<id>/f/`), computed a motion-energy curve (mean absolute difference of consecutive frames, `d`, in `energy.csv`) and built overview sheets (every 7th / 8th / 14th frame). I looked at all overview sheets. **Evidence below = frame number `#n` and ms.** This is the OVERVIEW pass (233-333 ms apart); the dense ms windows (every frame around each move) and the challenger check are still to do in R2, so timings are +-1 sample step. Tag: everything here is `observed` unless marked `inferred`.
 
 | Video | Size / fps / length | Frames | Mean `d` | Peak `d` (frame, ms) | Audio |
