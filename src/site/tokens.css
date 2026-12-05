@@ -89,9 +89,11 @@
   --cols: 4;
 
   /* ---- Bars and dock (5, D4.30) ---------------------------------------------------------------------------------------------------------- */
-  --bar-h: 52px; /* the fixed top bar */
+  --bar-row-h: 52px; /* the fixed top bar itself: logo, links, CTA (the page starts right under it) */
+  --strip-h: 0px; /* the order tracker's strip under the bar, from 768 px (a phone has the dock instead) */
+  --bar-h: calc(var(--bar-row-h) + var(--strip-h)); /* everything fixed to the top: what a pinned stage or a sticky offset must clear */
   --dock-h: 56px; /* the phone dock, before env(safe-area-inset-bottom) */
-  --scroll-pad-top: 80px; /* a focused or jumped-to element stays out from under the bars (WCAG 2.2 focus not obscured, D4.36) */
+  --scroll-pad-top: calc(var(--bar-h) + var(--s-4)); /* a focused or jumped-to element stays out from under the bars (WCAG 2.2 focus not obscured, D4.36) */
   --scroll-pad-bottom: 72px;
   --z-bar: 30; /* D4.26: bars 30, skip link 40, the dialog is in the top layer */
   --z-skip: 40;
@@ -118,13 +120,14 @@
     --page-margin: 32px;
     --gutter: 24px;
     --cols: 8;
-    --bar-h: 64px;
+    --bar-row-h: 64px;
+    --strip-h: 45px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --bar-h: 72px;
+    --bar-row-h: 72px;
   }
 }
 

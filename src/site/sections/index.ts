@@ -3,7 +3,10 @@
 // `src/app/(site)/page.tsx` assembles the page from these; see each file's header for what it draws, what it expects around it and what it never does.
 export { Hero, type HeroProps } from './Hero';
 export { Plans, type PlansProps } from './Plans';
+export { Screens } from './Screens';
+export { Proof } from './Proof';
 export { Faq } from './Faq';
+export { Features } from './Features';
 export { Cta, type CtaProps } from './Cta';
 export { Footer } from './Footer';
 export { Chip, type ChipProps } from './Chip';

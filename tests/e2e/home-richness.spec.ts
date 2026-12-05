@@ -1,0 +1,82 @@
+// The richness round of the public home page (D-29): a real nav with five anchors, the Features bento (eight cards with a plan chip each), the Screens tabs (four
+// product screens), the Proof section ("hum bana ke denge, 1 se 3 working days"), the WhatsApp button that appears with a number (or the `?wa=` preview) and never
+// without one, and no price for the Pro plan anywhere (D-27). Short on purpose (D-25): mobile and laptop only.
+import { test, expect, type Page } from '@playwright/test';
+import { settle, watchErrors } from './helpers/app';
+
+const PREVIEW = '/?wa=919876543210';
+
+async function open(page: Page, url = '/') {
+  await page.goto(url);
+  await settle(page);
+}
+
+test.describe('Home richness', () => {
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name === 'tablet', 'mobile and laptop only (D-25)');
+  });
+
+  test('the nav has its five anchors and each one points at a section that exists', async ({ page }, info) => {
+    const errors = watchErrors(page);
+    await open(page);
+    if (info.project.name === 'mobile') {
+      await page.getByTestId('nav-menu-button').click();
+      await expect(page.getByTestId('nav-sheet')).toBeVisible();
+    }
+    const scope = info.project.name === 'mobile' ? page.getByTestId('nav-sheet') : page.getByTestId('nav-links');
+    const hrefs = await scope.locator('a[href^="#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+    expect(hrefs).toEqual(['#features', '#screens', '#scan', '#plans', '#faq']);
+    for (const href of hrefs) await expect(page.locator(href), `${href} exists`).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('the Features bento has eight cards, each marked Free or Pro, and never shows a price for Pro', async ({ page }) => {
+    await open(page);
+    const cards = page.getByTestId('feature-card');
+    await expect(cards).toHaveCount(8);
+    const plans = await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-plan')));
+    expect(plans.filter((p) => p === 'Free')).toHaveLength(5);
+    expect(plans.filter((p) => p === 'Pro')).toHaveLength(3);
+    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    expect(text, 'no rupee price for the Pro plan').not.toMatch(/(₹|\bRs\.?)\s?\d{3,}\s*(\/|per|mahine|month)/i);
+  });
+
+  test('the Screens tabs switch between four product screens with the right ARIA state', async ({ page }) => {
+    await open(page);
+    await page.locator('#screens').scrollIntoViewIfNeeded();
+    const tabs = page.getByTestId('screen-tab');
+    await expect(tabs).toHaveCount(4);
+    expect(await tabs.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-screen')))).toEqual(['guest', 'editor', 'orders', 'kitchen']);
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    for (const [i, name] of ['guest', 'editor', 'orders', 'kitchen'].entries()) {
+      await tabs.nth(i).click();
+      await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator(`[data-testid="screen-panel"]:visible`)).toHaveCount(1);
+      await expect(page.locator(`[data-testid="screen-tab"][data-screen="${name}"]`)).toHaveAttribute('aria-selected', 'true');
+    }
+    // Keyboard: Home goes to the first tab, End to the last, and the selection follows.
+    await tabs.nth(3).focus();
+    await page.keyboard.press('Home');
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('End');
+    await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the Proof section makes the offer in the approved words', async ({ page }) => {
+    await open(page);
+    const proof = page.getByTestId('proof');
+    await expect(proof).toContainText('Menu aapka, banane ka kaam hamara');
+    await expect(proof).toContainText('Aap menu ki photo bhejiye, hum hi bana ke denge.');
+    await expect(proof).toContainText('Taiyaar hone mein 1 se 3 working days.');
+  });
+
+  test('WhatsApp buttons appear with a number (the ?wa= preview) and are not drawn without one', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('a[href*="wa.me"]'), 'no number, no WhatsApp link').toHaveCount(0);
+    await open(page, PREVIEW);
+    const links = page.locator('a[href*="wa.me"]');
+    await expect.poll(() => links.count()).toBeGreaterThan(0);
+    const hrefs = await links.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href') ?? ''));
+    for (const href of hrefs) expect(href).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+  });
+});

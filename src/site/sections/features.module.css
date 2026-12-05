@@ -1,0 +1,264 @@
+/* The Features section (src/site/sections/Features.tsx): a bento of eight cards, each with a small scene (featureScenes.module.css). Phone first: one column of
+   full-width cards, the scene above the title. From 768 px two columns (the wide cards span both). From 1024 px four columns in three rows of equal height: the
+   QR card two rows tall, the Rate, Table and Order cards two columns wide, so the twelve cells are filled with no hole. Roots tokens only; no colour literal.
+   The card is a sand surface, a 1 px hairline, radius 26, no shadow blur and no gradient; the one grain tile of the site (public/site/grain.png, alpha 10/255) sits
+   under the content. To drop it, delete the `.surface::before` rules. */
+
+.features {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: var(--section-pad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-8);
+}
+
+.head {
+  margin: 0;
+}
+
+.heading,
+.lead {
+  margin: 0;
+}
+
+/* ---- The bento ----------------------------------------------------------------------------------------------------------------------------------------- */
+
+.list {
+  --scene-h: 104px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The <li> is the grid item and never moves; inside it the jelly's slot (never moves, owns the pointer) and its body (wobbles) stretch to the row's height, so
+   every card of a row is as tall as the tallest one. Grid, not percentage heights: a stretched grid item is a definite size for its own children. */
+.card,
+.card > .jelly,
+.card > .jelly > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+/* The jelly body asks for `height: 100%` (jelly.module.css); as a grid item it is stretched instead, which never depends on a percentage resolving. */
+.card > .jelly > div {
+  height: auto;
+}
+
+.surface {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'scene scene'
+    'title chip'
+    'line line';
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  column-gap: var(--s-3);
+  row-gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--sand);
+  color: var(--ink);
+  /* The title sizes itself from the card's own width (cqw below): the narrowest card, at 1024 px, is about 170 px of text. */
+  container-type: inline-size;
+}
+
+/* The one grain tile, under the content (z -1 inside this surface's own stacking context), at its own strength. Static: it stays in Halka mode. */
+.surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: url('/site/grain.png') 0 0 / 96px 96px;
+}
+
+@media (min-resolution: 2.5dppx) {
+  .surface::before {
+    background-size: 64px 64px;
+  }
+}
+
+.surface .title {
+  grid-area: title;
+  align-self: start;
+  margin: 0;
+  font-size: min(var(--fs-title), 2.125rem);
+}
+
+.chipBox {
+  grid-area: chip;
+  display: flex;
+  justify-content: flex-end;
+  align-self: start;
+  padding-top: 2px;
+}
+
+.surface .line {
+  grid-area: line;
+  align-self: end;
+  max-width: 22em;
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* The scene box: it is the stage of the picture and the element the card writes `data-state` on. Its type is the scene's (small, 600). */
+.scene {
+  grid-area: scene;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--scene-h);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  color: var(--ink);
+}
+
+/* ---- Tablet: two columns, the scene between the title and the line ---------------------------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+  .list {
+    --scene-h: 128px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    grid-auto-rows: 1fr;
+    gap: var(--gutter);
+  }
+
+  .card[data-feature='rate'],
+  .card[data-feature='tables'],
+  .card[data-feature='orders'],
+  .card[data-feature='language'] {
+    grid-column: span 2;
+  }
+
+  .surface {
+    grid-template-areas:
+      'title chip'
+      'scene scene'
+      'line line';
+    grid-template-rows: auto minmax(var(--scene-h), 1fr) auto;
+    row-gap: var(--s-4);
+    padding: var(--s-5);
+  }
+
+  /* From 768 px the title is as big as its column allows: the longest word (about 7 letters) must fit beside the chip (about 66 px with its gap), so
+     the size follows the card's width, between 22 and 34 px. An engine without container units keeps the fixed size above. */
+  .surface .title {
+    font-size: clamp(1.375rem, calc((100cqw - 66px) / 4.2), 2.125rem);
+  }
+}
+
+/* ---- Laptop: four columns, three rows of equal height, twelve cells filled ---------------------------------------------------------------------------- */
+
+@media (min-width: 1024px) {
+  .list {
+    --scene-h: 132px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(284px, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .card[data-feature='qr'] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .card[data-feature='rate'] {
+    grid-column: 2 / span 2;
+    grid-row: 1;
+  }
+
+  .card[data-feature='offers'] {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .card[data-feature='tables'] {
+    grid-column: 2 / span 2;
+    grid-row: 2;
+  }
+
+  .card[data-feature='waiter'] {
+    grid-column: 4;
+    grid-row: 2;
+  }
+
+  .card[data-feature='orders'] {
+    grid-column: 1 / span 2;
+    grid-row: 3;
+  }
+
+  .card[data-feature='staff'] {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .card[data-feature='language'] {
+    grid-column: 4;
+    grid-row: 3;
+  }
+
+  .surface {
+    padding: var(--s-6);
+  }
+}
+
+/* ---- Bigger pictures on big cards: the scenes are drawn at phone size (84 px QR, 19 px lines); on a tablet or laptop a wide card would hold a small drawing in a lot of
+   sand, so the scene box is zoomed to fill its card. `zoom` scales layout, strokes and the keyframes' pixel offsets together, so nothing needs a second set of numbers.
+   The narrow cards (Offers, Staff, Language, Waiter) keep a mild step: their scenes already span the card. ---------------------------------------------------- */
+
+@media (min-width: 768px) {
+  .card[data-feature='rate'] .scene,
+  .card[data-feature='tables'] .scene,
+  .card[data-feature='orders'] .scene {
+    zoom: 1.35;
+  }
+
+  .card[data-feature='language'] .scene {
+    zoom: 1.15;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card[data-feature='rate'] .scene {
+    zoom: 1.6;
+  }
+
+  .card[data-feature='tables'] .scene {
+    zoom: 1.45;
+  }
+
+  .card[data-feature='orders'] .scene {
+    zoom: 1.5;
+  }
+
+  .card[data-feature='qr'] .scene {
+    zoom: 1.25;
+  }
+
+  .card[data-feature='waiter'] .scene,
+  .card[data-feature='staff'] .scene {
+    zoom: 1.3;
+  }
+
+  .card[data-feature='language'] .scene {
+    zoom: 1;
+  }
+}

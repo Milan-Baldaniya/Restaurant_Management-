@@ -1,0 +1,982 @@
+/* The "Screens" section (src/site/sections/Screens.tsx, ScreenTabs.tsx, ScreenFrames.tsx). Four product screens drawn as paper and ink, one visible at a time under a tab
+   row. Own design language (design-system-site.md; design-site.md): warm paper page, sand frame, paper cards, 1 px hairlines, 2 px ink strokes on controls, radii
+   14 / 20 / 26, Onest with tabular numerals, no gradient, no glow, no blur, no shadow, no emoji. Roots tokens only: this file has no colour literal. Orange (the
+   saffron token) is only ever a small FILL with dark ink: the Pro chip, the selected category, the switch that is on, the current status (Ready) and the highlighted
+   kitchen ticket's top strip, each with a 2 px ink ring.
+
+   TWO MODES, written by ScreenTabs.tsx on .root[data-tabs]:
+     stack  no JavaScript, Halka mode (html[data-motion='static'], which the phone's reduced-motion setting also sets) and the first paint: all four panels one under
+            the other, each under its own h3, nothing hidden, nothing moving. The default CSS IS this mode.
+     tabs   JavaScript on and the full motion tier: one panel at a time under the tab row; the panel arrives with a 200 ms slide and fade, the rows inside stagger in 60 ms
+            apart, a hairline leader is drawn from the callout to the thing it points at. Hidden start states exist ONLY here, only with motion allowed, and ScreenTabs
+            reveals everything after 10 s even if the observer never fires. */
+
+.screens {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: var(--section-pad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-7);
+}
+
+.head {
+  margin: 0;
+}
+
+.title,
+.lead {
+  margin: 0;
+}
+
+.sample {
+  margin: 0;
+  max-width: none;
+  color: var(--muted);
+}
+
+/* ---- The tab shell ------------------------------------------------------------------------------------------------------------------------------------------- */
+
+.root {
+  display: grid;
+  row-gap: var(--s-5);
+  min-width: 0;
+}
+
+/* A scrollable tab row (the four tabs are wider than a phone): scroll-snap, no scrollbar, bleeding to the screen edges so the cut-off fourth tab says "more". The padding
+   is room for the focus ring (3 px outline + 3 px offset + 3 px halo = 9 px), which a scroll container would otherwise clip; the negative margin takes it back out. */
+.tablist {
+  display: flex;
+  gap: var(--s-2);
+  padding: 10px var(--page-margin);
+  margin: -10px calc(var(--page-margin) * -1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--page-margin);
+  scrollbar-width: none;
+}
+
+.tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.tablist[hidden] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .tablist {
+    padding-inline: 10px;
+    margin-inline: -10px;
+    scroll-padding-inline: 10px;
+  }
+}
+
+.tabSlot {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* 48 px high (44 is the floor), a static hit area: the jelly wobbles the body inside it, never the slot. The selected tab inverts (ink fill, paper text): a contrast
+   change, not a hue, and the tab's aria-selected says it in words. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The Free / Pro chip aligns to the tab's middle (its own sheet pins it to the start of a grid). */
+.tab [data-plan] {
+  align-self: center;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+/* ---- A panel ------------------------------------------------------------------------------------------------------------------------------------------------- */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.root[data-tabs='false'] .panel + .panel {
+  margin-top: var(--s-10);
+}
+
+/* The h3 of a panel is the heading in the stacked mode; in the tab mode the tab is the label, so it stays for readers only. */
+.panelHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  grid-column: 1 / -1;
+  margin-bottom: var(--s-4);
+}
+
+.h3 {
+  margin: 0;
+}
+
+.root[data-tabs='true'] .panelHead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The one line of a screen. Under the frame; beside the phone from 768 px (the guest panel). In the stacked mode a short ink rule sits above it (the drawn leader
+   replaces the rule in the tab mode). */
+.callout {
+  margin: var(--s-5) 0 0;
+  max-width: 24em;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+.root[data-tabs='false'] .callout::before {
+  content: '';
+  display: block;
+  width: 32px;
+  margin-bottom: var(--s-3);
+  border-top: 1.5px solid var(--ink);
+}
+
+@media (min-width: 768px) {
+  .panel[data-screen='guest'] {
+    grid-template-columns: 300px minmax(0, 22rem);
+    column-gap: var(--s-9);
+  }
+
+  .panel[data-screen='guest'] .callout {
+    align-self: end;
+    margin-top: 0;
+  }
+
+  .panel[data-screen='guest'] .callout::before {
+    display: none;
+  }
+}
+
+/* The leader drawn on top of the stage: an SVG in pixels (measured by ScreenTabs from the real layout), one 1.5 px ink hairline with a dot on the thing it points at.
+   Words and meaning never live here: it is decoration over real text. */
+.leaderSvg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.leader {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+}
+
+.dot {
+  fill: var(--ink);
+}
+
+/* ---- The frame: a quiet crop, no device chrome -------------------------------------------------------------------------------------------------------------------- */
+
+.frame {
+  position: relative;
+  width: 100%;
+  min-height: 520px;
+  max-width: 60rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--sand);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  overflow: hidden;
+  overflow: clip;
+}
+
+@media (min-width: 768px) {
+  .editor,
+  .orders,
+  .kitchen {
+    min-height: 440px;
+  }
+}
+
+/* ---- Small parts the four screens share ---------------------------------------------------------------------------------------------------------------------------- */
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The veg marker: a small square with a dot. The words "Veg" are in the row's accessible name (.sr), so colour is never the only cue (there is no colour in it). */
+.veg {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+
+.veg::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-round);
+  background: var(--ink);
+}
+
+.price {
+  white-space: nowrap;
+}
+
+.rs {
+  color: var(--muted);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.glyph {
+  flex: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* A row or ticket that staggers in (the tab mode's motion block below targets it; by itself it changes nothing). */
+.reveal {
+  min-width: 0;
+}
+
+.paneLabel {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  letter-spacing: var(--track-title);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A drawn button: 44 px high, a 2 px ink stroke. A <span>: the drawing is not operable. */
+.btn,
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.add {
+  min-width: 72px;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.qtyN {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.gDish {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* A highlighted order or ticket: a thicker ink ring (an outline, so forced-colours mode keeps it). */
+.hl {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* ---- 1. Guest ka phone: a narrow crop, about 300 px wide ------------------------------------------------------------------------------------------------------------ */
+
+/* A fixed 520 px crop: the list runs on under the cart bar, so the last row may be cut by the frame (a crop, not a shortage of room). */
+.guest {
+  display: flex;
+  flex-direction: column;
+  max-width: 300px;
+  height: 520px;
+}
+
+.gHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.gName {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  letter-spacing: var(--track-title);
+}
+
+.gChips {
+  display: flex;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  list-style: none;
+  overflow: hidden;
+}
+
+.cat {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.catOn {
+  background: var(--saffron);
+}
+
+.gBody {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  padding: 0 var(--s-4);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.gSectionTitle {
+  margin: var(--s-2) 0 var(--s-2);
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.gList {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gRow {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.gMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  margin-top: var(--s-1);
+}
+
+.tag {
+  display: inline-flex;
+  padding: 0 var(--s-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 56px;
+  margin: var(--s-3);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.cart .rs {
+  color: inherit;
+}
+
+.cartText {
+  display: grid;
+}
+
+.cartCount {
+  line-height: 1.2;
+}
+
+.cartBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---- 2. Menu editor: one stacked pane on a phone, two panes from 768 px ------------------------------------------------------------------------------------------- */
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.eCats {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.eCatList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eCat {
+  display: grid;
+  min-height: 48px;
+  padding: var(--s-1) var(--s-3);
+  border: 2px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.eCatOn {
+  border-color: var(--ink);
+}
+
+.eCatName {
+  font-weight: 600;
+}
+
+.eCatCount {
+  color: var(--muted);
+}
+
+.ePane {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+
+.ePaneHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.eCols {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.eList {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eRow {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 64px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.soldOut {
+  display: block;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* A drawn price field: a 2 px ink stroke, the number in tabular numerals. */
+.field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  width: 80px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+/* A drawn switch: a 44 px hit area around a 48 x 28 track. On = saffron fill (the current state) with the thumb on the right; off = paper with the thumb on the left;
+   the row also says "Sold out" in words. */
+.sw {
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+}
+
+.swTrack {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.swTrack::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: var(--r-round);
+  background: var(--ink);
+}
+
+.swOn {
+  background: var(--saffron);
+}
+
+.swOn::after {
+  left: auto;
+  right: 4px;
+}
+
+@media (min-width: 768px) {
+  .editor {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .eCats {
+    align-content: start;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .eCatList {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .ePane {
+    padding: var(--s-5) var(--s-6);
+  }
+
+  .eCols {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 80px 48px;
+    gap: var(--s-2);
+    padding-inline: var(--s-3);
+  }
+
+  .eCols span:first-child {
+    grid-column: 2;
+  }
+}
+
+/* ---- 3. Orders --------------------------------------------------------------------------------------------------------------------------------------------------- */
+
+.orders {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+
+.oHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.oMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.oList {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 64px;
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.oMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oTable {
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+
+.oItems {
+  color: var(--muted);
+}
+
+.oSide {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-1);
+}
+
+.oTime {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A status is its WORD first; the fill only repeats it. Placed, Accepted and Preparing are paper, Ready (the current one) is the saffron fill, Served is solid ink. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stPlaced,
+.stAccepted,
+.stPreparing {
+  background: var(--paper);
+}
+
+.stReady {
+  background: var(--saffron);
+}
+
+.stServed {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---- 4. Kitchen screen: three columns from 768 px, one under the other on a phone ---------------------------------------------------------------------------------- */
+
+.kitchen {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+
+.kHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+/* "Live": a small SQUARE (not a pulsing dot) beside the word. */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+}
+
+.live::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.kCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.kCol {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.colLabel {
+  margin: 0;
+  padding-bottom: var(--s-1);
+  border-bottom: 2px solid var(--ink);
+  font-weight: 800;
+}
+
+.kTickets {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+/* Table 7: a 2 px ink ring and a saffron strip behind its table and timer (the strip is the current-state fill; the ring and the screen-reader word carry it too). */
+.ticketHl {
+  border: 2px solid var(--ink);
+}
+
+.ticketHl .tHead {
+  margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0;
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 2px solid var(--ink);
+  border-radius: 12px 12px 0 0;
+  background: var(--saffron);
+}
+
+.tHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.tTable {
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+
+.tTimer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tLines {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qn {
+  display: inline-block;
+  min-width: 1.25em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+@media (min-width: 768px) {
+  .kitchen {
+    padding: var(--s-5) var(--s-6);
+  }
+
+  .kCols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}
+
+/* ---- Motion ------------------------------------------------------------------------------------------------------------------------------------------------------ */
+/* Every animation below has its static twin by construction: the base rules above ARE the static look (no JavaScript, Halka mode, reduced motion), and these rules only
+   exist for the tab mode with motion allowed. Hidden start states are in this block and nowhere else. */
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dx, 0px));
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Before the stage has been in view once, the start states wait (so the first panel plays when the visitor gets there, not off-screen at load). */
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='false'] .reveal,
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='false'] .callout,
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='false'] .leaderSvg {
+    opacity: 0;
+  }
+
+  html:not([data-motion='static']) .root[data-tabs='true'] .leader {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  /* A panel change: 200 ms, the settle curve, a slide of 16 px towards the side the visitor is going plus a fade. */
+  html:not([data-motion='static']) .root[data-tabs='true'][data-changed='true'] .panel[data-active='true'] {
+    animation: panelIn var(--t-state) var(--ease-settle) both;
+  }
+
+  /* The UI inside plays in once per change: its rows stagger 60 ms apart. */
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .panel[data-active='true'] .reveal {
+    animation: rowIn var(--t-appear) var(--ease-settle) calc(var(--n, 0) * 60ms + 60ms) both;
+  }
+
+  /* The callout appears with the panel: the line is drawn on (stroke-dashoffset, pathLength 1), the dot lands, the sentence fades in. */
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .callout {
+    animation: fadeIn var(--t-appear) var(--ease-settle) 240ms both;
+  }
+
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .leader {
+    animation: draw var(--t-arc) var(--ease-settle) 300ms forwards;
+  }
+
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .dot {
+    animation: fadeIn var(--t-state) var(--ease-settle) 260ms both;
+  }
+}

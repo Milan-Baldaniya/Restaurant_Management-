@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { CallbackDialog } from './CallbackDialog';
 import { fetchLeadToken, type LeadToken } from './leadsClient';
+import { useWhatsappNumber } from './preview';
 
 // One call-back dialog per page. The provider owns it (open or closed, where focus goes back to) and the form token: it asks for the token once
 // when the browser is idle, so that by the time anyone has filled four fields the token is older than the server's minimum, and again before a
@@ -38,6 +39,8 @@ export interface CtaProviderProps {
 }
 
 export function CtaProvider({ children, whatsappNumber }: CtaProviderProps) {
+  // An explicit number wins; without one, the `?wa=` preview of the address bar (src/site/cta/preview.ts); without that, the company's.
+  const fallbackNumber = useWhatsappNumber(whatsappNumber);
   const [open, setOpen] = React.useState(false);
   // A new session is a fresh form: the dialog is rebuilt the next time it opens after a lead was sent, so nothing of the last one shows.
   const [session, setSession] = React.useState(0);
@@ -103,7 +106,7 @@ export function CtaProvider({ children, whatsappNumber }: CtaProviderProps) {
   return (
     <CtaContext.Provider value={api}>
       {children}
-      <CallbackDialog key={session} open={open} onClose={handleClose} onSent={handleSent} getToken={getToken} whatsappNumber={whatsappNumber} />
+      <CallbackDialog key={session} open={open} onClose={handleClose} onSent={handleSent} getToken={getToken} whatsappNumber={fallbackNumber} />
     </CtaContext.Provider>
   );
 }

@@ -1,6 +1,6 @@
-/* The site's frame (src/site/shell): the skip link, the top bar, the order tracker (the `rail` in the bar from 768 px, the `dock` below it), the bar's
-   persistent CTA and the Halka switch. design-system-site.md sections 5 and 6 (D4.26 to D4.37, D4.45). Every colour, size, radius and curve is a
-   token of src/site/tokens.css. No gradient, glow, blur or shadow blur. Elevation is separation: a solid paper bar with a 1 px line edge (D4.26).
+/* The site's frame (src/site/shell): the skip link, the top bar (its inside, the links and the Menu button, is nav.module.css), the order tracker (the
+   `rail`, a slim strip under the bar from 768 px, and the `dock` below it), the bar's persistent CTA and the Halka switch. design-system-site.md
+   sections 5 and 6 (D4.26 to D4.37, D4.45). Every colour, size, radius and curve is a token of src/site/tokens.css. No gradient, glow, blur or shadow blur. Elevation is separation: a solid paper bar with a 1 px line edge (D4.26).
 
    TIERS. The default rules are the static tier: with no script every control is visible and nothing moves (D4.37). What hides or moves something
    is written under html[data-motion] (set before first paint by the layout's inline script; absent without JavaScript), and what animates is written
@@ -34,7 +34,7 @@
   transform: none;
 }
 
-/* ---- The top bar (D4.30): the logo, the tracker rail from 768 px, the persistent CTA ----------------------------------------------------------------- */
+/* ---- The top bar (D4.30): the logo, the five links from 768 px, the persistent CTA, the Menu button below 768 px --------------------------------------- */
 
 .bar {
   --bar-gap: var(--s-3);
@@ -46,12 +46,22 @@
   left: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--bar-gap);
-  min-height: var(--bar-h);
+  height: var(--bar-row-h);
   padding: 0 var(--page-margin);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
+}
+
+/* The logo is a link to the top of the page, a 44 px high target around the 28 px picture. Below 768 px it pushes the buttons to the right edge (from
+   768 px the links' row fills the space). */
+.logoLink {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  border-radius: var(--r-xs);
 }
 
 /* 28 px high and 79 px wide on a phone, 32 and 91 from 1024 px (the file is 1200 x 424). The tagline inside the artwork is not meant to be read at this size. */
@@ -62,15 +72,22 @@
   height: 28px;
 }
 
+/* From 768 px the logo, five links and the WhatsApp button must share 704 px (about 690 are used at 768: the links in 14 px, the button in 15 px). */
 @media (min-width: 768px) {
   .bar {
-    --bar-gap: var(--s-4);
+    --bar-gap: var(--s-3);
+    --cta-pad-x: 12px;
+  }
+
+  .logoLink {
+    margin-right: 0;
   }
 }
 
 @media (min-width: 1024px) {
   .bar {
     --bar-gap: var(--s-6);
+    --cta-pad-x: 20px;
   }
 
   .logo {
@@ -92,7 +109,15 @@
 
 .barCta {
   flex: none;
-  --hide-y: calc(-1 * var(--s-3));
+}
+
+/* The small buttons are 16 px everywhere except on a tablet, where the bar is shared with five links (15 px keeps "WhatsApp par poochiye" 12 px
+   narrower). The selector is two parts so it wins over the button's own class in cta.module.css. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .barCta a,
+  .barCta button {
+    font-size: 0.9375rem;
+  }
 }
 
 /* ---- Showing and hiding the bars (D4.31, D4.35, D4.37) -------------------------------------------------------------------------------------------- */
@@ -263,35 +288,48 @@
 
 /* The rail: in the top bar from 768 px, five cells of 68 px with the node over its label; from 1024, five cells of 104 px with the node and label
    inline. Below 768 it is not drawn at all (the dock takes its place), so it is out of the tab order there. */
+/* The rail: a slim strip (44 px and its hairline) fixed directly under the bar from 768 px, the whole content width, so it never meets the links. Five equal cells, each a
+   node with its label beside it; the track runs from the first node's centre to the fifth's (80 % of the width, 13 px in) and passes behind the labels,
+   which sit on paper like the stops of a route. Below 768 it is not drawn at all (the dock takes its place), so it is out of the tab order there. */
 .rail {
-  --hide-y: calc(-1 * var(--s-3));
+  --hide-y: calc(-1 * var(--s-2));
   display: none;
 }
 
 @media (min-width: 768px) {
   .rail {
+    position: fixed;
+    z-index: var(--z-bar);
+    top: var(--bar-row-h);
+    right: 0;
+    left: 0;
     display: block;
-    flex: none;
-    width: 340px;
+    height: var(--strip-h);
+    padding: 0 var(--page-margin);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
   }
-}
 
-@media (min-width: 1024px) {
-  .rail {
-    width: 520px;
+  .rail .trackerInner {
+    height: calc(var(--strip-h) - 1px);
   }
 
   .rail .stepLink {
     flex-direction: row;
     justify-content: flex-start;
     align-items: center;
-    gap: var(--s-2);
+    gap: 0;
     padding-top: 0;
   }
 
   .rail .track {
     top: calc(50% - 2px);
     left: calc(var(--node) / 2);
+  }
+
+  .rail .label {
+    padding: 0 var(--s-2);
+    background: var(--paper);
   }
 }
 
@@ -360,11 +398,12 @@
 
 /* ---- The page and the footer ---------------------------------------------------------------------------------------------------------------------- */
 
-/* The bar is fixed, so the page starts below it; below 768 px the dock must not cover the end of the page. A wobbling button or card bulges past its
+/* The bar is fixed, so the page starts below it (the tracker's strip, from 768 px, overlays the page from S4 on and is cleared by --bar-h and the scroll
+   padding where something is pinned or jumped to); below 768 px the dock must not cover the end of the page. A wobbling button or card bulges past its
    row for a moment: `clip` (not `hidden`, which would make this a scroll container and break the pinned stage's position: sticky) keeps the page
    from ever scrolling sideways. A browser without `clip` just ignores the line. */
 .page {
-  padding-top: var(--bar-h);
+  padding-top: var(--bar-row-h);
   overflow-x: clip;
 }
 

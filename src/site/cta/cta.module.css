@@ -54,6 +54,46 @@
   }
 }
 
+/* The top bar below 768 px keeps room for the logo and the Menu button: the WhatsApp button becomes a 44 x 44 chat glyph (its label stays in the
+   accessible name, visually hidden), and a call-back button that stands alone (no WhatsApp number) is left to the menu sheet. From 768 px the glyph
+   is not drawn and the label shows, as before. */
+.glyph {
+  display: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.iconBtn {
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .compact .phoneHidden {
+    display: none;
+  }
+
+  .compact .iconBtn {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+
+  .compact .iconBtn .glyph {
+    display: block;
+  }
+
+  .compact .iconBtn .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* A button fills its jelly body exactly (a block, not a line of text with a descender gap), so the wobble sits on the button's own bottom edge. */
 .btn {
   display: flex;

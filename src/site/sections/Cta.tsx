@@ -1,6 +1,7 @@
 import { COPY } from '@/site/copy/hinglish';
 import { Plate } from '@/site/art/Plate';
 import { CtaButtons } from '@/site/cta/CtaButtons';
+import { Parallax } from '@/site/motion/Parallax';
 import { AiCaption } from './AiCaption';
 import { Words, wordMotion } from './Words';
 import layout from './layout.module.css';
@@ -10,12 +11,14 @@ import styles from './closing.module.css';
 // `tabIndex={-1}` are the contract (SiteShell.tsx), so focus lands on the section and not only the scroll. The section draws no focus ring of its own (it is not a
 // control); the heading underlines instead while the section holds the keyboard's focus, so a keyboard visitor still sees where the skip landed.
 //
-// The approved headline in two beats (a beat on each line: "Ek message bhejiye." / "Baaki hum dekh lenge"), the real <CtaButtons> large (the second in-page pair;
-// it carries `data-cta-pair`, so the bar's button slides away while this one is on screen; its test ids are `closing-cta-whatsapp` and `closing-cta-callback`, the
-// hero's pair keeps `cta-whatsapp` and `cta-callback`), and the closing picture: the owner at ease, which the picture itself
-// decides is NOT looking at the lens (storyboard C-1: up and to the right, at where the phone would arrive), so nothing reads as a testimonial. This component only
-// places it: edge to edge on a phone with a 3 % push as it crosses the screen, framed from 768 px, the AI caption on its paper pill. No time promise and no line that
-// is not approved microcopy: the only words are the headline, the two button labels and the AI line.
+// The approved headline in two beats (a beat on each line: "Ek message bhejiye." / "Baaki hum dekh lenge"), the real <CtaButtons> large (the last of the page's in-page pairs;
+// it carries `data-cta-pair`, so the bar's button slides away while this one is on screen; its test ids are `closing-cta-whatsapp` and
+// `closing-cta-callback`, the hero's pair keeps `cta-whatsapp` and `cta-callback`), and the closing picture: the owner at ease, which the picture itself decides is NOT
+// looking at the lens (storyboard C-1: up and to the right, at where the phone would arrive), so nothing reads as a testimonial. This component only places it: edge to
+// edge on a phone, framed from 768 px, 4:5 like the hero's portrait with the same crop (the top of the picture: the owner's headroom) and the same slow drift
+// (src/site/motion/Parallax.tsx, at most 6 % of the frame, a CSS scroll-driven animation) and the one grain tile, the AI caption on its paper pill. While a10 has no file
+// <Plate> draws its flat stand-in in the same frame. No time promise and no line that is not approved microcopy: the only words are the headline, the two button labels
+// and the AI line.
 
 export interface CtaProps {
   /**
@@ -38,9 +41,9 @@ export function Cta({ phonePlate = true }: CtaProps) {
 
         <figure className={`${layout.bleed} ${styles.plate}`} data-phone={phonePlate ? undefined : 'hidden'}>
           <div className={`${layout.frame} ${styles.frame}`}>
-            <div className={`${layout.layer} ${layout.scrubPushSoft}`}>
-              <Plate slot="a10_owner_state_ease" alt="" sizes="(min-width: 1024px) 360px, (min-width: 768px) 416px, 100vw" />
-            </div>
+            <Parallax grain>
+              <Plate slot="a10_owner_state_ease" alt="" sizes="(min-width: 1024px) 400px, (min-width: 768px) 416px, 100vw" standInAspect="4 / 5" />
+            </Parallax>
           </div>
           <AiCaption className={layout.caption} />
         </figure>

@@ -90,6 +90,8 @@ export interface ObjectSpec {
   region: Rect;
   /** The part of the source picture it is cut from. The same as `region` for the props that are edits of the empty plate. */
   crop: Rect;
+  /** An optional CSS clip-path (percent of the patch) that cuts away what the source picture shows around the object. */
+  clip?: string;
   /** The width of the feathered edge of the mask, percent of the patch. A technical mask: it only hides the seam against the empty plate. */
   feather: number;
   /** Percent of its own box it slides toward frame right when it leaves (D4.42: the direction the journey runs), 200 ms, plain. */
@@ -104,14 +106,27 @@ export interface ObjectSpec {
 
 /** In `OBJ` order: the five props in the order they leave (menu card, onion, tray, slips, bell), then the phone and the lit tent card. */
 export const OBJECTS: readonly ObjectSpec[] = [
-  { id: 'menuCard', art: 'cardOnion', region: { x: 4, y: 63, w: 24, h: 23 }, crop: { x: 4, y: 63, w: 24, h: 23 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
-  { id: 'redOnion', art: 'cardOnion', region: { x: 26, y: 66, w: 12, h: 17 }, crop: { x: 26, y: 66, w: 12, h: 17 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
+  // Measured on the real a14 (941 x 1672): the card is x 6-47, y 51-64 and the onion x 46-60, y 50-63 (peel flakes to 62.5), both on the counter top (y 42-67).
+  { id: 'menuCard', art: 'cardOnion', region: { x: 4, y: 48, w: 44, h: 19 }, crop: { x: 4, y: 48, w: 44, h: 19 }, feather: 12, exit: 110, enter: 0, problem: true, late: false },
+  { id: 'redOnion', art: 'cardOnion', region: { x: 45.5, y: 47.5, w: 17, h: 17 }, crop: { x: 45.5, y: 47.5, w: 17, h: 17 }, feather: 14, exit: 110, enter: 0, problem: true, late: false },
   { id: 'servingTray', art: 'tray', region: { x: 33, y: 64, w: 43, h: 29 }, crop: { x: 33, y: 64, w: 43, h: 29 }, feather: 12, exit: 110, enter: -25, problem: true, late: false },
   { id: 'slipSpike', art: 'slips', region: { x: 37, y: 50, w: 19, h: 30 }, crop: { x: 37, y: 50, w: 19, h: 30 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
   { id: 'serviceBell', art: 'bell', region: { x: 55, y: 52, w: 17, h: 26 }, crop: { x: 55, y: 52, w: 17, h: 26 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
   { id: 'phone', art: 'phone', region: { x: 37, y: 79, w: 22, h: 17 }, crop: { x: 37, y: 79, w: 22, h: 17 }, feather: 16, exit: 110, enter: -120, problem: false, late: true },
-  // The lit tent card is cut from the macro (a13) and set on the small round table at the right end of the counter.
-  { id: 'tentCard', art: 'tentGlow', region: { x: 69, y: 54, w: 17, h: 10.8 }, crop: { x: 17, y: 24, w: 66, h: 42 }, feather: 14, exit: 0, enter: 0, problem: false, late: true },
+  // The lit tent card is cut from the macro (a13: card x 3-96, y 29-71) and set on the small round table at the right end of the counter, left of the
+  // tumbler. `clip` cuts away what the macro shows around the card (the cane chair at the left, the steel cup behind its right edge).
+  {
+    id: 'tentCard',
+    art: 'tentGlow',
+    region: { x: 64.5, y: 68.4, w: 15.5, h: 7.4 },
+    crop: { x: 2, y: 27, w: 96, h: 46 },
+    clip: 'polygon(12% 4%, 87.5% 4%, 91% 29%, 100% 29%, 100% 100%, 0 100%, 0 66%, 5% 66%)',
+    feather: 6,
+    exit: 0,
+    enter: 0,
+    problem: false,
+    late: true,
+  },
 ];
 
 // ---- The full-stage pictures (cut-ins) -----------------------------------------------------------------------------------------------------------

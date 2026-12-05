@@ -98,6 +98,7 @@ test.describe('Home story', () => {
         bottoms: Array.from(document.querySelectorAll('[data-chapter]')).map((el) => doc(el) + el.getBoundingClientRect().height),
         anchors: ['scan', 'order', 'kitchen', 'serve', 'bill'].map((key) => doc(document.getElementById(key) as Element)),
         start: doc(document.querySelector('[data-tracker-start]') as Element),
+        pad: Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
       };
     });
     if (!geometry) throw new Error('the track must have a geometry');
@@ -108,8 +109,10 @@ test.describe('Home story', () => {
       if (i > 0) expect(top, 'in order').toBeGreaterThan(geometry.tops[i - 1]);
     });
     expect(Math.abs(geometry.bottoms[4] - geometry.trackHeight), 'the last sentinel ends with the track').toBeLessThan(6);
-    // An anchor puts the page at its chapter: its top is the shell's scroll padding below the chapter's start (80 px, plus 2).
-    geometry.anchors.forEach((top, i) => expect(Math.abs(top - (AT.chapter[i] * travel + 82)), `anchor ${i + 1}`).toBeLessThan(6));
+    // An anchor puts the page at its chapter: its top is the shell's scroll padding below the chapter's start (the bars' height plus 16 px: 68 px on a phone, 133 px
+    // from 768 px where the tracker's strip sits under the bar), plus 2.
+    expect(geometry.pad, 'the scroll padding clears the bars').toBeGreaterThan(60);
+    geometry.anchors.forEach((top, i) => expect(Math.abs(top - (AT.chapter[i] * travel + geometry.pad + 2)), `anchor ${i + 1}`).toBeLessThan(6));
     expect(Math.abs(geometry.start - (AT.how * travel + 0.8 * screen)), 'the start mark').toBeLessThan(6);
 
     // The stage is pinned and fits its screen from the first scene to the last, and the page never scrolls sideways.

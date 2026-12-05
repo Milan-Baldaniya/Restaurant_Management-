@@ -1,0 +1,355 @@
+/* The top navigation (src/site/shell/SiteNav.tsx and MobileMenu.tsx): the five section links from 768 px, the Menu button and its sheet below it.
+   design-system-site.md sections 5 and 7. Every colour, size, radius and curve is a token of src/site/tokens.css. No gradient, glow, blur or shadow
+   blur; the current link is an ink underline (never colour alone); orange appears only as the CTA buttons' fill.
+
+   TIERS (as in shell.module.css). The default rules are the static tier: with no script a link is a plain anchor and nothing moves. What animates is
+   written under html[data-motion='full'] inside prefers-reduced-motion: no-preference. */
+
+/* ---- The five links, from 768 px ----------------------------------------------------------------------------------------------------------------- */
+
+.nav {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    --link-pad: 5px;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav {
+    --link-pad: 10px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .nav {
+    --link-pad: 14px;
+  }
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A target of at least 44 x 44 px whatever the label (FAQ is short). The 2 px bar is a pseudo-element, so the text never shifts and a state needs no
+   weight change; it is the only mark of the current link besides aria-current. */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--link-pad, 10px);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  right: var(--link-pad, 10px);
+  bottom: 8px;
+  left: var(--link-pad, 10px);
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.link[aria-current='true']::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background: var(--sand);
+  }
+}
+
+/* The static tier still answers a press (interaction-lessons 13): a plain dim, no wobble. */
+.link:active,
+.menuButton:active,
+.closeButton:active,
+.sheetLink:active {
+  opacity: 0.7;
+}
+
+/* ---- The Menu button, below 768 px --------------------------------------------------------------------------------------------------------------- */
+
+.menuButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: var(--lh-button);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menuIcon {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+@media (min-width: 768px) {
+  .menuButton {
+    display: none;
+  }
+}
+
+/* A 320 px screen has 288 px of content: logo 24 px high (66 px wide), the 44 px glyph and the Menu button still fit with room. */
+@media (max-width: 359px) {
+  .menuButton {
+    padding: 0 var(--s-3) 0 var(--s-2);
+  }
+}
+
+/* ---- The sheet ----------------------------------------------------------------------------------------------------------------------------------- */
+
+/* A native <dialog> opened with showModal(): the browser traps focus, closes on Escape and makes the page behind inert. It covers the whole screen
+   (it is in the top layer, above the bars), and scrolls inside itself when the screen is short. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+}
+
+/* The page behind does not scroll while the sheet is open (a phone's overlay scrollbars shift nothing). */
+:global(html):has(.sheet[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    display: none;
+  }
+}
+
+.sheetInner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.sheetHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--bar-row-h);
+  padding: 0 var(--page-margin);
+  border-bottom: 1px solid var(--line);
+}
+
+.sheetLogo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 28px;
+}
+
+.closeButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: var(--lh-button);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheetNav {
+  flex: 1 0 auto;
+  padding: var(--s-3) var(--page-margin) 0;
+}
+
+.sheetList {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheetItem {
+  border-bottom: 1px solid var(--line);
+}
+
+/* The label is the section's name in Imbue (the `t-headline` role: 36 px on a phone); the row is at least 64 px high and the whole row is the target. */
+.sheetLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: 64px;
+  padding: var(--s-2) 0;
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheetLabel {
+  min-width: 0;
+}
+
+.sheetLink[aria-current='true'] .sheetLabel {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.arrow {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.sheetFoot {
+  display: grid;
+  flex: none;
+  gap: var(--s-5);
+  justify-items: start;
+  padding: var(--s-7) var(--page-margin) 0;
+}
+
+/* The pair fills the row: each button is a full-width line (the Jelly slot is the flex item, see cta.module.css). */
+.sheetCta {
+  width: 100%;
+}
+
+.sheetCta.sheetCta > * {
+  flex: 1 1 100%;
+}
+
+.sheetNote {
+  max-width: var(--measure-caption);
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---- Motion: the full tier only ------------------------------------------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The underline of the current link draws in 200 ms and a hover tint fades; both are instant in every other tier. */
+  :global(html[data-motion='full']) .link {
+    transition: background-color var(--t-state) var(--ease-settle);
+  }
+
+  :global(html[data-motion='full']) .link::after {
+    transition: transform var(--t-state) var(--ease-settle);
+  }
+
+  /* The sheet drops in 320 ms (settle) and leaves in 200 ms (leave); its five rows follow one after another, 45 ms apart. A browser that cannot
+     animate a dialog just shows and hides it. */
+  :global(html[data-motion='full']) .sheet {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--s-4));
+    transition:
+      opacity var(--t-state) var(--ease-leave),
+      translate var(--t-state) var(--ease-leave),
+      overlay var(--t-state) allow-discrete,
+      display var(--t-state) allow-discrete;
+  }
+
+  :global(html[data-motion='full']) .sheet[open] {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--t-appear) var(--ease-settle),
+      translate var(--t-appear) var(--ease-settle),
+      overlay var(--t-appear) allow-discrete,
+      display var(--t-appear) allow-discrete;
+  }
+
+  @starting-style {
+    :global(html[data-motion='full']) .sheet[open] {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--s-4));
+    }
+  }
+
+  :global(html[data-motion='full']) .sheet[open] .sheetItem {
+    transition:
+      opacity var(--t-appear) var(--ease-settle) calc(60ms + var(--i, 0) * 45ms),
+      translate var(--t-appear) var(--ease-settle) calc(60ms + var(--i, 0) * 45ms);
+  }
+
+  @starting-style {
+    :global(html[data-motion='full']) .sheet[open] .sheetItem {
+      opacity: 0;
+      translate: 0 var(--s-3);
+    }
+  }
+}
+
+/* ---- Forced colours ------------------------------------------------------------------------------------------------------------------------------- */
+
+/* The underline is a currentColor background (kept as a system colour), and every button keeps a real border. */
+@media (forced-colors: active) {
+  .link::after {
+    background: LinkText;
+  }
+
+  .link[aria-current='true'] {
+    border: 2px solid LinkText;
+  }
+}

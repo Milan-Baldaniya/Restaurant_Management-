@@ -1,0 +1,48 @@
+import { FeatureCard } from './FeatureCard';
+import { FEATURE_SCENES } from './featureScenes';
+import { FEATURE_CARDS, FEATURES_COPY, type FeatureId } from './featuresCopy';
+import { Words, wordMotion } from './Words';
+import layout from './layout.module.css';
+import styles from './features.module.css';
+
+// The Features section (id="features"): a bento of eight cards, each one PERFORMING its feature as a small scene (featureScenes.tsx) that plays once when
+// 60 % of the card is on screen and again on hover or tap. The look is the site's own (sand card, 1 px hairline, 2 px ink strokes, radii 26 / 14, no shadow
+// blur, no gradient); the family resemblance with the plans cards is the sand surface and the Free / Pro chip. It is built from the product's own objects
+// and UI states (a QR, a price field, an offer tag, table tents, a kitchen ticket, a bell and the five-step status, role chips, language chips), not from
+// RasoiDesk's (no receipt, ledger, corkboard or mascot).
+//
+// Layout (features.module.css): phones one column with the scene above the title; from 768 px two columns (four cards span both); from 1024 px four columns
+// in three rows of equal height, the QR card two rows tall and the Rate, Table and Order cards two columns wide, so the twelve cells are filled with no hole.
+// DOM order is reading order: the grid places the cards, nothing is moved by CSS `order`.
+//
+// A SERVER component: the heading, the cards' words and the scenes' end state are in the first HTML. Only <FeatureCard> is a client component.
+// The heading rises word by word as it scrolls into view (wordMotion.scroll, CSS only).
+
+const IDS = Object.keys(FEATURE_CARDS) as FeatureId[];
+
+export function Features() {
+  return (
+    <section id="features" className={styles.features} aria-labelledby="features-title" data-testid="features">
+      <div className={`${layout.wrap} ${styles.grid}`}>
+        <header className={`${layout.head} ${styles.head}`}>
+          <h2 id="features-title" className={`t-headline ${wordMotion.scroll} ${styles.heading}`}>
+            <Words text={FEATURES_COPY.headline} />
+          </h2>
+          <p className={`t-lead ${styles.lead}`}>{FEATURES_COPY.lead}</p>
+        </header>
+
+        <ul className={styles.list}>
+          {IDS.map((id, index) => {
+            const { plan, title, line } = FEATURE_CARDS[id];
+            const Scene = FEATURE_SCENES[id];
+            return (
+              <FeatureCard key={id} id={id} plan={plan} title={title} line={line} index={index}>
+                <Scene />
+              </FeatureCard>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}

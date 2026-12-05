@@ -160,7 +160,10 @@ function Patch({ spec, index, art, on, gone }: { spec: ObjectSpec; index: number
       data-testid={testId}
       data-on={flag(on)}
       data-gone={flag(gone)}
-      style={cssVars({ '--x': r.x, '--y': r.y, '--w': r.w, '--h': r.h, '--cx': c.x, '--cy': c.y, '--cw': c.w, '--ch': c.h, '--f': spec.feather, '--exit': spec.exit, '--enter': spec.enter })}
+      style={{
+        ...cssVars({ '--x': r.x, '--y': r.y, '--w': r.w, '--h': r.h, '--cx': c.x, '--cy': c.y, '--cw': c.w, '--ch': c.h, '--f': spec.feather, '--exit': spec.exit, '--enter': spec.enter }),
+        ...(spec.clip ? { clipPath: spec.clip } : null),
+      }}
     >
       {picture ? <div className={styles.patchInner}>{picture}</div> : <StandInObject id={spec.id} />}
     </div>

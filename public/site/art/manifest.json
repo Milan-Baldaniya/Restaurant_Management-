@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T18:40:28.665Z",
+  "generatedAt": "2026-12-05T18:55:27.186Z",
   "base": "/site/art",
   "slots": {
     "a01_owner_front": {
@@ -1511,6 +1511,1186 @@
           "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
           "C7 the bottom-right 12% x 12% has texture (detail 0.0557, mean luma 0.437): plain wood or bokeh that continues its surroundings passes, an object does not; look at the preview",
           "C5 detail touches the outer 6% on: right (70-75%, 78-100% along it), bottom (4-11%, 14-15%, 17-24%, ... along it), left (71-83%, 86-94%, 98-100% along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+        ]
+      }
+    },
+    "a09_owner_state_relief": {
+      "id": "a09_owner_state_relief",
+      "assetId": "A09",
+      "kind": "still",
+      "ingestedAt": "2026-12-06",
+      "source": {
+        "file": "A09_owner_state_relief.png",
+        "sha1": "17f038bdb527abca0471e9e220fc0886a6302fc7",
+        "bytes": 2696131,
+        "width": 941,
+        "height": 1671
+      },
+      "width": 941,
+      "height": 1671,
+      "files": [
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 852,
+          "file": "a09_owner_state_relief-480.avif",
+          "bytes": 38653
+        },
+        {
+          "format": "webp",
+          "width": 480,
+          "height": 852,
+          "file": "a09_owner_state_relief-480.webp",
+          "bytes": 64090
+        },
+        {
+          "format": "avif",
+          "width": 768,
+          "height": 1364,
+          "file": "a09_owner_state_relief-768.avif",
+          "bytes": 87192
+        },
+        {
+          "format": "webp",
+          "width": 768,
+          "height": 1364,
+          "file": "a09_owner_state_relief-768.webp",
+          "bytes": 141502
+        },
+        {
+          "format": "avif",
+          "width": 941,
+          "height": 1671,
+          "file": "a09_owner_state_relief-941.avif",
+          "bytes": 118263
+        },
+        {
+          "format": "webp",
+          "width": 941,
+          "height": 1671,
+          "file": "a09_owner_state_relief-941.webp",
+          "bytes": 185082
+        }
+      ],
+      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACQBgCdASoYACsAPu1irE2ppaSiMBqqqTAdiWgAnTL2wRXcnDUDU3m3RM9jU9H8+iHt4VIzV0AYCJ2JkE2gAPmxPg6fWAqUJktOLWJEg2QEYyx3xNFT3qnf7S4rtvoPVY89xHjuo241tRZfAkXw/7P5XSxeZ/qjLG7l0DZCdu0oP5m8KsnBFy4tiS/RCJ9oZQurvlye+JzHfVhweg9CxLjjsHWBiN+bbNoAAA==",
+      "meta": {
+        "meanColor": "#996f52",
+        "hasAlpha": false,
+        "aspect": {
+          "ratio": 0.5631,
+          "target": 0.5625,
+          "label": "941x1671",
+          "ok": true
+        },
+        "safeCornerEmpty": {
+          "code": "C7",
+          "region": {
+            "x": 0.88,
+            "y": 0.88,
+            "width": 0.12,
+            "height": 0.12,
+            "pixels": 22713
+          },
+          "meanLuma": 0.418,
+          "variance": 0.00286,
+          "detailStdev": 0.0501,
+          "strongPct": 3.42,
+          "surroundings": {
+            "meanLuma": 0.396,
+            "detailStdev": 0.079,
+            "strongPct": 14.8,
+            "continues": true
+          },
+          "status": "check"
+        },
+        "edgeMargin": {
+          "code": "C5",
+          "margin": 0.06,
+          "gradient": 0.03,
+          "typicalDetailPct": 1.39,
+          "busyAbovePct": 6.39,
+          "status": "touches",
+          "touching": [
+            "right",
+            "bottom",
+            "left"
+          ],
+          "sides": {
+            "top": {
+              "bandPx": 58,
+              "detailPct": 0,
+              "touchedPct": 0,
+              "spans": [],
+              "touches": false
+            },
+            "right": {
+              "bandPx": 32,
+              "detailPct": 3.39,
+              "touchedPct": 19.3,
+              "spans": [
+                [
+                  0.292,
+                  0.298
+                ],
+                [
+                  0.717,
+                  0.763
+                ],
+                [
+                  0.791,
+                  0.943
+                ],
+                [
+                  0.964,
+                  0.999
+                ]
+              ],
+              "touches": true
+            },
+            "bottom": {
+              "bandPx": 58,
+              "detailPct": 9.63,
+              "touchedPct": 59.3,
+              "spans": [
+                [
+                  0,
+                  0.089
+                ],
+                [
+                  0.139,
+                  0.17
+                ],
+                [
+                  0.206,
+                  0.25
+                ],
+                [
+                  0.27,
+                  0.307
+                ],
+                [
+                  0.356,
+                  0.622
+                ],
+                [
+                  0.644,
+                  0.707
+                ]
+              ],
+              "touches": true
+            },
+            "left": {
+              "bandPx": 32,
+              "detailPct": 2.96,
+              "touchedPct": 11.2,
+              "spans": [
+                [
+                  0.734,
+                  0.845
+                ],
+                [
+                  0.892,
+                  0.958
+                ],
+                [
+                  0.989,
+                  1
+                ]
+              ],
+              "touches": true
+            }
+          }
+        },
+        "grade": "none",
+        "grain": 0,
+        "widths": [
+          480,
+          768,
+          941
+        ],
+        "optionsKey": "c04fcc34948e",
+        "warnings": [
+          "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
+          "C7 the bottom-right 12% x 12% has texture (detail 0.0501, mean luma 0.418): plain wood or bokeh that continues its surroundings passes, an object does not; look at the preview",
+          "C5 detail touches the outer 6% on: right (29-30%, 72-76%, 79-94%, ... along it), bottom (0-9%, 14-17%, 21-25%, ... along it), left (73-85%, 89-96%, 99-100% along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+        ]
+      }
+    },
+    "a10_owner_state_ease": {
+      "id": "a10_owner_state_ease",
+      "assetId": "A10",
+      "kind": "still",
+      "ingestedAt": "2026-12-06",
+      "source": {
+        "file": "A10_owner_state_ease.png",
+        "sha1": "3b6ba37b5bb8b1a2e46fbcfd5e5665275e6780ea",
+        "bytes": 2643356,
+        "width": 941,
+        "height": 1671
+      },
+      "width": 941,
+      "height": 1671,
+      "files": [
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 852,
+          "file": "a10_owner_state_ease-480.avif",
+          "bytes": 38975
+        },
+        {
+          "format": "webp",
+          "width": 480,
+          "height": 852,
+          "file": "a10_owner_state_ease-480.webp",
+          "bytes": 65482
+        },
+        {
+          "format": "avif",
+          "width": 768,
+          "height": 1364,
+          "file": "a10_owner_state_ease-768.avif",
+          "bytes": 87408
+        },
+        {
+          "format": "webp",
+          "width": 768,
+          "height": 1364,
+          "file": "a10_owner_state_ease-768.webp",
+          "bytes": 140794
+        },
+        {
+          "format": "avif",
+          "width": 941,
+          "height": 1671,
+          "file": "a10_owner_state_ease-941.avif",
+          "bytes": 119182
+        },
+        {
+          "format": "webp",
+          "width": 941,
+          "height": 1671,
+          "file": "a10_owner_state_ease-941.webp",
+          "bytes": 188460
+        }
+      ],
+      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACQBgCdASoYACsAPu1kqE2ppaOiMBVdUTAdiWoAqSeTgI6kFqz1BWCWojKEbiPUfb6j2wW8ZJpnaC7gHrwAAPm3pKogjXbhasvLz5+qQ2G9WPJg4DiPIGgLSIPwkQrMUkg2UDXWP6wlE1xv0zCUOhG6zEpx1yA7/k15XSLxqYAFDLqHPrCHpcfwYB6pTki+PJ0/frERdGvBoRMfTeeEdLgcgbaUzzbl9/0YAA==",
+      "meta": {
+        "meanColor": "#976e51",
+        "hasAlpha": false,
+        "aspect": {
+          "ratio": 0.5631,
+          "target": 0.5625,
+          "label": "941x1671",
+          "ok": true
+        },
+        "safeCornerEmpty": {
+          "code": "C7",
+          "region": {
+            "x": 0.88,
+            "y": 0.88,
+            "width": 0.12,
+            "height": 0.12,
+            "pixels": 22713
+          },
+          "meanLuma": 0.431,
+          "variance": 0.00266,
+          "detailStdev": 0.0499,
+          "strongPct": 2.91,
+          "surroundings": {
+            "meanLuma": 0.406,
+            "detailStdev": 0.0754,
+            "strongPct": 14.11,
+            "continues": true
+          },
+          "status": "check"
+        },
+        "edgeMargin": {
+          "code": "C5",
+          "margin": 0.06,
+          "gradient": 0.03,
+          "typicalDetailPct": 0,
+          "busyAbovePct": 5,
+          "status": "touches",
+          "touching": [
+            "right",
+            "bottom",
+            "left"
+          ],
+          "sides": {
+            "top": {
+              "bandPx": 58,
+              "detailPct": 0.01,
+              "touchedPct": 0,
+              "spans": [],
+              "touches": false
+            },
+            "right": {
+              "bandPx": 32,
+              "detailPct": 3.04,
+              "touchedPct": 17,
+              "spans": [
+                [
+                  0.704,
+                  0.751
+                ],
+                [
+                  0.794,
+                  0.99
+                ]
+              ],
+              "touches": true
+            },
+            "bottom": {
+              "bandPx": 58,
+              "detailPct": 8.14,
+              "touchedPct": 50.4,
+              "spans": [
+                [
+                  0.046,
+                  0.087
+                ],
+                [
+                  0.137,
+                  0.174
+                ],
+                [
+                  0.207,
+                  0.257
+                ],
+                [
+                  0.293,
+                  0.309
+                ],
+                [
+                  0.357,
+                  0.561
+                ],
+                [
+                  0.585,
+                  0.62
+                ]
+              ],
+              "touches": true
+            },
+            "left": {
+              "bandPx": 32,
+              "detailPct": 2.85,
+              "touchedPct": 11.2,
+              "spans": [
+                [
+                  0.716,
+                  0.809
+                ],
+                [
+                  0.882,
+                  0.908
+                ],
+                [
+                  0.94,
+                  0.941
+                ],
+                [
+                  0.974,
+                  1
+                ]
+              ],
+              "touches": true
+            }
+          }
+        },
+        "grade": "none",
+        "grain": 0,
+        "widths": [
+          480,
+          768,
+          941
+        ],
+        "optionsKey": "c04fcc34948e",
+        "warnings": [
+          "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
+          "C7 the bottom-right 12% x 12% has texture (detail 0.0499, mean luma 0.431): plain wood or bokeh that continues its surroundings passes, an object does not; look at the preview",
+          "C5 detail touches the outer 6% on: right (70-75%, 79-99% along it), bottom (5-9%, 14-17%, 21-26%, ... along it), left (72-81%, 88-91%, 94-94%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+        ]
+      }
+    },
+    "a11_plate_empty": {
+      "id": "a11_plate_empty",
+      "assetId": "A11",
+      "kind": "still",
+      "ingestedAt": "2026-12-06",
+      "source": {
+        "file": "A11_plate_empty.png",
+        "sha1": "f8d06e48b6939129638e0920a70340056f2fea97",
+        "bytes": 2115026,
+        "width": 941,
+        "height": 1672
+      },
+      "width": 941,
+      "height": 1672,
+      "files": [
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 853,
+          "file": "a11_plate_empty-480.avif",
+          "bytes": 19772
+        },
+        {
+          "format": "webp",
+          "width": 480,
+          "height": 853,
+          "file": "a11_plate_empty-480.webp",
+          "bytes": 32628
+        },
+        {
+          "format": "avif",
+          "width": 768,
+          "height": 1365,
+          "file": "a11_plate_empty-768.avif",
+          "bytes": 44226
+        },
+        {
+          "format": "webp",
+          "width": 768,
+          "height": 1365,
+          "file": "a11_plate_empty-768.webp",
+          "bytes": 71578
+        },
+        {
+          "format": "avif",
+          "width": 941,
+          "height": 1672,
+          "file": "a11_plate_empty-941.avif",
+          "bytes": 62568
+        },
+        {
+          "format": "webp",
+          "width": 941,
+          "height": 1672,
+          "file": "a11_plate_empty-941.webp",
+          "bytes": 98516
+        }
+      ],
+      "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAABwBgCdASoYACsAPuVWqU2pJCQiNVgMASAciWIAghCZwHtGfPCUn+dib8lOoSEG/H6ABq9W4cEiDPX2IIAA4jAcSrl7mDNDsR+tNuv+YGmQn0pIbrqDp8IwWwMv8LztdrATOUFxvXcMzDklWhjKU0FMbx9KDlKE3TsWokOzrUGGA2cz7Zkucnl2UGIR9wzUSP0rW0kIQSyGARBuVqDNBUp/iUqQB4bxVQX+nLAAgKDdYgAA",
+      "meta": {
+        "meanColor": "#633f22",
+        "hasAlpha": false,
+        "aspect": {
+          "ratio": 0.5628,
+          "target": 0.5625,
+          "label": "941x1672",
+          "ok": true
+        },
+        "safeCornerEmpty": {
+          "code": "C7",
+          "region": {
+            "x": 0.88,
+            "y": 0.88,
+            "width": 0.12,
+            "height": 0.12,
+            "pixels": 22713
+          },
+          "meanLuma": 0.037,
+          "variance": 0.00004,
+          "detailStdev": 0.0061,
+          "strongPct": 0,
+          "surroundings": {
+            "meanLuma": 0.127,
+            "detailStdev": 0.0486,
+            "strongPct": 5.76,
+            "continues": false
+          },
+          "status": "ok"
+        },
+        "edgeMargin": {
+          "code": "C5",
+          "margin": 0.06,
+          "gradient": 0.03,
+          "typicalDetailPct": 0,
+          "busyAbovePct": 5,
+          "status": "touches",
+          "touching": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "sides": {
+            "top": {
+              "bandPx": 58,
+              "detailPct": 10.03,
+              "touchedPct": 21.1,
+              "spans": [
+                [
+                  0,
+                  0.08
+                ],
+                [
+                  0.104,
+                  0.172
+                ],
+                [
+                  0.615,
+                  0.661
+                ],
+                [
+                  0.95,
+                  0.994
+                ]
+              ],
+              "touches": true
+            },
+            "right": {
+              "bandPx": 32,
+              "detailPct": 11.68,
+              "touchedPct": 39.1,
+              "spans": [
+                [
+                  0,
+                  0.359
+                ],
+                [
+                  0.636,
+                  0.652
+                ],
+                [
+                  0.745,
+                  0.782
+                ]
+              ],
+              "touches": true
+            },
+            "bottom": {
+              "bandPx": 58,
+              "detailPct": 0.29,
+              "touchedPct": 1.1,
+              "spans": [
+                [
+                  0.693,
+                  0.702
+                ],
+                [
+                  0.739,
+                  0.741
+                ]
+              ],
+              "touches": true
+            },
+            "left": {
+              "bandPx": 32,
+              "detailPct": 17.64,
+              "touchedPct": 44.8,
+              "spans": [
+                [
+                  0,
+                  0.341
+                ],
+                [
+                  0.369,
+                  0.373
+                ],
+                [
+                  0.423,
+                  0.645
+                ],
+                [
+                  0.678,
+                  0.68
+                ]
+              ],
+              "touches": true
+            }
+          }
+        },
+        "grade": "none",
+        "grain": 0,
+        "widths": [
+          480,
+          768,
+          941
+        ],
+        "optionsKey": "c04fcc34948e",
+        "warnings": [
+          "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
+          "C5 detail touches the outer 6% on: top (0-8%, 10-17%, 62-66%, ... along it), right (0-36%, 64-65%, 75-78% along it), bottom (69-70%, 74-74% along it), left (0-34%, 37-37%, 42-65%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+        ]
+      }
+    },
+    "a12_tent_blank": {
+      "id": "a12_tent_blank",
+      "assetId": "A12",
+      "kind": "still",
+      "ingestedAt": "2026-12-06",
+      "source": {
+        "file": "A12_tent_blank.png",
+        "sha1": "e407dd271e45c9e1f75d8043deb536ec065a6593",
+        "bytes": 1924974,
+        "width": 941,
+        "height": 1672
+      },
+      "width": 941,
+      "height": 1672,
+      "files": [
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 853,
+          "file": "a12_tent_blank-480.avif",
+          "bytes": 13843
+        },
+        {
+          "format": "webp",
+          "width": 480,
+          "height": 853,
+          "file": "a12_tent_blank-480.webp",
+          "bytes": 22104
+        },
+        {
+          "format": "avif",
+          "width": 768,
+          "height": 1365,
+          "file": "a12_tent_blank-768.avif",
+          "bytes": 31722
+        },
+        {
+          "format": "webp",
+          "width": 768,
+          "height": 1365,
+          "file": "a12_tent_blank-768.webp",
+          "bytes": 53298
+        },
+        {
+          "format": "avif",
+          "width": 941,
+          "height": 1672,
+          "file": "a12_tent_blank-941.avif",
+          "bytes": 45808
+        },
+        {
+          "format": "webp",
+          "width": 941,
+          "height": 1672,
+          "file": "a12_tent_blank-941.webp",
+          "bytes": 70158
+        }
+      ],
+      "lqip": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAADwBQCdASoYACsAPulcp02pJSOiOrM4ASAdCWIAnTM0gMM9hWr6sgsgV8EH7CRGCG80hAk3w7oeAAD96olVVUcz8sIKW+58uQ6b9BuR093O3azuMxiv91rqPfqTC34vET6BbKUVdmUWBarFz1YFn2U6LU2T2mYz8L676A/7LKQlSFvEPPS2RqL5XHCqdmAZsLUPFJELAEtunVU+D9oiNOa5eQ0DUyspKZsUh4MCAZVN/W+A/2/t5NtRAAA=",
+      "meta": {
+        "meanColor": "#8f653e",
+        "hasAlpha": false,
+        "aspect": {
+          "ratio": 0.5628,
+          "target": 0.5625,
+          "label": "941x1672",
+          "ok": true
+        },
+        "safeCornerEmpty": {
+          "code": "C7",
+          "region": {
+            "x": 0.88,
+            "y": 0.88,
+            "width": 0.12,
+            "height": 0.12,
+            "pixels": 22713
+          },
+          "meanLuma": 0.197,
+          "variance": 0.00023,
+          "detailStdev": 0.0126,
+          "strongPct": 0,
+          "surroundings": {
+            "meanLuma": 0.214,
+            "detailStdev": 0.0113,
+            "strongPct": 0,
+            "continues": true
+          },
+          "status": "ok"
+        },
+        "edgeMargin": {
+          "code": "C5",
+          "margin": 0.06,
+          "gradient": 0.03,
+          "typicalDetailPct": 0,
+          "busyAbovePct": 5,
+          "status": "touches",
+          "touching": [
+            "top",
+            "right",
+            "left"
+          ],
+          "sides": {
+            "top": {
+              "bandPx": 58,
+              "detailPct": 6.3,
+              "touchedPct": 19.1,
+              "spans": [
+                [
+                  0,
+                  0.056
+                ],
+                [
+                  0.078,
+                  0.219
+                ],
+                [
+                  0.244,
+                  0.265
+                ]
+              ],
+              "touches": true
+            },
+            "right": {
+              "bandPx": 32,
+              "detailPct": 5.77,
+              "touchedPct": 26,
+              "spans": [
+                [
+                  0.142,
+                  0.385
+                ],
+                [
+                  0.577,
+                  0.635
+                ]
+              ],
+              "touches": true
+            },
+            "bottom": {
+              "bandPx": 58,
+              "detailPct": 0,
+              "touchedPct": 0,
+              "spans": [],
+              "touches": false
+            },
+            "left": {
+              "bandPx": 32,
+              "detailPct": 9.61,
+              "touchedPct": 33.2,
+              "spans": [
+                [
+                  0,
+                  0.142
+                ],
+                [
+                  0.175,
+                  0.219
+                ],
+                [
+                  0.371,
+                  0.382
+                ],
+                [
+                  0.593,
+                  0.758
+                ]
+              ],
+              "touches": true
+            }
+          }
+        },
+        "grade": "none",
+        "grain": 0,
+        "widths": [
+          480,
+          768,
+          941
+        ],
+        "optionsKey": "c04fcc34948e",
+        "warnings": [
+          "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
+          "C5 detail touches the outer 6% on: top (0-6%, 8-22%, 24-27% along it), right (14-39%, 58-64% along it), left (0-14%, 18-22%, 37-38%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+        ]
+      }
+    },
+    "a13_tent_glow": {
+      "id": "a13_tent_glow",
+      "assetId": "A13",
+      "kind": "still",
+      "ingestedAt": "2026-12-06",
+      "source": {
+        "file": "A13_tent_glow.png",
+        "sha1": "c2c20cb82ff70e8213f88251d4341adbd1667723",
+        "bytes": 1814844,
+        "width": 941,
+        "height": 1672
+      },
+      "width": 941,
+      "height": 1672,
+      "files": [
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 853,
+          "file": "a13_tent_glow-480.avif",
+          "bytes": 12962
+        },
+        {
+          "format": "webp",
+          "width": 480,
+          "height": 853,
+          "file": "a13_tent_glow-480.webp",
+          "bytes": 19534
+        },
+        {
+          "format": "avif",
+          "width": 768,
+          "height": 1365,
+          "file": "a13_tent_glow-768.avif",
+          "bytes": 24534
+        },
+        {
+          "format": "webp",
+          "width": 768,
+          "height": 1365,
+          "file": "a13_tent_glow-768.webp",
+          "bytes": 38942
+        },
+        {
+          "format": "avif",
+          "width": 941,
+          "height": 1672,
+          "file": "a13_tent_glow-941.avif",
+          "bytes": 32561
+        },
+        {
+          "format": "webp",
+          "width": 941,
+          "height": 1672,
+          "file": "a13_tent_glow-941.webp",
+          "bytes": 53074
+        }
+      ],
+      "lqip": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAABQBgCdASoYACsAPuFepU2opSOiOrM4ARAcCWwAnTL/TYwKi3fm6yyYn4bhonbDa5ZEekOaepWtImyjwAD96zaPaSAXKHozM+1lBeqYrX0G+KxDvtvwO5/3WujelwB4jhxJcGVFjRsrZT47hf3VFLG1+pY2jSm903vJLVeCrsBOqMh8SPh4qORreuSgA+dk2pZWAPDspFClQ2xOFM8Ll1o9bF6lmH6Bw6+hMHGwFtw/ERMcHzPB0x9xYdMsIpGOK/bhxe5Ash/RZdkAAAA=",
+      "meta": {
+        "meanColor": "#9a5820",
+        "hasAlpha": false,
+        "aspect": {
+          "ratio": 0.5628,
+          "target": 0.5625,
+          "label": "941x1672",
+          "ok": true
+        },
+        "safeCornerEmpty": {
+          "code": "C7",
+          "region": {
+            "x": 0.88,
+            "y": 0.88,
+            "width": 0.12,
+            "height": 0.12,
+            "pixels": 22713
+          },
+          "meanLuma": 0.191,
+          "variance": 0.00023,
+          "detailStdev": 0.013,
+          "strongPct": 0,
+          "surroundings": {
+            "meanLuma": 0.205,
+            "detailStdev": 0.012,
+            "strongPct": 0,
+            "continues": true
+          },
+          "status": "ok"
+        },
+        "edgeMargin": {
+          "code": "C5",
+          "margin": 0.06,
+          "gradient": 0.03,
+          "typicalDetailPct": 0,
+          "busyAbovePct": 5,
+          "status": "touches",
+          "touching": [
+            "top",
+            "right",
+            "left"
+          ],
+          "sides": {
+            "top": {
+              "bandPx": 58,
+              "detailPct": 6.53,
+              "touchedPct": 19.6,
+              "spans": [
+                [
+                  0,
+                  0.056
+                ],
+                [
+                  0.078,
+                  0.219
+                ],
+                [
+                  0.244,
+                  0.265
+                ]
+              ],
+              "touches": true
+            },
+            "right": {
+              "bandPx": 32,
+              "detailPct": 5.55,
+              "touchedPct": 26.2,
+              "spans": [
+                [
+                  0.141,
+                  0.385
+                ],
+                [
+                  0.577,
+                  0.631
+                ]
+              ],
+              "touches": true
+            },
+            "bottom": {
+              "bandPx": 58,
+              "detailPct": 0,
+              "touchedPct": 0,
+              "spans": [],
+              "touches": false
+            },
+            "left": {
+              "bandPx": 32,
+              "detailPct": 9.45,
+              "touchedPct": 32.6,
+              "spans": [
+                [
+                  0,
+                  0.141
+                ],
+                [
+                  0.175,
+                  0.219
+                ],
+                [
+                  0.371,
+                  0.382
+                ],
+                [
+                  0.59,
+                  0.761
+                ]
+              ],
+              "touches": true
+            }
+          }
+        },
+        "grade": "none",
+        "grain": 0,
+        "widths": [
+          480,
+          768,
+          941
+        ],
+        "optionsKey": "c04fcc34948e",
+        "warnings": [
+          "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
+          "C5 detail touches the outer 6% on: top (0-6%, 8-22%, 24-27% along it), right (14-39%, 58-63% along it), left (0-14%, 18-22%, 37-38%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+        ]
+      }
+    },
+    "a14_plate_card_onion": {
+      "id": "a14_plate_card_onion",
+      "assetId": "A14",
+      "kind": "still",
+      "ingestedAt": "2026-12-06",
+      "source": {
+        "file": "A14_plate_card_onion.png",
+        "sha1": "fbf0df13c2be00b200e0249a319c54a77638b5e4",
+        "bytes": 1922055,
+        "width": 941,
+        "height": 1672
+      },
+      "width": 941,
+      "height": 1672,
+      "files": [
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 853,
+          "file": "a14_plate_card_onion-480.avif",
+          "bytes": 18696
+        },
+        {
+          "format": "webp",
+          "width": 480,
+          "height": 853,
+          "file": "a14_plate_card_onion-480.webp",
+          "bytes": 29620
+        },
+        {
+          "format": "avif",
+          "width": 768,
+          "height": 1365,
+          "file": "a14_plate_card_onion-768.avif",
+          "bytes": 39230
+        },
+        {
+          "format": "webp",
+          "width": 768,
+          "height": 1365,
+          "file": "a14_plate_card_onion-768.webp",
+          "bytes": 60850
+        },
+        {
+          "format": "avif",
+          "width": 941,
+          "height": 1672,
+          "file": "a14_plate_card_onion-941.avif",
+          "bytes": 53540
+        },
+        {
+          "format": "webp",
+          "width": 941,
+          "height": 1672,
+          "file": "a14_plate_card_onion-941.webp",
+          "bytes": 81830
+        }
+      ],
+      "lqip": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACQBgCdASoYACsAPuVcqk2pJSQiMBqtUSAciWIArDN2wpgZL8sfF6QxvVD7G8n0L/t0fsPzxo0Mq1CCoLpwAOIwHEq5e54Q1PVvjJvK3p48344sWismb/KewzD6OEK6+GgzOCQjZFeN5jFzMwZF1xrGsEbTN0suUzCcEeW7Mtqea7brtFIlgVi5y1JD2hU8WHQABG35ZK7SqKtVPj1qHQZMa63z6vqGZluuX5b1oMN+BVL8jgAAAA==",
+      "meta": {
+        "meanColor": "#664022",
+        "hasAlpha": false,
+        "aspect": {
+          "ratio": 0.5628,
+          "target": 0.5625,
+          "label": "941x1672",
+          "ok": true
+        },
+        "safeCornerEmpty": {
+          "code": "C7",
+          "region": {
+            "x": 0.88,
+            "y": 0.88,
+            "width": 0.12,
+            "height": 0.12,
+            "pixels": 22713
+          },
+          "meanLuma": 0.029,
+          "variance": 0.00003,
+          "detailStdev": 0.0055,
+          "strongPct": 0,
+          "surroundings": {
+            "meanLuma": 0.123,
+            "detailStdev": 0.0488,
+            "strongPct": 5.3,
+            "continues": false
+          },
+          "status": "ok"
+        },
+        "edgeMargin": {
+          "code": "C5",
+          "margin": 0.06,
+          "gradient": 0.03,
+          "typicalDetailPct": 0,
+          "busyAbovePct": 5,
+          "status": "touches",
+          "touching": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "sides": {
+            "top": {
+              "bandPx": 58,
+              "detailPct": 9.45,
+              "touchedPct": 20,
+              "spans": [
+                [
+                  0,
+                  0.08
+                ],
+                [
+                  0.104,
+                  0.172
+                ],
+                [
+                  0.615,
+                  0.659
+                ],
+                [
+                  0.95,
+                  0.98
+                ]
+              ],
+              "touches": true
+            },
+            "right": {
+              "bandPx": 32,
+              "detailPct": 10.7,
+              "touchedPct": 38.6,
+              "spans": [
+                [
+                  0,
+                  0.358
+                ],
+                [
+                  0.636,
+                  0.651
+                ],
+                [
+                  0.743,
+                  0.78
+                ]
+              ],
+              "touches": true
+            },
+            "bottom": {
+              "bandPx": 58,
+              "detailPct": 0.35,
+              "touchedPct": 1.1,
+              "spans": [
+                [
+                  0.693,
+                  0.702
+                ],
+                [
+                  0.739,
+                  0.741
+                ]
+              ],
+              "touches": true
+            },
+            "left": {
+              "bandPx": 32,
+              "detailPct": 16.98,
+              "touchedPct": 44.2,
+              "spans": [
+                [
+                  0,
+                  0.34
+                ],
+                [
+                  0.422,
+                  0.586
+                ],
+                [
+                  0.616,
+                  0.62
+                ],
+                [
+                  0.641,
+                  0.651
+                ],
+                [
+                  0.677,
+                  0.679
+                ]
+              ],
+              "touches": true
+            }
+          }
+        },
+        "grade": "none",
+        "grain": 0,
+        "widths": [
+          480,
+          768,
+          941
+        ],
+        "optionsKey": "c04fcc34948e",
+        "warnings": [
+          "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
+          "C5 detail touches the outer 6% on: top (0-8%, 10-17%, 62-66%, ... along it), right (0-36%, 64-65%, 74-78% along it), bottom (69-70%, 74-74% along it), left (0-34%, 42-59%, 62-62%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
         ]
       }
     }

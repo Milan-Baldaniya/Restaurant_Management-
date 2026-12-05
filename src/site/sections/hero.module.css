@@ -1,6 +1,7 @@
-/* S1, the hero (src/site/sections/Hero.tsx). Phone first: the text, then the two plates. From 768 px the plates are framed; from 1024 px the h1 spans the top
-   and the line, buttons and plates sit side by side under it. Every colour, space and curve is a root token (src/site/tokens.css); no colour literal. The
-   shell's <div class=page> already pads the page below the fixed bar, so this section only adds its own space. */
+/* S1, the hero (src/site/sections/Hero.tsx). Phone first: the h1, the line, the buttons, the Halka switch, the strip of four facts, then the portrait frame full bleed
+   (4:5, 450 px at 360 px wide, which is 70 % of a 640 px screen) with the tent card overlapping its lower-left corner and hanging below it. From 768 px the frame is
+   framed (26 px radius, a hairline) and sits on the right; from 1024 px the text is the left 7 of 12 columns and the frame the right 5. Every colour, space and curve is a
+   root token (src/site/tokens.css); no colour literal. The shell's <div class=page> already pads the page below the fixed bar, so this section only adds its own space. */
 
 .hero {
   background: var(--paper);
@@ -12,65 +13,151 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--s-4);
+  row-gap: var(--s-6);
+  align-items: start;
+}
+
+.copy {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
 }
 
 .title {
   margin: 0;
 }
 
-.copy {
-  display: grid;
-  align-content: start;
-  gap: var(--s-6);
-}
-
 .line {
   margin: 0;
 }
 
-/* The CTA row keeps its own look (src/site/cta); this only adds how it arrives. */
+/* The CTA row keeps its own look (src/site/cta); the switch sits 12 px under it. */
 .halka {
-  margin-top: calc(var(--s-3) - var(--s-6));
+  margin-top: calc(var(--s-3) - var(--s-5));
 }
 
-/* ---- The figure: two plates side by side, one caption ----------------------------------------------------------------------------------------------- */
+/* ---- The strip: four short facts, each a chip of sand with a 24 px ink icon. Not controls, so no hover, press or focus. 2 x 2 on a phone ------------------------- */
 
-.plates {
-  position: relative;
-  margin-block: var(--s-4) 0;
-}
-
-/* On a phone the pair runs edge to edge with a 2 px gap of paper between the plates; both are native 9:16 so nothing is cropped. */
-.pair {
+.trust {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  background: var(--paper);
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+.trust .chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--sand);
+  color: var(--ink);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.glyph {
+  flex: none;
+  display: block;
+}
+
+/* ---- The figure: the portrait frame, the tent card on its lower-left corner, the callout under it, the AI line ---------------------------------------------------- */
+
+/* The figure's own width is the frame's, so every percentage below is of the frame. The card is 30 % wide (4:5, so 30 % of the frame's height) and its bottom sits 17 %
+   under the frame's bottom: 13 % of the frame is covered, the rest hangs below it. The figure's bottom margin (23 % of the column, a percentage of the grid area's width)
+   makes that room, so nothing below is covered. */
+.figure {
+  --tent-x: 4%;
+  --tent-w: 30%;
+  --focus: 50% 0%;
+  position: relative;
+  margin-block: 0 23%;
+}
+
+.tilt {
+  display: block;
+}
+
+/* The crop keeps the portrait's top: the glasses are about 10 % in from the frame's top edge and the chin about 87 % down (see Hero.tsx). */
 .frame {
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 4 / 5;
 }
 
-/* The glow (off by default): the card lit, crossfaded over the blank one as the push ends. */
-.glow {
+.card {
+  --focus: 50% 50%;
   position: absolute;
-  inset: 0;
+  z-index: 2;
+  bottom: -17%;
+  left: var(--tent-x);
+  width: var(--tent-w);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  overflow: clip;
+  border: 4px solid var(--paper);
+  border-radius: var(--r-md);
+  background: var(--sand);
+  outline: 1px solid var(--line);
 }
 
-.glow > span {
+/* The callout: a hairline leader drawn on from the card to a small tag. Ink on paper (it lies on the paper under the frame); the dot at the card's end has a paper ring so
+   it reads on the picture too. The tag is the site's chip construction (2 px ink ring, 14 radius), 44 px of nothing to press: it is not a control. */
+.callout {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 2;
+  bottom: -9%;
+  left: calc(var(--tent-x) + var(--tent-w) - 6%);
+  display: flex;
+  align-items: center;
+  transform: translateY(50%);
+  pointer-events: none;
 }
 
-@keyframes glowIn {
-  from {
-    opacity: 0;
+.leader {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.leader line {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.leader circle {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.tag {
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .tag {
+    border: 2px solid CanvasText;
   }
 }
+
+/* The AI caption: bottom-left of the frame (layout.module.css), moved to the right of the card so it never lies under it. */
+.figure .caption {
+  left: calc(var(--tent-x) + var(--tent-w) + var(--s-3));
+  max-width: calc(100% - var(--tent-x) - var(--tent-w) - var(--s-3) * 2);
+}
+
+/* ---- Load choreography: CSS only, nothing waits for a script, everything is there without one. The h1 words rise first (words.module.css, 60 ms a word); behind them,
+   90 ms apart and 480 ms each on `settle`: the line, the buttons, the strip, the frame, the card, the callout. Not <Jelly arrive>: it hides its shape after hydration and
+   would flash. Off in Halka mode and under reduced motion (the static twin is simply the end state). ----------------------------------------------------------------- */
 
 @keyframes rise {
   from {
@@ -85,21 +172,82 @@
   }
 }
 
-/* The load sequence behind the h1 (craft-details CR1 1.2): the line fades up at 240 ms, the buttons settle at 420 ms. Plain CSS, so nothing waits for a script,
-   and the buttons are visible from the first frame (they only move 12 px). Not <Jelly arrive>: that hides its shape after hydration and would flash. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes settleImage {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion='static']) .line {
-    animation: rise 560ms var(--ease-settle) 240ms backwards;
+    animation: rise 480ms var(--ease-settle) 240ms backwards;
   }
 
   html:not([data-motion='static']) .cta {
-    animation: settle 480ms var(--ease-settle) 420ms backwards;
+    animation: settle 480ms var(--ease-settle) 330ms backwards;
   }
 
-  html:not([data-motion='static']) .glow {
-    animation: glowIn var(--t-arc) var(--ease-settle) 900ms backwards;
+  html:not([data-motion='static']) .trust {
+    animation: rise 480ms var(--ease-settle) 420ms backwards;
+  }
+
+  html:not([data-motion='static']) .frame {
+    animation: arrive 480ms var(--ease-settle) 510ms backwards;
+  }
+
+  /* The picture settles into its frame from 1.06 to 1 while the frame arrives (craft-details 1.8): transform only, on the image, clipped by the frame. */
+  html:not([data-motion='static']) .frame img {
+    animation: settleImage 1400ms var(--ease-settle) 510ms backwards;
+  }
+
+  html:not([data-motion='static']) .card {
+    animation: arrive 480ms var(--ease-settle) 600ms backwards;
+  }
+
+  html:not([data-motion='static']) .leader line {
+    animation: draw 480ms var(--ease-settle) 780ms backwards;
+  }
+
+  html:not([data-motion='static']) .leader circle,
+  html:not([data-motion='static']) .tag {
+    animation: fadeIn var(--t-appear) var(--ease-settle) 780ms backwards;
   }
 }
+
+/* ---- From 520 px the strip is one wrapping row of single-line chips ---------------------------------------------------------------------------------------------- */
+
+@media (min-width: 520px) {
+  .trust {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .trust .chip {
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}
+
+/* ---- Tablet: the frame is framed (the layout's own 26 px radius) with a hairline, at most 30 rem wide, on the right; the card hangs outside its left edge ----------- */
 
 @media (min-width: 768px) {
   .hero {
@@ -108,20 +256,23 @@
   }
 
   .grid {
-    row-gap: var(--s-6);
+    row-gap: var(--s-8);
   }
 
-  .plates {
+  .figure {
+    --tent-x: -9%;
     width: 100%;
-    max-width: 32rem;
-    margin-block-start: var(--s-2);
+    max-width: 30rem;
+    justify-self: end;
   }
 
-  .pair {
-    gap: var(--s-3);
-    background: none;
+  .frame {
+    border: 1px solid var(--line);
   }
 }
+
+/* ---- Laptop: the text takes 7 of the 12 columns, the frame 5. The h1 is the one display line and is a little smaller here than its role's maximum, so it keeps two lines
+   in 7 columns (72 px at 1024, 84 px at 1280, 96 px from 1520). Its right padding keeps the text clear of the card that hangs outside the frame's left edge. ----------- */
 
 @media (min-width: 1024px) {
   .hero {
@@ -131,24 +282,48 @@
   .grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--gutter);
-    row-gap: var(--s-7);
-  }
-
-  /* The h1 spans 9 of the 12 columns (D4.12): two lines at every width, and never beside a picture. */
-  .title {
-    grid-column: 1 / span 9;
-    grid-row: 1;
   }
 
   .copy {
-    grid-column: 1 / span 5;
-    grid-row: 2;
+    grid-column: 1 / span 7;
+    gap: var(--s-6);
+    padding-inline-end: var(--s-8);
   }
 
-  .plates {
-    grid-column: 7 / span 6;
-    grid-row: 2;
-    justify-self: end;
-    margin-block-start: 0;
+  .halka {
+    margin-top: calc(var(--s-3) - var(--s-6));
+  }
+
+  .grid .title {
+    font-size: clamp(3.75rem, 1.25rem + 5vw, 6rem);
+  }
+
+  .figure {
+    grid-column: 8 / span 5;
+    grid-row: 1;
+    max-width: none;
+    justify-self: stretch;
+  }
+}
+
+/* ---- Phone and tablet: the portrait comes right after the buttons and the Halka switch, so a first screen shows a face and not only a wall of text; the strip of four
+   facts follows the frame (the .copy box dissolves into the grid, then `order` puts the strip last). The gaps keep the same 20 px rhythm as inside .copy. -------------- */
+
+@media (max-width: 1023px) {
+  .grid {
+    row-gap: var(--s-5);
+  }
+
+  .copy {
+    display: contents;
+  }
+
+  .figure {
+    order: 1;
+    margin-top: var(--s-2);
+  }
+
+  .trust {
+    order: 2;
   }
 }

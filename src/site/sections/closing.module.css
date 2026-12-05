@@ -1,5 +1,6 @@
 /* S6, the call to action (src/site/sections/Cta.tsx). Phone first: the headline, the two buttons, then the closing picture edge to edge. From 1024 px the text and
-   the picture sit side by side, the text centred against the picture. Root tokens only; no colour literal. */
+   the picture sit side by side, the text centred against the picture. Root tokens only; no colour literal. Spacing is tighter than the first build: the section pad
+   is the fluid token, the text block's gap is 24 px (32 from a laptop) and the picture follows 32 px under it. */
 
 .cta {
   background: var(--paper);
@@ -15,19 +16,20 @@
 .cta:focus-visible .title {
   text-decoration: underline;
   text-decoration-thickness: 3px;
+  text-decoration-underline-offset: 0.12em;
   text-underline-offset: 0.12em;
 }
 
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--s-8);
+  row-gap: var(--s-7);
 }
 
 .copy {
   display: grid;
   align-content: center;
-  gap: var(--s-8);
+  gap: var(--s-6);
   padding-top: var(--s-5);
   border-top: 1px solid var(--line);
 }
@@ -41,9 +43,10 @@
   margin-block: 0;
 }
 
-/* 4:5 on a phone: the owner's head sits in the top third of the native 9:16 still, so the crop is biased there. */
+/* 4:5 like the hero's portrait, with the same crop: the top of the picture, where the owner's headroom is (his glasses sit about 7 % under the top edge of the 9:16 still,
+   and a 4:5 frame shows its top 70 %). The drift and the grain come from <Parallax>. */
 .frame {
-  --focus: 50% 35%;
+  --focus: 50% 0%;
   aspect-ratio: 4 / 5;
 }
 
@@ -59,6 +62,10 @@
     width: 100%;
     max-width: 26rem;
   }
+
+  .frame {
+    border: 1px solid var(--line);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -70,18 +77,14 @@
 
   .copy {
     grid-column: 1 / span 6;
+    gap: var(--s-7);
   }
 
-  /* The native 9:16 plate, sized by its height so it never outgrows the screen: 80 % of the viewport, at most 40 rem. */
+  /* 4:5, sized by its height so it never outgrows the screen: 78 % of the viewport, at most 40 rem. */
   .plate {
     grid-column: 8 / span 5;
     justify-self: end;
-    width: min(100%, calc(min(80svh, 40rem) * 9 / 16));
+    width: min(100%, calc(min(78svh, 40rem) * 4 / 5));
     max-width: none;
-  }
-
-  .frame {
-    --focus: 50% 50%;
-    aspect-ratio: 9 / 16;
   }
 }

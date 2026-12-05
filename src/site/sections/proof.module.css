@@ -1,0 +1,224 @@
+/* S5b, "hum hi bana ke denge" (src/site/sections/Proof.tsx). Phone first: the heading and lead, then three steps in a vertical line (a numbered node on a hairline, a paper
+   card beside it), then the commitment on its marker and the buttons. From 1024 px the three steps sit in a row, the nodes on one horizontal hairline above their cards.
+   The section stands on sand and the cards on paper (the neighbours are both paper), so it reads as its own chapter. Root tokens only; no colour literal. */
+
+.proof {
+  background: var(--sand);
+  color: var(--ink);
+  padding-block: var(--section-pad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-8);
+}
+
+.head {
+  margin: 0;
+}
+
+.title,
+.lead {
+  margin: 0;
+}
+
+/* ---- The steps: an ordered list of a node (the numeral) and a card. The connector is each step's ::after, a 2 px ink line from its node to the next one's -------------- */
+
+.steps {
+  --gap: var(--s-4);
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--s-4);
+  align-items: start;
+}
+
+/* The numeral: Onest 600, tabular figures, in a 44 px ring of ink on paper. It is real text, so the order is read as well as seen. */
+.node {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-round);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.slot {
+  grid-column: 2;
+  grid-row: 1;
+  height: 100%;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  height: 100%;
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+}
+
+.icon {
+  display: block;
+  color: var(--ink);
+}
+
+.text {
+  margin: 0;
+  max-width: none;
+  font-weight: 600;
+}
+
+/* The connector, drawn: down from this node to the next one on a phone (its length is the card's height plus the gap, less the node). The last step has none. */
+.step::after {
+  content: '';
+  position: absolute;
+  top: 44px;
+  left: 21px;
+  width: 2px;
+  height: calc(100% - 44px + var(--gap));
+  background: var(--ink);
+  transform-origin: 50% 0;
+}
+
+.step:last-child::after {
+  display: none;
+}
+
+@keyframes drawDown {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes drawAcross {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Drawn as the list scrolls in: one view timeline on the list, each connector over its own part of the entry (the first over the first 45 %, the second over the rest), so
+   it reads down the page, or across it on a laptop. A connector is transform only, linear (it follows the finger). Without scroll-driven animations, in Halka mode and under
+   reduced motion it is simply drawn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .steps {
+      view-timeline: --proofSteps block;
+    }
+
+    html:not([data-motion='static']) .step::after {
+      animation: drawDown linear both;
+      animation-timeline: --proofSteps;
+      animation-range: entry calc(var(--n, 0) * 45%) entry calc(45% + var(--n, 0) * 55%);
+    }
+  }
+}
+
+/* ---- The commitment and the buttons ---------------------------------------------------------------------------------------------------------------------------------- */
+
+.promise {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.promiseLine {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* A marker of brand orange behind the owner's line: a FILL with ink on it (5.74:1), never orange text. It wraps with the line (clone), so each line has its own marker. */
+.mark {
+  padding: 0.08em 0.32em;
+  border-radius: var(--r-sm);
+  background: var(--orange);
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (forced-colors: active) {
+  .mark {
+    border: 2px solid CanvasText;
+  }
+}
+
+/* A phone stacks the buttons full width, so the pair fills its row there (the CTA's own rule); nothing to add. */
+
+/* ---- Tablet: the vertical line stays, the cards stop at a readable width ------------------------------------------------------------------------------------------------ */
+
+@media (min-width: 768px) {
+  .steps {
+    --gap: var(--s-5);
+    max-width: 40rem;
+  }
+}
+
+/* ---- Laptop: the three steps in a row, the nodes on one horizontal hairline above the cards ------------------------------------------------------------------------------ */
+
+@media (min-width: 1024px) {
+  .head {
+    max-width: 52rem;
+  }
+
+  .steps {
+    --gap: var(--gutter);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: var(--s-4);
+  }
+
+  .node,
+  .slot {
+    grid-column: 1;
+  }
+
+  .slot {
+    grid-row: 2;
+  }
+
+  .step::after {
+    top: 21px;
+    left: 44px;
+    width: calc(100% - 44px + var(--gap));
+    height: 2px;
+    transform-origin: 0 50%;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion='static']) .step::after {
+        animation-name: drawAcross;
+      }
+    }
+  }
+
+  .promise {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-9);
+  }
+}

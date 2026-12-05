@@ -1,0 +1,61 @@
+/* The slow drift of a picture inside its frame (src/site/motion/Parallax.tsx). CSS only: a scroll-driven animation on one layer, transform only, linear (it follows the
+   finger, it has no clock). The layer is taller than the frame by --travel (6 %, below), so when it drifts up by that much the frame never shows an empty edge; at
+   rest the layer's top is the frame's top, which is where the portraits keep their headroom (the glasses sit about 7 % under the top of the picture, so a shift
+   DOWN is not possible and the drift goes up). Browsers without scroll-driven animations, Halka mode and reduced motion simply show the picture at rest.
+   The frame must be a <Frame> of layout.module.css: it is `overflow: clip`, which is not a scroll container, so the view timeline reads the page's scroll.
+   Every colour is a root token; no colour literal here. The grain tile is public/site/grain.png (texture-material-light-2026-12.md section 4: 192 px, eight grey
+   levels, alpha 10/255, shown at 192 / DPR px, over plates and faces, never over UI). */
+
+.layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: -6%;
+  left: 0;
+  transform-origin: 50% 0;
+}
+
+/* <Plate> and its stand-in draw one <span>; inside the layer it fills the layer and the picture is cropped with object-fit: cover. --focus (set by the frame)
+   says where the picture's subject is; the default keeps the top, where a portrait's headroom is. */
+.layer > span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer img {
+  object-position: var(--focus, 50% 0%);
+}
+
+/* 6 % of the frame is 6 / 106 of the layer (the layer is 106 % of the frame tall). */
+@keyframes drift {
+  to {
+    transform: translateY(-5.66%);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .layer {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* The one grain tile, static, so it stays in the static tier. It sits above the layer and under the frame's own overlays (z 1). */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url('/site/grain.png') 0 0 / 96px 96px;
+}
+
+@media (min-resolution: 2.5dppx) {
+  .grain {
+    background-size: 64px 64px;
+  }
+}
