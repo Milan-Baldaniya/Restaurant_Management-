@@ -16,7 +16,7 @@
 - **Running:** the Workflow `flow-calibration-analysis` (frame-by-frame analysis of the owner's Flow files in `C:\Users\MILAN\Downloads\flow test\`, the folder name has a space): pages `references/flow-calibration-clip.md` and `flow-calibration-stills.md`, each with a challenger pass. When it lands: spot-check, write `references/flow-calibration-result.md` (verdict on D-A10: mannequin look A vs ink figure B; he made the clip from the ink pair B/B2), update `plan/steps.md`, commit.
 - **Now:** (1) the owner approves the copy lines in `design/copy-spine.md` (v2, six sections, D-17): NO D3 storyboard and no spike that shows copy before that; (2) then the visual storyboard of the pick from his own Flow stills, the phone spikes S2 (film stage on stand-in 9:16 plates) and S3 (Ting: bell + send + 250 ms ticket), then G1.
 - **Next:** G1 -> D4 (fonts, palette, nav, motion language; the jelly numbers are decided) -> D5 (film script, hero asset prompts) -> D6 (step cards) -> B1 hero (G2 on a real phone + a low-end Android).
-- **Later:** B steps, Q pass, G3. `scripts/gen-lab-frames.mjs` (placeholder frames for S2) is unfinished: its ffmpeg drawtext filter fails to parse with the Windows font path quoting.
+- **Later:** B steps, Q pass, G3. The S2 film-stage spike will use frames cut from the owner's OWN Flow clip (cropped so the watermark is outside, 12 fps WebP) instead of synthetic placeholders: real weight, real look.
 
 ## Waiting on owner (what it blocks)
 - **Copy approval** (asked 2026-12-05 evening): pick A/B/C per slot in `design/copy-spine.md` or say "recommended"; the structure is approved (D-17), the lines are not. Blocks the D3 storyboards. There is NO silent-24-h default for copy.
