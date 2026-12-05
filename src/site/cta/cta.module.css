@@ -9,7 +9,7 @@
   --ink: #1c2326;
   --muted: #5d676b;
   --line: #e0d9cd;
-  --orange: #f7761a; /* a FILL: dark ink on it is 6.4:1, but as text on cream it is only 2.7:1 */
+  --orange: #f7761a; /* a FILL: dark ink on it is 5.74:1, but as text on cream it is only 2.7:1 */
   --danger: #b42318; /* the one colour added: an error line needs a red that holds 4.5:1 on the paper (6.4:1) */
   --scrim: rgb(28 35 38 / 0.55);
 }

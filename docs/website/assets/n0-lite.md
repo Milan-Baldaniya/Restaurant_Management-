@@ -1,0 +1,3 @@
+# n0-lite: SUPERSEDED (2026-12-05)
+
+Do not use this file. The six quick prompts that were here had a different geometry (owner facing frame right, lamp at the left, plate seen from above) from the production set. The production set is **`prompt-pack-n0.md`** (22 pictures A01-A22 plus A20b, every prompt paste-ready, the byte-identical style paragraph, the nine checks C1-C9, the Flow test N1-N4). Run it top to bottom in ONE new chat of the ChatGPT image model and save the files as `A01_owner_front.png` ... into `C:\Users\MILAN\Downloads\flow test\n0\`. Any picture already made from the old six prompts is only a stand-in and can stay in the folder under its old name.
