@@ -25,3 +25,12 @@ One row per file the scripts processed. The sha1 is of the source file exactly a
 | a12_tent_blank | A12_tent_blank.png | e407dd271e45c9e1f75d8043deb536ec065a6593 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a13_tent_glow | A13_tent_glow.png | c2c20cb82ff70e8213f88251d4341adbd1667723 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a14_plate_card_onion | A14_plate_card_onion.png | fbf0df13c2be00b200e0249a319c54a77638b5e4 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a15_plate_slips | A15_plate_slips.png | bf723b092be0171bea75eefd6cc301acf946ebae | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a16_plate_bell | A16_plate_bell.png | 20048ac9ce9aec9bb9d59451f228ddda743fafe6 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a17_plate_glasses | A17_plate_glasses.png | 2130c345e1900470b0acf35252e3400b5ba1194c | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a18_plate_phone | A18_plate_phone.png | 296adbb999e3792276b762c86b03fa4f8063017d | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a19_waiter_glimpse | A19_waiter_glimpse.png | 5ae88570f0de2b4564f4aac707c57c18e4ce65d9 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a20_table7_forearm | A20_table7_forearm.png | 0a2276f318914cbe2ccf73f1be58fdf28553f10e | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a20b_table7_forearm_down | A20b_table7_forearm_down.png | fc8a898eef55631302088fa2fc4097672107065c | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a21_owner_p02_first | A21_owner_p02_first.png | 478f140627fc828de4fc6dc40214860bb5752122 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a22_owner_p02_last | A22_owner_p02_last.png | b8c389e6bd790ddab0a24e5bd232c2f3b0d0137e | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
