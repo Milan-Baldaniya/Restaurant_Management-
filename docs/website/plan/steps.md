@@ -27,12 +27,13 @@ How the effort number is made (an estimate, challenge it): phase weights P0 5, G
 | D | D5 | film script + hero asset prompts | **done** (46 assets, 23 shots, 22 + 3 prompts; nothing generated yet) | `design/film-script.md`, `assets/prompt-pack-n0.md` |
 | D | D6 | step cards B0..Bn from the storyboard | skipped: the build followed the storyboard directly | |
 | B | B0 | foundations (tokens, fonts, motion, haptics, tests) | **done**: tokens.css, next/font Imbue + Onest, the jelly kit, isolation test; GSAP not needed in v1 | `src/site/tokens.css`, `src/site/fonts.ts` |
-| B | B1 | hero (the signature scene) | **built with stand-in art**: Hero + the counter story; waits for the owner's pictures, then G2 | `src/site/sections/Hero.tsx`, `src/site/story/` |
-| B | B2 | shell: nav, footer, loader | **built**: top bar, order tracker (rail and dock), skip link, Halka switch, footer; no loader on purpose (first paint) | `src/site/shell/` |
+| B | B1 | hero (the signature scene) | **built with the owner's real portrait (a06) + tent card (a12)**, parallax and tilt; the counter story uses real a11/a14 plates, the other props still stand-ins; G2 pending | `src/site/sections/Hero.tsx`, `src/site/story/` |
+| B | B2 | shell: nav, footer, loader | **done**: real nav (five anchors, phone Menu sheet, WhatsApp + call-back in the bar, active link), order tracker (rail/dock/strip), skip link, Halka switch, footer; no loader on purpose (first paint) | `src/site/shell/` |
 | B | B3.x | story chapters | **built** (S2-S4 as one scroll stage, S5 plans, S6 CTA); tuning pending real art | `src/site/story/`, `src/site/sections/` |
+| B | B-rich | richness round (D-29): Features bento, Screens tabs, Proof, nav | **built and pushed** (`c4f43c8`); `tests/e2e/home-richness.spec.ts` + home specs pass on mobile and laptop; waits for his S24 look and the NEW-lines nod | `src/site/sections/{Features,Screens,Proof}*`, `src/site/shell/SiteNav.tsx` |
 | B | B-leads | CTA + WhatsApp + call-back form + leads backend | **done, live; only the real numbers wait (D-22)**: buttons, dialog, `POST /api/leads`, table `platform_leads` + functions, weekly purge cron, `/platform/leads` inbox (Material 3), hidden `/lab/cta`; unit 15 + db 8 + e2e on laptop, mobile, tablet pass; NEW microcopy awaits the owner's nod | `design/cta-leads.md` |
 | B | B-faq/legal | FAQ, privacy, AI-disclosure line | **built as drafts**: FAQ (9 Q&A), /privacy, AI caption, share card; every NEW string and the entity facts need the owner | `src/site/sections/`, `src/app/(site)/privacy` |
-| B | B-assets | integrate the generated clips and stills | **pipeline built** (`scripts/art`, `Plate`, `Clip`, manifest); waits for his pictures | `docs/website/assets/art-pipeline.md` |
+| B | B-assets | integrate the generated clips and stills | **pipeline built and in use**: A01-A14 ingested (`public/site/art`, manifest, licence register); A15-A22 and the clips wait for the owner | `docs/website/assets/art-pipeline.md` |
 | Q | Q1 | performance pass | not started | |
 | Q | Q2 | QA: accessibility, device matrix, proofreading, slop audit | not started | |
 | Q | Q3 | launch (indexable, share card, JSON-LD) | not started | |
