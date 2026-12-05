@@ -24,7 +24,8 @@ trigger: always_on
 - **Native scroll:** no wheel hijacking (NN/g: scrolljacking hurts more than it helps); scroll-scrubbed scenes are fine, scroll-jacked ones are not.
 - **Hindi/Gujarati/Devanagari text is DOM text** (never canvas/WebGL text); Latin Hinglish may use SplitText.
 - **Haptics only through `src/lib/haptics.ts`**, each with a visual twin; Android only.
-- **Targets >= 44 px, focus visible, contrast AA**, `lang` marked on Hinglish spans; axe clean.
+- **Targets >= 44 px, focus visible, contrast AA**, `lang` marked on Hinglish spans; axe clean. **Brand orange `#F7761A` is a fill** (dark ink on it is 6.4:1); as text on cream it fails (2.7:1): large text needs `#de6a17`, normal text `#c24a00`.
+- **Interaction feel:** follow `docs/website/design/interaction-lessons.md` (static hit area, tilt in three layers, a control that changes the motion tier has no feedback of its own, the static tier still answers a press).
 - **No invented proof or claims:** no customer counts/logos/testimonials, sales uplift %, "0% commission", "GST compliant", online UPI, offline use, "AI-accurate" translation, savings in rupees, uptime, competitor comparisons, Zomato/Swiggy integration (`docs/website/research/v1-carryover.md`).
 - **Evidence rule:** every claim in a reference/research doc carries evidence (frame# + ms, code excerpt, URL) or `UNVERIFIED`. Never describe a video from a thumbnail.
 

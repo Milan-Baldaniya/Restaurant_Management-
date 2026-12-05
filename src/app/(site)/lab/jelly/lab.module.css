@@ -1,0 +1,463 @@
+/* The jelly lab's own styles. A plain, calm page on purpose: the point is how things feel when they are touched, not how they look. The
+   colours are the brand orange and a warm ink; nothing here comes from the product's Material 3 tokens. */
+.lab {
+  --bg: #fbf7f0;
+  --paper: #fffdf9;
+  --ink: #1d1712;
+  --muted: #5b5148;
+  --line: #d9cfc2;
+  --orange: #f7761a; /* a fill: dark ink on it is 6.4:1, but as text on cream it is only 2.7:1 */
+  --orange-text: #de6a17; /* orange used as large text on cream (3.3:1); normal-size text needs #c24a00 (4.8:1) */
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1); /* the fallback for browsers without linear(): a plain overshoot curve */
+  --spring-dur: 0.5s;
+  --press: 0.955; /* replaced inline by the slider */
+  /* The ring of a tap grows past the edge of a full-width card for about half a second: clip it so the page never gets a sideways scroll. */
+  overflow-x: hidden;
+  overflow-x: clip;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* The baked spring from the sliders (set inline as --spring-baked) replaces the fallback only where the browser understands linear(); a
+   browser that does not would otherwise throw away the whole transition. */
+@supports (transition-timing-function: linear(0, 1)) {
+  .lab {
+    --spring: var(--spring-baked);
+  }
+}
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 96px;
+}
+
+.head {
+  padding: 24px 0 8px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.h2 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Everything pressable: a spring back from the press, a lift on hover (mouse only), no browser tap flash. */
+.press {
+  position: relative;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--spring-dur) var(--spring),
+    box-shadow 0.2s ease;
+}
+
+.press:active {
+  transform: scale(var(--press, 0.955));
+  transition-duration: 0.09s;
+  transition-timing-function: ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .press:hover {
+    transform: translateY(-2px);
+  }
+  .press:active {
+    transform: translateY(0) scale(var(--press, 0.955));
+  }
+  /* The hit area stays where the control was while the box lifts, shrinks and wobbles: without it a click near the edge lands on the page
+     and the hover flickers. 10px covers the shrink of controls up to about 340px wide at the default press. */
+  .press::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: inherit;
+  }
+}
+
+.press:focus-visible,
+.lab input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--orange);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: transparent;
+  font-weight: 600;
+}
+
+.primary {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.outline {
+  background: var(--paper);
+}
+
+.ghost {
+  border-color: transparent;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Three layers per card: the slot never moves (it gets the pointer and its box and the hit test stay put), the tilt layer turns to follow
+   the mouse, and the card inside keeps its own press and release spring. */
+.slot {
+  display: block;
+}
+
+.tilt {
+  display: block;
+  height: 100%;
+  transition: transform var(--spring-dur) var(--spring);
+}
+
+.slot[data-tilting='true'] .tilt {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition-duration: 0s;
+}
+
+.card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  padding: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  text-align: left;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.slot[data-tilting='true'] .card {
+  box-shadow: 0 8px 0 var(--ink);
+}
+
+.cardNo {
+  display: block;
+  color: var(--orange-text);
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.cardTitle {
+  display: block;
+  margin-top: 12px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.cardLine {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.switch {
+  width: 64px;
+  height: 44px;
+  padding: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--paper);
+  text-align: left;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--orange);
+}
+
+.thumb {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(0);
+  transition: transform var(--spring-dur) var(--spring);
+}
+
+.switch[aria-checked='true'] .thumb {
+  transform: translateX(20px);
+}
+
+.switchLabel {
+  min-width: 5.5rem;
+  color: var(--muted);
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.step {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.count {
+  min-width: 2.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ting {
+  width: 128px;
+  height: 128px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--orange);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.panel {
+  padding: 24px 16px;
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+}
+
+.note {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.fields {
+  display: grid;
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.fieldLabel {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.field input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--orange);
+}
+
+.value {
+  min-width: 3rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.toggles {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.status {
+  color: var(--muted);
+}
+
+.json {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 0.8125rem/1.5 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  resize: vertical;
+}
+
+/* The follower ring: desktop mouse only. */
+.cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    display: block;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--orange);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .cursor[data-visible='true'] {
+    opacity: 0.9;
+  }
+}
+
+/* Motion off (the visitor's switch, or the phone's reduce-motion setting): nothing moves. A tap is answered by the control dimming while it is
+   pressed and by a ring that only fades (dark, so it also shows on the orange fills). */
+.lab[data-motion='off'] .press,
+.lab[data-motion='off'] .press:hover,
+.lab[data-motion='off'] .press:active,
+.lab[data-motion='off'] .slot[data-tilting='true'] .tilt,
+.lab[data-motion='off'] .thumb {
+  transform: none;
+  transition: none;
+}
+
+.lab[data-motion='off'] .press:active:not(:disabled) {
+  opacity: 0.7;
+}
+
+.lab[data-motion='off'] .primary .ring,
+.lab[data-motion='off'] .ting .ring {
+  border-color: var(--ink);
+}
+
+.lab[data-motion='off'] .switch[aria-checked='true'] .thumb {
+  transform: translateX(20px);
+}
+
+.lab[data-motion='off'] .cursor {
+  display: none;
+}
+
+/* The same for the phone's setting, before the script has read it. */
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .thumb,
+  .tilt {
+    transition: none;
+  }
+  .press:hover,
+  .press:active {
+    transform: none;
+  }
+  .press:active:not(:disabled) {
+    opacity: 0.7;
+  }
+  .primary .ring,
+  .ting .ring {
+    border-color: var(--ink);
+  }
+}

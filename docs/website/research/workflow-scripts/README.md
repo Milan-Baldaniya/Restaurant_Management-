@@ -12,5 +12,7 @@ Each `.js` file here is a Claude Code **Workflow** script (several agents in a p
 | `r5-free-tools-components-picturethis.js` | `research/free-ai-media-tools-2026-12.md`, `component-libraries-2026-12.md`, `picture-this-review.md` | internet; the Picture This bundle quarantined at `D:\dev\tools\skills-src\picture-this` (read-only review, nothing is run) |
 | `v1-style-pack-study.js` | `references/style-<pack>.md` (8), `research/directors-bible.md`, the "V1 verdict" block in `references/style-pack.md` | the style packs folder (`D:\dev\3D-Styles-Pack`) and the installed `shot-director` skill |
 | `review-five-skills.js` | the security review summarised in `research/third-party-skills.md` | the five skill repos cloned under `D:\dev\tools\skills-src` |
+| `review-jelly-lab.js` | no file: returns findings + skeptic verdicts; the lessons are in `design/interaction-lessons.md` | the lab code under `src/app/(site)/lab/jelly/` and `src/site/motion/` |
+| `d3-concepts.js` | `strategy/concept-<n>-<slug>.md` (six concept docs); returns four judges' scores | every page named in its READ list (taste rules, copy spine, directors bible, the verified reference pages) |
 
 **If a rerun disagrees with an existing page,** keep the page that has a Verification section, note the difference in `02-progress-log.md`, and re-check the contested claim against the frames yourself (never from a thumbnail).

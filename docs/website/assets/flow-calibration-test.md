@@ -31,6 +31,7 @@ First frame = the chosen still, last frame = its edited version (A2; for Look B 
 
 - Run 1: **Omni 1.2 Flash**, 8 s, 720p = 24 credits. Run 2: **Veo 3.1 Lite**, 8 s, 720p = 10 credits. Total 34 of the 50 daily credits. Do not re-roll more than once today.
 - Download the ORIGINAL file of each clip (not a screen recording).
+- Timing: Flow's help page says video generation can be slow or blocked at peak hours, about 19:30-22:30 IST (`../research/free-ai-media-tools-2026-12.md` section 1.1, source F1). On Pro it should still work, but if a clip hangs, make the clips in the morning; the free stills are never affected.
 
 ## What I will check (frame by frame with the Frame Lab)
 Head stays featureless in every frame; card stays blank (no invented text/QR); hand and phone shapes stable; tumbler and condensation do not morph; light direction constant; push-in smooth, no snap or wipe; hold at both ends; exposure and colour do not drift; watermark corner; grain; cadence (24 or 30 fps).
