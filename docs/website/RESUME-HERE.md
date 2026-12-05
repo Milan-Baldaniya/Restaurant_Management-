@@ -1,6 +1,6 @@
 # RESUME HERE (website v2). Overwrite at the end of every step, never append. Aim <= 60 lines, one item per line.
 
-**Stamp:** 2026-12-05 | step: P0.2 done, **P0.3 in progress** | last site-code SHA: `3eb5de8` (last commit touching `src/`) | branch `main` | live `/` is blank + noindex: https://restaurant-management-ecru.vercel.app/
+**Stamp:** 2026-12-05 | step: P0.2 done, **P0.3 in progress (tools ready, five skills under review)**, G0 board built | last site-code SHA: `3eb5de8` (last commit touching `src/`) | branch `main` | live `/` is blank + noindex: https://restaurant-management-ecru.vercel.app/
 **Start:** (1) read this file; (2) `git log --oneline 3eb5de8..HEAD -- src` must be empty, else read the last 3 entries of `02-progress-log.md`; (3) do "Now".
 **End:** update this file, the step status, `02-progress-log.md`, `01-decisions.md`; run `npm run docs:check`; commit; push (only to `origin` = Milan-Baldaniya/Restaurant_Management-, branch `main`; a push deploys to Vercel production).
 
@@ -16,8 +16,9 @@
 - **Five skills:** `cloudai-x/threejs-skills`, `bradautomates/claude-video` (watch), `JuneYaooo/rea-video`, `AustinZ21/cinematic-skills` (shot-director + still-to-film), `anthropics/skills` webapp-testing. Style packs: `D:\dev\3D-Styles-Pack`.
 
 ## Now / Next / Later
-- **Now (P0.3):** FFmpeg is installed (winget `Gyan.FFmpeg` 9.1; open a new shell or add `%LOCALAPPDATA%\Microsoft\WinGet\Links` to PATH). Then a portable Node >= 22.19 outside PATH (global Node 22.14 stays), then read and install the five skills (read each SKILL.md + scripts first), then update docs and commit.
-- **Next:** G0 taste board (owner rates 12-16 stills love/meh/hate); L0 layout-diet branch; R/V Workflows (Frame Lab, pins frame by frame, style-pack study).
+- **Now (P0.3 rest):** FFmpeg 9.1 (winget; `%LOCALAPPDATA%\Microsoft\WinGet\Links`) and a portable Node 22.23.5 (`D:\dev\tools\node22`; put it first on PATH only for HyperFrames; global Node stays 22.14) are installed; HyperFrames `doctor` passes (telemetry disabled; only warning: free RAM ~0.8 GB, close apps before renders). The five skill repos are cloned (not installed) in `D:\dev\tools\skills-src`; a read-only security review Workflow runs on them; install the safe ones at project level after its verdict, then commit.
+- **G0 is ready for the owner:** `docs/website/references/_taste/index.html` (local, git-ignored, 20 stills, love/meh/hate + one line each, "Copy my ratings"). Ask him to rate it and paste the result.
+- **Next:** L0 layout-diet branch; R/V Workflows: Frame Lab is built (`scripts/framelab/framelab.mjs`), the three pins got an overview-pass analysis (`references/pins-frame-analysis.md`); dense ms windows + challenger check, style-pack videos (Watch/REA), RasoiDesk live capture, <= 8 sites.
 - **Later:** D concepts -> G1; hero asset prompts; B build steps (hero = G2); Q pass; G3.
 
 ## Waiting on owner (what it blocks)
@@ -47,7 +48,7 @@
 - `npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm run test:unit`, `npm run docs:check`. Docs-only steps: say "build/e2e N/A" in the report.
 - E2E: `npx playwright test <spec> --project=laptop --project=mobile --project=tablet --workers=4 --reporter=line`. Port 3100: stop any stale `next start` first. Env: `PLAYWRIGHT_BROWSERS_PATH=D:\dev\.cache\playwright`; the test server runs with `TRANSLATE_ENABLED=false`.
 - Lighthouse: `npx lighthouse <url> --only-categories=performance,accessibility,best-practices,seo --form-factor=mobile --chrome-flags="--headless=new" --output=json --output-path=<file>`. `node scripts/check-landing-budget.mjs` is informational until the Q pass.
-- Quirks: Git Bash mangles `/path` arguments to native programs (use `cygpath -m`); foreground `sleep` is blocked (use background tasks); `next build` and a test server fight over `.next`; after deleting routes run `rm -rf .next/types tsconfig.tsbuildinfo` before `tsc`.
+- Quirks: never push Windows paths with backslashes through `node -e` string replaces or bash heredocs (they turn into tabs/newlines): use the Edit/Write tools; Git Bash mangles `/path` arguments to native programs (use `cygpath -m`); foreground `sleep` is blocked (use background tasks); `next build` and a test server fight over `.next`; after deleting routes run `rm -rf .next/types tsconfig.tsbuildinfo` before `tsc`.
 - Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 
 ## Skills to load
