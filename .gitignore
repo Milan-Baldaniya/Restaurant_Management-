@@ -56,3 +56,7 @@ supabase/backups/
 
 # supabase CLI scratch files
 supabase/.temp/
+
+# website v2: third-party reference material (screenshots, frames, downloaded videos) and scratch tools are never committed
+docs/website/references/_*/
+.research-tmp/

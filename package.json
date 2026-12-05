@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/gen-icon-font.mjs",
     "icons:check": "node scripts/gen-icon-font.mjs --check",
+    "docs:check": "node scripts/docs-check.mjs",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test --grep @a11y",
     "test:lh": "lighthouse http://localhost:3000/ --output=json --output-path=./lighthouse-report.json --chrome-flags=\"--headless\"",

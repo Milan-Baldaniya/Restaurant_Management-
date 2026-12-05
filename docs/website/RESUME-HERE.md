@@ -1,0 +1,27 @@
+# RESUME HERE (website v2). Overwrite this file at the end of every step; never append. Max 60 lines.
+
+**Stamp:** 2026-12-05 | step: **P0.1 done, P0.2 next** | last code SHA: `3eb5de8` (`/` blank) | branch: `main` | live: https://restaurant-management-ecru.vercel.app/ (blank, noindex)
+**Start protocol:** read this file, then `git log -1`; if the SHA above is older than `git log`, read `02-progress-log.md` (last 3 entries) first. **End protocol:** update this file + `plan/steps.md` status + progress log + decisions, then commit/push.
+
+## Next action
+P0.2: write `.agents/rules/design-site.md`, amend `design-immersive.md` + `design-unslop.md` (site exception, G1 wait rule), create skill `restonu-site-craft` (`.claude/skills` + `.agents/skills`). Then P0.3 (tools, ask permission: FFmpeg, Node >= 22.19, five skills). Then G0 taste board, L0 layout diet (branch), V/R research Workflows. The full plan: `PLAN.md` (sections 0-14).
+**DoD for any step:** code+tests -> typecheck/lint/build -> screenshots/frame sheets -> docs (step card, this file, progress log, decisions) -> secret scan -> commit+push -> Hinglish report to owner ("S24 par ye dekho").
+
+## Waiting on owner
+1. Permission for P0.3 installs (FFmpeg, Node upgrade, 5 skills). 2. G0 taste ratings (12-16 stills, love/meh/hate). 3. WhatsApp + call numbers (`CONTACT` in `src/lib/site.ts` is empty). 4. Dribbble shots 24766664 + 26708253: video/screen-recording (AWS WAF blocks bots). 5. A low-end Android for hero + final QA (owner said "haa mil jayega"). 6. The "other options" the owner mentioned for 3D/video. 7. Later: AI clips/stills (prompts first), privacy/DPDP legal check, Hinglish proofreading.
+
+## Locked decisions (ids in `01-decisions.md`)
+D-01 `/` is blank + noindex until the new site is ready (v1 is in git `93021aa`, reuse ideas, do not restore). D-02 NO product links on the site (no demo menu, demo kitchen, login). D-03 Hinglish only first (`lang="hi-Latn"`, FAQ too). D-04 CTA = WhatsApp + call-back form (leads inbox in `/platform`). D-05 AI tools = Google AI Pro + ChatGPT Plus only. D-06 WIP goes live on `/` (noindex), push each step. D-07 QUALITY + UNIQUENESS FIRST, performance in a later pass (Q). D-08 No real shoot: film direction + frame-by-frame script + 8-s clips, or three.js 3D/cartoon. D-09 Use the five skills + `D:\dev\3D-Styles-Pack`. D-10 Video references are analysed frame by frame (never from a thumbnail). D-A01 The site has its own design language (M3/Ent/MUI only for product screens). D-A03 plain three.js, not R3F 9 (needs React 19).
+**Not decided yet:** concept/direction, 3D/video style, fonts, palette, final nav (default proposal: order-tracker nav), layout-diet approach (multi-root vs thin root), motion language.
+
+## Non-negotiables
+1. No link from the site to `/r/*`, `/kitchen`, `/admin*`, `/platform*`. 2. Hinglish copy, no English-SaaS stock lines, no hype words. 3. No invented proof: no customer counts, logos, testimonials, uplift %, "0% commission", "GST compliant", online UPI (list in `research/v1-carryover.md`). 4. Not a copy of RasoiDesk (no mascot, KOT/receipt/khata, its nav morph, fonts, palette) and not v1. 5. Every claim in a research/reference doc carries evidence (frame# + ms, CSS/JS excerpt, URL) or `UNVERIFIED`. 6. No third-party screenshots/frames/videos in git (`docs/website/references/_*/` is git-ignored). 7. AI media: crop-safe for the visible Google watermark, never inpaint it away; a short "AI-generated / illustrative" credit line on the site; no fabricated testimonials or lookalike faces. 8. Never push to Raghunandan-Technologies, never force-push, never commit `.env*`/`supabase/backups/`/keys (scan staged diff). 9. Hindi/Gujarati/Devanagari text stays DOM text. 10. Build in small steps: one step = one commit + docs; never the whole site at once.
+
+## Run and verify (Windows, Git Bash/PowerShell)
+Repo: `C:\Users\MILAN\Downloads\restaurant_management`. `npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm run test:unit`. E2E: `npx playwright test <spec> --project=laptop --project=mobile --project=tablet --workers=4 --reporter=line` (port 3100: stop any stale `next start` first; `PLAYWRIGHT_BROWSERS_PATH=D:\dev\.cache\playwright`; `PW_CHANNEL=chrome` for system Chrome; the server runs with `TRANSLATE_ENABLED=false`). Lighthouse: `npx lighthouse <url> --form-factor=mobile ... --output=json`; `node scripts/check-landing-budget.mjs`. Quirks: Git Bash mangles `/path` args to native programs (use `cygpath -m`); foreground `sleep` is blocked (use background tasks/Monitor); `next build` and a running test server fight over `.next`; stale `.next/types` break `tsc` after deleting routes. Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+
+## Skills to load
+`unslop` (Direction), `restonu-site-craft` (after P0.2), `immersive-web` (research only: its "no parallax/GSAP/Lottie" rules are superseded for the site), `gsap-*` for motion code, `hyperframes*` (needs Node >= 22.19 + ffmpeg), `motion-design`, `web-design-guidelines`. After P0.3: threejs-skills, watch, rea-video, shot-director/still-to-film, webapp-testing.
+
+## Do not redo
+v1 phone-mockup hero + saffron panel (owner: AI slop) | demo/kitchen/login links | English copy | M3 look on the site | RasoiDesk-style nav pill, mascot, KOT/receipt/khata | LLM-drawn organic SVG illustration (reads as clip-art) | judging motion from one screenshot | one-shot whole-site builds | performance cuts to creative scope before the Q pass.

@@ -5,6 +5,10 @@ against the Material 3 Design Kit .fig file with a self-verifying proof registry
 needs is indexed in **`design-system.json`** — the single machine-readable manifest. Read it first;
 this page explains the conventions it assumes.
 
+## Public website (`/`): work from `docs/website/RESUME-HERE.md`
+
+The home page is being rebuilt from scratch (the first design was rejected and removed on 2026-12-05; `/` is blank until the new one is ready). **Before touching `/`, anything under `src/app/(site)`/`src/site`, or any marketing visual, read `docs/website/RESUME-HERE.md`** (state, next action, locked decisions, non-negotiables), then `docs/website/PLAN.md`. The public site has its own design language and rules (`.agents/rules/design-site.md`); the Material 3 rules in this file apply to the product screens (admin, kitchen, platform, guest menu). Update the docs at the end of every step.
+
 ## What is where
 
 | Thing | Path |
