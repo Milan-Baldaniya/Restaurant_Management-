@@ -33,6 +33,12 @@ First frame = the chosen still, last frame = its edited version (A2; for Look B 
 - Download the ORIGINAL file of each clip (not a screen recording).
 - Timing: Flow's help page says video generation can be slow or blocked at peak hours, about 19:30-22:30 IST (`../research/free-ai-media-tools-2026-12.md` section 1.1, source F1). On Pro it should still work, but if a clip hangs, make the clips in the morning; the free stills are never affected.
 
+## Step 3 (added after the D3 judges, `../strategy/concepts.md`): one 9:16 version, because the phone is the main screen
+The film concept needs native 9:16: a centre crop of a 16:9 720p clip is only about 405 px wide. So, after Step 2 (or instead of the second 16:9 clip if credits are short):
+- Make **Still A in 9:16**: edit Still A with "keep everything, change only the aspect ratio to 9:16 (vertical), keep the mannequin, the blank card tent and the phone fully inside the frame with 10% margin on every side", or run the same prompt with "9:16" at the end.
+- Make ONE **9:16 clip with the better model of Step 2** (Veo 3.1 Lite = 10 credits, Omni 1.2 = 24), same first/last-frame prompt. Total for everything: 34 + 10 = 44 of the 50 daily credits.
+- **Tell me where the visible Google watermark sits** in the 9:16 clip (which corner, roughly how big). We frame so the story stays 10% inside every edge and `object-fit: cover` crops the mark; nothing is ever inpainted.
+
 ## What I will check (frame by frame with the Frame Lab)
 Head stays featureless in every frame; card stays blank (no invented text/QR); hand and phone shapes stable; tumbler and condensation do not morph; light direction constant; push-in smooth, no snap or wipe; hold at both ends; exposure and colour do not drift; watermark corner; grain; cadence (24 or 30 fps).
 
