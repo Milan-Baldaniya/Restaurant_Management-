@@ -1,6 +1,47 @@
-# Copy spine (D2) v2: six sections over 12 slots
+# Copy spine (D2) v2: six sections over 12 slots (APPROVED 2026-12-05)
 
-2026-12-05. **The STRUCTURE is approved by the owner (D-17); the individual LINES are not.** Nothing below goes to a storyboard (D3) until he approves the lines: there is no "silent for 24 h" default for copy. He picks A, B or C per slot, or says what to change. Latin-script Hinglish only (D-03), no Devanagari/Gujarati yet. Facts come from the code and `../research/v1-carryover.md` (see the claims register at the end). Lines tagged **[C]** need a check before they can go live.
+2026-12-05. **APPROVED by the owner: the structure (D-17) and the lines below ("okk thik hai i am agreed", D-21).** The approved set is the "APPROVED COPY" block; the option tables further down are the history of how it was chosen. Any change to an approved line needs the owner. Latin-script Hinglish only (D-03), no Devanagari/Gujarati yet. Facts come from the code and `../research/v1-carryover.md` (claims register at the end). Lines tagged **[C]** in the history tables were not chosen.
+
+## APPROVED COPY (final for storyboards and the build)
+**1 Hero & Introduction (slots 1-2)**
+- Headline: Restaurant ke liye QR menu aur order system
+- Line: Dine-in restaurants ke liye: guest table ke QR se menu dekhta hai, order bhejta hai, aur order kitchen screen par aata hai.
+- Buttons (slot 12's labels): WhatsApp par poochiye | Call-back chahiye
+
+**2 Problems (slots 3-4)**
+- Section headline: Roz ki wahi dikkatein
+- Slot 3: *Menu card purana, rate naya* / Pyaaz ka bhaav badha. Menu card ka kya? / Ek rate badla, poora menu dobara chhapna. / Ek ghisa hua card sab table par ghoomta hai.
+- Slot 4: *Order likhna, parchi, aur rush* / Waiter ne likha, kitchen ne padha, beech mein kuch kho gaya. / Rush mein parchi dab gayi. / Table 7 teesri baar waiter ko bula raha hai.
+
+**3 How Restonu solves them (slot 5)**
+- Headline: Pehle yeh tha. Ab yeh hai
+- Pehle -> Ab (plan tag):
+  1. Ek ghisa hua card, sab table par -> Har guest ke phone par apna menu, table ke QR se (Free)
+  2. Rate badla, menu dobara chhapa -> Aap menu mein rate badliye; guest jab menu kholta hai, naya hi dikhta hai (Free)
+  3. Waiter ne likha, kitchen ne padha -> Guest dish chunke khud order bhejta hai (Pro)
+  4. Parchi dab gayi, kho gayi -> Parchi ki jagah kitchen screen par live ticket (Pro)
+  5. Table 7 phir waiter ko bula raha hai -> Guest table se hi waiter ko bula sakta hai aur order ka status dekh sakta hai (Pro)
+
+**4 How Restonu works (slots 6-10)**
+- Lead: Table 7 ka ek order, QR se bill tak
+- Scan. Table ke QR par phone, bas
+- Order. Dish chuniye, bhej dijiye
+- Kitchen. Parchi nahi, screen par ticket
+- Serve. Plate nikli, status badla, guest ke phone par dikhta hai
+- Bill. Receipt phone par, payment counter par: Cash ya UPI
+
+**5 Product & plans clarity (slot 11)**
+- Dine-in restaurants ke liye bana hai
+- Yeh delivery app nahi hai
+- Free mein: table ka QR, menu, offers, apna logo aur colour. Order nahi
+- Pro mein Free ka sab kuch, aur order, kitchen screen, call waiter aur bill
+- Payment counter par hota hai: Cash ya UPI. Online kuch charge nahi hota
+- Staff ke liye alag login: owner, manager, cook
+- Plan ka daam: WhatsApp par baat karke batate hain
+
+**6 Call to action (slot 12)**
+- Headline: Ek message bhejiye. Baaki hum dekh lenge
+- Buttons: WhatsApp par poochiye | Call-back chahiye (the WhatsApp number and the call-back phone are connected last: the owner has no company numbers yet; the buttons and the form are built first)
 
 ## The story in one page (Introduction -> Problems -> Solution -> How it works -> Product & plans -> Call to action)
 | # | Section | Slots | Its one job | The visitor should leave this section knowing |

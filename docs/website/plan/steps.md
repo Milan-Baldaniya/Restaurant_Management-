@@ -1,6 +1,6 @@
 # Plan status: the single source for step status (website v2)
 
-Updated 2026-12-05 evening. The plan of record is `../PLAN.md` section 3 (29 steps and 4 gates). **Progress: 12 of 29 steps fully done; 14.5 counting partial work = about 50% by step count; about 28% by effort**, because the build (B) and the QA/performance/launch phase (Q) are the heavy part and have barely started. The public page `/` is still blank; two hidden test pages exist (`/lab/jelly`, noindex).
+Updated 2026-12-05 evening. The plan of record is `../PLAN.md` section 3 (29 steps and 4 gates) plus one step added after the owner's feedback (R6). **Progress: 13 of 30 steps fully done; about 14.7 counting partial work = about 49% by step count; about 27% by effort**, because the build (B) and the QA/performance/launch phase (Q) are the heavy part and have barely started. The public page `/` is still blank; two hidden test pages exist (`/lab/jelly`, noindex).
 
 How the effort number is made (an estimate, challenge it): phase weights P0 5, G0 2, L0 3, V 6, R 8, D 11, B 45, Q 20 (= 100); each phase counts the share of its steps done (partial work counted by its share). P0 100% = 5, G0 100% = 2, L0 100% = 3, V 77% = 4.6, R 90% = 7.2, D 38% = 4.2, B 5% = 2.3, Q 0% = 0, total 28.3.
 
@@ -18,10 +18,11 @@ How the effort number is made (an estimate, challenge it): phase weights P0 5, G
 | R | R2 | Pinterest pins, skills reel, Dribbble clip, frame by frame | done, each page challenger-verified | `references/INDEX.md` |
 | R | R3 | RasoiDesk | done (code level + live hover/click capture) | `references/rasoidesk*.md` |
 | R | R4 | loved sites | done for Lime Duo, AirPods, Savor, Masque (GTA VI, Owner.com not captured) | `references/INDEX.md` |
-| R | R5 | playbooks | partial: free AI tools, component libraries, Picture This done; motion taxonomy, story structures, Hinglish voice study, Indian visual culture + fonts, performance feasibility not written | `research/` |
+| R | R5 | playbooks | partial: free AI tools, component libraries, Picture This done; fonts research running; motion taxonomy, story structures, Hinglish voice study, performance feasibility not written | `research/` |
+| R | R6 | film emotion + character research (added: the owner said I had not studied this) | running: emotional storytelling craft, emotion and consistency in AI video, ink-over-lit-set technique, restaurant-owner emotional truths | `research/film-direction-v2-emotion.md` (pending) |
 | D | D1 | self-questioning + premortem | done (draft v1) | `strategy/self-questioning.md` |
-| D | D2 | Hinglish copy spine | partial: structure approved by the owner (D-17); the revised lines (v2) await his approval | `design/copy-spine.md` |
-| D | D3 | concepts, storyboards, ONE pick, phone spike | partial: 6 concepts + 4 judges done, recommended pick Ruka Rush (D-A15); visual storyboards, spikes, G1 pending | `strategy/concepts.md` |
+| D | D2 | Hinglish copy spine | **done: structure and lines approved by the owner** (D-17, D-21) | `design/copy-spine.md` |
+| D | D3 | concepts, storyboards, ONE pick, phone spike | partial: round 1 (6 concepts + 4 judges) done but its pick (Ruka Rush, faceless cast) is withdrawn (D-20, D-A16); round 2 with an emotional protagonist, storyboards, spikes, G1 pending | `strategy/concepts.md` |
 | D | D4 | design system, motion language, style bible, fonts, palette, nav | not started (the jelly numbers are decided) | |
 | D | D5 | film script + hero asset prompts | not started (the Flow calibration files exist; analysis running) | `assets/flow-calibration-test.md` |
 | D | D6 | step cards B0..Bn from the storyboard | not started | |

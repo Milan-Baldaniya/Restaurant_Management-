@@ -14,5 +14,8 @@ Each `.js` file here is a Claude Code **Workflow** script (several agents in a p
 | `review-five-skills.js` | the security review summarised in `research/third-party-skills.md` | the five skill repos cloned under `D:\dev\tools\skills-src` |
 | `review-jelly-lab.js` | no file: returns findings + skeptic verdicts; the lessons are in `design/interaction-lessons.md` | the lab code under `src/app/(site)/lab/jelly/` and `src/site/motion/` |
 | `d3-concepts.js` | `strategy/concept-<n>-<slug>.md` (six concept docs); returns four judges' scores | every page named in its READ list (taste rules, copy spine, directors bible, the verified reference pages) |
+| `flow-calibration-analysis.js` | `references/flow-calibration-clip.md`, `flow-calibration-stills.md` | the owner's Flow files (`C:\Users\MILAN\Downloads\flow test\`: a, a2, b, b2, c .png and `video.mp4`) and `_frames/flow-calibration/` from `framelab.mjs prepare` |
+| `fonts-research.js` | `research/fonts-2026-12.md` | internet (font foundries, Google Fonts, Indian type coverage) |
+| `film-emotion-research.js` | `research/film-direction-v2-emotion.md` (R6, D-A16: emotion craft, AI-video emotion rules, ink look, owner truths, cast sheet, arc over the six sections) | internet, the approved copy block in `design/copy-spine.md`, the owner's Flow files |
 
 **If a rerun disagrees with an existing page,** keep the page that has a Verification section, note the difference in `02-progress-log.md`, and re-check the contested claim against the frames yourself (never from a thumbnail).

@@ -82,3 +82,8 @@ TASTE BOARD G0
 19. Video style: ink story short (2D ink in lit 3D) => love | it looks unique but we should mixed it with  Video style: bright photoreal-cartoon 3D
 20. Video style: mannequin documentary => love | this will also shoot on our qr base story telling
 ```
+
+## Answers after the jelly lab v2 and the Flow files (2026-12-05, evening), verbatim
+**Jelly v2 settings, approved:** pasted `{"lab": "jelly-2", "amplitude": 0.14, "frequency": 4, "decay": 4, "duration": 0.85, "hoverShare": 0.6, "arriveRise": 28, "arriveDuration": 0.38, "motion": "on", "haptics": "none"}` and ": aproved". And: "plese tum dusre page me change mt krna vaha m3 design system hi use krna hai jo hmne kardiya hai".
+**Jelly feedback:** "please do not add in the kitchen , admin ,, menu , product page that is our product we want to sale / use jelly only on the our marketing perpuse website we are building "/"" ... (full text and the ring / cursor / bottom-anchored / arrive feedback are in D-15 and D-16 in `01-decisions.md`). He also said "mene images and uske uper se video banadiya hai" with the folder `C:\Users\MILAN\Downloads\flow test`.
+**Cast choice (Look A mannequin or Look B ink man):** "mujhe b acha laga kyunki "a" me koi tecture huma jesas kuch lag nahi raha tha ichi liye men phire option b select kiya kyunki usme thode bahut emotions and sab dikh raha hai i think as film maker tumne kuch asese research and learning nahi ki lagta hai"
