@@ -14,12 +14,13 @@ const NAV_KEY = 'rm:v1:platform-nav';
 const NAV_ID = 'platform-nav';
 const SLOT_MOTION = 'width var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized)';
 
-type Section = 'dashboard' | 'customers' | 'team' | 'translations' | 'settings';
+type Section = 'dashboard' | 'customers' | 'team' | 'translations' | 'leads' | 'settings';
 const SECTIONS: { key: Section; href: string; icon: string }[] = [
   { key: 'dashboard', href: '/platform', icon: 'dashboard' },
   { key: 'customers', href: '/platform/customers', icon: 'storefront' },
   { key: 'team', href: '/platform/team', icon: 'groups' },
   { key: 'translations', href: '/platform/translations', icon: 'translate' },
+  { key: 'leads', href: '/platform/leads', icon: 'support_agent' },
   { key: 'settings', href: '/platform/settings', icon: 'settings' },
 ];
 
@@ -28,6 +29,7 @@ function sectionFor(pathname: string): Section | null {
   if (pathname.startsWith('/platform/customers')) return 'customers';
   if (pathname.startsWith('/platform/team')) return 'team';
   if (pathname.startsWith('/platform/translations')) return 'translations';
+  if (pathname.startsWith('/platform/leads')) return 'leads';
   if (pathname.startsWith('/platform/settings')) return 'settings';
   return null;
 }

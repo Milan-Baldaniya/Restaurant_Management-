@@ -1,6 +1,7 @@
 // The company portal's data. These mirror what the platform_* database functions return (see
 // supabase/migrations/20261202120000_plans_platform_invoices.sql); the portal is a global area, not part of any one restaurant's services.
 import type { LocalizedText } from '@/i18n/types';
+import type { LeadStatus } from '@/lib/leads';
 import type { ModuleKey } from '@/lib/services/types';
 
 export type Plan = 'free' | 'pro';
@@ -240,3 +241,54 @@ export interface TranslationSaveInput {
 
 /** The longest source text and translation the memory takes (the database enforces the same limits). */
 export const TRANSLATION_MAX = { source: 120, text: 500 } as const;
+
+// ── The call-back requests from the public site (see supabase/migrations/20261207120000_platform_leads.sql) ───────────────────
+export { LEAD_STATUSES } from '@/lib/leads';
+export type { LeadStatus };
+
+/** What the list is narrowed to: one state, "open" (new + contacted, the work still to do) or everything. */
+export type LeadFilterStatus = LeadStatus | 'open' | 'all';
+
+export interface LeadFilters {
+  q: string;
+  status: LeadFilterStatus;
+  limit: number;
+  offset: number;
+}
+
+export interface LeadRow {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  restaurant: string;
+  city: string;
+  /** Ten digits. */
+  phone: string;
+  status: LeadStatus;
+  notes: string;
+  /** When it first moved to "contacted". */
+  contactedAt: string | null;
+  /** How many times the same number asked within a day (one row, counted). */
+  repeatCount: number;
+  convertedRestaurantId: string | null;
+  source: string;
+  locale: string;
+}
+
+export interface LeadStats {
+  /** new + contacted */
+  open: number;
+  new: number;
+  contacted: number;
+  converted: number;
+  spam: number;
+  archived: number;
+  total: number;
+}
+
+export interface LeadPage {
+  total: number;
+  rows: LeadRow[];
+  stats: LeadStats;
+}

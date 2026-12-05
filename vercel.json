@@ -1,5 +1,6 @@
 {
   "crons": [
-    { "path": "/api/translate/run", "schedule": "0 3 * * *" }
+    { "path": "/api/translate/run", "schedule": "0 3 * * *" },
+    { "path": "/api/leads/purge", "schedule": "0 4 * * 0" }
   ]
 }

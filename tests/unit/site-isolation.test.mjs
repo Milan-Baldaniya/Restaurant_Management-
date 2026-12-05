@@ -1,7 +1,7 @@
 // The public website (the page at "/": src/app/(site) and src/site) and the product (admin, kitchen, guest menu, company portal) must stay apart.
 // The jelly, the film stage and the rest of the site's motion are marketing: the owner ruled (2026-12-05) that they are used on "/" only and never
 // in the screens he sells. So nothing outside src/site and src/app/(site) may import from src/site, and the site may take from the product only the
-// shared haptics helper and the contact numbers (never Material 3 tokens, MUI, Ent components, the locale providers or Tailwind classes that need them).
+// shared haptics helper, the contact numbers and the call-back form's rules (never Material 3 tokens, MUI, Ent components, the locale providers or Tailwind classes that need them).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -40,14 +40,15 @@ test('nothing outside the public site imports from it', () => {
 });
 
 test('the public site takes from the product only what is shared', () => {
-  // `@/lib/haptics` and `@/lib/useHaptics` (one haptics rulebook for both) and `@/lib/site` (the contact numbers) are the whole list.
-  const allowed = ['@/site/', '@/lib/haptics', '@/lib/useHaptics', '@/lib/site'];
+  // `@/lib/haptics` and `@/lib/useHaptics` (one haptics rulebook for both), `@/lib/site` (the contact numbers) and `@/lib/leads` (the call-back form's rules) are the whole list.
+  const allowed = ['@/site/', '@/lib/haptics', '@/lib/useHaptics', '@/lib/site', '@/lib/leads'];
   const offenders = [];
   for (const { file, text } of files) {
     if (!inSite(file)) continue;
     for (const target of importsOf(text)) {
       if (!target.startsWith('@/')) continue;
-      if (!allowed.some((prefix) => target === prefix || target.startsWith(prefix))) offenders.push(`${file} imports ${target}`);
+      // Only the site's own folder is matched by prefix; a product module must match exactly (`@/lib/leads` must not admit `@/lib/leads-token`, which uses Node's crypto).
+      if (!allowed.some((entry) => (entry.endsWith('/') ? target.startsWith(entry) : target === entry))) offenders.push(`${file} imports ${target}`);
     }
   }
   assert.deepEqual(offenders, [], 'the site has its own design language: no product providers, tokens or components');

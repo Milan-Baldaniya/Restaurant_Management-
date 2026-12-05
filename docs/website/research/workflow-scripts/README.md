@@ -17,5 +17,6 @@ Each `.js` file here is a Claude Code **Workflow** script (several agents in a p
 | `flow-calibration-analysis.js` | `references/flow-calibration-clip.md`, `flow-calibration-stills.md` | the owner's Flow files (`C:\Users\MILAN\Downloads\flow test\`: a, a2, b, b2, c .png and `video.mp4`) and `_frames/flow-calibration/` from `framelab.mjs prepare` |
 | `fonts-research.js` | `research/fonts-2026-12.md` | internet (font foundries, Google Fonts, Indian type coverage) |
 | `film-emotion-research.js` | `research/film-direction-v2-emotion.md` (R6, D-A16: emotion craft, AI-video emotion rules, ink look, owner truths, cast sheet, arc over the six sections) | internet, the approved copy block in `design/copy-spine.md`, the owner's Flow files |
+| `review-b-leads.js` | no file: returns confirmed findings, refuted claims and low notes for the call-back CTA + leads feature (security/abuse, SQL + route, site UI, portal UI + i18n + tests + docs); every medium/high finding re-checked by a skeptic | the code named in `design/cta-leads.md` |
 
 **If a rerun disagrees with an existing page,** keep the page that has a Verification section, note the difference in `02-progress-log.md`, and re-check the contested claim against the frames yourself (never from a thumbnail).

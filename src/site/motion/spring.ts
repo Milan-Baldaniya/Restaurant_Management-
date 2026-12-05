@@ -26,7 +26,7 @@ export interface JellyOptions {
 export interface JellyFrame {
   /** 0 at the start, 1 at the end. */
   offset: number;
-  /** The CSS `scale` property: "x y". The area stays constant, so it reads as a soft body and not as a zoom. */
+  /** The CSS scale property: "x y". The area stays constant, so it reads as a soft body and not as a zoom. */
   scale: string;
 }
 
@@ -121,7 +121,7 @@ export function jellyFrames({ amplitude, frequency, decay, duration, samples }: 
 /**
  * Keyframes for rising into view: the shape starts `rise` px below its place and transparent, climbs with an ease-out, and when it lands it
  * wobbles like jelly (a squash first, then the stretch, dying out). Translate, scale and opacity are separate CSS properties, so it composes
- * with a hover or press wobble that plays on `scale` later (one animation at a time per element). Play it with
+ * with a hover or press wobble that plays on scale later (one animation at a time per element). Play it with
  * `element.animate(frames, { duration: (riseDuration + jelly.duration) * 1000, fill: 'backwards' })`: `backwards` keeps the first keyframe
  * (hidden) through a stagger delay, and afterwards the element is simply in its normal place, so a page that never runs this is fully visible.
  */

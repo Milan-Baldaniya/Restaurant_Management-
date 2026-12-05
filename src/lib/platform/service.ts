@@ -14,6 +14,10 @@ import type {
   CustomerPage,
   CustomerPatch,
   CustomerStatus,
+  LeadFilters,
+  LeadPage,
+  LeadRow,
+  LeadStatus,
   NewCustomerInput,
   NewCustomerResult,
   PartialCustomer,
@@ -120,4 +124,13 @@ export const platform = {
   /** Forgets an entry. Menus that already use it keep their text; the text is asked of an engine again next time. */
   deleteTranslation: (entry: { sourceLocale: string; targetLocale: string; key: string }) =>
     rpc<void>('platform_translation_memory_delete', { p_source_locale: entry.sourceLocale, p_target_locale: entry.targetLocale, p_key: entry.key }),
+
+  /** The call-back requests from the public site, newest first. All company staff may read them. */
+  leads: (filters: LeadFilters) =>
+    rpc<LeadPage>('platform_leads', {
+      p_filters: { q: filters.q.trim() || undefined, status: filters.status === 'all' ? undefined : filters.status, limit: filters.limit, offset: filters.offset },
+    }),
+
+  /** Moves a lead to another state and/or rewrites its notes. A null `status` keeps the state, a null `notes` keeps the notes. Answers the updated lead. */
+  setLeadStatus: (id: string, status: LeadStatus | null, notes: string | null = null) => rpc<LeadRow>('platform_lead_set_status', { p_id: id, p_status: status, p_notes: notes }),
 };
