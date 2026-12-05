@@ -49,3 +49,36 @@
 **AskUserQuestion answers:** Login link: "Nahi, koi link nahi". Language: "Pehle sirf Hinglish". AI tools: "Google Gemini / Imagen / Veo (Flow), i have the gemini pro but not not paid pro jio vala offer vala pro hai and chat gpt plus hai bss dusra koi paid nahi hai". Main CTA: "WhatsApp + call-back form". WIP: "Live `/` par hi, noindex". Test phone: "haa miljayeg + permomance k chakar me tum qulity and uniqunece ko mat reduce kr dena hum badme kar lenge  improve perfomance". Real shoot: "nahi ho sakti hame kuch ese video ke li proper film banate hai to director kya karta hai bhi  camera angles extra kitne chese pe dhyan rakhna padta hai woh sb pe learn kro phier ek full ditail screept ho frame disctibe ki ho i think flow or woh sab 8s ki hi clip banake dete to uske isab se tumhe karbna chahiye or dusra option hai cartunish or 3d model theree js ka use kreke animation type vio banav gta 6 jese realistic and cartoons graphis or mere pass other options bhi hai  / mere pass 5 claude code skills hai video jo bahut vireal huaha uske style k banane k liye to usme se toome em acha vala designvideo style chose krke tum khud bana skte ho to uska jo file path hai woh yeh woh skill and refrences ke hijab se tum pehle youtube me dhekhlo pua video then tum amari website pe konsa suit hoga pata chal jayega tumhe D:\dev\3D-Styles-Pack"
 
 **References (jo bhi owner ne diya):** https://rasoidesk.in/ ; Pinterest: https://pin.it/29grpmGJo (labelled "Parallax Scrolling website", 2 baar; = `5v3wXrzgv`), https://pin.it/42zb9sXdr, https://pin.it/IGfePWJhj ; Dribbble: https://dribbble.com/shots/26708253-Ramen-Restaurant-3D-Carousel-Website-UI-Concept , https://dribbble.com/shots/24766664-Restaurant-3D-Animation ; `D:\dev\3D-Styles-Pack`. Owner aur references dene wale hain: naye aate hi `references/` me doc.
+
+## Answers after the first research round (2026-12-05, later the same day), verbatim
+
+**Dribbble:** "Shot 26708253: dribbble.com this id is not available" (the shot is gone). For shot 24766664 he sent the video file `C:\Users\MILAN\Downloads\original-9731db4279e9e92d1a990e94dcb59d8d.mp4` (4.7 s, 1600x1200, 30 fps, h264).
+
+**"Other options" for 3D/video:** "if tumne kuch dhundha ho free vala or me bol rahata the other means hamne google flow and dusre koi free me video banane vale tools hum use kr skte hai or yeh skills mene di uski bat kr raha thi woh skill ka use krke or ache video tum bana sako to uske refrences se bhi ache"
+
+**RAM:** "mere ko bolna padega anti gravity to bandh nahi ho sakta kyuki tum uspe chal rahe ho and other ek chat chalu hai claude code hi dusre project per but chrome or dusre sab app tum bandh kr sakte ho" (Antigravity IDE and the other Claude Code chat on another project must stay open; Chrome and other apps may be closed by me).
+
+**G0 taste board (pasted result):**
+```
+TASTE BOARD G0
+1. ROSSO hero (Pinterest pin A, AI concept video) => love | is me text the visual quality and looks maked by proffetionalist , look 0% ai slop
+2. The Ingredient Ballet (Pinterest pin A) => love | is me text the visual quality and looks maked by proffetionalist , look 0% ai slop , layout , griding is best
+3. Wake the Beans (Pinterest pin C) => love | is me text the visual quality and looks maked by proffetionalist , look 0% ai slop , layout , griding is best
+4. Menu to 3D (Pinterest pin B) => love | is me text the visual quality and looks maked by proffetionalist , look 0% ai slop , layout , griding is best , texture is best the focuse view ect...
+5. Isometric restaurant diorama (Dribbble, Hoshi Studio) => love | is me text the visual quality and looks maked by proffetionalist , look 0% ai slop , layout , griding is best , texture is best the focuse view ect...
+6. RasoiDesk hero => hate | we not want to copy
+7. RasoiDesk cards (scrolled) => meh | like thos animation cursor animation and hover animations and when i how and click on the cards and box it smoothly  behaviou like bounst like jelly and for the unique componets you can check reactbits , 21stdev ,https://ui.aceternity.com/components,https://jitter.video/templates/ui-elements/ ,https://april-zhu.com/picturethis(for this skills use the any random email and name for the download skill)
+8. Apple AirPods Pro page => love | this is official website of apple think this is professionality's work
+9. Hungry Tiger (Indian sauce brand) => hate
+10. Savor (cinematic video hero) => love
+11. Dishoom => hate
+12. Masque (Mumbai) => love
+13. CRED => hate
+14. Lime Duo ramen (AI clip frames scrubbed by scroll) => love
+15. Video style: flat ink characters in a painted 3D world => hate
+16. Video style: bright photoreal-cartoon 3D => love | its looks simmitllar to realistic bu need to improve
+17. Video style: pixel-art machine with HUD => hate
+18. Video style: macro 3D + captions (mascot explainer) => meh
+19. Video style: ink story short (2D ink in lit 3D) => love | it looks unique but we should mixed it with  Video style: bright photoreal-cartoon 3D
+20. Video style: mannequin documentary => love | this will also shoot on our qr base story telling
+```
