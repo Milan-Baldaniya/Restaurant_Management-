@@ -72,8 +72,11 @@ test('an amplitude of 0 is a flat wobble, and absurd inputs are clamped', () => 
   assert.ok(wild.every(({ scale }) => Math.abs(Number(scale.split(' ')[0]) - 1) <= 0.4 + 1e-3), 'the amplitude was not clamped to 0.4');
 });
 
-test('the defaults are the numbers the owner tried on his phone and called perfect', () => {
-  assert.deepEqual(pressOptions(JELLY_DEFAULTS), { amplitude: 0.14, frequency: 4, decay: 4.5, duration: 0.8 });
+test('the defaults are the numbers the owner tuned on his phone and approved', () => {
+  assert.deepEqual(pressOptions(JELLY_DEFAULTS), { amplitude: 0.14, frequency: 4, decay: 4, duration: 0.85 });
+  assert.equal(JELLY_DEFAULTS.hoverShare, 0.6);
+  assert.equal(JELLY_DEFAULTS.arriveRise, 28);
+  assert.equal(JELLY_DEFAULTS.arriveDuration, 0.38);
 });
 
 test('a hover is a smaller, quicker wobble than a press, and never a lift', () => {

@@ -37,7 +37,7 @@ One big idea in one sentence and the swap test (put a competitor's logo on it: i
 
 ## Do not
 
-Copy RasoiDesk (its mascot, KOT/receipt/khata/corkboard, nav pill, fonts, palette) or v1 (phone-mockup hero, saffron panel); hand-draw organic art as SVG (clip-art look: code-art only for type, tickets, QR, UI, paths); build the whole site in one step; judge motion from one screenshot; commit third-party screenshots/frames/videos; let a placeholder (ugly grey box) survive to launch.
+Change the product's screens (admin, kitchen, guest menu, company portal): they keep the Material 3 design system the owner finished (D-19), and website work stays in `src/site` and `src/app/(site)`. Copy RasoiDesk (its mascot, KOT/receipt/khata/corkboard, nav pill, fonts, palette) or v1 (phone-mockup hero, saffron panel); hand-draw organic art as SVG (clip-art look: code-art only for type, tickets, QR, UI, paths); build the whole site in one step; judge motion from one screenshot; commit third-party screenshots/frames/videos; let a placeholder (ugly grey box) survive to launch.
 
 ## AI media
 

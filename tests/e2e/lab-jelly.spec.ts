@@ -189,9 +189,9 @@ test.describe('Jelly lab', () => {
     const hover = page.getByLabel(/Hover par kitna hile/);
     await hover.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#json')).toHaveValue(/"hoverShare": 0\.5/);
+    await expect(page.locator('#json')).toHaveValue(/"hoverShare": 0\.65/);
     await page.getByRole('button', { name: 'Reset' }).click();
-    await expect(page.locator('#json')).toHaveValue(/"hoverShare": 0\.45/);
+    await expect(page.locator('#json')).toHaveValue(/"hoverShare": 0\.6/);
   });
 
   test('"copied" goes away as soon as the settings change', async ({ page, context }) => {

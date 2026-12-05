@@ -1,7 +1,8 @@
-// The jelly settings of the public website and the three roles they are turned into. The defaults are the numbers the owner tried in the hidden
-// /lab/jelly on his phone and called perfect (2026-12-05: 0.14, 4, 4.5, 0.8); what he changed afterwards was HOW they are used, not how much:
-// the shape sits on its bottom edge, it wobbles when the mouse arrives (small) and when it is pressed (full), and it settles with a wobble
-// when it rises into view. Jelly belongs to the marketing site only (docs/website/01-decisions.md D-15), never to the product's screens.
+// The jelly settings of the public website and the three roles they are turned into. The defaults are the numbers the owner tuned in the hidden
+// /lab/jelly (v2) on his phone and approved on 2026-12-05: amplitude 0.14, 4 wobbles a second, decay 4, 0.85 s, a hover that is 60% of a press,
+// and an arrival that rises 28 px over 0.38 s. The shape sits on its bottom edge, it wobbles when the mouse arrives (small) and when it is pressed
+// (full), and it settles with a wobble when it rises into view. Jelly belongs to the marketing site only (docs/website/01-decisions.md D-15),
+// never to the product's screens, which keep the Material 3 design system.
 import type { ArriveOptions, JellyOptions } from './spring';
 
 export interface JellySettings {
@@ -21,7 +22,7 @@ export interface JellySettings {
   arriveDuration: number;
 }
 
-export const JELLY_DEFAULTS: JellySettings = { amplitude: 0.14, frequency: 4, decay: 4.5, duration: 0.8, hoverShare: 0.45, arriveRise: 28, arriveDuration: 0.38 };
+export const JELLY_DEFAULTS: JellySettings = { amplitude: 0.14, frequency: 4, decay: 4, duration: 0.85, hoverShare: 0.6, arriveRise: 28, arriveDuration: 0.38 };
 
 /** A press or a tap: the full wobble. */
 export const pressOptions = (s: JellySettings): JellyOptions => ({ amplitude: s.amplitude, frequency: s.frequency, decay: s.decay, duration: s.duration });
