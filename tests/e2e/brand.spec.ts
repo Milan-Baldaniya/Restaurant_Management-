@@ -37,7 +37,8 @@ test.describe('brand: favicon and name', () => {
 
 test.describe('brand: colours', () => {
   test('the server sends the brand colour with the page, so the first paint is orange and never purple', async ({ request }) => {
-    const html = await (await request.get('/')).text();
+    // A product page: "/" is the public website, which has its own root layout and no brand first-paint rule.
+    const html = await (await request.get('/admin/login')).text();
     const rule = html.match(/<style id="brand-first-paint">([^<]*)<\/style>/)?.[1] ?? '';
     // It applies only until the script has set data-theme, after which the script's own (identical) values are used.
     expect(rule.startsWith(':root:not([data-theme]){')).toBe(true);
@@ -61,7 +62,7 @@ test.describe('brand: colours', () => {
 
   test('in a dark theme the primary container is still the logo orange, with the primary lightened for text', async ({ page }) => {
     await darkTheme(page);
-    await page.goto('/');
+    await page.goto('/admin/login');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await settle(page);
     expect(await rootVar(page, '--md-sys-color-primary-container')).toBe(ORANGE);

@@ -239,7 +239,7 @@ test.describe('Loading splash', () => {
 
   test('a CSS spinner is not frozen by the reduced-motion rule either', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/admin/login');
     await settle(page);
     // Everything else is clamped to 1ms; a progressbar and its descendants are exempt.
     const durations = await page.evaluate(() => {

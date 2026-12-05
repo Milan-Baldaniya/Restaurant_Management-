@@ -3,13 +3,16 @@
 import { test, expect } from '@playwright/test';
 import { settle, setTheme, watchErrors } from './helpers/app';
 
+// A product page hosts these checks: "/" is the public website, which has its own root layout and none of the product's tokens or providers.
+const HOST = '/admin/login';
+
 const rootVar = (page: import('@playwright/test').Page, name: string) =>
   page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
 
 test.describe('Foundations', () => {
   test('colour channels exist and Tailwind M3 utilities resolve', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/');
+    await page.goto(HOST);
     await settle(page);
 
     expect(await rootVar(page, '--md-sys-color-surface-rgb')).toMatch(/^\d{1,3} \d{1,3} \d{1,3}$/);
@@ -31,7 +34,7 @@ test.describe('Foundations', () => {
 
   test('stored appearance switches every colour system together', async ({ page }) => {
     await setTheme(page, { appearance: 'dark' });
-    await page.goto('/');
+    await page.goto(HOST);
     await settle(page);
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -44,7 +47,7 @@ test.describe('Foundations', () => {
 
   test('high contrast is a real scheme', async ({ page }) => {
     await setTheme(page, { appearance: 'light', highContrast: true });
-    await page.goto('/');
+    await page.goto(HOST);
     await settle(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light-high-contrast');
   });
@@ -54,7 +57,7 @@ test.describe('Foundations', () => {
     ['gu', /Noto Sans Gujarati/],
   ] as const) {
     test(`?lang=${lang} applies script-aware typography`, async ({ page }) => {
-      await page.goto(`/?lang=${lang}`);
+      await page.goto(`${HOST}?lang=${lang}`);
       await settle(page);
 
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
@@ -67,7 +70,7 @@ test.describe('Foundations', () => {
   }
 
   test('English keeps the Latin scale', async ({ page }) => {
-    await page.goto('/?lang=en');
+    await page.goto(`${HOST}?lang=en`);
     await settle(page);
     expect(await rootVar(page, '--md-sys-typescale-label-small-size')).toBe('11px');
     expect(await rootVar(page, '--md-sys-typescale-body-medium-line-height')).toBe('20px');

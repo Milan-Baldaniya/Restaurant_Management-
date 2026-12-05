@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { LOCALE_META } from '../../src/i18n/types.ts';
 
-const css = readFileSync(new URL('../../src/app/globals.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../src/app/(app)/globals.css', import.meta.url), 'utf8');
 
 /** The code points a @font-face block of the family "Restonu Language Names" covers, per font file. */
 function coverage() {
