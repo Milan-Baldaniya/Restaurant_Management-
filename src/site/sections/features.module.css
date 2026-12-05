@@ -1,11 +1,40 @@
-/* The Features section (src/site/sections/Features.tsx): a bento of eight cards, each with a small scene (featureScenes.module.css). Phone first: one column of
-   full-width cards, the scene above the title. From 768 px two columns (the wide cards span both). From 1024 px four columns in three rows of equal height: the
-   QR card two rows tall, the Rate, Table and Order cards two columns wide, so the twelve cells are filled with no hole. Roots tokens only; no colour literal.
-   The card is a sand surface, a 1 px hairline, radius 26, no shadow blur and no gradient; the one grain tile of the site (public/site/grain.png, alpha 10/255) sits
-   under the content. To drop it, delete the `.surface::before` rules. */
+/* The Features section (src/site/sections/Features.tsx): a bento of nine cards, each with a small scene (featureScenes.module.css) and its own colour, then the "more"
+   panel (featureMore.module.css). The section is a full-bleed SAND band (the page changes colour from block to block, D-30); the content sits in the wrap.
+   Roots tokens only; no colour literal, no gradient, no shadow.
+
+   CARD COLOURS. Every card has a base colour and a second colour that FILLS it from the bottom edge on hover, keyboard focus or a tap (FeatureCard.tsx writes
+   `data-hot` on the <li>). Per card the custom properties below name the pair and the text colours on each side of it:
+     --cd-bg / --cd-fill   the base surface and the colour that rises over it;
+     --cd-fg / --cd-soft   the title and strokes, and the line under it, on the base;  --cd-fg-hot / --cd-soft-hot  the same on the fill;
+     --cd-bd / --cd-bd-hot the 1 px edge (a hairline on a light card, the card's own colour on a dark or orange one, the fill's colour when filled).
+   Every text pair is ink or paper on a surface that is light, orange or ink: ink on the tints is 12:1 or more and --muted is 4.6:1 or more on each tint and on paper;
+   ink on saffron is 5.74:1 and --muted is NOT used on saffron or ink (ink resp. paper instead); paper on ink is 15.69:1.
+
+     card       base          to (hover)       place at 1024+ (4 x 3)
+     qr         ink           saffron          tall, left
+     rate       tint-saffron  ink
+     offers     paper         tint-saffron
+     tables     tint-sky      ink
+     orders     tint-chai     saffron          wide, bottom left
+     waiter     saffron       ink              the one solid-orange card
+     bill       tint-sky      ink              tall, right
+     staff      paper         ink
+     language   ink           saffron
+   No two cards that touch share a base colour at any width: the touching pairs of the 1 column, 2 column and 4 x 3 layouts were all listed and checked, and the
+   solid-orange card has no pale-saffron neighbour. (Orders and the other cards that hover to a colour may briefly match a neighbour while the pointer is on them; that is
+   the point of a hover, not a resting state.)
+
+   THE FILL. `.surface::before` is a panel of the fill colour, `transform: scaleY(0)` on its bottom edge at rest and `scaleY(1)` when hot (480 ms in, 320 ms out,
+   --ease-settle; transform only). The surface clips it to its rounded corners (`overflow: clip`), so the panel itself stays a plain rectangle and nothing distorts.
+   The text colours cross-fade in 200 ms. The grain is `::after` (above the fill, under the content). Halka mode and reduced motion: no transition at all (the colour
+   flips at once, nothing moves); without a script the card simply keeps its base colour.
+
+   LAYOUT. Phones: one column, the scene above the title. From 768 px two columns (the Orders card spans both, so nine cards pair up with no hole). From 1024 px four
+   columns by three rows (12 cells, 9 cards: QR and Bill two rows tall, Orders two columns wide): row 1 QR | Rate | Offers | Bill, row 2 (QR) | Tables | Waiter | (Bill),
+   row 3 Orders (two cells) | Staff | Language. DOM order is reading order; the grid places the cards, nothing is moved by CSS `order`. */
 
 .features {
-  background: var(--paper);
+  background: var(--sand);
   color: var(--ink);
   padding-block: var(--section-pad);
 }
@@ -28,7 +57,7 @@
 /* ---- The bento ----------------------------------------------------------------------------------------------------------------------------------------- */
 
 .list {
-  --scene-h: 104px;
+  --scene-h: 96px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
@@ -52,6 +81,116 @@
   height: auto;
 }
 
+/* ---- Card colours (the table in the header) ------------------------------------------------------------------------------------------------------------- */
+
+.card[data-feature='qr'] {
+  --cd-bg: var(--ink);
+  --cd-fill: var(--saffron);
+  --cd-fg: var(--paper);
+  --cd-soft: var(--paper);
+  --cd-fg-hot: var(--ink);
+  --cd-soft-hot: var(--ink);
+  --cd-bd: var(--ink);
+  --cd-bd-hot: var(--saffron);
+}
+
+.card[data-feature='rate'] {
+  --cd-bg: var(--tint-saffron);
+  --cd-fill: var(--ink);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--muted);
+  --cd-fg-hot: var(--paper);
+  --cd-soft-hot: var(--paper);
+  --cd-bd: var(--line);
+  --cd-bd-hot: var(--ink);
+}
+
+.card[data-feature='offers'] {
+  --cd-bg: var(--paper);
+  --cd-fill: var(--tint-saffron);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--muted);
+  --cd-fg-hot: var(--ink);
+  --cd-soft-hot: var(--muted);
+  --cd-bd: var(--line);
+  --cd-bd-hot: var(--tint-saffron);
+}
+
+.card[data-feature='tables'] {
+  --cd-bg: var(--tint-sky);
+  --cd-fill: var(--ink);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--muted);
+  --cd-fg-hot: var(--paper);
+  --cd-soft-hot: var(--paper);
+  --cd-bd: var(--line);
+  --cd-bd-hot: var(--ink);
+}
+
+.card[data-feature='orders'] {
+  --cd-bg: var(--tint-chai);
+  --cd-fill: var(--saffron);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--muted);
+  --cd-fg-hot: var(--ink);
+  --cd-soft-hot: var(--ink);
+  --cd-bd: var(--line);
+  --cd-bd-hot: var(--saffron);
+}
+
+.card[data-feature='waiter'] {
+  --cd-bg: var(--saffron);
+  --cd-fill: var(--ink);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--ink);
+  --cd-fg-hot: var(--paper);
+  --cd-soft-hot: var(--paper);
+  --cd-bd: var(--saffron);
+  --cd-bd-hot: var(--ink);
+}
+
+.card[data-feature='bill'] {
+  --cd-bg: var(--tint-sky);
+  --cd-fill: var(--ink);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--muted);
+  --cd-fg-hot: var(--paper);
+  --cd-soft-hot: var(--paper);
+  --cd-bd: var(--line);
+  --cd-bd-hot: var(--ink);
+}
+
+.card[data-feature='staff'] {
+  --cd-bg: var(--paper);
+  --cd-fill: var(--ink);
+  --cd-fg: var(--ink);
+  --cd-soft: var(--muted);
+  --cd-fg-hot: var(--paper);
+  --cd-soft-hot: var(--paper);
+  --cd-bd: var(--line);
+  --cd-bd-hot: var(--ink);
+}
+
+.card[data-feature='language'] {
+  --cd-bg: var(--ink);
+  --cd-fill: var(--saffron);
+  --cd-fg: var(--paper);
+  --cd-soft: var(--paper);
+  --cd-fg-hot: var(--ink);
+  --cd-soft-hot: var(--ink);
+  --cd-bd: var(--ink);
+  --cd-bd-hot: var(--saffron);
+}
+
+/* The hot state takes the second side of every pair (after the per-card rules, so it wins at equal specificity). */
+.card[data-hot='true'] {
+  --cd-fg: var(--cd-fg-hot);
+  --cd-soft: var(--cd-soft-hot);
+  --cd-bd: var(--cd-bd-hot);
+}
+
+/* ---- The surface, the fill and the grain ----------------------------------------------------------------------------------------------------------------- */
+
 .surface {
   position: relative;
   isolation: isolate;
@@ -67,27 +206,45 @@
   row-gap: var(--s-2);
   min-width: 0;
   padding: var(--s-4);
-  border: 1px solid var(--line);
+  overflow: hidden;
+  overflow: clip;
+  border: 1px solid var(--cd-bd);
   border-radius: var(--r-lg);
-  background: var(--sand);
-  color: var(--ink);
+  background: var(--cd-bg);
+  color: var(--cd-fg);
   /* The title sizes itself from the card's own width (cqw below): the narrowest card, at 1024 px, is about 170 px of text. */
   container-type: inline-size;
 }
 
-/* The one grain tile, under the content (z -1 inside this surface's own stacking context), at its own strength. Static: it stays in Halka mode. */
+/* The fill: a panel of the second colour on the card's bottom edge, flat at rest (scaleY 0), full when hot. Under the grain and the content. */
 .surface::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -2;
+  background: var(--cd-fill);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.card[data-hot='true'] .surface::before {
+  transform: scaleY(1);
+}
+
+/* The one grain tile of the site (public/site/grain.png, alpha 10/255), over the fill and under the content (z -1 inside this surface's own stacking context), at
+   its own strength. Static: it stays in Halka mode. To drop it, delete the `.surface::after` rules. */
+.surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   z-index: -1;
-  border-radius: inherit;
   pointer-events: none;
   background: url('/site/grain.png') 0 0 / 96px 96px;
 }
 
 @media (min-resolution: 2.5dppx) {
-  .surface::before {
+  .surface::after {
     background-size: 64px 64px;
   }
 }
@@ -96,6 +253,7 @@
   grid-area: title;
   align-self: start;
   margin: 0;
+  color: var(--cd-fg);
   font-size: min(var(--fs-title), 2.125rem);
 }
 
@@ -112,11 +270,18 @@
   align-self: end;
   max-width: 22em;
   margin: 0;
-  color: var(--muted);
+  color: var(--cd-soft);
   text-wrap: pretty;
 }
 
-/* The scene box: it is the stage of the picture and the element the card writes `data-state` on. Its type is the scene's (small, 600). */
+/* On the solid-orange card the Pro chip (saffron) would melt into the card, so it turns ink with paper text; on its ink fill it is the ordinary saffron chip again. */
+.card[data-feature='waiter'][data-hot='false'] .chipBox > [data-plan] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The scene box: it is the stage of the picture and the element the card writes `data-state` on. Its type is the scene's (small, 600); its colour is the card's
+   text colour, which the scenes' free strokes use as `currentColor`; its `zoom` is the card's own (the ladder below). */
 .scene {
   grid-area: scene;
   position: relative;
@@ -124,27 +289,100 @@
   place-items: center;
   min-width: 0;
   min-height: var(--scene-h);
+  zoom: var(--z, 1);
+  color: var(--cd-fg);
   font-size: var(--fs-small);
   font-weight: 600;
   line-height: var(--lh-small);
-  color: var(--ink);
 }
 
-/* ---- Tablet: two columns, the scene between the title and the line ---------------------------------------------------------------------------------- */
+/* ---- The colour change: only under no-preference and outside Halka mode. Otherwise nothing moves and the colour (where the script runs) flips at once. ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='static']) .surface::before {
+    transition: transform var(--t-arc) var(--ease-settle);
+  }
+
+  html:not([data-motion='static']) .card[data-hot='false'] .surface::before {
+    transition-duration: var(--t-appear);
+  }
+
+  html:not([data-motion='static']) .surface {
+    transition: border-color var(--t-state) var(--ease-settle);
+  }
+
+  html:not([data-motion='static']) .surface .title,
+  html:not([data-motion='static']) .surface .line,
+  html:not([data-motion='static']) .scene,
+  html:not([data-motion='static']) .chipBox > [data-plan] {
+    transition:
+      color var(--t-state) var(--ease-settle),
+      background-color var(--t-state) var(--ease-settle);
+  }
+}
+
+/* ---- Phone sizes of the scenes: the stages are 168 px (the orders and the QR scene 248 / 240 px), so the zoom steps keep each one inside the card (inner width
+   = screen - 66 px: 254 px at 320, 294 at 360, 414 at 480) and the text at 14 px or more. ---------------------------------------------------------------------- */
+
+.card[data-feature] {
+  --z: 1.25;
+}
+
+.card[data-feature='qr'],
+.card[data-feature='orders'] {
+  --z: 1;
+}
+
+.card[data-feature='bill'] {
+  --z: 1.1;
+}
+
+@media (min-width: 360px) {
+  .card[data-feature] {
+    --z: 1.35;
+  }
+
+  .card[data-feature='qr'] {
+    --z: 1.15;
+  }
+
+  .card[data-feature='orders'] {
+    --z: 1.2;
+  }
+
+  .card[data-feature='bill'] {
+    --z: 1.2;
+  }
+}
+
+@media (min-width: 480px) {
+  .card[data-feature] {
+    --z: 1.5;
+  }
+
+  .card[data-feature='qr'] {
+    --z: 1.3;
+  }
+
+  .card[data-feature='orders'] {
+    --z: 1.5;
+  }
+
+  .card[data-feature='bill'] {
+    --z: 1.3;
+  }
+}
+
+/* ---- Tablet: two columns, the scene between the title and the line; Orders spans both ----------------------------------------------------------------------- */
 
 @media (min-width: 768px) {
   .list {
-    --scene-h: 128px;
+    --scene-h: 112px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    grid-auto-rows: 1fr;
     gap: var(--gutter);
   }
 
-  .card[data-feature='rate'],
-  .card[data-feature='tables'],
-  .card[data-feature='orders'],
-  .card[data-feature='language'] {
+  .card[data-feature='orders'] {
     grid-column: span 2;
   }
 
@@ -163,16 +401,32 @@
   .surface .title {
     font-size: clamp(1.375rem, calc((100cqw - 66px) / 4.2), 2.125rem);
   }
+
+  /* Card inner width: about 298 px at 768 for a single card, 662 px for the wide one. */
+  .card[data-feature] {
+    --z: 1.6;
+  }
+
+  .card[data-feature='qr'] {
+    --z: 1.15;
+  }
+
+  .card[data-feature='orders'] {
+    --z: 2;
+  }
+
+  .card[data-feature='bill'] {
+    --z: 1.3;
+  }
 }
 
-/* ---- Laptop: four columns, three rows of equal height, twelve cells filled ---------------------------------------------------------------------------- */
+/* ---- Laptop: four columns, three rows, twelve cells filled by nine cards ------------------------------------------------------------------------------------ */
 
 @media (min-width: 1024px) {
   .list {
-    --scene-h: 132px;
+    --scene-h: 96px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(284px, 1fr));
-    grid-auto-flow: row;
+    grid-template-rows: repeat(3, minmax(284px, auto));
   }
 
   .card[data-feature='qr'] {
@@ -181,22 +435,27 @@
   }
 
   .card[data-feature='rate'] {
-    grid-column: 2 / span 2;
+    grid-column: 2;
     grid-row: 1;
   }
 
   .card[data-feature='offers'] {
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 1;
   }
 
+  .card[data-feature='bill'] {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+
   .card[data-feature='tables'] {
-    grid-column: 2 / span 2;
+    grid-column: 2;
     grid-row: 2;
   }
 
   .card[data-feature='waiter'] {
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 2;
   }
 
@@ -218,47 +477,24 @@
   .surface {
     padding: var(--s-6);
   }
-}
 
-/* ---- Bigger pictures on big cards: the scenes are drawn at phone size (84 px QR, 19 px lines); on a tablet or laptop a wide card would hold a small drawing in a lot of
-   sand, so the scene box is zoomed to fill its card. `zoom` scales layout, strokes and the keyframes' pixel offsets together, so nothing needs a second set of numbers.
-   The narrow cards (Offers, Staff, Language, Waiter) keep a mild step: their scenes already span the card. ---------------------------------------------------- */
-
-@media (min-width: 768px) {
-  .card[data-feature='rate'] .scene,
-  .card[data-feature='tables'] .scene,
-  .card[data-feature='orders'] .scene {
-    zoom: 1.35;
+  /* Card inner width: 172 px at 1024 for a single or tall card, 418 px for the wide one (every stage is at most 168 px wide, so a zoom of 1). */
+  .card[data-feature] {
+    --z: 1;
   }
 
-  .card[data-feature='language'] .scene {
-    zoom: 1.15;
+  .card[data-feature='orders'] {
+    --z: 1.7;
   }
 }
 
-@media (min-width: 1024px) {
-  .card[data-feature='rate'] .scene {
-    zoom: 1.6;
+@media (min-width: 1280px) {
+  /* Card inner width: 232 px for a single or tall card, 538 px for the wide one. */
+  .card[data-feature] {
+    --z: 1.35;
   }
 
-  .card[data-feature='tables'] .scene {
-    zoom: 1.45;
-  }
-
-  .card[data-feature='orders'] .scene {
-    zoom: 1.5;
-  }
-
-  .card[data-feature='qr'] .scene {
-    zoom: 1.25;
-  }
-
-  .card[data-feature='waiter'] .scene,
-  .card[data-feature='staff'] .scene {
-    zoom: 1.3;
-  }
-
-  .card[data-feature='language'] .scene {
-    zoom: 1;
+  .card[data-feature='orders'] {
+    --z: 2;
   }
 }

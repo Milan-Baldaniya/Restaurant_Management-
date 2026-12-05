@@ -31,11 +31,6 @@
   margin: 0;
 }
 
-/* The CTA row keeps its own look (src/site/cta); the switch sits 12 px under it. */
-.halka {
-  margin-top: calc(var(--s-3) - var(--s-5));
-}
-
 /* ---- The strip: four short facts, each a chip of sand with a 24 px ink icon. Not controls, so no hover, press or focus. 2 x 2 on a phone ------------------------- */
 
 .trust {
@@ -290,9 +285,6 @@
     padding-inline-end: var(--s-8);
   }
 
-  .halka {
-    margin-top: calc(var(--s-3) - var(--s-6));
-  }
 
   .grid .title {
     font-size: clamp(3.75rem, 1.25rem + 5vw, 6rem);

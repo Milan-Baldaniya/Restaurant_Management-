@@ -1,4 +1,4 @@
-// The richness round of the public home page (D-29): a real nav with five anchors, the Features bento (eight cards with a plan chip each), the Screens tabs (four
+// The richness round of the public home page (D-29, D-30): a real nav with five anchors, the Features bento (nine cards with a plan chip each, and a more-panel), the Screens tabs (four
 // product screens), the Proof section ("hum bana ke denge, 1 se 3 working days"), the WhatsApp button that appears with a number (or the `?wa=` preview) and never
 // without one, and no price for the Pro plan anywhere (D-27). Short on purpose (D-25): mobile and laptop only.
 import { test, expect, type Page } from '@playwright/test';
@@ -30,13 +30,18 @@ test.describe('Home richness', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the Features bento has eight cards, each marked Free or Pro, and never shows a price for Pro', async ({ page }) => {
+  test('the Features bento has nine cards, each marked Free or Pro, a closed more-panel, and never shows a price for Pro', async ({ page }) => {
     await open(page);
     const cards = page.getByTestId('feature-card');
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(9);
     const plans = await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-plan')));
     expect(plans.filter((p) => p === 'Free')).toHaveLength(5);
-    expect(plans.filter((p) => p === 'Pro')).toHaveLength(3);
+    expect(plans.filter((p) => p === 'Pro')).toHaveLength(4);
+    const more = page.getByTestId('features-more');
+    await expect(more).not.toHaveAttribute('open', '');
+    await page.getByTestId('features-more-summary').click();
+    await expect(more).toHaveAttribute('open', '');
+    await expect(page.getByTestId('features-more-chip').first()).toBeVisible();
     const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     expect(text, 'no rupee price for the Pro plan').not.toMatch(/(₹|\bRs\.?)\s?\d{3,}\s*(\/|per|mahine|month)/i);
   });

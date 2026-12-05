@@ -1,34 +1,32 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { whatsappPrefill } from '@/lib/leads';
 import { whatsappHref } from '@/lib/site';
 import { CtaButtons } from '@/site/cta/CtaButtons';
-import { Jelly } from '@/site/motion/Jelly';
+import { PROOF_COPY } from './proofCopy';
+import { ProofSlip } from './ProofSlip';
 import { Words, wordMotion } from './Words';
 import layout from './layout.module.css';
 import styles from './proof.module.css';
 
 // S5b, "hum hi bana ke denge" (the owner's ruling D-26, written the way he said it): the company builds the restaurant's QR menu from a photo of its menu, in 1 to 3 working
-// days. A calm block between the plans and the closing call: the heading and a lead, three numbered step cards joined by a hairline connector that draws itself as the
-// section scrolls in (a CSS scroll-driven animation; where the browser cannot do it, in Halka mode and under reduced motion the connector is simply drawn), the owner's
-// commitment on a marker of brand orange (a FILL with ink on it, never orange text), and the real <CtaButtons> large (the WhatsApp button exists only with a number).
+// days. A dark band (the page's one ink block, between the paper plans and the saffron closing band): the heading and a lead in paper, then THREE ORDER SLIPS hanging from a
+// steel rail, the way the owner asked for ("yeh jo slip hanger hai"), then the commitment on a saffron chip and the real <CtaButtons> large (the WhatsApp button exists
+// only with a number).
 //
-// The commitment is the owner's alone: no "free", no price, no promise beyond "1 se 3 working days". The cards arrive with <Jelly arrive>: they are below the fold, so the
-// arrival does not flash (it is only for shapes that start off screen). The numerals are real text in Onest 600 with tabular figures and the steps are an <ol>, so the
-// order is read aloud as well as seen. The icons are decorative, 2 px ink, drawn here.
+// The slips: a rail (one bar across from 768 px, a short bar over each slip on a phone), a clip on each slip, the slip itself in paper with a torn zigzag bottom, an icon
+// top left and its number top right in the site's own tracker-node look (a saffron disc with an ink ring), the step in ink. Each hangs at its own small angle and a few px
+// lower than the one before, so they feel loose. In ProofSlip.tsx they fall from behind the rail when scrolled to, sway once and stop, and swing again when touched; the
+// static twin (no script, Halka mode, reduced motion) is the same slips, tilted and still. Nothing is hidden without script.
 //
-// New words (NEW: need the owner's nod; the commitment line and the heading are the parent's; the lead carries the owner's own words "hum hi bana ke denge"):
-// the h2, the lead, the three steps (step 1 names WhatsApp only while the WhatsApp button is drawn, as the FAQ does) and the commitment.
-// Words are camelCase or capitalised on purpose: `npm run icons:check` reads every quoted lowercase word as a possible Material icon name.
+// Words: all approved (D-26, D-28), in proofCopy.ts; nothing new here. The numerals are real text and the steps are an <ol>, so the order is read aloud as well as seen. The
+// icons are decorative, 2 px ink, drawn here. Contrast: paper on ink is about 15.7:1; ink on the paper slip the same; ink on the saffron chip 5.74:1; --muted is never on ink.
 
-const PROOF_COPY = {
-  title: 'Menu aapka, banane ka kaam hamara',
-  lead: 'Aap menu ki photo bhejiye, hum hi bana ke denge.',
-  stepSendWithWhatsapp: 'Menu ki photo WhatsApp par bhejiye',
-  stepSend: 'Menu ki photo bhejiye',
-  stepBuild: 'Hum aapka QR menu taiyaar karte hain',
-  stepPlace: 'QR table par lagaiye',
-  promise: 'Taiyaar hone mein 1 se 3 working days.',
-} as const;
+/** The resting angle of each slip and how many px lower than the rail's line it hangs from a laptop up. */
+const SLIPS = [
+  { rest: -2.2, hang: 0 },
+  { rest: 1.4, hang: 14 },
+  { rest: -0.8, hang: 6 },
+] as const;
 
 /** A 24 px grid icon drawn at 32 px (stroke 1.5 there is 2 px on screen), ink, round caps and joins, decorative. */
 function StepIcon({ children }: { children: ReactNode }) {
@@ -61,6 +59,21 @@ const ICONS: readonly ReactNode[] = [
   </StepIcon>,
 ];
 
+const KEEP_TOGETHER = '1 se 3';
+
+/** The commitment with "1 se 3" kept on one line (the words themselves are unchanged): a line that ends on "1" and starts on "se 3" reads as two numbers. */
+function CommitmentText() {
+  const [before, after] = PROOF_COPY.promise.split(KEEP_TOGETHER);
+  if (after === undefined) return <>{PROOF_COPY.promise}</>;
+  return (
+    <>
+      {before}
+      <span className={styles.together}>{KEEP_TOGETHER}</span>
+      {after}
+    </>
+  );
+}
+
 export function Proof() {
   // Without a company number the WhatsApp button is not drawn (never a broken link), so the first step does not name it either.
   const hasWhatsapp = whatsappHref(whatsappPrefill()) !== null;
@@ -69,30 +82,33 @@ export function Proof() {
   return (
     <section id="proof" className={styles.proof} aria-labelledby="proof-title" data-testid="proof">
       <div className={`${layout.wrap} ${styles.grid}`}>
-        <header className={`${layout.head} ${styles.head}`}>
+        <header className={styles.head}>
           <h2 id="proof-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
             <Words text={PROOF_COPY.title} />
           </h2>
           <p className={`t-lead ${styles.lead}`}>{PROOF_COPY.lead}</p>
         </header>
 
-        <ol className={styles.steps} role="list">
-          {steps.map((text, index) => (
-            <li key={index} className={styles.step} data-testid="proof-step" data-step={index + 1} style={{ '--n': index } as CSSProperties}>
-              <span className={styles.node}>{index + 1}</span>
-              <Jelly arrive={index} className={styles.slot}>
-                <div className={styles.card}>
+        <div className={styles.rig}>
+          <span className={styles.rail} aria-hidden="true" />
+          <ol className={styles.slips} role="list">
+            {steps.map((text, index) => (
+              <ProofSlip key={index} index={index} rest={SLIPS[index].rest} hang={SLIPS[index].hang}>
+                <div className={styles.top}>
                   {ICONS[index]}
-                  <p className={`t-lead ${styles.text}`}>{text}</p>
+                  <span className={styles.num}>{index + 1}</span>
                 </div>
-              </Jelly>
-            </li>
-          ))}
-        </ol>
+                <p className={`t-lead ${styles.text}`}>{text}</p>
+              </ProofSlip>
+            ))}
+          </ol>
+        </div>
 
         <div className={styles.promise}>
           <p className={`t-title ${styles.promiseLine}`}>
-            <mark className={styles.mark}>{PROOF_COPY.promise}</mark>
+            <mark className={styles.mark}>
+              <CommitmentText />
+            </mark>
           </p>
           <CtaButtons size="large" testIdPrefix="proof-cta" />
         </div>

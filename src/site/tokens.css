@@ -19,6 +19,11 @@
   --orange-text: #c24a00; /* orange as normal text, on paper only (4.84:1; 4.30 on sand fails); no use planned */
   --sand: #f6efe3; /* the "Ab" half of a card, quiet surfaces */
   --cool: #f1f3f1; /* the S2 section background, the "Pehle" half of a card */
+  /* Section and card tints (D-30: the owner wants the background to change colour from block to block). All are light, ink on them is 12:1 or more and --muted
+     is 4.6:1 or more on each (computed). They are tints of OUR colours (saffron, chai, the cool blue-grey), not RasoiDesk's peach/mint/butter set. */
+  --tint-saffron: #fde9d6; /* a pale saffron: the Screens and CTA blocks, a card colour */
+  --tint-chai: #f3e3c8; /* a deeper sand, like milk tea: a card colour, the footer */
+  --tint-sky: #e4edf1; /* a cool pale blue-grey: a card colour */
   --bluegrey: #4f6572; /* the "Pehle" label word and the S2 hairlines: the page's one cool text colour */
   --teal: #1f6b66; /* costume swatch (the waiter's shirt): stills only, never UI */
   --navy: #1d2f4a; /* costume swatch (the cook's cap): stills only, never UI */

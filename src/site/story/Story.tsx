@@ -30,16 +30,18 @@ import styles from './story.module.css';
 //
 // SLOT IDS (public/site/art/manifest.json; the lower-cased file stems of the owner's N0 pictures)
 //   a11_plate_empty           the empty counter plate: the base of every plate view.
-//   a14_plate_card_onion      two patches: the worn menu card (x 4-28, y 63-86) and the red onion (x 26-38, y 66-83).
-//   a15_plate_slips           the spike of slips and the loose slip (x 37-56, y 50-80).        a16_plate_bell     the bell (x 55-72, y 52-78).
-//   a17_plate_glasses         the tray of glasses, in front (x 33-76, y 64-93).                a18_plate_phone    the phone, in front (x 37-59, y 79-96).
+//   a14_plate_card_onion      two patches, cut where they stand: the worn menu card (x 4-48, y 48-67) and the red onion (x 45.5-62.5, y 47.5-64.5).
+//   a15_plate_slips           the spike of slips (cut x 32.5-59.5, y 36-57.5), set back-left at 82 % (x 3-25, y 31-49).
+//   a16_plate_bell            the bell (cut x 53.5-78.5, y 46.5-59), set back-centre at 80 % (x 26-46, y 41-51).
+//   a17_plate_glasses         the tray of glasses (cut x 24-82, y 43-62.5), set front-right at 62 % (x 62-98, y 50-62).
+//   a18_plate_phone           the phone, where it lies (x 34-62, y 55.5-67): it arrives after the props have left.
+//                             (The props were generated one at a time on the empty plate and overlapped, so each is cut from its own picture and re-set.)
 //   a12_tent_blank, a13_tent_glow   the tent card macro (full stage): it lands with the one hero jelly, a12 -> a13 crossfades in 250 ms (saffron from
-//                             here on); a13 is also cut to the table (x 69-86, y 54-65) as the lit card that stays on the cleared counter.
+//                             here on); a13 is also cut (clipped around the card) to the small round table, left of the tumbler (x 64.5-80, y 68-76), as the lit card that stays.
 //   a07_owner_state_weighing  after the first scene (P-02).      a08_owner_state_limit   at the third call, held through the headline (P-08, T-1).
 //   a09_owner_state_relief    the turn (T-3).                    a10_owner_state_ease    Bill.
 //   a20b_table7_forearm_down  the arm at rest in Serve (a20_table7_forearm, the raised arm, if the resting one is missing).
-//   Percent of the 9:16 plate, from film-script.md 4.2 and the EDIT lines of prompt-pack-n0.md N0-14 to N0-18; the heights are estimates: tune them in
-//   data.ts (OBJECTS) on the first real plate. All plates must share ONE aspect (9:16) or the patches will not register with the base.
+//   Percent of the 9:16 plate, measured on the owner's real pictures (2026-12-06); tune them in data.ts (OBJECTS) with ?dev=1. All plates must share ONE aspect (9:16) or the patches will not register with the base.
 //
 // DATA ATTRIBUTES THE SHELL READS (src/site/shell/useTracker.ts; the pinned stage cannot use in-flow wrappers, so these are invisible 1 px-wide boxes
 // positioned by the track's percentage, inside the track and outside the sticky stage)

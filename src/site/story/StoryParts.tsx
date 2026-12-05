@@ -5,7 +5,6 @@ import type { HowStep, Plan } from '@/site/copy/hinglish';
 import { Jelly } from '@/site/motion/Jelly';
 import {
   AB_LABEL,
-  AI_LINE,
   CHAPTER_PLAN,
   CUTINS,
   HOW,
@@ -202,7 +201,6 @@ export interface FrameProps {
   /** Laid over the picture at the top left (the tally). */
   hud?: React.ReactNode;
   /** The persistent AI line, bottom left. */
-  aiLine?: boolean;
   /** Name the stand-ins (?dev=1), also in production; in development they are always named. */
   labels?: boolean;
   testId?: string;
@@ -213,7 +211,7 @@ export interface FrameProps {
  * The picture window: the empty counter plate with the props patched on, and the full-stage pictures (the owner's face, the arm, the tent card macro)
  * that cut in over it. The window shows part of a 9:16 picture (cover, anchored), so everything inside is placed in percent of the picture.
  */
-export function Frame({ art, state, mode, hud, aiLine = true, labels = false, testId, className }: FrameProps) {
+export function Frame({ art, state, mode, hud, labels = false, testId, className }: FrameProps) {
   const labelled = labels || DEV_LABELS;
   const still = mode === 'still';
   const showPlate = !still || state.view === 'plate';
@@ -234,11 +232,6 @@ export function Frame({ art, state, mode, hud, aiLine = true, labels = false, te
       {(Object.keys(CUTINS) as (keyof typeof CUTINS)[]).map((id) => (still && state.view !== id ? null : <CutIn key={id} id={id} art={art} on={state.view === id} labelled={labelled} />))}
       {!still || state.view === 'macro' ? <Macro art={art} on={state.view === 'macro'} glow={state.glow} labelled={labelled} /> : null}
       {hud}
-      {aiLine ? (
-        <p className={`t-small ${styles.aiLine}`} data-testid="ai-line">
-          {AI_LINE}
-        </p>
-      ) : null}
     </div>
   );
 }

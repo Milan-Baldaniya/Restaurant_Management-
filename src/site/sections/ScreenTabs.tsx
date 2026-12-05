@@ -12,15 +12,21 @@ import styles from './screens.module.css';
 //
 // TWO MODES, decided here and written on the root as data-tabs (true = tabs, false = stack) (screens.module.css explains the CSS side):
 //   stack  the first paint, no JavaScript, Halka mode (html[data-motion='static'], which the phone's reduced-motion setting also sets): the tab row is hidden and all
-//          four panels are in the page one under the other, each under its own h3, as role="group" regions. Nothing is hidden, nothing moves. The server HTML is this.
+//          four panels are in the page one under the other, each its own plate under its own h3, as role="group" regions. Nothing is hidden, nothing moves. The server
+//          HTML is this.
 //   tabs   after hydration, in the full motion tier: role="tablist", one role="tabpanel" visible at a time. The tab pattern of the WAI-ARIA Authoring Practices:
 //          aria-selected / aria-controls, a roving tabindex (only the selected tab is a tab stop), Left and Right, Home and End move AND activate (the panels are
-//          already in the page, so activation is free), Up and Down are left to the page. Nothing auto-plays: a panel changes only when the visitor says so.
+//          already in the page, so activation is free), Up and Down are left to the page. Nothing auto-plays: a panel changes only when the visitor says so. The four
+//          panels share one grid cell of the plate and the inactive ones are visibility:hidden (the hidden attribute stays on them), so the plate is as tall as the tallest
+//          screen for every tab and a tab can never move the page.
 //
-// The leader (the callout line): its end points are MEASURED from the real layout (offset boxes, which ignore the transforms of the running animations), so it hits the
-// element marked data-callout-target at every width: the dot sits on the target's right edge, the line steps out past the frame, down, and ends beside the sentence
-// (from 768 px next to the phone) or as a rule above it. It is decoration over real text; without JavaScript, in the static tier or if the measure fails there is a short
-// ink rule above the sentence instead (CSS) and nothing is lost.
+// Every panel is: the well (the mat and the drawn screen, data-callout-well) and the note (the one sentence, data-callout-text) under a hairline.
+//
+// The leader (the callout line): its end points are MEASURED from the real layout (offset boxes, which ignore the transforms of the running animations; the sentence's own
+// line from a Range, taken relative to the paragraph so a slide cannot shift it), so it hits the element marked data-callout-target at every width: the dot sits on the
+// target's right edge, the line runs right along the empty mat to the middle of the well's right padding (the same x on every tab), down into the note, and turns left to end
+// beside the last word of the sentence's first line (or, when the sentence leaves no room for that, it simply ends level with it). It is decoration over real text; without
+// JavaScript, in the static tier or if the measure fails there is no line and nothing is lost: the sentence sits in its own bar under the screen.
 //
 // Jelly is only on the four tabs (press and hover; Jelly itself ignores hover on touch). The press haptic is the lightest one, `tick`, with the wobble as its visual
 // twin; it is NOT one of the seven events of the haptic map in design-system-site.md 6.7 and is flagged for the owner in the build report.
@@ -69,22 +75,40 @@ function within(el: HTMLElement, root: HTMLElement): Box | null {
   return node === root ? { x, y, w: el.offsetWidth, h: el.offsetHeight } : null;
 }
 
-/** The leader for the visible panel: from the target's right edge, out past the frame, along to the sentence. Straight lines and right angles only. */
+/** The sentence's first rendered line, from a Range (the real text, so a centred line is where it is): its right end and its vertical middle, both relative to the paragraph's box. */
+function firstLine(text: HTMLElement): { right: number; mid: number } | null {
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
+  const top = rects.reduce<DOMRect | null>((best, rect) => (best === null || rect.top < best.top ? rect : best), null);
+  if (!top) return null;
+  const box = text.getBoundingClientRect();
+  const line = rects.filter((rect) => Math.abs(rect.top - top.top) < 2);
+  return { right: Math.max(...line.map((rect) => rect.right)) - box.left, mid: top.top + top.height / 2 - box.top };
+}
+
+/**
+ * The leader for the visible panel: from the target's right edge along to the middle of the well's right padding (one gutter x for all four screens), down to the sentence's
+ * first line and, when there is room, left to just past its last word. Straight lines and right angles only.
+ */
 function measureLeader(stage: HTMLElement): Leader | null {
   const panel = stage.querySelector<HTMLElement>('[data-active="true"]');
   const target = panel?.querySelector<HTMLElement>('[data-callout-target]');
-  const frame = panel?.querySelector<HTMLElement>('[data-callout-frame]');
+  const well = panel?.querySelector<HTMLElement>('[data-callout-well]');
   const text = panel?.querySelector<HTMLElement>('[data-callout-text]');
-  if (!target || !frame || !text) return null;
+  if (!target || !well || !text) return null;
   const t = within(target, stage);
-  const f = within(frame, stage);
+  const b = within(well, stage);
   const c = within(text, stage);
-  if (!t || !f || !c || f.w === 0 || c.w === 0) return null;
-  const beside = c.x >= f.x + f.w;
+  if (!t || !b || !c || b.w === 0 || c.w === 0) return null;
+  const mat = Number.parseFloat(getComputedStyle(well).paddingRight) || 0;
   const from = { x: t.x + t.w, y: t.y + t.h / 2 };
-  const edge = f.x + f.w + (beside ? 20 : 10);
-  const to = beside ? { x: c.x - 8, y: c.y + 14 } : { x: c.x, y: c.y - 10 };
-  return { w: stage.offsetWidth, h: stage.offsetHeight, d: `M${from.x} ${from.y}H${edge}V${to.y}H${to.x}`, x: from.x, y: from.y };
+  const gutter = Math.max(b.x + b.w - mat / 2, from.x + 12);
+  const line = firstLine(text);
+  const endY = c.y + (line ? line.mid : 14);
+  const endX = c.x + (line ? line.right : c.w) + 12;
+  const hook = gutter - endX >= 16 ? `H${endX}` : '';
+  return { w: stage.offsetWidth, h: stage.offsetHeight, d: `M${from.x} ${from.y}H${gutter}V${endY}${hook}`, x: from.x, y: from.y };
 }
 
 const sameLeader = (a: Leader | null, b: Leader | null) => (a === null || b === null ? a === b : a.d === b.d && a.w === b.w && a.h === b.h);
@@ -184,7 +208,7 @@ export function ScreenTabs({ panels }: { panels: readonly ScreenPanel[] }) {
       data-tabs={tabsMode ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
       data-changed={changed ? 'true' : 'false'}
-      style={{ '--dx': `${dir * 16}px` } as React.CSSProperties}
+      style={{ '--dx': `${dir * 12}px` } as React.CSSProperties}
     >
       <div role="tablist" aria-label={SCREENS_TABLIST_LABEL} className={styles.tablist} hidden={!tabsMode} onKeyDown={onKeyDown} data-testid="screen-tablist">
         {panels.map((panel, index) => {
@@ -229,10 +253,14 @@ export function ScreenTabs({ panels }: { panels: readonly ScreenPanel[] }) {
                 </h3>
                 {tabsMode ? null : <Chip plan={panel.plan} />}
               </div>
-              {panel.frame}
-              <p className={styles.callout} data-callout-text="" data-testid="screen-callout">
-                {panel.callout}
-              </p>
+              <div className={styles.well} data-callout-well="">
+                {panel.frame}
+              </div>
+              <div className={styles.note}>
+                <p className={styles.callout} data-callout-text="" data-testid="screen-callout">
+                  {panel.callout}
+                </p>
+              </div>
             </div>
           );
         })}

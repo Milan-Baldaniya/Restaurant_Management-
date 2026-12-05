@@ -9,8 +9,9 @@ import styles from './screens.module.css';
 // never in colour alone: the veg marker is a square with a dot AND the words "Veg" (visually hidden) in the row's accessible name; a switch's state is the word
 // "Available" or "Sold out"; a status is its word; the highlighted order or ticket also has a thicker ink ring.
 //
-// Three hooks for the tab shell (ScreenTabs.tsx) that draws the callout line: `data-callout-frame` (the frame), `data-callout-target` (what the line points at) and the
-// `reveal` class with `--n` (the rows that stagger in, 60 ms apart). Nothing here moves by itself.
+// Two hooks for the tab shell (ScreenTabs.tsx) that draws the callout line: `data-callout-target` (what the line points at) and the `reveal` class with `--n` (the rows
+// that stagger in, 60 ms apart). The shell puts every frame on the plate's well: the guest phone (300 px) is centred there, and the three wide frames FILL it (their grids
+// stretch to the well's height; screens.module.css says how each one uses the room). Nothing here moves by itself.
 
 const at = (n: number): CSSProperties => ({ '--n': n }) as CSSProperties;
 const frameLabel = (title: string) => `${title}: ${SCREENS_SAMPLE}`;
@@ -47,7 +48,7 @@ function Stroke({ d }: { d: string }) {
 export function GuestFrame({ title }: { title: string }) {
   let row = 0;
   return (
-    <div className={`${styles.frame} ${styles.guest}`} role="group" aria-label={frameLabel(title)} data-callout-frame="">
+    <div className={`${styles.frame} ${styles.guest}`} role="group" aria-label={frameLabel(title)}>
       <div className={styles.gHead}>
         <span className={styles.gName}>{GUEST.restaurant}</span>
         <span className={styles.pill}>{GUEST.table}</span>
@@ -106,7 +107,7 @@ export function GuestFrame({ title }: { title: string }) {
 
 export function EditorFrame({ title }: { title: string }) {
   return (
-    <div className={`${styles.frame} ${styles.editor}`} role="group" aria-label={frameLabel(title)} data-callout-frame="">
+    <div className={`${styles.frame} ${styles.editor}`} role="group" aria-label={frameLabel(title)}>
       <div className={styles.eCats}>
         <p className={styles.paneLabel}>{EDITOR.categoriesTitle}</p>
         <ul className={styles.eCatList}>
@@ -191,7 +192,7 @@ function OrderLine({ row, n }: { row: OrderRow; n: number }) {
 
 export function OrdersFrame({ title }: { title: string }) {
   return (
-    <div className={`${styles.frame} ${styles.orders}`} role="group" aria-label={frameLabel(title)} data-callout-frame="">
+    <div className={`${styles.frame} ${styles.orders}`} role="group" aria-label={frameLabel(title)}>
       <div className={styles.oHead}>
         <p className={styles.paneLabel}>{ORDERS.title}</p>
         <span className={styles.oMeta}>
@@ -237,7 +238,7 @@ function TicketCard({ ticket, n }: { ticket: Ticket; n: number }) {
 export function KitchenFrame({ title }: { title: string }) {
   let n = 0;
   return (
-    <div className={`${styles.frame} ${styles.kitchen}`} role="group" aria-label={frameLabel(title)} data-callout-frame="">
+    <div className={`${styles.frame} ${styles.kitchen}`} role="group" aria-label={frameLabel(title)}>
       <div className={styles.kHead}>
         <p className={styles.paneLabel}>{KITCHEN.title}</p>
         <span className={styles.live}>{KITCHEN.live}</span>

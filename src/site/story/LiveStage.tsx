@@ -233,6 +233,42 @@ export function LiveStage({ art, dev }: LiveStageProps) {
 
   useScrollProgress(trackRef, stageRef, onFrame);
 
+  // Warm-up: the stage draws about twenty big pictures (the plate, seven object patches, the owner's close-ups, the tent card). They are lazy images in hidden
+  // layers, so the first time one of them shows up the browser may still be fetching it and then decodes and uploads it on the spot: that is a hitch in the
+  // middle of a scroll. When the track is two screens away we load them all and decode them one at a time while the main thread is idle.
+  React.useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof IntersectionObserver === 'undefined') return;
+    let cancelled = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        const images = Array.from(track.querySelectorAll<HTMLImageElement>('img'));
+        let next = 0;
+        const step = () => {
+          if (cancelled || next >= images.length) return;
+          const img = images[next++];
+          img.loading = 'eager';
+          const done = () => window.setTimeout(() => idle(step), 40);
+          (typeof img.decode === 'function' ? img.decode() : Promise.resolve()).then(done, done);
+        };
+        const idle = (cb: () => void) => {
+          const w = window as Window & { requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number };
+          if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(cb, { timeout: 600 });
+          else window.setTimeout(cb, 60);
+        };
+        idle(step);
+      },
+      { rootMargin: '200% 0px 200% 0px' },
+    );
+    observer.observe(track);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <div ref={trackRef} className={`${styles.root} ${styles.track}`} data-testid="counter-track" data-phase="problems" style={cssVars({ '--track': TRACK_SVH })}>
       <Sentinels />

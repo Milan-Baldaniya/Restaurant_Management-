@@ -39,7 +39,7 @@ export default function Page() {
         <Screens />
         <Plans phonePlate={false} />
         <Proof />
-        <Cta phonePlate={false} />
+        <Cta />
         <Faq />
       </main>
       <Footer />

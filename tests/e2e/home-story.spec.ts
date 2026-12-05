@@ -297,7 +297,6 @@ test.describe('Home story', () => {
     await expect(lit).toHaveAttribute('data-gone', 'false');
     await expect(lit).toBeVisible();
     await expect(page.getByTestId('plate-box')).toBeVisible();
-    await expect(page.locator(`${STAGE} [data-testid="ai-line"]`)).toHaveText(COPY.micro.ai);
 
     // The stage is a function of the scroll position alone: back up the page, the props that left are back on the counter.
     await scrollToP(page, AT.row[1] + 0.008);
@@ -388,7 +387,6 @@ test.describe('Home story', () => {
     await expect(root.getByTestId('slot4-caption')).toHaveText(SLOT4_CAPTION);
     await expect(root.getByTestId('slot4-caption')).toBeVisible();
     await expect(root.locator('[data-testid="status-block"][data-lit="true"]')).toHaveCount(5);
-    await expect(root.getByTestId('ai-line')).toHaveText(COPY.micro.ai);
 
     // Nothing in the sequence is animating or can transition.
     const moving = await page.evaluate(() => {

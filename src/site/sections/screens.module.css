@@ -1,20 +1,46 @@
 /* The "Screens" section (src/site/sections/Screens.tsx, ScreenTabs.tsx, ScreenFrames.tsx). Four product screens drawn as paper and ink, one visible at a time under a tab
-   row. Own design language (design-system-site.md; design-site.md): warm paper page, sand frame, paper cards, 1 px hairlines, 2 px ink strokes on controls, radii
-   14 / 20 / 26, Onest with tabular numerals, no gradient, no glow, no blur, no shadow, no emoji. Roots tokens only: this file has no colour literal. Orange (the
-   saffron token) is only ever a small FILL with dark ink: the Pro chip, the selected category, the switch that is on, the current status (Ready) and the highlighted
-   kitchen ticket's top strip, each with a 2 px ink ring.
+   row. Own design language (design-system-site.md; design-site.md): warm paper plate on a pale-saffron band, sand frame, paper cards, 1 px hairlines, 2 px ink strokes on
+   controls, radii 14 / 20 / 26, Onest with tabular numerals, no gradient, no glow, no blur, no shadow, no emoji. This file has no colour literal. Orange (the saffron token)
+   is only ever a small FILL with dark ink: the Pro chip, the selected category, the switch that is on, the current status (Ready) and the highlighted kitchen ticket's top
+   strip, each with a 2 px ink ring.
+
+   THE COMPOSITION (D-30: the section is its own colour block; the owner: "screens ko center me kar do, layout and griding perfect"):
+     the band     <section id="screens"> carries --tint-saffron edge to edge; the content stays in the 1200 px wrap.
+     the column   the heading block is left-aligned like the other sections; below it ONE centred column, --stage-max wide (960 px), holds the tab row, the plate and the
+                  sample caption, all on the page's own axis at every width. Nothing in it is positioned with a magic margin: the column is `width: 100%; max-width`, centred by
+                  its grid (justify-items), and the tab row's own centring is `margin-inline: auto` on its first and last tab.
+     the plate    paper, a 1 px hairline, radius 26: two rows, the WELL (the mat, then the frame) and the NOTE (the callout sentence under a hairline). The well's height is
+                  one number per breakpoint for all four tabs (--frame-h plus the two mats, and the tallest tab wins by subgrid), so switching tabs never moves anything. The
+                  guest phone (300 px, centred) and the three wide frames (they fill the well) sit on the same plate.
+     the leader   one hairline from the thing the sentence is about, out along the empty mat on the right (always the same x: the middle of the right mat), down to the note
+                  and in to the sentence's last word. Measured by ScreenTabs.tsx from the real layout.
 
    TWO MODES, written by ScreenTabs.tsx on .root[data-tabs]:
-     stack  no JavaScript, Halka mode (html[data-motion='static'], which the phone's reduced-motion setting also sets) and the first paint: all four panels one under
-            the other, each under its own h3, nothing hidden, nothing moving. The default CSS IS this mode.
-     tabs   JavaScript on and the full motion tier: one panel at a time under the tab row; the panel arrives with a 200 ms slide and fade, the rows inside stagger in 60 ms
-            apart, a hairline leader is drawn from the callout to the thing it points at. Hidden start states exist ONLY here, only with motion allowed, and ScreenTabs
-            reveals everything after 10 s even if the observer never fires. */
+     stack  no JavaScript, Halka mode (html[data-motion='static'], which the phone's reduced-motion setting also sets) and the first paint: all four panels one under the
+            other, each its own plate with its h3 in a title row, nothing hidden, nothing moving. The default CSS IS this mode.
+     tabs   JavaScript on and the full motion tier: the stage is the plate, the four panels sit in the SAME grid cell (the inactive ones `visibility: hidden`, so every panel
+            counts for the height and no tab can change it), the frame slides in over 200 ms, its rows stagger 60 ms apart, the leader is drawn on. Hidden start states exist
+            ONLY here, only with motion allowed, and ScreenTabs reveals everything after 10 s even if the observer never fires. */
 
 .screens {
-  background: var(--paper);
+  --stage-max: 60rem; /* the one column's width: the tab row, the plate and the caption are all this wide (or the page, if narrower) */
+  --mat: 12px; /* the paper between the plate's hairline and the frame; the leader runs in the middle of the right one */
+  --frame-r: var(--r-sm); /* the frame's own radius is the plate's (26) minus the mat (12): 14 */
+  --frame-h: 520px; /* the phone's crop; every wide frame is stretched to this height (or to the tallest tab, whichever is more) */
+  --well-h: calc(var(--frame-h) + 2 * var(--mat));
+  --note-h: 104px; /* three lines of the sentence on a phone */
+
+  background: var(--tint-saffron);
   color: var(--ink);
   padding-block: var(--section-pad);
+}
+
+@media (min-width: 768px) {
+  .screens {
+    --mat: 20px; /* 26 - 20 = 6: the nearest token is --r-xs (8) */
+    --frame-r: var(--r-xs);
+    --note-h: 72px; /* one line of the sentence, or two */
+  }
 }
 
 .grid {
@@ -23,8 +49,10 @@
   row-gap: var(--s-7);
 }
 
-.head {
+/* The heading block stays left-aligned; its hairline needs more ink than --line on the tint to be seen. */
+.screens .head {
   margin: 0;
+  border-top-color: color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
 .title,
@@ -32,22 +60,37 @@
   margin: 0;
 }
 
+/* The centred column: the tab shell, then the caption under it. */
+.figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: var(--s-4);
+  min-width: 0;
+}
+
 .sample {
   margin: 0;
   max-width: none;
   color: var(--muted);
+  text-align: center;
 }
 
 /* ---- The tab shell ------------------------------------------------------------------------------------------------------------------------------------------- */
 
 .root {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   row-gap: var(--s-5);
+  width: 100%;
+  max-width: var(--stage-max);
   min-width: 0;
 }
 
-/* A scrollable tab row (the four tabs are wider than a phone): scroll-snap, no scrollbar, bleeding to the screen edges so the cut-off fourth tab says "more". The padding
-   is room for the focus ring (3 px outline + 3 px offset + 3 px halo = 9 px), which a scroll container would otherwise clip; the negative margin takes it back out. */
+/* The tab row. It bleeds to the screen edges (the page margin out on both sides) so a row that does not fit shows its cut-off last tab and scrolls (scroll-snap, no
+   scrollbar); a row that fits is centred by `margin-inline: auto` on its first and last tab (auto margins take free space only, so nothing is ever pushed out of reach on
+   the left, which `justify-content: center` would do). The padding is room for the focus ring (3 px outline + 3 px offset + 3 px halo = 9 px), which a scroll container
+   would otherwise clip; the negative margin takes it back out. */
 .tablist {
   display: flex;
   gap: var(--s-2);
@@ -68,38 +111,52 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .tablist {
-    padding-inline: 10px;
-    margin-inline: -10px;
-    scroll-padding-inline: 10px;
-  }
-}
-
 .tabSlot {
   flex: 0 0 auto;
   scroll-snap-align: start;
 }
 
-/* 48 px high (44 is the floor), a static hit area: the jelly wobbles the body inside it, never the slot. The selected tab inverts (ink fill, paper text): a contrast
-   change, not a hue, and the tab's aria-selected says it in words. */
+.tabSlot:first-child {
+  margin-inline-start: auto;
+}
+
+.tabSlot:last-child {
+  margin-inline-end: auto;
+}
+
+/* 48 px high (44 is the floor) for all four, a static hit area: the jelly wobbles the body inside it, never the slot. The selected tab inverts (ink fill, paper text): a
+   contrast change, not a hue, and the tab's aria-selected says it in words. A tab that is not selected fills with ink from the bottom when the mouse is on it (the ::before
+   rises, the label turns to paper); the fill is a state, so with no motion it simply is there. */
 .tab {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
   min-height: 48px;
-  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+  padding: var(--s-2) 10px var(--s-2) var(--s-3);
   border: 2px solid var(--ink);
   border-radius: var(--r-md);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+  overflow: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
 }
 
 .tab[aria-selected='true'] {
@@ -107,45 +164,102 @@
   color: var(--paper);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .tab:not([aria-selected='true']):hover {
+    color: var(--paper);
+  }
+
+  .tab:not([aria-selected='true']):hover::before {
+    transform: scaleY(1);
+  }
+}
+
 /* The Free / Pro chip aligns to the tab's middle (its own sheet pins it to the start of a grid). */
 .tab [data-plan] {
   align-self: center;
 }
 
-.stage {
-  position: relative;
-  min-width: 0;
+@media (min-width: 1024px) {
+  .tablist {
+    gap: var(--s-3);
+  }
+
+  .tab {
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+    font-size: var(--fs-body);
+  }
 }
 
-/* ---- A panel ------------------------------------------------------------------------------------------------------------------------------------------------- */
+/* ---- The plate: the stage in the tab mode, each panel in the stack mode ------------------------------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
 
 .panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  grid-template-rows: auto minmax(var(--well-h), auto) minmax(var(--note-h), auto);
   min-width: 0;
-}
-
-.panel[hidden] {
-  display: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
 }
 
 .root[data-tabs='false'] .panel + .panel {
-  margin-top: var(--s-10);
+  margin-top: var(--s-8);
 }
 
-/* The h3 of a panel is the heading in the stacked mode; in the tab mode the tab is the label, so it stays for readers only. */
+/* The h3 of a panel is the heading in the stacked mode (a title row of the plate); in the tab mode the tab is the label, so it stays for readers only. */
 .panelHead {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: var(--s-3);
-  grid-column: 1 / -1;
-  margin-bottom: var(--s-4);
+  padding: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.panelHead [data-plan] {
+  align-self: center;
 }
 
 .h3 {
   margin: 0;
+}
+
+/* Tab mode: the stage is the plate, and all four panels are laid in its one cell. With subgrid the panels share the stage's two rows, so the tallest panel sets the height of
+   all of them (a screen can never be cropped, and no tab can move the page); where subgrid is missing each panel keeps the same two minimum rows. */
+.root[data-tabs='true'] .stage {
+  grid-template-rows: minmax(var(--well-h), auto) minmax(var(--note-h), auto);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+}
+
+.root[data-tabs='true'] .panel {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  grid-template-rows: minmax(var(--well-h), auto) minmax(var(--note-h), auto);
+  border: 0;
+  border-radius: calc(var(--r-lg) - 1px);
+  background: none;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .root[data-tabs='true'] .panel {
+    grid-template-rows: subgrid;
+  }
+}
+
+.root[data-tabs='true'] .panel[hidden] {
+  display: grid;
+  visibility: hidden;
 }
 
 .root[data-tabs='true'] .panelHead {
@@ -154,44 +268,48 @@
   height: 1px;
   margin: -1px;
   padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* The one line of a screen. Under the frame; beside the phone from 768 px (the guest panel). In the stacked mode a short ink rule sits above it (the drawn leader
-   replaces the rule in the tab mode). */
+/* The well: the mat and what sits on it. The one grain tile of the site (public/site/grain.png, alpha 10/255) is the plate's paper; the frame sits on it. */
+.well {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: var(--mat);
+  background: url('/site/grain.png') 0 0 / 96px 96px;
+}
+
+@media (min-resolution: 2.5dppx) {
+  .well {
+    background-size: 64px 64px;
+  }
+}
+
+.root[data-tabs='true'] .well {
+  border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+}
+
+/* The note: the one line of a screen, centred under a hairline, in the same plate. */
+.note {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
 .callout {
-  margin: var(--s-5) 0 0;
-  max-width: 24em;
+  margin: 0;
+  max-width: 42em;
   font-size: var(--fs-body);
   font-weight: 500;
   line-height: var(--lh-body);
-  text-wrap: pretty;
-}
-
-.root[data-tabs='false'] .callout::before {
-  content: '';
-  display: block;
-  width: 32px;
-  margin-bottom: var(--s-3);
-  border-top: 1.5px solid var(--ink);
-}
-
-@media (min-width: 768px) {
-  .panel[data-screen='guest'] {
-    grid-template-columns: 300px minmax(0, 22rem);
-    column-gap: var(--s-9);
-  }
-
-  .panel[data-screen='guest'] .callout {
-    align-self: end;
-    margin-top: 0;
-  }
-
-  .panel[data-screen='guest'] .callout::before {
-    display: none;
-  }
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* The leader drawn on top of the stage: an SVG in pixels (measured by ScreenTabs from the real layout), one 1.5 px ink hairline with a dot on the thing it points at.
@@ -220,24 +338,15 @@
 .frame {
   position: relative;
   width: 100%;
-  min-height: 520px;
-  max-width: 60rem;
+  min-width: 0;
   border: 1px solid var(--line);
-  border-radius: var(--r-lg);
+  border-radius: var(--frame-r);
   background: var(--sand);
   color: var(--ink);
   font-size: var(--fs-small);
   line-height: 1.35;
   overflow: hidden;
   overflow: clip;
-}
-
-@media (min-width: 768px) {
-  .editor,
-  .orders,
-  .kitchen {
-    min-height: 440px;
-  }
 }
 
 /* ---- Small parts the four screens share ---------------------------------------------------------------------------------------------------------------------------- */
@@ -276,9 +385,9 @@
   white-space: nowrap;
 }
 
+/* The "Rs" label is quieter than the number by colour and weight, not by size: the site never sets text under 14 px. */
 .rs {
   color: var(--muted);
-  font-size: 0.86em;
   font-weight: 600;
 }
 
@@ -370,14 +479,17 @@
   outline-offset: -2px;
 }
 
-/* ---- 1. Guest ka phone: a narrow crop, about 300 px wide ------------------------------------------------------------------------------------------------------------ */
+/* ---- 1. Guest ka phone: a narrow crop, 300 px wide, centred on the plate --------------------------------------------------------------------------------------------- */
 
-/* A fixed 520 px crop: the list runs on under the cart bar, so the last row may be cut by the frame (a crop, not a shortage of room). */
+/* A fixed 520 px crop: the list runs on under the cart bar, so the last row may be cut by the frame (a crop, not a shortage of room). It sits in the middle of the well, both
+   ways; on a screen narrower than 326 px it narrows instead of pushing the page. */
 .guest {
   display: flex;
   flex-direction: column;
+  justify-self: center;
+  align-self: center;
   max-width: 300px;
-  height: 520px;
+  height: var(--frame-h);
 }
 
 .gHead {
@@ -510,12 +622,12 @@
   white-space: nowrap;
 }
 
-/* ---- 2. Menu editor: one stacked pane on a phone, two panes from 768 px ------------------------------------------------------------------------------------------- */
+/* ---- 2. Menu editor: one stacked pane on a phone, two panes from 768 px; both fill the frame's height ---------------------------------------------------------------- */
 
 .editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .eCats {
@@ -557,8 +669,9 @@
 
 .ePane {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--s-3);
+  min-width: 0;
   padding: var(--s-4);
 }
 
@@ -576,8 +689,12 @@
   font-weight: 600;
 }
 
+/* The rows are as tall as their content needs (64 px at least) and grow to 100 px when the frame is taller than they need (the rest of the pane is plain space, as in any
+   list screen). `auto` as the minimum keeps a row that wraps its dish name whole. */
 .eList {
   display: grid;
+  grid-auto-rows: minmax(auto, 100px);
+  align-content: start;
   gap: var(--s-2);
   margin: 0;
   padding: 0;
@@ -657,6 +774,7 @@
 @media (min-width: 768px) {
   .editor {
     grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .eCats {
@@ -671,7 +789,9 @@
   }
 
   .ePane {
-    padding: var(--s-5) var(--s-6);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: var(--s-6) var(--s-7);
   }
 
   .eCols {
@@ -684,13 +804,21 @@
   .eCols span:first-child {
     grid-column: 2;
   }
+
+  .eList {
+    gap: var(--s-4);
+  }
+
+  .eRow {
+    min-height: 84px;
+  }
 }
 
-/* ---- 3. Orders --------------------------------------------------------------------------------------------------------------------------------------------------- */
+/* ---- 3. Orders: the five rows share the frame's height --------------------------------------------------------------------------------------------------------------- */
 
 .orders {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--s-3);
   padding: var(--s-4);
 }
@@ -713,6 +841,7 @@
 
 .oList {
   display: grid;
+  grid-auto-rows: 1fr;
   gap: var(--s-2);
   margin: 0;
   padding: 0;
@@ -785,11 +914,17 @@
   color: var(--paper);
 }
 
-/* ---- 4. Kitchen screen: three columns from 768 px, one under the other on a phone ---------------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .orders {
+    padding: var(--s-5) var(--s-6);
+  }
+}
+
+/* ---- 4. Kitchen screen: three lanes from 768 px (each stretched to the frame's height), one under the other on a phone ------------------------------------------------ */
 
 .kitchen {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--s-3);
   padding: var(--s-4);
 }
@@ -846,9 +981,11 @@
 }
 
 .ticket {
+  --tpad: var(--s-3);
+
   display: grid;
   gap: var(--s-2);
-  padding: var(--s-3);
+  padding: var(--tpad);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--paper);
@@ -860,8 +997,8 @@
 }
 
 .ticketHl .tHead {
-  margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0;
-  padding: var(--s-2) var(--s-3);
+  margin: calc(var(--tpad) * -1) calc(var(--tpad) * -1) 0;
+  padding: var(--s-2) var(--tpad);
   border-bottom: 2px solid var(--ink);
   border-radius: 12px 12px 0 0;
   background: var(--saffron);
@@ -908,6 +1045,30 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-4);
   }
+
+  /* A lane is a quiet trough: it runs the full height of the frame, so the three are equal however many tickets each holds. */
+  .kCol {
+    gap: var(--s-3);
+    padding: var(--s-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: transparent;
+    background: color-mix(in srgb, var(--paper) 45%, transparent);
+  }
+
+  .colLabel {
+    padding-top: var(--s-1);
+  }
+
+  .ticket {
+    --tpad: var(--s-4);
+
+    gap: var(--s-3);
+  }
+
+  .tLines {
+    gap: var(--s-2);
+  }
 }
 
 /* ---- Motion ------------------------------------------------------------------------------------------------------------------------------------------------------ */
@@ -945,6 +1106,29 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The tabs: the selection fades between ink and paper (200 ms), and the hover fill rises from the bottom over 320 ms on the way in and drops away over 200 ms on the way out. */
+  html:not([data-motion='static']) .tab {
+    transition:
+      background-color var(--t-state) var(--ease-settle),
+      color var(--t-state) var(--ease-leave);
+  }
+
+  html:not([data-motion='static']) .tab::before {
+    transition: transform var(--t-state) var(--ease-leave);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html:not([data-motion='static']) .tab:not([aria-selected='true']):hover {
+      transition:
+        background-color var(--t-state) var(--ease-settle),
+        color var(--t-appear) var(--ease-settle);
+    }
+
+    html:not([data-motion='static']) .tab:not([aria-selected='true']):hover::before {
+      transition: transform var(--t-appear) var(--ease-settle);
+    }
+  }
+
   /* Before the stage has been in view once, the start states wait (so the first panel plays when the visitor gets there, not off-screen at load). */
   html:not([data-motion='static']) .root[data-tabs='true'][data-inview='false'] .reveal,
   html:not([data-motion='static']) .root[data-tabs='true'][data-inview='false'] .callout,
@@ -957,18 +1141,19 @@
     stroke-dashoffset: 1;
   }
 
-  /* A panel change: 200 ms, the settle curve, a slide of 16 px towards the side the visitor is going plus a fade. */
-  html:not([data-motion='static']) .root[data-tabs='true'][data-changed='true'] .panel[data-active='true'] {
+  /* A panel change: 200 ms, the settle curve, a slide of 12 px (less than the mat, so it never leaves the plate) towards the side the visitor is going plus a fade. The plate
+     and the note stay put; the frame moves. */
+  html:not([data-motion='static']) .root[data-tabs='true'][data-changed='true'] .panel[data-active='true'] .frame {
     animation: panelIn var(--t-state) var(--ease-settle) both;
   }
 
-  /* The UI inside plays in once per change: its rows stagger 60 ms apart. */
+  /* The UI inside plays in once per change: its rows stagger 60 ms apart. (The panels are never display:none now, so these hang on the active panel to replay.) */
   html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .panel[data-active='true'] .reveal {
     animation: rowIn var(--t-appear) var(--ease-settle) calc(var(--n, 0) * 60ms + 60ms) both;
   }
 
   /* The callout appears with the panel: the line is drawn on (stroke-dashoffset, pathLength 1), the dot lands, the sentence fades in. */
-  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .callout {
+  html:not([data-motion='static']) .root[data-tabs='true'][data-inview='true'] .panel[data-active='true'] .callout {
     animation: fadeIn var(--t-appear) var(--ease-settle) 240ms both;
   }
 

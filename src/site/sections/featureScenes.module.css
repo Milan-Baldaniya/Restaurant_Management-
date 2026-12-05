@@ -1,12 +1,17 @@
-/* The eight micro-scenes of the Features bento (src/site/sections/featureScenes.tsx). Geometric DOM and inline SVG: 2 px ink strokes, round caps, radii 14 / 8,
-   paper objects on the sand card, sample numbers only. Roots tokens only; no colour literal, no gradient, no glow, no blur, no shadow.
+/* The nine micro-scenes of the Features bento (src/site/sections/featureScenes.tsx). Geometric DOM and inline SVG: 2 px strokes, round caps, radii 14 / 8, paper
+   objects, sample numbers only. Roots tokens only; no colour literal, no gradient, no glow, no blur, no shadow.
+
+   ONE RULE FOR EVERY COLOUR. A scene sits on a card that is sand, paper, a tint, ink or saffron, and the card changes colour on hover (features.module.css). So the
+   OBJECTS (`.obj`) are paper with an ink border and ink text on every card, an accent is saffron with ink text, and the FREE strokes (the scan frame, the bell, the
+   arrows, the table line, the little marks) are `currentColor`: the scene box takes its colour from the card (ink on a light or orange surface, paper on an ink one)
+   and the card cross-fades it. Nothing free is filled with ink; an ink block only ever sits inside a paper object. Text is never under 14 px.
 
    TWO HALVES, one file. (1) The scene as the server draws it: every part in its END state. That is what the no-script page, Halka mode and reduced motion show.
    (2) At the bottom, inside `prefers-reduced-motion: no-preference` and `html:not([data-motion='static'])`: the script's `data-state` on the scene box.
    `armed` puts each moving part in its START state; `play` runs the animation from it (the keyframes name only the START state, the END state is the rule
    above, and `both` fill holds it). The box's `--lead` is a first-run delay. Every duration is on the site's ladder (120 / 200 / 320 / 480 ms and the longer
-   set-piece times of a scene) and every curve is --ease-settle (arrive and change state); nothing loops. Text under 14 px does not exist here (muted text is
-   14 px or more). */
+   set-piece times of a scene) and every curve is --ease-settle (arrive and change state); nothing loops. Every scene is a fixed stage (168 px wide; the orders
+   scene and the phone-width QR scene 240 px) that the card scales with `zoom`, so none of it reflows. */
 
 .obj {
   background: var(--paper);
@@ -15,20 +20,66 @@
   color: var(--ink);
 }
 
-/* ---- 1. QR menu: a QR is scanned and the guest's menu opens beside it -------------------------------------------------------------------------------- */
+/* ---- 1. QR menu: a scan frame closes round the QR, a beam sweeps it, a tick lands and the guest's menu opens ------------------------------------------- */
 
 .qr {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s-3);
-  max-width: 100%;
+  gap: 6px;
+  width: 248px;
+}
+
+.qrScan {
+  position: relative;
+  flex: none;
+  padding: 6px;
+}
+
+/* The scan frame: four L-shaped corners in the free stroke colour, in the 6 px margin round the tile. */
+.corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid currentColor;
+  pointer-events: none;
+}
+
+.cornerTl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 5px;
+}
+
+.cornerTr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 5px;
+}
+
+.cornerBl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 5px;
+}
+
+.cornerBr {
+  right: 0;
+  bottom: 0;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-bottom-right-radius: 5px;
 }
 
 .qrTile {
   position: relative;
   overflow: hidden;
-  flex: none;
   width: 84px;
   height: 84px;
   padding: 5px;
@@ -51,13 +102,44 @@
   pointer-events: none;
 }
 
-.qrPanel {
+/* The "scanned" tick: a saffron disc with an ink ring on the tile's lower right corner. */
+.scanOk {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-round);
+  background: var(--saffron);
+}
+
+.scanOkIcon {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The guest's menu. At phone and tablet width it sits beside the QR as a small panel; the laptop's tall card stands it under the QR as a phone-shaped screen. */
+.qrPhone {
   display: grid;
   align-content: center;
-  flex: 0 1 160px;
+  flex: 1 1 0;
   min-width: 0;
   height: 84px;
-  padding: 0 8px;
+  padding: 0 6px;
+}
+
+.qrNotch,
+.qrCats {
+  display: none;
 }
 
 .qrHead {
@@ -69,50 +151,87 @@
 .qrRow {
   display: flex;
   justify-content: space-between;
-  gap: var(--s-2);
+  gap: 6px;
   line-height: 19px;
   white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
-  /* The tall card: the QR above, the menu under it. */
   .qr {
     flex-direction: column;
-    gap: var(--s-4);
+    gap: 12px;
+    width: 168px;
+  }
+
+  .qrScan {
+    padding: 8px;
   }
 
   .qrTile {
-    width: 116px;
-    height: 116px;
-    padding: 7px;
+    width: 96px;
+    height: 96px;
+    padding: 6px;
   }
 
-  .qrPanel {
+  .qrPhone {
     flex: none;
-    width: min(100%, 200px);
+    align-content: start;
+    gap: 2px;
+    width: 100%;
     height: auto;
-    padding: 6px 10px;
+    padding: 8px 10px 10px;
+  }
+
+  .qrNotch {
+    display: block;
+    justify-self: center;
+    width: 28px;
+    height: 5px;
+    margin-bottom: 4px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+
+  .qrCats {
+    display: flex;
+    gap: 6px;
+    padding-block: 4px;
+  }
+
+  .qrCatOn,
+  .qrCat {
+    padding: 0 8px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper);
+    line-height: 20px;
+  }
+
+  .qrCatOn {
+    background: var(--saffron);
   }
 
   .qrHead,
   .qrRow {
-    line-height: 26px;
+    line-height: 24px;
   }
 }
 
-/* ---- 2. Rate badliye: the price field goes 180 to 200, the old number struck, the guest's row follows --------------------------------------------------- */
+/* ---- 2. Rate badliye: the price field goes 180 to 200, the old number struck, the guest's row follows (and another row stays as it was) -------------------- */
 
 .rate {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--s-2);
+  display: grid;
+  gap: 4px;
+  width: 168px;
 }
 
 .rateEditor {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 10px;
 }
 
 .rateLabel {
@@ -120,12 +239,10 @@
   line-height: 1.2;
 }
 
-.rateField {
+.rateNums {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--s-2);
-  height: 44px;
-  padding: 0 10px;
 }
 
 .rateOld {
@@ -146,19 +263,31 @@
 }
 
 .rateNew {
+  position: relative;
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1;
 }
 
+/* A saffron marker under the new number. */
+.rateNew::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--saffron);
+  transform-origin: 0 50%;
+}
+
 .rateArrow {
-  flex: none;
-  align-self: flex-end;
-  width: 30px;
-  height: 16px;
-  margin-bottom: 14px;
+  justify-self: center;
+  width: 16px;
+  height: 24px;
   fill: none;
-  stroke: var(--ink);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -169,11 +298,16 @@
   stroke-dashoffset: 0;
 }
 
+.rateGuestWrap {
+  position: relative;
+}
+
 .rateGuest {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: 40px;
   padding: 0 10px;
   white-space: nowrap;
 }
@@ -189,48 +323,105 @@
   font-weight: 800;
 }
 
-/* ---- 3. Offers: an offer tag slides onto a dish row ----------------------------------------------------------------------------------------------------- */
+/* Three short rays above the guest's row: "this just changed". Free strokes. */
+.rateDashes {
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  width: 28px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.rateDashes > span {
+  position: absolute;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: 50% 100%;
+}
+
+.rateDashes > span:nth-child(1) {
+  transform: rotate(-38deg);
+}
+
+.rateDashes > span:nth-child(3) {
+  transform: rotate(38deg);
+}
+
+/* ---- 3. Offers: a code stamps onto the offer banner, then the cart shows the discount ------------------------------------------------------------------ */
 
 .offers {
   display: grid;
   gap: var(--s-2);
-  width: min(100%, 232px);
-  padding-top: 10px;
+  width: 168px;
 }
 
-.offerRow {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  height: 38px;
-  padding: 0 10px;
-  white-space: nowrap;
+.offerBanner {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px 8px;
 }
 
-.offerTag {
-  position: absolute;
-  top: -12px;
-  right: 10px;
-  padding: 1px 10px;
-  border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--paper);
+.offerTitle {
+  font-weight: 800;
   line-height: 1.3;
 }
 
-/* ---- 4. Table ke QR: table tents numbered 1 to 8; tent 7 lifts and shows a QR ----------------------------------------------------------------------- */
+.offerLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.offerPercent {
+  color: var(--muted);
+}
+
+/* The code: a coupon, a dashed ink edge on a saffron ground, a little off the straight like a stamp. */
+.offerCode {
+  padding: 1px 8px;
+  border: 2px dashed var(--ink);
+  border-radius: 8px;
+  background: var(--saffron);
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  transform: rotate(-3deg);
+}
+
+.offerCart {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+}
+
+.offerRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  line-height: 1.4;
+}
+
+.offerDiscount {
+  font-weight: 800;
+}
+
+/* ---- 4. Table ke QR: table tents 5 to 9; tent 7 lifts, its QR flashes and a label points at it ---------------------------------------------------------- */
 
 .tables {
-  --tw: 30px;
-  --th: 54px;
-  --tq: 22px;
-  --tg: 6px;
+  --tw: 26px;
+  --th: 48px;
+  --tq: 20px;
+  --tg: 5px;
   display: grid;
   justify-items: center;
-  align-content: center;
-  width: 100%;
+  width: 168px;
 }
 
 .tentRow {
@@ -239,8 +430,8 @@
   align-items: flex-end;
   justify-content: center;
   gap: var(--tg);
-  width: min(100%, calc(8 * var(--tw) + 7 * var(--tg) + 12px));
-  margin-top: 16px;
+  width: 100%;
+  margin-top: 60px;
   padding-inline: 6px;
 }
 
@@ -252,10 +443,10 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--ink);
+  background: currentColor;
 }
 
-/* The tents share the row and stop growing at their own width, so a 320 px screen squeezes them instead of scrolling the page. */
+/* The tents share the row and stop growing at their own width, so a narrow card squeezes them instead of scrolling the page. */
 .tent {
   position: relative;
   flex: 1 1 0;
@@ -302,13 +493,19 @@
   opacity: 0;
 }
 
-.tentQr {
+.tentQrBox {
   position: absolute;
   top: 4px;
   left: 50%;
   width: var(--tq);
   height: var(--tq);
   margin-left: calc(var(--tq) / -2);
+}
+
+.tentQr {
+  display: block;
+  width: 100%;
+  height: 100%;
   color: var(--ink);
 }
 
@@ -319,32 +516,69 @@
   line-height: 1.2;
 }
 
-@media (min-width: 768px) {
-  .tables {
-    --tw: 38px;
-    --th: 64px;
-    --tq: 28px;
-    --tg: 8px;
-  }
+/* "Table 7", above the lifted tent (outside the scaled card, so it is not scaled with it). */
+.tentLabel {
+  position: absolute;
+  bottom: calc(100% + 32px);
+  left: 50%;
+  z-index: 3;
+  padding: 0 10px;
+  line-height: 24px;
+  white-space: nowrap;
+  /* The independent `translate` property, so the keyframes' own `transform` does not cancel the centring. */
+  translate: -50% 0;
 }
 
-/* ---- 5. Order aur kitchen screen: the cart is sent, a ticket slides into the kitchen screen's column ---------------------------------------------------- */
+/* Three short rays at the lifted tent's upper right: the flash. Free strokes. */
+.sparks {
+  position: absolute;
+  top: -22px;
+  left: calc(100% + 12px);
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+
+.sparks > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: 50% 100%;
+}
+
+.sparks > span:nth-child(1) {
+  transform: rotate(-20deg) translateY(-6px);
+}
+
+.sparks > span:nth-child(2) {
+  transform: rotate(28deg) translateY(-6px);
+}
+
+.sparks > span:nth-child(3) {
+  transform: rotate(72deg) translateY(-6px);
+}
+
+/* ---- 5. Order aur kitchen screen: the cart is sent, a dashed path draws, a ticket flies along it into the kitchen screen's column ------------------------- */
 
 .orders {
-  --fly: 130px;
+  --fly: 82px;
+  --drop: 62px;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-3);
-  width: 100%;
+  width: 240px;
+  height: 124px;
 }
 
 .cart {
+  position: absolute;
+  top: 22px;
+  left: 0;
   display: grid;
   gap: 2px;
-  flex: 0 1 112px;
-  min-width: 100px;
+  width: 104px;
   padding: 6px 8px 8px;
   white-space: nowrap;
 }
@@ -359,11 +593,35 @@
   color: var(--paper);
 }
 
+/* The path from the cart to the kitchen screen: a dashed arc (free stroke) and a solid arrow head. */
+.flight {
+  position: absolute;
+  top: 0;
+  left: 100px;
+  width: 44px;
+  height: 100px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flightArc {
+  stroke-dasharray: 5 6;
+}
+
+.flightHead {
+  stroke-dasharray: none;
+}
+
 .screenWrap {
-  position: relative;
-  flex: 0 1 158px;
-  min-width: 132px;
-  height: 96px;
+  position: absolute;
+  top: 0;
+  left: 132px;
+  width: 108px;
+  height: 124px;
 }
 
 /* The kitchen screen: an ink panel (paper text on ink, 15.69:1), cut off at its bottom edge like a column that goes on. */
@@ -378,38 +636,42 @@
 
 .screenLabel {
   position: absolute;
-  top: 5px;
+  top: 3px;
   left: 10px;
-  line-height: 1.3;
+  line-height: 20px;
 }
 
 /* The older tickets wait under the slot where the new one lands (their rest place is one ticket lower). */
 .queue {
   position: absolute;
-  top: 26px;
-  left: 8px;
-  right: 8px;
-  padding-top: 44px;
+  top: 24px;
+  right: 6px;
+  left: 6px;
+  padding-top: var(--drop);
 }
 
 .queued {
   display: block;
-  height: 40px;
+  height: 38px;
   margin-bottom: 4px;
   border-radius: 8px;
   background: var(--paper);
   opacity: 0.4;
 }
 
-.ticket {
+/* The new ticket rides in two nested boxes: the outer one moves along x, the inner one along y and in size, so the two together draw an arc. */
+.ticketX {
   position: absolute;
-  z-index: 2;
   top: 26px;
-  left: 8px;
   right: 8px;
+  left: 8px;
+  z-index: 2;
+}
+
+.ticket {
   display: grid;
   align-content: center;
-  height: 40px;
+  height: 58px;
   padding: 0 8px;
   border-radius: 8px;
   background: var(--paper);
@@ -418,66 +680,102 @@
   white-space: nowrap;
 }
 
+.ticketHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .ticketTable {
   font-weight: 800;
 }
 
-@media (min-width: 768px) {
-  .orders {
-    --fly: 170px;
-    gap: var(--s-8);
-  }
+/* The "new" dot (saffron with an ink ring), the kitchen board's mark for a fresh order. */
+.newDot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-round);
+  background: var(--saffron);
 }
 
-/* ---- 6. Call waiter aur status: a bell pings twice, then five blocks light one after another --------------------------------------------------------- */
+/* ---- 6. Call waiter aur status: a bell dings, a "Table 7" tag appears, then five blocks light one after another with the status word under them ---------- */
 
 .waiter {
   display: grid;
   justify-items: center;
   gap: var(--s-2);
+  width: 168px;
+}
+
+.bellRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .bellBox {
   position: relative;
-  width: 44px;
-  height: 40px;
+  width: 60px;
+  height: 44px;
 }
 
 .bell {
   display: block;
-  width: 44px;
-  height: 40px;
+  width: 60px;
+  height: 44px;
   fill: none;
-  stroke: var(--ink);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
   transform-origin: 50% 90%;
 }
 
+/* The sound: two arcs each side of the bell. Free strokes, there at rest. */
+.dings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 /* The ping: a ring that grows and fades. Invisible at rest. */
 .ring {
   position: absolute;
-  left: 50%;
   top: 45%;
+  left: 50%;
   width: 36px;
   height: 36px;
   margin: -18px 0 0 -18px;
-  border: 2px solid var(--ink);
+  border: 2px solid currentColor;
   border-radius: var(--r-round);
   opacity: 0;
   pointer-events: none;
 }
 
-.steps {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-  max-width: 204px;
+.callTag {
+  padding: 0 10px;
+  line-height: 24px;
+  white-space: nowrap;
+  transform: rotate(-3deg);
 }
 
-/* A block of the five-step status (D4 7.5): done = ink with a check, current = saffron inside the ink ring with its number; the word is the number or the check,
-   never the colour alone. At rest the strip shows the last step: four done, the fifth current. */
+.steps {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+/* A block of the five-step status (D4 7.5): a paper block with an ink check where the step is done, the current one inverted (ink with a paper ring and its number); the
+   word is the number or the check, never the colour alone. At rest the strip shows the last step: four done, the fifth current. */
 .block {
   display: grid;
   place-items: center;
@@ -490,12 +788,10 @@
   color: var(--ink);
 }
 
-.blockDone {
-  background: var(--ink);
-}
-
 .blockCurrent {
-  background: var(--saffron);
+  border-color: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 800;
 }
 
@@ -512,57 +808,282 @@
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: var(--paper);
+  stroke: var(--ink);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* ---- 7. Staff login: three role chips come in, the lock closes -------------------------------------------------------------------------------------------- */
+/* The status word under the strip: five words stacked in one place, the last one ("Served") stays. */
+.stepWords {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  text-align: center;
+}
 
-.staff {
+.stepWord {
+  position: absolute;
+  inset: 0;
+  line-height: 20px;
+  opacity: 0;
+}
+
+.stepWordLast {
+  opacity: 1;
+}
+
+/* ---- 7. Bill aur GST invoice: a tax invoice is written line by line, a stamp lands, the Print pill presses ------------------------------------------------ */
+
+.bill {
+  display: grid;
+  gap: var(--s-2);
+  width: 168px;
+}
+
+.slipWrap {
+  position: relative;
+}
+
+.slip {
+  display: grid;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.slipLine {
+  display: block;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.slipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.slipTitle {
+  font-weight: 800;
+}
+
+.slipMuted {
+  color: var(--muted);
+}
+
+.slipTotal {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 26px;
+}
+
+.slipRule {
+  display: block;
+  height: 0;
+  margin-block: 4px;
+  border-top: 1px dashed var(--ink);
+}
+
+/* The stamp: saffron with an ink ring, over the empty right of the title row, a little off the straight. */
+.stamp {
+  position: absolute;
+  top: 6px;
+  right: -8px;
+  padding: 1px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--saffron);
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: rotate(-8deg);
+}
+
+.slipTools {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--s-4);
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+/* The paper choice the product has (A4 or an 80 mm receipt) and its Print button. */
+.seg {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.segOn,
+.segOff {
+  padding: 0 7px;
+  line-height: 26px;
+}
+
+.segOn {
+  background: var(--saffron);
+}
+
+.printPill {
+  padding: 0 10px;
+  line-height: 26px;
+  border-radius: 10px;
+}
+
+/* ---- 8. Staff login: three role badges come in, each opens its own small screen (a chart, a list, a ticket), the lock closes ---------------------------- */
+
+.staff {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 168px;
 }
 
 .lock {
-  flex: none;
-  width: 44px;
-  height: 44px;
+  width: 30px;
+  height: 30px;
   fill: none;
-  stroke: var(--ink);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
   transform-origin: 50% 100%;
 }
 
+/* The lock's body is paper with an ink keyhole on every card, like the other objects. */
 .lockBody {
   fill: var(--paper);
+  stroke: var(--ink);
+}
+
+.keyhole {
+  stroke: var(--ink);
 }
 
 .roles {
   display: grid;
+  gap: 6px;
+}
+
+.roleRow {
+  display: flex;
+  align-items: center;
   gap: 4px;
-  justify-items: start;
 }
 
 .role {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  height: 28px;
-  padding: 0 10px;
+  justify-content: center;
+  width: 76px;
+  height: 30px;
+  padding: 0 4px;
   line-height: 1.2;
 }
 
-/* ---- 8. Guest ki bhasha: the language chips cycle and English stays; the word "Menu" does not change, the lines under it do --------------------------------- */
+.link {
+  flex: none;
+  width: 14px;
+  border-top: 2px dashed currentColor;
+}
+
+.mini {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 62px;
+  height: 30px;
+  border-radius: 8px;
+  transform-origin: 0 50%;
+}
+
+.miniBars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.miniBars > span {
+  display: block;
+  width: 7px;
+  border-radius: 2px 2px 0 0;
+  background: var(--ink);
+}
+
+.miniBars > span:nth-child(1) {
+  height: 8px;
+}
+
+.miniBars > span:nth-child(2) {
+  height: 14px;
+  background: var(--saffron);
+}
+
+.miniBars > span:nth-child(3) {
+  height: 10px;
+}
+
+.miniBars > span:nth-child(4) {
+  height: 18px;
+}
+
+.miniList,
+.miniTicket {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  padding: 0 8px;
+}
+
+.miniList > span,
+.miniTicket > span:not(.miniDot) {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.miniList > span:nth-child(2) {
+  width: 70%;
+}
+
+.miniList > span:nth-child(3) {
+  width: 85%;
+}
+
+.miniTicket > span:nth-child(1) {
+  width: 60%;
+}
+
+.miniTicket > span:nth-child(2) {
+  width: 80%;
+}
+
+.miniDot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-round);
+  background: var(--saffron);
+}
+
+/* ---- 9. Guest ki bhasha: the language chips cycle (English stays); the helper words are written again in place, the dish names do not change -------------- */
 
 .language {
   display: grid;
   justify-items: center;
   gap: var(--s-2);
+  width: 168px;
 }
 
 .langChips {
@@ -580,39 +1101,58 @@
   line-height: 1.2;
 }
 
-/* At rest English is the chosen one: an ink chip with paper text, a filled shape as well as a colour (D4.21: the chip's own word is there too). */
+/* At rest English is the chosen one: a saffron chip (a filled shape as well as a colour; the chip's own word is there too, D4.21). */
 .langEnglish {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--saffron);
 }
 
 .langPanel {
   display: grid;
-  gap: 5px;
-  width: 150px;
-  padding: 6px 10px 8px;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 8px;
 }
 
-.langMenu {
-  font-size: 1.125rem;
-  font-weight: 800;
+.langRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.langBtn {
+  display: inline-grid;
+  padding: 0 8px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  line-height: 20px;
+}
+
+.langCart {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--saffron);
   line-height: 1.2;
 }
 
-.langBar {
-  display: block;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--muted);
-  transform-origin: 0 50%;
+/* A helper word: the English, Hindi and Gujarati spellings sit in one grid cell; only one shows at a time (English at rest). */
+.helper {
+  display: grid;
 }
 
-.langBarA {
-  transform: scaleX(0.88);
+.helper > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
 }
 
-.langBarB {
-  transform: scaleX(0.45);
+.hHi,
+.hGu {
+  opacity: 0;
 }
 
 /* ======================================================================================================================================================
@@ -677,6 +1217,18 @@
   }
 }
 
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
 @keyframes draw {
   from {
     opacity: 0;
@@ -688,13 +1240,23 @@
   }
 }
 
-@keyframes flash {
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes flashTint {
   0% {
     background: var(--paper);
   }
 
   22% {
-    background: var(--line);
+    background: var(--tint-saffron);
   }
 
   100% {
@@ -702,20 +1264,44 @@
   }
 }
 
-@keyframes land {
-  0% {
-    opacity: 0;
-    transform: translateX(44px) rotate(8deg);
-  }
-
-  55% {
-    opacity: 1;
-    transform: translateX(-4px) rotate(-3deg);
-  }
-
+@keyframes flashQr {
+  0%,
   100% {
+    background: transparent;
+  }
+
+  15%,
+  45% {
+    background: var(--saffron);
+  }
+
+  30%,
+  60% {
+    background: transparent;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-14deg);
+  }
+
+  60% {
     opacity: 1;
-    transform: none;
+    transform: scale(0.94) rotate(-2deg);
+  }
+}
+
+@keyframes stampBill {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-16deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-6deg);
   }
 }
 
@@ -725,7 +1311,7 @@
   }
 }
 
-@keyframes fly {
+@keyframes flyX {
   from {
     opacity: 0;
     transform: translateX(calc(var(--fly) * -1));
@@ -736,9 +1322,23 @@
   }
 }
 
+@keyframes flyY {
+  from {
+    transform: translateY(31px) scale(0.5);
+  }
+
+  45% {
+    transform: translateY(-14px) scale(0.8);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
 @keyframes drop {
   from {
-    transform: translateY(-44px);
+    transform: translateY(calc(var(--drop) * -1));
   }
 }
 
@@ -782,6 +1382,27 @@
   }
 }
 
+@keyframes dingPulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  20%,
+  35% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.2;
+  }
+
+  65%,
+  80% {
+    opacity: 1;
+  }
+}
+
 @keyframes litDone {
   0% {
     background: var(--paper);
@@ -793,7 +1414,7 @@
   }
 
   100% {
-    background: var(--ink);
+    background: var(--paper);
   }
 }
 
@@ -801,6 +1422,8 @@
   from,
   35% {
     background: var(--paper);
+    color: var(--ink);
+    border-color: var(--ink);
   }
 }
 
@@ -823,6 +1446,23 @@
 
   100% {
     opacity: 1;
+  }
+}
+
+@keyframes wordShow {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
 
@@ -853,17 +1493,22 @@
   }
 }
 
+@keyframes openOut {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
 @keyframes hindiOn {
   0%,
   28% {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--saffron);
   }
 
   36%,
   100% {
     background: var(--paper);
-    color: var(--ink);
   }
 }
 
@@ -871,19 +1516,16 @@
   0%,
   30% {
     background: var(--paper);
-    color: var(--ink);
   }
 
   36%,
   60% {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--saffron);
   }
 
   66%,
   100% {
     background: var(--paper);
-    color: var(--ink);
   }
 }
 
@@ -891,55 +1533,82 @@
   0%,
   60% {
     background: var(--paper);
-    color: var(--ink);
   }
 
   66%,
   100% {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--saffron);
   }
 }
 
-@keyframes barA {
+@keyframes wordHindi {
   0%,
   28% {
-    transform: scaleX(1);
+    opacity: 1;
   }
 
-  36%,
-  60% {
-    transform: scaleX(0.72);
-  }
-
-  66%,
+  34%,
   100% {
-    transform: scaleX(0.88);
+    opacity: 0;
   }
 }
 
-@keyframes barB {
+@keyframes wordGujarati {
   0%,
-  28% {
-    transform: scaleX(0.55);
+  33% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
   }
 
-  36%,
+  34% {
+    opacity: 1;
+  }
+
+  42%,
   60% {
-    transform: scaleX(0.9);
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
   }
 
   66%,
   100% {
-    transform: scaleX(0.45);
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes wordEnglish {
+  0%,
+  63% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  64% {
+    opacity: 1;
+  }
+
+  72%,
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* ---- armed: the start states ---- */
 
-  html:not([data-motion='static']) [data-state='armed'] .qrPanel {
+  html:not([data-motion='static']) [data-state='armed'] .qrPhone {
     opacity: 0;
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .corner {
+    opacity: 0;
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .scanOk {
+    opacity: 0;
+    transform: scale(0.4);
   }
 
   html:not([data-motion='static']) [data-state='armed'] .rateOld::after {
@@ -955,21 +1624,36 @@
     opacity: 0;
   }
 
+  html:not([data-motion='static']) [data-state='armed'] .rateNew::after {
+    transform: scaleX(0);
+  }
+
   html:not([data-motion='static']) [data-state='armed'] .rateArrow path {
     opacity: 0;
     stroke-dashoffset: 1.001;
   }
 
-  html:not([data-motion='static']) [data-state='armed'] .offerTag {
+  html:not([data-motion='static']) [data-state='armed'] .rateDashes {
     opacity: 0;
-    transform: translateX(44px) rotate(8deg);
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .offerCode {
+    opacity: 0;
+    transform: scale(1.8) rotate(-14deg);
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .offerDiscount {
+    opacity: 0;
+    transform: translateX(-10px);
   }
 
   html:not([data-motion='static']) [data-state='armed'] .tentLifted .tentCard {
     transform: none;
   }
 
-  html:not([data-motion='static']) [data-state='armed'] .tentQr {
+  html:not([data-motion='static']) [data-state='armed'] .tentQrBox,
+  html:not([data-motion='static']) [data-state='armed'] .tentLabel,
+  html:not([data-motion='static']) [data-state='armed'] .sparks {
     opacity: 0;
   }
 
@@ -977,18 +1661,37 @@
     opacity: 1;
   }
 
-  html:not([data-motion='static']) [data-state='armed'] .ticket {
+  html:not([data-motion='static']) [data-state='armed'] .flight {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .ticketX {
     opacity: 0;
     transform: translateX(calc(var(--fly) * -1));
   }
 
+  html:not([data-motion='static']) [data-state='armed'] .ticketY {
+    transform: translateY(31px) scale(0.5);
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .newDot {
+    opacity: 0;
+  }
+
   html:not([data-motion='static']) [data-state='armed'] .queue {
-    transform: translateY(-44px);
+    transform: translateY(calc(var(--drop) * -1));
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .dings,
+  html:not([data-motion='static']) [data-state='armed'] .callTag {
+    opacity: 0;
   }
 
   html:not([data-motion='static']) [data-state='armed'] .blockDone,
   html:not([data-motion='static']) [data-state='armed'] .blockCurrent {
+    border-color: var(--ink);
     background: var(--paper);
+    color: var(--ink);
   }
 
   html:not([data-motion='static']) [data-state='armed'] .blockDone .blockNumber {
@@ -999,40 +1702,64 @@
     opacity: 0;
   }
 
+  html:not([data-motion='static']) [data-state='armed'] .stepWordLast {
+    opacity: 0;
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .slipLine {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  html:not([data-motion='static']) [data-state='armed'] .stamp {
+    opacity: 0;
+    transform: scale(1.7) rotate(-16deg);
+  }
+
   html:not([data-motion='static']) [data-state='armed'] .shackle {
     transform: translateY(-6px);
   }
 
-  html:not([data-motion='static']) [data-state='armed'] .role {
+  html:not([data-motion='static']) [data-state='armed'] .roleRow {
     opacity: 0;
     transform: translateX(-10px);
   }
 
+  html:not([data-motion='static']) [data-state='armed'] .mini {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
   html:not([data-motion='static']) [data-state='armed'] .langHindi {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--saffron);
   }
 
   html:not([data-motion='static']) [data-state='armed'] .langEnglish {
     background: var(--paper);
-    color: var(--ink);
   }
 
-  html:not([data-motion='static']) [data-state='armed'] .langBarA {
-    transform: scaleX(1);
+  html:not([data-motion='static']) [data-state='armed'] .hHi {
+    opacity: 1;
   }
 
-  html:not([data-motion='static']) [data-state='armed'] .langBarB {
-    transform: scaleX(0.55);
+  html:not([data-motion='static']) [data-state='armed'] .hEn {
+    opacity: 0;
   }
 
   /* ---- play: 1. QR menu ---- */
 
-  html:not([data-motion='static']) [data-state='play'] .beam {
-    animation: sweep 720ms linear var(--lead, 0ms) both;
+  html:not([data-motion='static']) [data-state='play'] .corner {
+    animation: fade 200ms var(--ease-settle) var(--lead, 0ms) both;
   }
 
-  html:not([data-motion='static']) [data-state='play'] .qrPanel {
+  html:not([data-motion='static']) [data-state='play'] .beam {
+    animation: sweep 720ms linear calc(var(--lead, 0ms) + 120ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .scanOk {
+    animation: grow 320ms var(--ease-settle) calc(var(--lead, 0ms) + 840ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .qrPhone {
     animation: rise 360ms var(--ease-settle) calc(var(--lead, 0ms) + 780ms) both;
   }
 
@@ -1054,12 +1781,16 @@
     animation: pop 320ms var(--ease-settle) calc(var(--lead, 0ms) + 520ms) both;
   }
 
+  html:not([data-motion='static']) [data-state='play'] .rateNew::after {
+    animation: strike 200ms var(--ease-settle) calc(var(--lead, 0ms) + 760ms) both;
+  }
+
   html:not([data-motion='static']) [data-state='play'] .rateArrow path {
     animation: draw 340ms var(--ease-settle) calc(var(--lead, 0ms) + 820ms) both;
   }
 
-  html:not([data-motion='static']) [data-state='play'] .rateGuest {
-    animation: flash 700ms linear calc(var(--lead, 0ms) + 1180ms) both;
+  html:not([data-motion='static']) [data-state='play'] .rateChanged {
+    animation: flashTint 700ms linear calc(var(--lead, 0ms) + 1180ms) both;
   }
 
   html:not([data-motion='static']) [data-state='play'] .rateOldGuest::after {
@@ -1074,10 +1805,22 @@
     animation: pop 320ms var(--ease-settle) calc(var(--lead, 0ms) + 1300ms) both;
   }
 
+  html:not([data-motion='static']) [data-state='play'] .rateDashes {
+    animation: fade 200ms var(--ease-settle) calc(var(--lead, 0ms) + 1300ms) both;
+  }
+
   /* ---- play: 3. Offers ---- */
 
-  html:not([data-motion='static']) [data-state='play'] .offerTag {
-    animation: land 520ms var(--ease-settle) calc(var(--lead, 0ms) + 360ms) both;
+  html:not([data-motion='static']) [data-state='play'] .offerCode {
+    animation: stamp 420ms var(--ease-settle) calc(var(--lead, 0ms) + 360ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .offerBanner {
+    animation: thunk 200ms var(--ease-settle) calc(var(--lead, 0ms) + 700ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .offerDiscount {
+    animation: slideIn 280ms var(--ease-settle) calc(var(--lead, 0ms) + 860ms) both;
   }
 
   /* ---- play: 4. Table ke QR ---- */
@@ -1086,12 +1829,23 @@
     animation: lift 360ms var(--ease-settle) calc(var(--lead, 0ms) + 560ms) both;
   }
 
-  html:not([data-motion='static']) [data-state='play'] .tentQr {
-    animation: fade 240ms var(--ease-settle) calc(var(--lead, 0ms) + 760ms) both;
-  }
-
   html:not([data-motion='static']) [data-state='play'] .tentLinesLifted {
     animation: vanish 200ms var(--ease-settle) calc(var(--lead, 0ms) + 560ms) both;
+  }
+
+  /* The QR fades in, then its ground flashes saffron twice (the second animation is the flash, so both are listed). */
+  html:not([data-motion='static']) [data-state='play'] .tentQrBox {
+    animation:
+      fade 240ms var(--ease-settle) calc(var(--lead, 0ms) + 760ms) both,
+      flashQr 700ms linear calc(var(--lead, 0ms) + 980ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .tentLabel {
+    animation: pop 320ms var(--ease-settle) calc(var(--lead, 0ms) + 820ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .sparks {
+    animation: fade 200ms var(--ease-settle) calc(var(--lead, 0ms) + 980ms) both;
   }
 
   /* ---- play: 5. Order aur kitchen screen ---- */
@@ -1100,12 +1854,24 @@
     animation: press 320ms var(--ease-settle) calc(var(--lead, 0ms) + 200ms) both;
   }
 
-  html:not([data-motion='static']) [data-state='play'] .ticket {
-    animation: fly 520ms var(--ease-settle) calc(var(--lead, 0ms) + 420ms) both;
+  html:not([data-motion='static']) [data-state='play'] .flight {
+    animation: reveal 400ms var(--ease-settle) calc(var(--lead, 0ms) + 260ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .ticketX {
+    animation: flyX 520ms var(--ease-settle) calc(var(--lead, 0ms) + 420ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .ticketY {
+    animation: flyY 520ms var(--ease-settle) calc(var(--lead, 0ms) + 420ms) both;
   }
 
   html:not([data-motion='static']) [data-state='play'] .queue {
     animation: drop 320ms var(--ease-settle) calc(var(--lead, 0ms) + 640ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .newDot {
+    animation: grow 320ms var(--ease-settle) calc(var(--lead, 0ms) + 900ms) both;
   }
 
   /* ---- play: 6. Call waiter aur status ---- */
@@ -1120,6 +1886,14 @@
 
   html:not([data-motion='static']) [data-state='play'] .ringLate {
     animation-delay: calc(var(--lead, 0ms) + 320ms);
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .dings {
+    animation: dingPulse 700ms var(--ease-settle) calc(var(--lead, 0ms) + 60ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .callTag {
+    animation: pop 320ms var(--ease-settle) calc(var(--lead, 0ms) + 280ms) both;
   }
 
   html:not([data-motion='static']) [data-state='play'] .blockDone {
@@ -1138,21 +1912,48 @@
     animation: checkIn 560ms var(--ease-settle) calc(var(--lead, 0ms) + 760ms + var(--k, 0) * 280ms) both;
   }
 
-  /* ---- play: 7. Staff login ---- */
+  /* The first four words show for one step each; the last one ("Served") comes in and stays. */
+  html:not([data-motion='static']) [data-state='play'] .stepWord {
+    animation: wordShow 280ms var(--ease-settle) calc(var(--lead, 0ms) + 760ms + var(--k, 0) * 280ms) both;
+  }
 
-  html:not([data-motion='static']) [data-state='play'] .role {
+  html:not([data-motion='static']) [data-state='play'] .stepWordLast {
+    animation: pop 320ms var(--ease-settle) calc(var(--lead, 0ms) + 760ms + var(--k, 0) * 280ms) both;
+  }
+
+  /* ---- play: 7. Bill aur GST invoice (nine lines, 150 ms apart: written in about 1.6 s) ---- */
+
+  html:not([data-motion='static']) [data-state='play'] .slipLine {
+    animation: reveal 260ms var(--ease-settle) calc(var(--lead, 0ms) + 120ms + var(--k, 0) * 150ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .stamp {
+    animation: stampBill 420ms var(--ease-settle) calc(var(--lead, 0ms) + 1800ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .printPill {
+    animation: press 320ms var(--ease-settle) calc(var(--lead, 0ms) + 2300ms) both;
+  }
+
+  /* ---- play: 8. Staff login ---- */
+
+  html:not([data-motion='static']) [data-state='play'] .roleRow {
     animation: slideIn 280ms var(--ease-settle) calc(var(--lead, 0ms) + 100ms + var(--k, 0) * 130ms) both;
   }
 
+  html:not([data-motion='static']) [data-state='play'] .mini {
+    animation: openOut 260ms var(--ease-settle) calc(var(--lead, 0ms) + 300ms + var(--k, 0) * 130ms) both;
+  }
+
   html:not([data-motion='static']) [data-state='play'] .shackle {
-    animation: shackleClose 280ms var(--ease-settle) calc(var(--lead, 0ms) + 700ms) both;
+    animation: shackleClose 280ms var(--ease-settle) calc(var(--lead, 0ms) + 800ms) both;
   }
 
   html:not([data-motion='static']) [data-state='play'] .lock {
-    animation: thunk 200ms var(--ease-settle) calc(var(--lead, 0ms) + 860ms) both;
+    animation: thunk 200ms var(--ease-settle) calc(var(--lead, 0ms) + 960ms) both;
   }
 
-  /* ---- play: 8. Guest ki bhasha (one 2 s timeline for the three chips and the two lines) ---- */
+  /* ---- play: 9. Guest ki bhasha (one 2 s timeline for the three chips and the helper words) ---- */
 
   html:not([data-motion='static']) [data-state='play'] .langHindi {
     animation: hindiOn 2000ms var(--ease-settle) var(--lead, 0ms) both;
@@ -1166,11 +1967,15 @@
     animation: englishOn 2000ms var(--ease-settle) var(--lead, 0ms) both;
   }
 
-  html:not([data-motion='static']) [data-state='play'] .langBarA {
-    animation: barA 2000ms var(--ease-settle) var(--lead, 0ms) both;
+  html:not([data-motion='static']) [data-state='play'] .hHi {
+    animation: wordHindi 2000ms var(--ease-settle) var(--lead, 0ms) both;
   }
 
-  html:not([data-motion='static']) [data-state='play'] .langBarB {
-    animation: barB 2000ms var(--ease-settle) var(--lead, 0ms) both;
+  html:not([data-motion='static']) [data-state='play'] .hGu {
+    animation: wordGujarati 2000ms var(--ease-settle) var(--lead, 0ms) both;
+  }
+
+  html:not([data-motion='static']) [data-state='play'] .hEn {
+    animation: wordEnglish 2000ms var(--ease-settle) var(--lead, 0ms) both;
   }
 }

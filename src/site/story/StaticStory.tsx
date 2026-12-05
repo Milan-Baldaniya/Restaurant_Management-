@@ -62,7 +62,7 @@ export function StaticStory({ art }: { art: ArtMap }) {
       <section className={styles.sSection}>
         <div className={styles.sPair}>
           <figure className={styles.sFigure} data-testid="static-cleared">
-            <Frame art={art} state={TURNED} mode="still" aiLine={false} className={styles.sFrame} />
+            <Frame art={art} state={TURNED} mode="still" className={styles.sFrame} />
           </figure>
           <div className={styles.sWords}>
             <SolutionCopy state={TURNED} />
@@ -80,7 +80,7 @@ export function StaticStory({ art }: { art: ArtMap }) {
             return (
               <article key={step.key} id={step.key} data-chapter={step.key} className={styles.sChapter} data-testid="static-chapter">
                 <figure className={styles.sFigure}>
-                  <Frame art={art} state={state} mode="still" aiLine={false} className={styles.sFrame} hud={i === 3 ? <Hud state={state} /> : undefined} />
+                  <Frame art={art} state={state} mode="still" className={styles.sFrame} hud={i === 3 ? <Hud state={state} /> : undefined} />
                 </figure>
                 <div className={styles.sWords}>
                   <ChapterCopy step={step} index={i} state={state} active />
@@ -90,7 +90,7 @@ export function StaticStory({ art }: { art: ArtMap }) {
           })}
         </div>
         <figure className={`${styles.sFigure} ${styles.sEnd}`} data-testid="static-end">
-          <Frame art={art} state={CLEARED} mode="still" aiLine={false} className={styles.sFrame} />
+          <Frame art={art} state={CLEARED} mode="still" className={styles.sFrame} />
         </figure>
       </section>
     </div>

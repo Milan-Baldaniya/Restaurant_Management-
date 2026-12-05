@@ -4,7 +4,6 @@ import { Plate } from '@/site/art/Plate';
 import { CallbackButton, WhatsappButton } from '@/site/cta/CtaButtons';
 import { whatsappPrefill } from '@/lib/leads';
 import { whatsappHref } from '@/lib/site';
-import { AiCaption } from './AiCaption';
 import { Chip } from './Chip';
 import { Words, wordMotion } from './Words';
 import layout from './layout.module.css';
@@ -139,7 +138,6 @@ export function Plans({ phonePlate = true }: PlansProps) {
               <Plate slot="a13_tent_glow" alt="" sizes="(min-width: 1024px) 384px, (min-width: 768px) 416px, 100vw" />
             </div>
           </div>
-          <AiCaption className={layout.caption} />
         </figure>
       </div>
     </section>

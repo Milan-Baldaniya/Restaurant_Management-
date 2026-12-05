@@ -1,9 +1,9 @@
-/* S6, the call to action (src/site/sections/Cta.tsx). Phone first: the headline, the two buttons, then the closing picture edge to edge. From 1024 px the text and
-   the picture sit side by side, the text centred against the picture. Root tokens only; no colour literal. Spacing is tighter than the first build: the section pad
-   is the fluid token, the text block's gap is 24 px (32 from a laptop) and the picture follows 32 px under it. */
+/* S6, the closing band (src/site/sections/Cta.tsx, ContactFacts.tsx): a pale saffron tint (--tint-saffron) with ink on it (12:1 or more; --muted is 4.6:1 or more on it). Phone first: the
+   headline, the two buttons, then the owner's portrait as a smaller print, then the contact facts if the company has any. From 768 px the text and the print sit side by side and the
+   facts run under both. Root tokens only; no colour literal. */
 
 .cta {
-  background: var(--paper);
+  background: var(--tint-saffron);
   color: var(--ink);
   padding-block: var(--section-pad);
 }
@@ -23,68 +23,132 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--s-7);
+  row-gap: var(--s-8);
 }
 
 .copy {
   display: grid;
   align-content: center;
-  gap: var(--s-6);
+  gap: var(--s-7);
   padding-top: var(--s-5);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bluegrey);
 }
 
 .title {
   margin: 0;
 }
 
+/* ---- The print: the owner's portrait in a paper border with a hairline, a degree off level like the slips above ------------------------------------------------------------------ */
+
 .plate {
   position: relative;
-  margin-block: 0;
+  justify-self: center;
+  width: min(72%, 15rem);
+  margin: 0;
+  padding: var(--s-2);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+  rotate: -1.2deg;
 }
 
-/* 4:5 like the hero's portrait, with the same crop: the top of the picture, where the owner's headroom is (his glasses sit about 7 % under the top edge of the 9:16 still,
-   and a 4:5 frame shows its top 70 %). The drift and the grain come from <Parallax>. */
-.frame {
+/* 4:5 like the hero's portrait, with the same crop: the top of the picture, where the owner's headroom is (his glasses sit about 7 % under the top edge of the 9:16 still, and a 4:5
+   frame shows its top 70 %). The drift and the grain come from <Parallax>. Two classes, so these win over layout.module.css's `.frame` whichever sheet loads last. */
+.plate .frame {
   --focus: 50% 0%;
   aspect-ratio: 4 / 5;
+  border-radius: calc(var(--r-lg) - var(--s-2));
 }
 
-/* <Cta phonePlate={false}>: the picture is left out below 768 px (the page-length lever). */
-@media (max-width: 767px) {
-  .plate[data-phone='hidden'] {
-    display: none;
-  }
+/* ---- The contact facts: only the ones the company really has; the whole row is absent when there are none ------------------------------------------------------------------------ */
+
+.contactRow {
+  grid-column: 1 / -1;
 }
+
+.facts {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-5) 0 0;
+  border-top: 1px dashed var(--bluegrey);
+  list-style: none;
+}
+
+.fact {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding-block: var(--s-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.factLabel {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* The value is the link: underlined always, so it is not colour alone that says so. */
+.factValue {
+  font-size: var(--fs-lead);
+  font-weight: 800;
+  letter-spacing: var(--track-title);
+  line-height: var(--lh-lead);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- Tablet: the text on the left, the print on the right, the facts under both ------------------------------------------------------------------------------------------------- */
 
 @media (min-width: 768px) {
-  .plate {
-    width: 100%;
-    max-width: 26rem;
-  }
-
-  .frame {
-    border: 1px solid var(--line);
-  }
-}
-
-@media (min-width: 1024px) {
   .grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gutter);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+    column-gap: var(--s-8);
     align-items: center;
   }
 
-  .copy {
-    grid-column: 1 / span 6;
-    gap: var(--s-7);
+  .plate {
+    justify-self: end;
+    width: 100%;
+    padding: var(--s-3);
   }
 
-  /* 4:5, sized by its height so it never outgrows the screen: 78 % of the viewport, at most 40 rem. */
+  .plate .frame {
+    border-radius: calc(var(--r-lg) - var(--s-3));
+  }
+
+  .facts {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--s-6);
+  }
+}
+
+/* ---- Laptop: the headline at chapter size, the print larger ------------------------------------------------------------------------------------------------------------------------ */
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    column-gap: var(--s-10);
+  }
+
+  .copy {
+    gap: var(--s-8);
+  }
+
+  /* Two classes: the type role `t-headline` is a global single class, so this must out-rank it. */
+  .copy .title {
+    font-size: var(--fs-chapter);
+    line-height: var(--lh-chapter);
+  }
+}
+
+/* Forced colours drop the paper fill, not the border: the print keeps its frame. */
+@media (forced-colors: active) {
   .plate {
-    grid-column: 8 / span 5;
-    justify-self: end;
-    width: min(100%, calc(min(78svh, 40rem) * 4 / 5));
-    max-width: none;
+    border: 2px solid CanvasText;
   }
 }

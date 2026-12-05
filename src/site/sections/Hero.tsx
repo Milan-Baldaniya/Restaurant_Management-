@@ -4,8 +4,6 @@ import { Plate } from '@/site/art/Plate';
 import { CtaButtons } from '@/site/cta/CtaButtons';
 import { Parallax } from '@/site/motion/Parallax';
 import { Tilt } from '@/site/motion/Tilt';
-import { HalkaSwitch } from '@/site/shell/HalkaSwitch';
-import { AiCaption } from './AiCaption';
 import { HERO_ALT } from './copy';
 import { Words, wordMotion } from './Words';
 import layout from './layout.module.css';
@@ -33,10 +31,6 @@ import styles from './hero.module.css';
 // New words (NEW: need the owner's nod): the four strip labels and the portrait's alt text. The approved line and headline come from COPY, never respelled here.
 // Words are camelCase or capitalised on purpose: `npm run icons:check` reads every quoted lowercase word as a possible Material icon name.
 
-export interface HeroProps {
-  /** Draw the shell's <HalkaSwitch /> under the CTA pair (default). Pass false when <SiteShell> keeps it in its own footer (its default `halka="footer"`). */
-  halka?: boolean;
-}
 
 // NEW: needs the owner's nod. Short labels for facts the approved copy already states (COPY.plans.facts, COPY.micro.* and the FAQ): dine-in, three languages,
 // payment at the counter, a Free plan.
@@ -109,7 +103,7 @@ const TRUST: readonly { key: keyof typeof TRUST_LABELS; icon: ReactNode }[] = [
 const PORTRAIT_SIZES = '(min-width: 1024px) 486px, (min-width: 768px) 480px, 100vw';
 const CARD_SIZES = '(min-width: 1024px) 146px, (min-width: 768px) 144px, 30vw';
 
-export function Hero({ halka = true }: HeroProps) {
+export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title" data-testid="hero">
       <div className={`${layout.wrap} ${styles.grid}`}>
@@ -119,11 +113,6 @@ export function Hero({ halka = true }: HeroProps) {
           </h1>
           <p className={`t-lead ${styles.line}`}>{COPY.hero.line}</p>
           <CtaButtons className={styles.cta} />
-          {halka ? (
-            <div className={styles.halka}>
-              <HalkaSwitch />
-            </div>
-          ) : null}
           <ul className={styles.trust} role="list" data-testid="hero-trust">
             {TRUST.map(({ key, icon }) => (
               <li key={key} className={`t-chip ${styles.chip}`}>
@@ -156,8 +145,6 @@ export function Hero({ halka = true }: HeroProps) {
             </svg>
             <span className={`t-chip ${styles.tag}`}>{TABLE_TAG}</span>
           </div>
-
-          <AiCaption className={`${layout.caption} ${styles.caption}`} />
         </figure>
       </div>
     </section>

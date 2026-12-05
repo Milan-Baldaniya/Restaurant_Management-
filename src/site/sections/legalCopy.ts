@@ -120,11 +120,6 @@ export const TERMS: LegalPageCopy = {
       ],
     },
     {
-      id: 'tasveerein',
-      heading: 'Tasveerein',
-      paras: [['Kuch visuals AI se bane hain aur sirf samjhane ke liye hain. Unmein dikhne wale log asli grahak ya asli testimonial nahi hain.']],
-    },
-    {
       id: 'form',
       heading: 'Call-back form',
       paras: [

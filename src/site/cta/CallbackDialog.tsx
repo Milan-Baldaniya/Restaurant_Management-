@@ -244,6 +244,7 @@ export function CallbackDialog({ open, onClose, onSent, getToken, whatsappNumber
       className={styles.dialog}
       aria-labelledby={id('title')}
       data-testid="callback-dialog"
+      data-lenis-prevent
       onClose={onClose}
       onPointerDown={onPointerDown}
       onClick={onClick}

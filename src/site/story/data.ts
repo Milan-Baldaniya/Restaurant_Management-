@@ -15,7 +15,6 @@ export const SLOT4_CAPTION = 'Chauthi call kabhi nahi aati: order ka status gues
 export const PROBLEMS = COPY.problems;
 export const SOLUTION = COPY.solution;
 export const HOW = COPY.how;
-export const AI_LINE = COPY.micro.ai;
 export const TABLE_LABEL = 'Table 7';
 /** "Pehle" and "Ab": the first words of "Pehle yeh tha." and "Ab yeh hai". */
 export const PEHLE_LABEL = COPY.solution.headline[0].split(' ')[0];
@@ -109,10 +108,13 @@ export const OBJECTS: readonly ObjectSpec[] = [
   // Measured on the real a14 (941 x 1672): the card is x 6-47, y 51-64 and the onion x 46-60, y 50-63 (peel flakes to 62.5), both on the counter top (y 42-67).
   { id: 'menuCard', art: 'cardOnion', region: { x: 4, y: 48, w: 44, h: 19 }, crop: { x: 4, y: 48, w: 44, h: 19 }, feather: 12, exit: 110, enter: 0, problem: true, late: false },
   { id: 'redOnion', art: 'cardOnion', region: { x: 45.5, y: 47.5, w: 17, h: 17 }, crop: { x: 45.5, y: 47.5, w: 17, h: 17 }, feather: 14, exit: 110, enter: 0, problem: true, late: false },
-  { id: 'servingTray', art: 'tray', region: { x: 33, y: 64, w: 43, h: 29 }, crop: { x: 33, y: 64, w: 43, h: 29 }, feather: 12, exit: 110, enter: -25, problem: true, late: false },
-  { id: 'slipSpike', art: 'slips', region: { x: 37, y: 50, w: 19, h: 30 }, crop: { x: 37, y: 50, w: 19, h: 30 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
-  { id: 'serviceBell', art: 'bell', region: { x: 55, y: 52, w: 17, h: 26 }, crop: { x: 55, y: 52, w: 17, h: 26 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
-  { id: 'phone', art: 'phone', region: { x: 37, y: 79, w: 22, h: 17 }, crop: { x: 37, y: 79, w: 22, h: 17 }, feather: 16, exit: 110, enter: -120, problem: false, late: true },
+  // The five props were generated one at a time on the empty plate (a14-a18) and do not all fit where they stand there (the tray alone is 55 % of the counter's width and sits
+  // on top of where the spike and the bell stand), so each is CUT from its own picture and SET at a new place and a smaller scale: the spike back-left, the bell back-centre,
+  // the card and the onion front-left, the tray front-right. The rectangles do not overlap each other's objects. Measured on 941 x 1672 sources (percent of the plate).
+  { id: 'servingTray', art: 'tray', region: { x: 62, y: 50, w: 36, h: 12.1 }, crop: { x: 24, y: 43, w: 58, h: 19.5 }, feather: 12, exit: 110, enter: -25, problem: true, late: false },
+  { id: 'slipSpike', art: 'slips', region: { x: 3, y: 31.3, w: 22.1, h: 17.6 }, crop: { x: 32.5, y: 36, w: 27, h: 21.5 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
+  { id: 'serviceBell', art: 'bell', region: { x: 26, y: 40.6, w: 20, h: 10 }, crop: { x: 53.5, y: 46.5, w: 25, h: 12.5 }, feather: 16, exit: 110, enter: 0, problem: true, late: false },
+  { id: 'phone', art: 'phone', region: { x: 34, y: 55.5, w: 28, h: 11.5 }, crop: { x: 34, y: 55.5, w: 28, h: 11.5 }, feather: 16, exit: 110, enter: -120, problem: false, late: true },
   // The lit tent card is cut from the macro (a13: card x 3-96, y 29-71) and set on the small round table at the right end of the counter, left of the
   // tumbler. `clip` cuts away what the macro shows around the card (the cane chair at the left, the steel cup behind its right edge).
   {

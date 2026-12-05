@@ -16,6 +16,9 @@ import styles from './screens.module.css';
 // behaviour, the panel motion and the callout line. With no JavaScript, in Halka mode and under reduced motion all four panels are stacked, each under its own h3, and
 // nothing moves.
 //
+// Layout (D-30): the <section> is its own colour block (the saffron tint, edge to edge); the heading block is left-aligned like the other sections and the figure under it is ONE
+// centred column (tab row, plate with the screen and its sentence, caption), the same width at every viewport. The grid is in screens.module.css.
+//
 // Words: the heading, the lead, the tab labels, the one line per screen and the sample caption are all NEW (src/site/sections/screensCopy.ts); the product's own labels
 // are English, as the product shows them. Test ids: screens, screen-tablist, screen-tab (data-screen = guest | editor | orders | kitchen), screen-panel, screen-callout.
 
@@ -39,9 +42,10 @@ export function Screens() {
           <p className={`t-lead ${styles.lead}`}>{SCREENS_LEAD}</p>
         </header>
 
-        <ScreenTabs panels={SCREEN_LIST.map(toPanel)} />
-
-        <p className={`t-small ${styles.sample}`}>{SCREENS_SAMPLE}</p>
+        <div className={styles.figure}>
+          <ScreenTabs panels={SCREEN_LIST.map(toPanel)} />
+          <p className={`t-small ${styles.sample}`}>{SCREENS_SAMPLE}</p>
+        </div>
       </div>
     </section>
   );

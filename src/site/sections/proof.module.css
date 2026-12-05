@@ -1,224 +1,343 @@
-/* S5b, "hum hi bana ke denge" (src/site/sections/Proof.tsx). Phone first: the heading and lead, then three steps in a vertical line (a numbered node on a hairline, a paper
-   card beside it), then the commitment on its marker and the buttons. From 1024 px the three steps sit in a row, the nodes on one horizontal hairline above their cards.
-   The section stands on sand and the cards on paper (the neighbours are both paper), so it reads as its own chapter. Root tokens only; no colour literal. */
+/* S5b, "hum hi bana ke denge" (src/site/sections/Proof.tsx, ProofSlip.tsx): the page's one dark band. Paper on ink (about 15.7:1) for the heading and the lead; three paper
+   order slips hang from a steel rail (ink on paper the same); the commitment is a saffron chip with ink on it (5.74:1, a FILL: never orange text). `--muted` is not used here:
+   it fails on ink. Root tokens only; no colour literal. The static twin (no script, Halka mode, reduced motion) is the slips tilted and still: every rule that hides or moves
+   something is under a data attribute that only the script sets, and under the motion media queries at the end of the file.
+
+   The rail: from 768 px one bar across the three slips (`.rail`); on a phone each slip has its own short bar over it (`.item::before`), because a slip cannot hang from a
+   vertical rail. A clip pinches each slip; the slip swings about that clip. Each `.item` is clipped at its top edge (the rail's top), so a falling slip comes out from BEHIND
+   the rail instead of appearing in the air above it. The torn zigzag edges are hard-stop conic gradients (constant tooth size at every width), not clip-paths, so the slip
+   keeps its own box. */
 
 .proof {
-  background: var(--sand);
-  color: var(--ink);
+  --rail-h: 14px;
+  /* The site's focus ring is ink with a paper halo: it would vanish on this band, so here the ring is paper and the halo ink (the buttons read these tokens). */
+  --focus-ring: 3px solid var(--paper);
+  --focus-halo: 0 0 0 3px var(--ink);
+  position: relative;
+  z-index: 1; /* the torn bottom edge below paints over the top of the closing band */
+  overflow-x: clip; /* `clip`, not `hidden`: the torn edge hangs below the section, and a tilted slip must never make the page scroll sideways */
   padding-block: var(--section-pad);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The band's bottom edge, torn like the slips' (a receipt tape): ink teeth 22 x 11 px hanging into the closing band. It is decoration only. */
+.proof::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
+  height: 12px;
+  background: conic-gradient(from -45deg at 50% 100%, var(--ink) 90deg, transparent 0) 0 0 / 24px 12px round no-repeat;
+  pointer-events: none;
 }
 
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--s-8);
+  row-gap: var(--s-9);
 }
 
 .head {
+  display: grid;
+  gap: var(--s-4);
   margin: 0;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--bluegrey);
 }
 
 .title,
 .lead {
   margin: 0;
+  color: var(--paper);
 }
 
-/* ---- The steps: an ordered list of a node (the numeral) and a card. The connector is each step's ::after, a 2 px ink line from its node to the next one's -------------- */
+/* ---- The rig: the rail, the clips and the slips -------------------------------------------------------------------------------------------------------------------------- */
 
-.steps {
-  --gap: var(--s-4);
+.rig {
+  position: relative;
+}
+
+/* Steel: a pale blue-grey bar with a darker lower edge and a bolt at each end, flat fills only (no blur, no glow). */
+.rail,
+.item::before {
+  height: var(--rail-h);
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 12px 5px, var(--bluegrey) 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) 5px, var(--bluegrey) 2.5px, transparent 3px),
+    var(--tint-sky);
+  box-shadow: inset 0 -4px 0 var(--bluegrey);
+}
+
+/* One bar across the slips from 768 px (shown below). */
+.rail {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: none;
+}
+
+.slips {
   display: grid;
-  gap: var(--gap);
+  row-gap: var(--s-6);
+  max-width: 26rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.step {
+/* The item holds the clip and the slot, never moves, and is clipped at its top edge (see the header). The padding is the rail's height above and the room for the torn edge and the
+   sway below. --hang is how much lower this slip hangs (0 on a phone, where each slip has its own rail; --hang-wide from the markup on a laptop). */
+.item {
+  --hang: 0px;
   position: relative;
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  column-gap: var(--s-4);
-  align-items: start;
+  padding-top: var(--rail-h);
+  padding-bottom: 28px;
+  clip-path: inset(0 -32px -80px -32px);
 }
 
-/* The numeral: Onest 600, tabular figures, in a 44 px ring of ink on paper. It is real text, so the order is read as well as seen. */
-.node {
-  grid-column: 1;
-  grid-row: 1;
+/* A phone's bar over each slip. */
+.item::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+/* The clip: a small rounded steel tab with an ink stroke and a lighter gleam, pinching the slip's top edge. Its top sits behind the rail (z-index 1 under the rail's 2). */
+.clip {
+  position: absolute;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-round);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 2px var(--ink);
-  color: var(--ink);
-  font-size: var(--fs-lead);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
+  top: 4px;
+  left: 50%;
+  width: 40px;
+  height: 30px;
+  translate: -50% 0;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--bluegrey);
 }
 
+.clip::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 5px;
+  left: 5px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tint-sky);
+}
+
+/* The slot never moves: it takes the pointer, so the mouse stays "on" the slip while the slip swings. */
 .slot {
-  grid-column: 2;
-  grid-row: 1;
-  height: 100%;
+  width: calc(100% - var(--s-8));
+  margin: var(--hang) auto 0;
 }
 
-.card {
+/* The slip hangs from the clip: it rests at its own angle (CSS, so the static twin has it) and swings about the clip's centre, which is 5 px under the rail's lower edge (the
+   origin is measured from the slip's own top, which is --hang lower). The arrival and the swing animate `rotate` and `translate` (ProofSlip.tsx), and when they end this is what is left. */
+.hang {
+  position: relative;
+  transform-origin: 50% calc(5px - var(--hang));
+  rotate: var(--rest, 0deg);
+}
+
+/* Set by the script only when motion is allowed and the slip is still below the fold: it waits above its clip, hidden (the item's clip-path also hides it above the rail). */
+.hang[data-drop='waiting'] {
+  opacity: 0;
+  translate: 0 -36px;
+}
+
+/* ---- The slip: paper, a torn zigzag bottom, an icon and a number on top, the step ---------------------------------------------------------------------------------------- */
+
+.slip {
+  position: relative;
   display: grid;
   align-content: start;
   gap: var(--s-4);
-  height: 100%;
-  padding: var(--s-5);
-  border-radius: var(--r-lg);
+  min-height: 11.5rem;
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  border-radius: 4px 4px 0 0;
   background: var(--paper);
+  color: var(--ink);
+}
+
+/* The torn edge: ink-free paper teeth 22 x 11 px, whole teeth at any width (`round` resizes the tile to fit), hanging under the slip. */
+.slip::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
+  height: 11px;
+  background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 22px 11px round no-repeat;
+  pointer-events: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 2px dashed var(--bluegrey);
 }
 
 .icon {
   display: block;
+  flex: none;
   color: var(--ink);
 }
 
+/* The number is the site's tracker node: a saffron disc in an ink ring, Onest 800, tabular figures. Real text, so the order is read as well as seen. */
+.num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-round);
+  background: var(--orange);
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The step is the slip's one sentence, a little larger than a lead so the slip is not mostly blank paper. */
 .text {
   margin: 0;
   max-width: none;
+  font-size: calc(var(--fs-lead) * 1.15);
   font-weight: 600;
-}
-
-/* The connector, drawn: down from this node to the next one on a phone (its length is the card's height plus the gap, less the node). The last step has none. */
-.step::after {
-  content: '';
-  position: absolute;
-  top: 44px;
-  left: 21px;
-  width: 2px;
-  height: calc(100% - 44px + var(--gap));
-  background: var(--ink);
-  transform-origin: 50% 0;
-}
-
-.step:last-child::after {
-  display: none;
-}
-
-@keyframes drawDown {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes drawAcross {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-/* Drawn as the list scrolls in: one view timeline on the list, each connector over its own part of the entry (the first over the first 45 %, the second over the rest), so
-   it reads down the page, or across it on a laptop. A connector is transform only, linear (it follows the finger). Without scroll-driven animations, in Halka mode and under
-   reduced motion it is simply drawn. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion='static']) .steps {
-      view-timeline: --proofSteps block;
-    }
-
-    html:not([data-motion='static']) .step::after {
-      animation: drawDown linear both;
-      animation-timeline: --proofSteps;
-      animation-range: entry calc(var(--n, 0) * 45%) entry calc(45% + var(--n, 0) * 55%);
-    }
-  }
 }
 
 /* ---- The commitment and the buttons ---------------------------------------------------------------------------------------------------------------------------------- */
 
 .promise {
   display: grid;
-  gap: var(--s-6);
+  gap: var(--s-7);
   align-items: center;
+  justify-items: start;
 }
 
 .promiseLine {
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
-/* A marker of brand orange behind the owner's line: a FILL with ink on it (5.74:1), never orange text. It wraps with the line (clone), so each line has its own marker. */
+/* A big saffron chip with ink on it (5.74:1): a FILL, never orange text. A second ring, an ink gap and an orange line, makes it a label and not a highlighter; it sits a degree off
+   level like the slips. It wraps as one block. */
 .mark {
-  padding: 0.08em 0.32em;
-  border-radius: var(--r-sm);
+  display: inline-block;
+  padding: 0.3em 0.65em;
+  border-radius: var(--r-md);
   background: var(--orange);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 4px var(--orange);
   color: var(--ink);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  rotate: -1deg;
+  text-wrap: balance;
 }
 
-@media (forced-colors: active) {
-  .mark {
-    border: 2px solid CanvasText;
-  }
+/* "1 se 3" never breaks across two lines. */
+.together {
+  white-space: nowrap;
 }
 
 /* A phone stacks the buttons full width, so the pair fills its row there (the CTA's own rule); nothing to add. */
 
-/* ---- Tablet: the vertical line stays, the cards stop at a readable width ------------------------------------------------------------------------------------------------ */
+/* ---- Tablet and laptop: one rail across three slips -------------------------------------------------------------------------------------------------------------------- */
 
 @media (min-width: 768px) {
-  .steps {
-    --gap: var(--s-5);
-    max-width: 40rem;
+  .rail {
+    display: block;
+  }
+
+  .item::before {
+    display: none;
+  }
+
+  .slips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--s-6);
+    max-width: none;
+  }
+
+  .item {
+    --hang: var(--hang-wide, 0px);
+  }
+
+  .slot {
+    width: 100%;
+  }
+
+  .slip {
+    padding-inline: var(--s-4);
+  }
+
+  /* Loose: the slips are not all the same height either. */
+  .item:nth-child(2) .slip {
+    min-height: 12.5rem;
+  }
+
+  .item:nth-child(3) .slip {
+    min-height: 11rem;
   }
 }
-
-/* ---- Laptop: the three steps in a row, the nodes on one horizontal hairline above the cards ------------------------------------------------------------------------------ */
 
 @media (min-width: 1024px) {
   .head {
     max-width: 52rem;
   }
 
-  .steps {
-    --gap: var(--gutter);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: none;
+  .slips {
+    column-gap: var(--gutter);
   }
 
-  .step {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    row-gap: var(--s-4);
-  }
-
-  .node,
-  .slot {
-    grid-column: 1;
-  }
-
-  .slot {
-    grid-row: 2;
-  }
-
-  .step::after {
-    top: 21px;
-    left: 44px;
-    width: calc(100% - 44px + var(--gap));
-    height: 2px;
-    transform-origin: 0 50%;
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      html:not([data-motion='static']) .step::after {
-        animation-name: drawAcross;
-      }
-    }
+  .slip {
+    padding-inline: var(--s-5);
   }
 
   .promise {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--s-9);
+  }
+}
+
+/* ---- The static twin: reduced motion and Halka mode keep the slips there, tilted, with no fall, no sway and no swing (the script never starts them either) --------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hang[data-drop='waiting'] {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+html[data-motion='static'] .hang[data-drop='waiting'] {
+  opacity: 1;
+  translate: none;
+}
+
+/* Forced colours drop fills, not borders: the slips, the bars and the chip keep their shape with a real border in the system's text colour. */
+@media (forced-colors: active) {
+  .slip,
+  .rail,
+  .item::before,
+  .clip,
+  .mark,
+  .num {
+    border: 2px solid CanvasText;
   }
 }

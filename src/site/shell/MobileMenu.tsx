@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { COPY } from '@/site/copy/hinglish';
 import { CTA_COPY } from '@/site/cta/copy';
 import { CtaButtons } from '@/site/cta/CtaButtons';
-import { HalkaSwitch } from './HalkaSwitch';
 import { NAV_COPY, NAV_LINKS, type NavLink } from './nav';
 import styles from './nav.module.css';
 
@@ -45,7 +44,7 @@ export interface MobileMenuProps {
 export function MobileMenu({ dialogRef, onClosed, active, onJump, whatsappNumber }: MobileMenuProps) {
   const close = () => dialogRef.current?.close();
   return (
-    <dialog ref={dialogRef} id="nav-sheet" className={styles.sheet} aria-label={NAV_COPY.menu} data-testid="nav-sheet" onClose={onClosed}>
+    <dialog ref={dialogRef} id="nav-sheet" className={styles.sheet} aria-label={NAV_COPY.menu} data-testid="nav-sheet" data-lenis-prevent onClose={onClosed}>
       <div className={styles.sheetInner}>
         <div className={styles.sheetHead}>
           <Image className={styles.sheetLogo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="79px" />
@@ -79,8 +78,6 @@ export function MobileMenu({ dialogRef, onClosed, active, onJump, whatsappNumber
 
         <div className={styles.sheetFoot}>
           <CtaButtons size="large" number={whatsappNumber} testIdPrefix="nav-sheet-cta" tracked={false} className={styles.sheetCta} />
-          <HalkaSwitch testId="nav-halka-switch" />
-          <p className={`t-small ${styles.sheetNote}`}>{COPY.micro.ai}</p>
         </div>
       </div>
     </dialog>

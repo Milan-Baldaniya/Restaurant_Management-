@@ -6,6 +6,7 @@ import { CtaProvider } from '@/site/cta/CtaProvider';
 import { HalkaSwitch } from './HalkaSwitch';
 import { watchMotionPreference } from './motionMode';
 import { SiteNav } from './SiteNav';
+import { SmoothScroll } from './SmoothScroll';
 import { Tracker } from './Tracker';
 import { useTracker } from './useTracker';
 import styles from './shell.module.css';
@@ -75,7 +76,7 @@ export interface SiteShellProps {
   whatsappNumber?: string | null;
 }
 
-export function SiteShell({ children, halka = 'footer', whatsappNumber }: SiteShellProps) {
+export function SiteShell({ children, halka = 'none', whatsappNumber }: SiteShellProps) {
   const tracker = useTracker();
 
   // The visitor's choice in another tab, and the phone's setting while the visitor has made no choice.
@@ -88,6 +89,7 @@ export function SiteShell({ children, halka = 'footer', whatsappNumber }: SiteSh
       </a>
 
       <header className={styles.bar} data-testid="site-bar">
+        <SmoothScroll />
         <SiteNav onJump={tracker.markJump} whatsappNumber={whatsappNumber} />
         <Tracker variant="rail" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />
         <Tracker variant="dock" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />

@@ -80,6 +80,5 @@ export const COPY = {
     sound: 'Awaaz chalu',
     loader: 'Table sajaa rahe hain',
     notFound: 'Yeh parchi kahin kho gayi. Wapas chaliye?',
-    ai: 'Kuch visuals AI se bane hain aur sirf samjhane ke liye hain',
   },
 } as const;

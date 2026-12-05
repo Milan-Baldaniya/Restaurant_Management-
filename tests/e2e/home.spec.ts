@@ -31,7 +31,7 @@ test.describe('Home /', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the skip link lands on the closing section and the Halka switch flips the motion tier', async ({ page }) => {
+  test('the skip link lands on the closing section and a reduce-motion setting gives the static tier', async ({ page }) => {
     await page.goto('/');
     await settle(page);
     await page.keyboard.press('Tab');
@@ -42,16 +42,13 @@ test.describe('Home /', () => {
     await expect(page).toHaveURL(/#cta$/);
     await expect(page.locator('#cta')).toBeInViewport();
 
+    // There is no visible motion switch any more (the owner removed it): the static tier now follows the phone's own "reduce motion" setting.
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-motion', 'full');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await settle(page);
-    const html = page.locator('html');
-    const halka = page.getByTestId('halka-switch').first();
-    await expect(halka).toHaveAttribute('role', 'switch');
-    const before = await html.getAttribute('data-motion');
-    await halka.click();
-    await expect(html).toHaveAttribute('data-motion', before === 'static' ? 'full' : 'static');
-    await halka.click();
-    await expect(html).toHaveAttribute('data-motion', before ?? 'full');
+    await expect(html).toHaveAttribute('data-motion', 'static');
   });
 
   test('the privacy page opens from the footer and links back home', async ({ page }) => {
