@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { settle } from './helpers/app';
 
-const PAGES = ['/', '/admin/login'];
+const PAGES = ['/admin/login'];
 
 for (const path of PAGES) {
   test(`icons render from the local subset on ${path}`, async ({ page }) => {

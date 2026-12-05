@@ -2,7 +2,7 @@
 //
 // Reads the build in .next (run `npm run build` first) and adds up, gzip-compressed, the script files Next lists for a route: the
 // shared root layout (every page pays for it) and the route's own page code. It is the number the home page's budget is held to
-// (docs/09-website.md, "Performance"): the shared layout is most of it today, which is why the page's own code has its own limit.
+// (docs/09-website.md, "Gates"): the shared layout is most of it today, which is why the page's own code has its own limit.
 //
 //   node scripts/check-landing-budget.mjs                       report for "/"
 //   node scripts/check-landing-budget.mjs --route=/admin        another route

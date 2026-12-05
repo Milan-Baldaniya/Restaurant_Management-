@@ -48,14 +48,14 @@ test.describe('brand: colours', () => {
   });
 
   test('a screen without a colour of its own wears the logo orange, and the buttons are legible on it', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/admin/login');
     await settle(page);
     expect(await rootVar(page, '--md-sys-color-primary-container')).toBe(ORANGE);
     expect(await rootVar(page, '--md-sys-color-primary')).toBe(BURNT);
     expect(await rootVar(page, '--md-sys-color-on-primary')).toBe('#ffffff');
     // The warm cream surface, not the kit's lilac.
     expect((await rootVar(page, '--md-sys-color-surface')).startsWith('#fff')).toBe(true);
-    const button = await page.getByRole('link', { name: 'Open the demo menu' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const button = await page.getByTestId('sign-in-submit').evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(button).toBe('rgb(156, 69, 0)');
   });
 
@@ -82,9 +82,9 @@ test.describe('brand: colours', () => {
 });
 
 test.describe('brand: the logo on the public pages', () => {
-  test('the full logo is drawn and named on the home page, and it links home', async ({ page }) => {
-    await page.goto('/');
-    const logo = page.getByTestId('brand-logo').first();
+  test('the full logo is drawn and named on the sign-in page, and it links home', async ({ page }) => {
+    await page.goto('/admin/login');
+    const logo = page.locator('[data-testid="brand-logo"]:visible').first();
     await expect(logo).toBeVisible();
     expect(await drawn(logo.locator('img.brand-logo-light'))).toBe(true);
     await expect(logo.locator('img.brand-logo-light')).toHaveAttribute('alt', 'Restonu');
@@ -95,9 +95,9 @@ test.describe('brand: the logo on the public pages', () => {
 
   test('in a dark theme the logo changes to the cream wordmark, which is a real image, so the black letters never vanish', async ({ page }) => {
     await darkTheme(page);
-    await page.goto('/');
+    await page.goto('/admin/login');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    const logo = page.getByTestId('brand-logo').first();
+    const logo = page.locator('[data-testid="brand-logo"]:visible').first();
     await expect(logo.locator('img.brand-logo-dark')).toBeVisible();
     await expect(logo.locator('img.brand-logo-light')).toBeHidden();
     expect(await drawn(logo.locator('img.brand-logo-dark'))).toBe(true);

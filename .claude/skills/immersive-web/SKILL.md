@@ -47,7 +47,7 @@ Never *raise* a tier from a probe; the default is `full` and the probe can only 
 ## Where things live
 
 - Motion tokens and spring solver: `src/design-system/src/foundations/m3-motion.js`.
-- Haptics: `src/lib/haptics.ts` (+ the toggle component). Tier hook: `src/components/landing/motion/useMotionTier.ts`.
+- Haptics: `src/lib/haptics.ts` and `src/lib/useHaptics.ts`. The motion-tier hook (static / lite / full, `window.__RESTONU_MOTION_TIER__`) and the first home page were removed on 2026-12-05 (the owner did not like that design); they are in git at commit `93021aa` (`src/components/landing/`) to reuse or rebuild.
 - Recipes with the caveats and fallbacks: `references/recipes.md`.
 - Budgets, floor device, throttling profiles, Indian device and network facts: `references/budgets-india.md`.
 - Haptic patterns, gating, iOS strategy, testing: `references/haptics.md`.
