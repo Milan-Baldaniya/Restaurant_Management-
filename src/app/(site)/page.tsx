@@ -21,9 +21,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Structured data: only what is true today (who we are and where the site lives). No FAQPage, no SoftwareApplication, no ratings, no prices (gap audit G09).
+const STRUCTURED_DATA = JSON.stringify([
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Restonu', url: siteUrl(), logo: `${siteUrl()}/brand/restonu-logo.png` },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Restonu', url: siteUrl(), inLanguage: 'hi-Latn' },
+]).replace(/</g, '\\u003c');
+
 export default function Page() {
   return (
     <SiteShell halka="none">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <main id="main">
         <Hero />
         <Story />

@@ -57,8 +57,8 @@ const ROOM: readonly { x: number; w: number; h: number }[] = [
   { x: 87, w: 9, h: 11 },
 ];
 
-/** The dev labels of the stand-ins are drawn in development only (the art pipeline's own rule); a stand-in that survives to production is a flat block. */
-const SHOW_LABELS = process.env.NODE_ENV !== 'production';
+/** The dev labels of the stand-ins are drawn in development and under ?dev=1 only (the art pipeline's own rule); a stand-in that survives to production is a flat block. */
+const DEV_LABELS = process.env.NODE_ENV !== 'production';
 
 function StandInBase() {
   return (
@@ -131,10 +131,10 @@ function StandInObject({ id }: { id: ObjectId }) {
 }
 
 /** A full-stage picture drawn flat: in development the label says which still goes here. `data-art-standin` is for the launch QA, as in src/site/art. */
-function StandInBlock({ id, label, lit = false }: { id: string; label: string; lit?: boolean }) {
+function StandInBlock({ id, label, labelled, lit = false }: { id: string; label: string; labelled: boolean; lit?: boolean }) {
   return (
     <div className={styles.sBlock} data-lit={flag(lit)} data-art-standin={id} aria-hidden="true">
-      {SHOW_LABELS ? (
+      {labelled ? (
         <span className={styles.sBlockLabel} lang="en">
           {label}
         </span>
@@ -167,24 +167,24 @@ function Patch({ spec, index, art, on, gone }: { spec: ObjectSpec; index: number
   );
 }
 
-function CutIn({ id, art, on }: { id: Exclude<ViewId, 'plate' | 'macro'>; art: ArtMap; on: boolean }) {
+function CutIn({ id, art, on, labelled }: { id: Exclude<ViewId, 'plate' | 'macro'>; art: ArtMap; on: boolean; labelled: boolean }) {
   const spec = CUTINS[id];
   const picture = art[spec.art];
   return (
     <div className={styles.cutin} data-view={id} data-on={flag(on)} style={cssVars({ '--anchor': spec.anchor })}>
-      <div className={styles.box}>{picture ?? <StandInBlock id={spec.art} label={spec.label} />}</div>
+      <div className={styles.box}>{picture ?? <StandInBlock id={spec.art} label={spec.label} labelled={labelled} />}</div>
     </div>
   );
 }
 
 /** The blank tent card (a12) landing, and its glow (a13) crossfading over it: the one hero object. `data-landing` is what the hero jelly plays on. */
-function Macro({ art, on, glow }: { art: ArtMap; on: boolean; glow: boolean }) {
+function Macro({ art, on, glow, labelled }: { art: ArtMap; on: boolean; glow: boolean; labelled: boolean }) {
   return (
     <div className={styles.cutin} data-view="macro" data-on={flag(on)} data-testid="tent-card" style={cssVars({ '--anchor': MACRO_ANCHOR })}>
       <div className={styles.landing} data-landing>
-        <div className={`${styles.box} ${styles.big}`}>{art.tentBlank ?? <StandInBlock id="tentBlank" label="Tent card (blank) (a12)" />}</div>
+        <div className={`${styles.box} ${styles.big}`}>{art.tentBlank ?? <StandInBlock id="tentBlank" label="Tent card (blank) (a12)" labelled={labelled} />}</div>
         <div className={styles.glowLayer} data-glow data-on={flag(glow)}>
-          <div className={`${styles.box} ${styles.big}`}>{art.tentGlow ?? <StandInBlock id="tentGlow" label="Tent card (glowing) (a13)" lit />}</div>
+          <div className={`${styles.box} ${styles.big}`}>{art.tentGlow ?? <StandInBlock id="tentGlow" label="Tent card (glowing) (a13)" labelled={labelled} lit />}</div>
         </div>
       </div>
     </div>
@@ -200,6 +200,8 @@ export interface FrameProps {
   hud?: React.ReactNode;
   /** The persistent AI line, bottom left. */
   aiLine?: boolean;
+  /** Name the stand-ins (?dev=1), also in production; in development they are always named. */
+  labels?: boolean;
   testId?: string;
   className?: string;
 }
@@ -208,7 +210,8 @@ export interface FrameProps {
  * The picture window: the empty counter plate with the props patched on, and the full-stage pictures (the owner's face, the arm, the tent card macro)
  * that cut in over it. The window shows part of a 9:16 picture (cover, anchored), so everything inside is placed in percent of the picture.
  */
-export function Frame({ art, state, mode, hud, aiLine = true, testId, className }: FrameProps) {
+export function Frame({ art, state, mode, hud, aiLine = true, labels = false, testId, className }: FrameProps) {
+  const labelled = labels || DEV_LABELS;
   const still = mode === 'still';
   const showPlate = !still || state.view === 'plate';
   return (
@@ -225,8 +228,8 @@ export function Frame({ art, state, mode, hud, aiLine = true, testId, className 
           <div className={styles.grade} data-wall data-on={flag(state.cool)} aria-hidden="true" />
         </div>
       ) : null}
-      {(Object.keys(CUTINS) as (keyof typeof CUTINS)[]).map((id) => (still && state.view !== id ? null : <CutIn key={id} id={id} art={art} on={state.view === id} />))}
-      {!still || state.view === 'macro' ? <Macro art={art} on={state.view === 'macro'} glow={state.glow} /> : null}
+      {(Object.keys(CUTINS) as (keyof typeof CUTINS)[]).map((id) => (still && state.view !== id ? null : <CutIn key={id} id={id} art={art} on={state.view === id} labelled={labelled} />))}
+      {!still || state.view === 'macro' ? <Macro art={art} on={state.view === 'macro'} glow={state.glow} labelled={labelled} /> : null}
       {hud}
       {aiLine ? (
         <p className={`t-small ${styles.aiLine}`} data-testid="ai-line">

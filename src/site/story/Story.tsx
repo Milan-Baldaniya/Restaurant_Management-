@@ -57,7 +57,8 @@ import styles from './story.module.css';
 //   data-object menuCard | redOnion | servingTray | slipSpike | serviceBell, data-exit 0-4, data-on, data-gone), phone-patch, tent-patch, tent-card
 //   (the macro: visible from the landing, data-on), tally, tally-mark (data-on), tally-num, tally-slot-4 (empty), slot4-caption, status-strip,
 //   status-block (data-lit, data-state), plan-chip, ai-line, room, room-blob (the stand-in only), static-pair, static-full, static-cleared, static-chapter,
-//   static-end, static-tally, dev-overlay (only with ?dev=1).
+//   static-end, static-tally, dev-overlay (only with ?dev=1: the frame rate, p, the beat, the last haptic; the same URL also names the stand-ins that are
+//   still drawn flat, which in production are plain blocks with `data-art-standin`, as in src/site/art).
 //
 // RULES IT KEEPS: native scroll only (one passive scroll listener, no wheel or touch handler), no per-frame React state, transform and opacity only, no
 // gradient (except the alpha mask of a patch's feathered edge) / glow / blur / emoji, 200 ms plain slides for every leaving object, jelly in exactly two

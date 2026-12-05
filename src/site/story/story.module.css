@@ -173,15 +173,15 @@
   aspect-ratio: 4 / 5;
 }
 
-/* The one grain tile (texture-material-light-2026-12.md 4: 192 px, 8 grey levels, alpha 10/255, shown at 192 / DPR px), over plates, patches and faces and
-   under the tally and the AI line. Static, so it stays in the static tier. */
+/* The one grain tile (public/site/grain.png, made by scripts/art/make-grain.mjs; texture-material-light-2026-12.md 4: 192 px, 8 grey levels, alpha 10/255,
+   shown at 192 / DPR px), over plates, patches and faces and under the tally and the AI line. Static, so it stays in the static tier. */
 .frame::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: url('./grain.png') 0 0 / 96px 96px;
+  background: url('/site/grain.png') 0 0 / 96px 96px;
 }
 
 @media (min-resolution: 2.5dppx) {

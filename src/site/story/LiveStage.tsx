@@ -239,7 +239,7 @@ export function LiveStage({ art, dev }: LiveStageProps) {
       <div ref={stageRef} className={styles.stage} data-testid="counter-stage">
         <div className={styles.wash} data-wash-layer data-on="true" aria-hidden="true" />
         <div className={styles.frameCol}>
-          <Frame art={art} state={INITIAL} mode="live" hud={<Hud state={INITIAL} />} testId="counter-frame" />
+          <Frame art={art} state={INITIAL} mode="live" hud={<Hud state={INITIAL} />} labels={dev} testId="counter-frame" />
         </div>
         <div className={styles.copy} data-testid="counter-copy" lang="hi-Latn">
           <ProblemsCopy state={INITIAL} />
