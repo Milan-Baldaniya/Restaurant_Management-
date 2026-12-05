@@ -25,6 +25,19 @@ research or design the step in docs first -> build the smallest slice -> verify 
 - Typography is a system: one distinctive display face used decisively + one reading face, weight extremes; never Inter/Roboto/Open Sans/Lato/system as the voice; test type on the real Hinglish lines at 360 px.
 - Real material: original 3D (three.js), AI stills with cleanup, licensed assets; ugly grey boxes for placeholders (zero at launch).
 - Awwwards rubric as the audit frame: Design 40, Usability 30, Creativity 20, Content 10 (placeholders and speed-killing effects lose points).
+- The owner's taste is the bar (`docs/website/strategy/taste-rules.md`): perceived craft (texture, focus, layout, grid), one hero object travelling through the sections, hold-move-hold, restraint. Loved: Apple AirPods Pro, Savor, Masque, Lime Duo. Hated: RasoiDesk's hero, Hungry Tiger, Dishoom, CRED, flat-ink characters in a painted 3D world, pixel-art HUD.
+
+## 2b. Acceptance tests for every section and every moving thing
+
+Method taken from the Picture This review (ideas only; its code and licence are NOT used: `docs/website/research/picture-this-review.md` section 9).
+1. **Two-sentence test:** "This shows ___. Without it the visitor would not know ___, or would be slower to see ___." No honest second sentence means cut it.
+2. **Plain-version parity:** a visual or interactive section has a plain twin (text and a normal control); both reach the same facts in the same number of taps; assert it with Playwright.
+3. **One big object per section**, large on a phone; the thing the visitor came for (WhatsApp, call) is never demoted by a visual.
+4. **Show a change as a different kind of thing** (parts added or replaced), not only a bigger or smaller one; every in-between state of a scrubbed object must draw cleanly (check p = 0, .25, .5, .75, 1).
+5. **Tight crops with a cut edge**; no whole-room wide shots on a phone; no coach-marks ("tap here"): if it needs instructions, the design is wrong.
+6. **Real colours for real things; brand orange only on what matters.**
+7. **A11y inside art:** `role="img"` plus a label that mirrors state, targets >= 40 px, nothing in front of a tap target, reduced motion honoured; kill stale animation loops when input repeats (one loop reading live state, or a run token).
+8. **Honest hand-back for every build step:** three plain sentences (what it is; what was checked; what is weak). Never round "looks about right" up to "done".
 
 ## 3. Hinglish voice (starting rules, refine in the copy bible)
 
