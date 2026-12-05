@@ -18,12 +18,13 @@
 ## Now / Next / Later
 - **Done:** P0.1-P0.3; Frame Lab + livecapture; **G0 taste board rated by the owner** (`strategy/taste-rules.md`, D-12); **V1** style study + `research/directors-bible.md` (its ranking is overridden by G0, see D-A10 and "G0 override" in `references/style-pack.md`).
 - **Running (background Workflows; notified on completion, so do not poll):** R2 pins + skills reel (`references/pin-a-rosso.md`, `pin-b-menu-3d.md`, `pin-c-wake-the-beans.md`, `skills-reel.md`); R4 loved sites (`limeduo-brothmere-scrub.md`, `airpods-pro-desktop.md`, `savor-desktop.md`, `masque-desktop.md`, `rasoidesk-interactions.md`); R5 (`research/free-ai-media-tools-2026-12.md`, `component-libraries-2026-12.md`, `picture-this-review.md`); Dribbble diorama (`references/dribbble-restaurant-3d.md`). After a session reset, a missing page = that Workflow died: rerun it.
-- **Now:** collect those results (spot-check 3 claims per page against frames), update `references/INDEX.md` + progress log, commit + push. Then D1 `strategy/self-questioning.md` and D2 `design/copy-spine.md` (about 30 Hinglish lines for the owner to choose 12 from).
+- **Now:** collect those results (spot-check 3 claims per page against frames), update `references/INDEX.md` + progress log, commit + push. Written already: D1 `strategy/self-questioning.md` (draft v1, revise after R4/R5) and D2 `design/copy-spine.md` (30 Hinglish options, 12 slots, owner picks).
 - **Next:** L0 layout-diet branch (free RAM first: close Chrome); D3 five or six concepts from `strategy/taste-rules.md` + D-A10 -> 6-frame storyboards -> ONE pick + one stolen mechanic -> one-day phone spike of the top two -> G1 (needs the Flow calibration result); decide Picture This after its review; design our own jelly/micro-interaction system (recipes from `references/rasoidesk-interactions.md`).
 - **Later:** D4-D6 (design system, film script, hero asset prompts), B steps (hero = G2), Q pass, G3.
 
 ## Waiting on owner (what it blocks)
 - WhatsApp + call numbers (blocks the CTA step; `CONTACT` in `src/lib/site.ts` is empty).
+- **Copy spine pick:** one option per slot (1-12) from `design/copy-spine.md`, plus a gut check on the voice; blocks the D3 storyboards (24 h silence rule: I proceed with option 1 of each slot and log it).
 - **Flow calibration test** (brief sent 2026-12-05: `assets/flow-calibration-test.md`, 3 free stills + 2 clips = 34 credits; files to `C:\Users\MILAN\Downloads\flow-test\`): decides whether the D-A10 look is feasible, so it blocks the D3 commit. Result page to write: `references/flow-calibration-result.md`.
 - Later: clips/stills from my prompts, privacy/DPDP legal check, Hinglish proofreading, a low-end Android for hero + final QA ("haa mil jayega").
 - Received 2026-12-05: taste ratings, Dribbble answer, "other options", RAM answer.

@@ -33,3 +33,8 @@
 ## 2026-12-05 | Flow calibration brief for the owner
 - Wrote `assets/flow-calibration-test.md`: 3 free stills (Look A faceless glossy mannequin, Look B ink figure in the same 3D set, hero macro of a blank QR card tent), an edited last frame, and two 8-s first/last-frame clips (Omni 1.2 = 24 credits, Veo 3.1 Lite = 10) = 34 of the 50 daily credits. Byte-identical style preamble P0, text/QR never generated (blank card, QR added later as SVG), checks listed. It also settles what "mix ink story with photoreal-cartoon" (G0 #19) means to him, by eye.
 - Result page to write when he sends the files: `references/flow-calibration-result.md` (Frame Lab pass, verdict feasible / adjust / fall back).
+
+## 2026-12-05 | D1 + D2 drafts, Picture This verdict seen
+- D1 `strategy/self-questioning.md` (11 questions with confidence, premortem table "owner says AI slop again", unknowns with tests, risk-ordered work plan). Key finding: the "order journey" idea FAILS the swap test as a pure idea (any QR-menu product could claim it), so D3 must show one ownable device on frame 1 of every storyboard (candidate: the parchi that turns into a screen ticket).
+- D2 `design/copy-spine.md`: voice rules, banned phrases, 12 slots x 2-3 Hinglish options (30), microcopy kit, and a list of claims to confirm [C]. The owner picks; default after 24 h silence = option 1 of each slot.
+- R5 produced `research/picture-this-review.md` (still being verified): SAFE_WITH_CAVEATS for security, but the LICENCE is personal/non-commercial (the owner's "use a random email" is not needed and would not change that), style is flat isometric ink (off his taste), so NOT installed; 19 reusable rules adopted later into the site-craft skill.
