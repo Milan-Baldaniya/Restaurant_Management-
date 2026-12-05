@@ -1,6 +1,6 @@
 # RESUME HERE (website v2). Overwrite at the end of every step, never append. Aim <= 60 lines, one item per line.
 
-**Stamp:** 2026-12-05 | step: P0.2 done, **P0.3 in progress (tools ready, five skills under review)**, G0 board built | last site-code SHA: `3eb5de8` (last commit touching `src/`) | branch `main` | live `/` is blank + noindex: https://restaurant-management-ecru.vercel.app/
+**Stamp:** 2026-12-05 | step: **P0.3 done**, G0 board built (waiting for the owner) | last site-code SHA: `3eb5de8` (last commit touching `src/`) | branch `main` | live `/` is blank + noindex: https://restaurant-management-ecru.vercel.app/
 **Start:** (1) read this file; (2) `git log --oneline 3eb5de8..HEAD -- src` must be empty, else read the last 3 entries of `02-progress-log.md`; (3) do "Now".
 **End:** update this file, the step status, `02-progress-log.md`, `01-decisions.md`; run `npm run docs:check`; commit; push (only to `origin` = Milan-Baldaniya/Restaurant_Management-, branch `main`; a push deploys to Vercel production).
 
@@ -16,9 +16,9 @@
 - **Five skills:** `cloudai-x/threejs-skills`, `bradautomates/claude-video` (watch), `JuneYaooo/rea-video`, `AustinZ21/cinematic-skills` (shot-director + still-to-film), `anthropics/skills` webapp-testing. Style packs: `D:\dev\3D-Styles-Pack`.
 
 ## Now / Next / Later
-- **Now (P0.3 rest):** FFmpeg 9.1 (winget; `%LOCALAPPDATA%\Microsoft\WinGet\Links`) and a portable Node 22.23.5 (`D:\dev\tools\node22`; put it first on PATH only for HyperFrames; global Node stays 22.14) are installed; HyperFrames `doctor` passes (telemetry disabled; only warning: free RAM ~0.8 GB, close apps before renders). The five skill repos are cloned (not installed) in `D:\dev\tools\skills-src`; a read-only security review Workflow runs on them; install the safe ones at project level after its verdict, then commit.
-- **G0 is ready for the owner:** `docs/website/references/_taste/index.html` (local, git-ignored, 20 stills, love/meh/hate + one line each, "Copy my ratings"). Ask him to rate it and paste the result.
-- **Next:** L0 layout-diet branch; R/V Workflows: Frame Lab is built (`scripts/framelab/framelab.mjs`), the three pins got an overview-pass analysis (`references/pins-frame-analysis.md`); dense ms windows + challenger check, style-pack videos (Watch/REA), RasoiDesk live capture, <= 8 sites.
+- **Done (P0.3):** FFmpeg 9.1 (winget; `%LOCALAPPDATA%\Microsoft\WinGet\Links`), portable Node 22.23.5 (`D:\dev\tools\node22`, first on PATH only for HyperFrames; global Node stays 22.14), HyperFrames `doctor` passes (telemetry off; free RAM only ~0.8 GB: close apps before renders). The five skills passed a read-only security review (all SAFE_WITH_CAVEATS) and are installed at project level with local safety edits: see `research/third-party-skills.md` (read each skill's `LOCAL RULES` banner before use). Nothing needing pip/yt-dlp/models is installed yet.
+- **Now:** ask the owner to rate the **G0 taste board** `docs/website/references/_taste/index.html` (local, git-ignored, 20 stills, love/meh/hate + one line each, "Copy my ratings") and paste the result; write his verdicts to `strategy/taste-rules.md` (<= 20 lines).
+- **Next:** L0 layout-diet branch; R/V Workflows: Frame Lab exists (`scripts/framelab/framelab.mjs`), the three pins have an overview-pass analysis (`references/pins-frame-analysis.md`); next dense ms windows + challenger check, the skills reel (`_frames/skills-reel` is prepared), style-pack study (Watch/REA on local files first), RasoiDesk live capture, <= 8 sites.
 - **Later:** D concepts -> G1; hero asset prompts; B build steps (hero = G2); Q pass; G3.
 
 ## Waiting on owner (what it blocks)

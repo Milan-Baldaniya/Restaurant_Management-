@@ -17,3 +17,8 @@
 - Frame Lab built (`scripts/framelab/framelab.mjs`: prepare / window / zoom). Ran it on the three Pinterest MP4s and read all overview sheets: `references/pins-frame-analysis.md` (object-metamorphosis across 3 scroll sections, hold/move rhythm, page-flip menu).
 - G0 taste board built and tested: `docs/website/references/_taste/index.html` (20 stills incl. 11 site screenshots taken with Playwright; local only).
 - Screenshots noted: GTA VI site shows only a loader in headless Chrome (needs a longer/real-GPU capture); RasoiDesk hero seen for the first time (ivory page, Sora headline with an orange serif-italic word, cartoon mascot stirring a bowl, tile wall).
+
+## 2026-12-05 | P0.3 done: five skills reviewed and installed
+- A read-only Workflow (one reviewer per repo) found no malicious behaviour in any of the five repos (all SAFE_WITH_CAVEATS). Caveats handled in our copies: no pre-approved Bash for `watch` and always the local engine; sponsor promo and installer text removed from `rea-video`; Depth-Anything-V2-Large (non-commercial) warning and unpinned model/hyperframes warnings for `still-to-film`; unpinned `npx` and React-19-only R3F skill excluded for three.js; `with_server.py` shell/pipe caveats for `webapp-testing`. Full table: `research/third-party-skills.md`.
+- Installed (project level, identical in `.claude/skills` and `.agents/skills`): 11 `threejs-*`, `watch`, `rea-video`, `shot-director`, `still-to-film`, `webapp-testing`. Not installed: pip packages (`rea-video` CLI, torch), `yt-dlp`, Deno, model weights.
+- Prepared the 29.4 s `skills_reel_final.mp4` with the Frame Lab (882 frames, 20 likely cuts) for the style-pack study.
