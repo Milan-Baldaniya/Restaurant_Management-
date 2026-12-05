@@ -1,6 +1,6 @@
 # RESUME HERE (website v2). Overwrite at the end of every step, never append. Aim <= 60 lines, one item per line.
 
-**Stamp:** 2026-12-05 | step: **G0 + V1 done; research Workflows R2/R4/R5/Dribbble running** | last site-code SHA: `3eb5de8` (last commit touching `src/`) | branch `main` | live `/` is blank + noindex: https://restaurant-management-ecru.vercel.app/
+**Stamp:** 2026-12-05 | step: **G0, V1, L0 done; research Workflows R2/R4/R5/Dribbble finishing** | last site-code SHA: `ab70b9d` (last commit touching `src/`) | branch `main` | live `/` is blank + noindex: https://restaurant-management-ecru.vercel.app/
 **Start:** (1) read this file; (2) `git log --oneline 3eb5de8..HEAD -- src` must be empty, else read the last 3 entries of `02-progress-log.md`; (3) do "Now".
 **End:** update this file, the step status, `02-progress-log.md`, `01-decisions.md`; run `npm run docs:check`; commit; push (only to `origin` = Milan-Baldaniya/Restaurant_Management-, branch `main`; a push deploys to Vercel production).
 
@@ -16,10 +16,10 @@
 - **Frame Lab** = `scripts/framelab/framelab.mjs` (video files) + `scripts/framelab/livecapture.mjs` (live pages, CDP screencast); frames are git-ignored in `references/_frames/<id>/`.
 
 ## Now / Next / Later
-- **Done:** P0.1-P0.3; Frame Lab + livecapture; **G0 taste board rated by the owner** (`strategy/taste-rules.md`, D-12); **V1** style study + `research/directors-bible.md` (its ranking is overridden by G0, see D-A10 and "G0 override" in `references/style-pack.md`).
+- **Done:** P0.1-P0.3; Frame Lab + livecapture; **G0 taste board rated by the owner** (`strategy/taste-rules.md`, D-12); **V1** style study + `research/directors-bible.md` (its ranking is overridden by G0, see D-A10 and "G0 override" in `references/style-pack.md`). **L0 layout diet merged (`ab70b9d`):** the site is `src/app/(site)` (own root layout, `lang="hi-Latn"`, own CSS, no product providers or Material 3 tokens: M3 Tailwind classes like `bg-surface` render nothing there), the product is `src/app/(app)`; details `research/l0-layout-spike.md`. Picture This reviewed and NOT installed (D-A12); free video tools are previz only (D-A13).
 - **Running (background Workflows; notified on completion, so do not poll):** R2 pins + skills reel (`references/pin-a-rosso.md`, `pin-b-menu-3d.md`, `pin-c-wake-the-beans.md`, `skills-reel.md`); R4 loved sites (`limeduo-brothmere-scrub.md`, `airpods-pro-desktop.md`, `savor-desktop.md`, `masque-desktop.md`, `rasoidesk-interactions.md`); R5 (`research/free-ai-media-tools-2026-12.md`, `component-libraries-2026-12.md`, `picture-this-review.md`); Dribbble diorama (`references/dribbble-restaurant-3d.md`). After a session reset, a missing page = that Workflow died: rerun it.
 - **Now:** collect those results (spot-check 3 claims per page against frames), update `references/INDEX.md` + progress log, commit + push. Written already: D1 `strategy/self-questioning.md` (draft v1, revise after R4/R5) and D2 `design/copy-spine.md` (30 Hinglish options, 12 slots, owner picks).
-- **Next:** L0 layout-diet branch (free RAM first: close Chrome); D3 five or six concepts from `strategy/taste-rules.md` + D-A10 -> 6-frame storyboards -> ONE pick + one stolen mechanic -> one-day phone spike of the top two -> G1 (needs the Flow calibration result); decide Picture This after its review; design our own jelly/micro-interaction system (recipes from `references/rasoidesk-interactions.md`).
+- **Next:** D3 five or six concepts from `strategy/taste-rules.md` + D-A10 -> 6-frame storyboards -> ONE pick + one stolen mechanic -> one-day phone spike of the top two -> G1 (needs the Flow calibration result); design our own jelly/micro-interaction system (CSS `linear()` spring tokens + GSAP; recipes from `references/rasoidesk-interactions.md`; ReactBits hand-copied only per `research/component-libraries-2026-12.md`).
 - **Later:** D4-D6 (design system, film script, hero asset prompts), B steps (hero = G2), Q pass, G3.
 
 ## Waiting on owner (what it blocks)
@@ -36,7 +36,7 @@
 - D-08 No real shoot: film direction + frame-by-frame script + 8-s clips, or three.js 3D/cartoon. D-09 Use the five skills + the style packs. D-10 Videos are read frame by frame, never from a thumbnail.
 - D-12 Taste rules from G0 (`strategy/taste-rules.md`). D-13 RAM: I may close Chrome/other apps, **never the Antigravity IDE or the other Claude Code chat** (its 2.2 GB node process is another project's server). D-14 "Other options" = Flow + free tools + the skills.
 - D-A01 Own design language for the site. D-A03 plain three.js (R3F 9 needs React 19). D-A04 gates G0-G3. D-A06 no LLM-drawn organic SVG art. D-A10 film look = photoreal-cartoon 3D + ink camera grammar + faceless mannequins, route B first.
-- **Not decided:** concept/direction (leading hypothesis in `strategy/taste-rules.md`), fonts, palette, final nav, layout-diet approach, motion language, Picture This.
+- **Not decided:** concept/direction (leading hypothesis in `strategy/taste-rules.md`), fonts, palette, final nav, motion language.
 
 ## Non-negotiables
 - No link from the site to `/r/*`, `/kitchen`, `/admin*`, `/platform*`. Hinglish copy, no English-SaaS filler or hype words.
