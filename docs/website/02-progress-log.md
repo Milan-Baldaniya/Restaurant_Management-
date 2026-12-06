@@ -120,3 +120,6 @@
 - **Tracker:** `useTracker` hides the dock/strip after the last chapter and also detects a story that a jump or fling skipped past (an IntersectionObserver is silent when nothing crosses its line), so it shows when a chapter is current. New spec: tracker on near the story's end and off at Features; POS in the h1 and FAQ; the guide pictures are decorative.
 - **Checked:** tsc, eslint, `icons:check`, `site-isolation`, build; home, home-story and home-richness specs on mobile and laptop (the new tracker test repeated 48 times under load, all pass).
 - **NEW lines this round:** the POS lines above (hero line, FAQ answer, Features bill card line). Everything earlier was approved.
+
+## 2026-12-06 (day 2, later) | WhatsApp button in WhatsApp green (D-33)
+- Owner: "whatsapp button ko original wats app banao green colour me". Done: token `--whatsapp`, the WhatsApp mark (`WhatsappMark.tsx`) on every WhatsApp button incl. the phone bar's 44 px mark and the call-back dialog's fallback; ink label (8:1). Checked on desktop, phone and the menu sheet; home, richness and lead-form specs pass on mobile and laptop.
