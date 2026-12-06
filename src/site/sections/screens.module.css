@@ -1165,3 +1165,30 @@
     animation: fadeIn var(--t-state) var(--ease-settle) 260ms both;
   }
 }
+
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): waist-up with a tablet, standing in the page's side margin at the section's lower edge (the section crops her at its bottom). ------ */
+
+.screens {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.grid {
+  position: relative;
+}
+
+.guide {
+  position: absolute;
+  z-index: 2;
+  right: 4px;
+  bottom: calc(var(--section-pad) * -1);
+  height: clamp(120px, 34vw, 160px);
+  width: auto;
+}
+
+@media (min-width: 768px) {
+  .guide {
+    right: 0;
+    height: clamp(190px, 18vw, 240px);
+  }
+}

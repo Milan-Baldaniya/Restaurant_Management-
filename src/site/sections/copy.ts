@@ -42,6 +42,11 @@ export function faqItems(hasWhatsapp: boolean): readonly FaqItem[] {
       ],
     },
     {
+      id: 'pos-system',
+      q: 'Kya Restonu POS system bhi hai?',
+      a: ['Haan. Restonu restaurant management POS system hai: guest ka order, kitchen screen, bill aur GST invoice, sab ek hi system mein. Free plan menu ke liye hai; POS ke hisse Pro plan mein hain.'],
+    },
+    {
       id: 'menu-kaun-badalta',
       q: 'Menu mein dish aur rate kaun badalta hai?',
       a: ['Aap khud, apne back office mein: dish, rate aur offers. Guest jab menu kholta hai, tab naya hi dikhta hai.'],

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { whatsappPrefill } from '@/lib/leads';
 import { whatsappHref } from '@/lib/site';
 import { CtaButtons } from '@/site/cta/CtaButtons';
+import { Guide } from '@/site/guide/Guide';
 import { PROOF_COPY } from './proofCopy';
 import { ProofSlip } from './ProofSlip';
 import { Words, wordMotion } from './Words';
@@ -90,6 +91,7 @@ export function Proof() {
         </header>
 
         <div className={styles.rig}>
+          <Guide pose="phone" className={styles.guide} sizes="200px" />
           <span className={styles.rail} aria-hidden="true" />
           <ol className={styles.slips} role="list">
             {steps.map((text, index) => (

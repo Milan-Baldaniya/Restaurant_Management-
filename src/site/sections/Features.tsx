@@ -1,3 +1,4 @@
+import { Guide } from '@/site/guide/Guide';
 import { FeatureCard } from './FeatureCard';
 import { FeatureMore } from './FeatureMore';
 import { FEATURE_SCENES } from './featureScenes';
@@ -32,6 +33,7 @@ export function Features() {
             <Words text={FEATURES_COPY.headline} />
           </h2>
           <p className={`t-lead ${styles.lead}`}>{FEATURES_COPY.lead}</p>
+          <Guide pose="point" flip className={styles.guide} sizes="260px" />
         </header>
 
         <ul className={styles.list}>

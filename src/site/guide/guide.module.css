@@ -1,0 +1,15 @@
+/* The cartoon guide's own base (src/site/guide/Guide.tsx). Place and size are the section's: each section's CSS module sets position, height and z-index on the class it
+   passes in. Here: she is a picture that never takes a click, never gets selected or dragged, and keeps her aspect from the width/height on the <img>. */
+
+.guide {
+  display: block;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.flip {
+  scale: -1 1;
+}

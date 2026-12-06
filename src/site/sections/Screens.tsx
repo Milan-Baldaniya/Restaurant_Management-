@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Guide } from '@/site/guide/Guide';
 import { EditorFrame, GuestFrame, KitchenFrame, OrdersFrame } from './ScreenFrames';
 import { ScreenTabs, type ScreenPanel } from './ScreenTabs';
 import { SCREEN_LIST, SCREENS_HEADING, SCREENS_LEAD, SCREENS_SAMPLE, type ScreenId, type ScreenMeta } from './screensCopy';
@@ -42,10 +43,11 @@ export function Screens() {
           <p className={`t-lead ${styles.lead}`}>{SCREENS_LEAD}</p>
         </header>
 
-        <div className={styles.figure}>
+        <div className={`${styles.figure} rise`}>
           <ScreenTabs panels={SCREEN_LIST.map(toPanel)} />
           <p className={`t-small ${styles.sample}`}>{SCREENS_SAMPLE}</p>
         </div>
+        <Guide pose="tablet" className={styles.guide} sizes="150px" />
       </div>
     </section>
   );

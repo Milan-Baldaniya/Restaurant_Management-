@@ -29,7 +29,7 @@ export const FEATURE_CARDS = {
   tables: { plan: 'Free', title: 'Table ke QR', line: 'Har table ka apna QR, print karke rakhiye.' },
   orders: { plan: 'Pro', title: 'Order aur kitchen screen', line: 'Parchi nahi, screen par live ticket.' },
   waiter: { plan: 'Pro', title: 'Call waiter aur status', line: 'Guest table se waiter ko bulata hai aur order ka status dekhta hai.' },
-  bill: { plan: 'Pro', title: 'Bill aur GST invoice', line: 'Served order ka GST invoice banaiye. CGST aur SGST (ya IGST) alag dikhte hain; print A4 ya 80 mm par.' },
+  bill: { plan: 'Pro', title: 'POS bill aur GST invoice', line: 'Counter ka POS: served order ka bill aur GST invoice banaiye. CGST aur SGST (ya IGST) alag dikhte hain; print A4 ya 80 mm par.' },
   staff: { plan: 'Pro', title: 'Staff login', line: 'Owner, manager aur cook ka alag login.' },
   language: { plan: 'Free', title: 'Guest ki bhasha', line: 'Guest ke screen English, Hindi aur Gujarati mein.' },
 } as const satisfies Record<string, FeatureCopy>;

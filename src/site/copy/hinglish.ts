@@ -23,8 +23,8 @@ export interface HowStep {
 
 export const COPY = {
   hero: {
-    headline: 'Restaurant ke liye QR menu aur order system',
-    line: 'Dine-in restaurants ke liye: guest table ke QR se menu dekhta hai, order bhejta hai, aur order kitchen screen par aata hai.',
+    headline: 'Restaurant ke liye QR menu, order aur POS system',
+    line: 'Full restaurant management POS system: guest table ke QR se order bhejta hai, order kitchen screen par aata hai, aur bill GST invoice ke saath ek hi jagah banta hai.',
   },
   problems: {
     headline: 'Roz ki wahi dikkatein',
@@ -65,7 +65,7 @@ export const COPY = {
       'Dine-in restaurants ke liye bana hai',
       'Yeh delivery app nahi hai',
       'Free mein: table ka QR, menu, offers, apna logo aur colour. Order nahi',
-      'Pro mein Free ka sab kuch, aur order, kitchen screen, call waiter aur bill',
+      'Pro mein Free ka sab kuch, aur order, kitchen screen, call waiter, bill aur POS',
       'Payment counter par hota hai: Cash ya UPI. Online kuch charge nahi hota',
       'Staff ke liye alag login: owner, manager, cook',
       'Plan ka daam: WhatsApp par baat karke batate hain',

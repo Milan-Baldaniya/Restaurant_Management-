@@ -319,3 +319,37 @@
     order: 2;
   }
 }
+
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): waving. On a phone or tablet she stands on the portrait's lower-right corner; on a laptop at the bottom-left of the text column,
+   under the strip of facts, as the last thing in the column (it has room there: the portrait is taller than the text). ------------------------------------------------------------------------------------ */
+
+.grid {
+  position: relative;
+}
+
+.guidePhone {
+  position: absolute;
+  z-index: 3;
+  right: 3%;
+  bottom: -9%;
+  height: clamp(150px, 42vw, 210px);
+  width: auto;
+}
+
+.guideDesk {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .guidePhone {
+    display: none;
+  }
+
+  .guideDesk {
+    display: block;
+    justify-self: start;
+    height: clamp(190px, 18vw, 230px);
+    width: auto;
+    margin-top: var(--s-2);
+  }
+}

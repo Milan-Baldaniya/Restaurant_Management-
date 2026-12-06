@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { whatsappPrefill } from '@/lib/leads';
 import { whatsappHref } from '@/lib/site';
 import { FAQ_HEADING, faqItems, type FaqPart } from './copy';
+import { Guide } from '@/site/guide/Guide';
 import { Words, wordMotion } from './Words';
 import layout from './layout.module.css';
 import styles from './faq.module.css';
@@ -43,11 +44,12 @@ export function Faq() {
           <h2 id="faq-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
             <Words text={FAQ_HEADING} />
           </h2>
+          <Guide pose="front" className={styles.guide} sizes="110px" />
         </header>
 
         <div className={styles.list} data-testid="faq-list">
           {items.map((item) => (
-            <details key={item.id} name="faq" className={styles.item}>
+            <details key={item.id} name="faq" className={`${styles.item} rise`}>
               <summary className={`t-lead ${styles.question}`}>
                 <span className={styles.text}>{item.q}</span>
                 <svg className={styles.icon} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">

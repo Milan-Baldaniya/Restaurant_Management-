@@ -341,3 +341,21 @@ html[data-motion='static'] .hang[data-drop='waiting'] {
     border: 2px solid CanvasText;
   }
 }
+
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): holding up a phone ("Menu ki photo bhejiye"), her feet on the rail's top edge at its right end (from 768 px, where the rail is one bar). -- */
+
+.guide {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .guide {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    right: var(--s-4);
+    bottom: calc(100% - 4px);
+    height: clamp(190px, 18vw, 250px);
+    width: auto;
+  }
+}

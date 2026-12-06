@@ -114,3 +114,23 @@ body {
   line-height: var(--lh-chip);
   white-space: nowrap;
 }
+
+/* ---- The soft rise of a block (D-32). A card, a plate or a row that scrolls into view rises about 44 px and fades in, scrubbed by the scroll exactly like the words of a
+   heading (words.module.css), on the same settle curve, so cards arrive the way the text does: smooth, soft, no overshoot. Use the class `rise` (and `--rise-i` 0 to 3 for
+   the neighbours of a row to start a little after each other). A browser without scroll-driven animations, Halka mode and reduced motion show the block at once. */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    translate: 0 44px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .rise {
+      animation: riseIn var(--ease-settle) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--rise-i, 0) * 5%) entry calc(60% + var(--rise-i, 0) * 5%);
+    }
+  }
+}

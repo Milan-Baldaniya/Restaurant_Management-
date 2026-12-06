@@ -132,7 +132,8 @@ export function FeatureCard({ id, plan, title, line, index, children }: FeatureC
   return (
     <li
       ref={cardRef}
-      className={styles.card}
+      className={`${styles.card} rise`}
+      style={{ '--rise-i': index % 3 } as React.CSSProperties}
       data-testid="feature-card"
       data-feature={id}
       data-plan={plan}
@@ -156,7 +157,7 @@ export function FeatureCard({ id, plan, title, line, index, children }: FeatureC
         if (!event.currentTarget.contains(event.relatedTarget)) setHot(false);
       }}
     >
-      <Jelly arrive={index} haptic="tick" className={styles.jelly}>
+      <Jelly haptic="tick" className={styles.jelly}>
         <div
           className={styles.surface}
           onPointerEnter={(event) => {

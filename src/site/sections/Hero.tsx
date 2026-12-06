@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { COPY } from '@/site/copy/hinglish';
 import { Plate } from '@/site/art/Plate';
 import { CtaButtons } from '@/site/cta/CtaButtons';
+import { Guide } from '@/site/guide/Guide';
 import { Parallax } from '@/site/motion/Parallax';
 import { Tilt } from '@/site/motion/Tilt';
 import { HERO_ALT } from './copy';
@@ -121,6 +122,7 @@ export function Hero() {
               </li>
             ))}
           </ul>
+          <Guide pose="wave" className={styles.guideDesk} sizes="230px" />
         </div>
 
         <figure className={`${layout.bleed} ${styles.figure}`}>
@@ -145,6 +147,7 @@ export function Hero() {
             </svg>
             <span className={`t-chip ${styles.tag}`}>{TABLE_TAG}</span>
           </div>
+          <Guide pose="wave" className={styles.guidePhone} sizes="170px" />
         </figure>
       </div>
     </section>

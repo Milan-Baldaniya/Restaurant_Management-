@@ -498,3 +498,25 @@
     --z: 2;
   }
 }
+
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): pointing at the heading from the right end of the heading block, standing on the gap above the cards (laptop and tablet). --- */
+
+.head {
+  position: relative;
+}
+
+.guide {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .guide {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    right: 0;
+    bottom: calc(var(--s-4) * -1);
+    height: clamp(210px, 20vw, 270px);
+    width: auto;
+  }
+}

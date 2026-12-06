@@ -11,7 +11,7 @@ import { CHAPTERS } from './chapters';
 //                                                   viewport is current, earlier ones are done, later ones are todo (IntersectionObserver, committed
 //                                                   after 120 ms, so a chapter the visitor flies past never becomes current and never ticks).
 //   [data-tracker-start]                            the S4 heading: the tracker (dock or bar) appears once it reaches 80 % of the viewport and stays
-//                                                   from then on; scrolling back above S4 hides it again. Without one, the first chapter is used.
+//                                                   until the last chapter has been left downwards (D-32); scrolling back above S4 hides it again. Without one, the first chapter is used.
 //   [data-cta-pair]                                 every in-page CtaButtons pair (the hero's and S6's; set by <CtaButtons> itself). The bar's
 //                                                   persistent CTA is shown while none of them is 10 % or more visible.
 //
@@ -226,8 +226,23 @@ export function useTracker(): TrackerModel {
       connect();
     };
 
+    // An IntersectionObserver only speaks when an element's intersecting state changes: a jump (a link, a find-in-page, a fast fling) that carries the last chapter from
+    // below the band to above it without touching it says nothing, and the tracker would stay on after the story. So, once per frame while scrolling, the last chapter's
+    // own position is checked as well.
+    let geometryFrame = 0;
+    const checkLast = () => {
+      geometryFrame = 0;
+      const last = chapterEls[LAST];
+      if (!last || positions[LAST] === 'past') return;
+      if (last.getBoundingClientRect().bottom < window.innerHeight * 0.4) {
+        positions[LAST] = 'past';
+        schedule();
+      }
+    };
+
     // While a jump is open every scroll event keeps it open; it closes 180 ms after the last one.
     const onScroll = () => {
+      if (!geometryFrame) geometryFrame = window.requestAnimationFrame(checkLast);
       if (!jumpState.active) return;
       window.clearTimeout(jumpState.timer);
       jumpState.timer = window.setTimeout(() => {
@@ -252,6 +267,7 @@ export function useTracker(): TrackerModel {
       window.clearTimeout(commitTimer);
       window.clearTimeout(jumpState.timer);
       window.cancelAnimationFrame(discoverFrame);
+      window.cancelAnimationFrame(geometryFrame);
       jumpState.active = false;
       mutations.disconnect();
       window.removeEventListener('scroll', onScroll);
@@ -265,5 +281,9 @@ export function useTracker(): TrackerModel {
 
   const states = React.useMemo(() => statesOf(chapter), [chapter]);
   const progress = chapter.complete ? 1 : chapter.current < 0 ? 0 : chapter.current / LAST;
-  return { shown, states, progress, barCtaShown, markJump };
+  // D-32: the order tracker belongs to the story. Once the visitor has left the last chapter downwards (the pinned pictures are gone and Features begins) it goes
+  // away, on the phone's dock and on the bar's strip alike; scrolling back up into the story brings it back.
+  // `shown` comes from the S4 heading crossing a line; an IntersectionObserver says nothing when a jump or a fast fling passes that heading without ever touching the
+  // line, so a chapter that is already current counts as well.
+  return { shown: (shown || chapter.current >= 0) && !chapter.complete, states, progress, barCtaShown, markJump };
 }

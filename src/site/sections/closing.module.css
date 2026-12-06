@@ -152,3 +152,25 @@
     border: 2px solid CanvasText;
   }
 }
+
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): a thumbs-up beside the buttons, waist-up, standing on the bottom edge of the copy block (laptop). ----------------------------- */
+
+.copy {
+  position: relative;
+}
+
+.guide {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .guide {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    right: clamp(0px, 3vw, 48px);
+    bottom: 0;
+    height: clamp(200px, 17vw, 250px);
+    width: auto;
+  }
+}

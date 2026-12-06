@@ -15,7 +15,7 @@ import styles from './featureMore.module.css';
 export function FeatureMore() {
   let order = 0;
   return (
-    <details className={styles.more} data-testid="features-more">
+    <details className={`${styles.more} rise`} data-testid="features-more">
       <summary className={styles.summary} data-testid="features-more-summary">
         <h3 className={`t-title ${styles.title}`}>{MORE_COPY.title}</h3>
         <span className={`t-chip ${styles.count}`}>{MORE_COPY.count}</span>
