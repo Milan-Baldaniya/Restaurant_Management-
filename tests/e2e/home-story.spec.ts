@@ -132,6 +132,7 @@ test.describe('Home story', () => {
           clipped: stage.scrollHeight - stage.clientHeight,
           wordsBottom: Math.round(words.bottom),
           frameHeight: Math.round(frame.getBoundingClientRect().height),
+          frameRatio: frame.getBoundingClientRect().width / frame.getBoundingClientRect().height,
           sideways: copy.scrollWidth - copy.clientWidth,
           viewport: window.innerHeight,
         };
@@ -144,6 +145,8 @@ test.describe('Home story', () => {
       expect(fit.clipped, `nothing of the stage is clipped at p=${p}`).toBeLessThanOrEqual(6);
       expect(fit.wordsBottom, `the words end on the screen at p=${p}`).toBeLessThanOrEqual(fit.viewport + 1);
       expect(fit.frameHeight, `the picture window keeps a real height at p=${p}`).toBeGreaterThan(160);
+      // The window is a true 9:16 frame: the 9:16 pictures and clips show whole, never cropped by a 4:5 window (the owner, 2026-12-06).
+      expect(Math.abs(fit.frameRatio - 9 / 16), `the picture window is 9:16 at p=${p}`).toBeLessThan(0.004);
       expect(fit.sideways, `the words do not overflow sideways at p=${p}`).toBeLessThanOrEqual(0);
     }
     expect(errors).toEqual([]);

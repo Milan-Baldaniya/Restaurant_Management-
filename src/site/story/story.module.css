@@ -154,23 +154,44 @@
   padding: 0 var(--page-margin, 16px);
 }
 
-/* The window shows part of a 9:16 picture. It is a size container, so the picture inside (.box) can cover it with cq units. */
+/* The window is a true 9:16 frame (the owner: "9:16 nahi lag raha hai", the pictures were cut by a 4:5 window): the whole picture shows, nothing is cropped. In the
+   live stage the frame column is a size container and the frame is the largest 9:16 that fits it (height decides on a phone, where the words sit under it; on a
+   laptop the column's height and width both can). The frame is itself a size container, so the picture inside (.box) is placed with cq units. */
 .frame {
   position: relative;
-  flex: 1 1 auto;
+  flex: none;
   width: 100%;
   min-width: 0;
   min-height: 0;
+  margin: auto;
   overflow: hidden;
   isolation: isolate;
   container-type: size;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--st-r-lg);
   background: var(--st-line);
 }
 
+.track[data-enhanced='true'] .frameCol {
+  container-type: size;
+}
+
+.track[data-enhanced='true'] .frame {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+@supports (width: 1cqw) {
+  .track[data-enhanced='true'] .frame {
+    width: min(100cqw, calc(100cqh * 9 / 16));
+    height: auto;
+  }
+}
+
 .track:not([data-enhanced='true']) .frame {
-  max-width: 560px;
+  width: min(100%, 420px);
   margin: 0 auto;
-  aspect-ratio: 4 / 5;
 }
 
 /* The one grain tile (public/site/grain.png, made by scripts/art/make-grain.mjs; texture-material-light-2026-12.md 4: 192 px, 8 grey levels, alpha 10/255,
@@ -190,7 +211,7 @@
   }
 }
 
-/* A 9:16 picture that COVERS the window (cq units: the window's own size) and is anchored by --anchor: 0 shows its top, 1 its bottom. Everything on the
+/* A 9:16 picture the size of the 9:16 window (cq units: the window's own size; the frame is exactly 9:16, so nothing is cropped and --anchor has nothing to move; it only matters for a window that is not 9:16). --anchor: 0 shows its top, 1 its bottom. Everything on the
    plate is placed in percent of this box. Without container units the box simply fills the window. */
 .box {
   position: absolute;
@@ -1124,8 +1145,10 @@
 
 .sFrame {
   flex: none;
-  aspect-ratio: 4 / 5;
-  max-height: 80svh;
+  aspect-ratio: 9 / 16;
+  width: min(100%, 420px, calc(80svh * 9 / 16));
+  margin-right: auto;
+  margin-left: auto;
   border-radius: var(--st-r-lg);
 }
 
@@ -1186,11 +1209,7 @@
     height: 32px;
   }
 
-  /* From 768 the plate is framed (radius 26) and keeps the page margin; below it is full-bleed (D4.25). */
-  .frame {
-    border-radius: var(--st-r-lg);
-  }
-
+  /* From 768 the frame keeps the page margin; the frame is a 9:16 card at every size (the whole picture shows). */
   .track[data-enhanced='true'] .frameCol {
     padding: var(--s-3, 12px) var(--page-margin, 32px) 0;
   }
@@ -1213,10 +1232,6 @@
     align-items: center;
     justify-content: center;
     padding: var(--s-4, 16px) var(--s-6, 24px) 0 var(--page-margin, 40px);
-  }
-
-  .track[data-enhanced='true'] .frame {
-    height: 100%;
   }
 
   .track[data-enhanced='true'] .copy {

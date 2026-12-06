@@ -209,7 +209,7 @@ export interface FrameProps {
 
 /**
  * The picture window: the empty counter plate with the props patched on, and the full-stage pictures (the owner's face, the arm, the tent card macro)
- * that cut in over it. The window shows part of a 9:16 picture (cover, anchored), so everything inside is placed in percent of the picture.
+ * that cut in over it. The window is a true 9:16 frame (D-39), so the whole 9:16 picture shows and everything inside is placed in percent of the picture.
  */
 export function Frame({ art, state, mode, hud, labels = false, testId, className }: FrameProps) {
   const labelled = labels || DEV_LABELS;
