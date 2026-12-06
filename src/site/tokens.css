@@ -14,6 +14,7 @@
   --line: #e0d9cd; /* 1 px hairlines and the tracker's unfilled track: decoration only (1.38:1 on paper) */
   --danger: #b42318; /* error lines and invalid borders */
   --orange: #f7761a; /* the CTA fill, always. A FILL: dark ink on it is 5.74:1; as text on paper it fails (D4.15, D4.16) */
+  --whatsapp: #25d366; /* WhatsApp's own green (D-33): the fill of every WhatsApp button, with the WhatsApp mark. Dark ink on it is 8:1; white on it would be 2:1, so the label stays ink */
   --saffron: #f7761a; /* the same hex as --orange, named so a grep can police it: only components that exist from the turn on (D4.17) */
   --orange-large: #de6a17; /* orange as text, 24 px or larger, on paper only (3.34:1); no use planned */
   --orange-text: #c24a00; /* orange as normal text, on paper only (4.84:1; 4.30 on sand fails); no use planned */

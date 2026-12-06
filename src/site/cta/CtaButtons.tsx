@@ -7,6 +7,7 @@ import { Jelly } from '@/site/motion/Jelly';
 import { CTA_COPY as copy } from './copy';
 import { useCta } from './CtaProvider';
 import { useWhatsappNumber } from './preview';
+import { WhatsappMark } from './WhatsappMark';
 import styles from './cta.module.css';
 
 // The two ways to reach the company, as the page's main call-to-action buttons (the one place the site's jelly is wanted: D-15). The WhatsApp
@@ -30,26 +31,10 @@ export interface WhatsappButtonProps {
   /** The test id. The page's own pair keeps the default; the top bar's persistent pair needs its own (see CtaButtonsProps.testIdPrefix). */
   testId?: string;
   /**
-   * Draws a chat glyph beside the label. The stylesheet shows it only in the top bar below 768 px, where it becomes the whole button (44 x 44) and
-   * the label stays in the accessible name (visually hidden). Set by <CtaButtons compact>.
+   * The top bar's compact form: below 768 px the WhatsApp mark becomes the whole button (44 x 44) and the label stays in the accessible name (visually
+   * hidden). The mark itself is drawn on every WhatsApp button. Set by <CtaButtons compact>.
    */
   icon?: boolean;
-}
-
-/** A speech bubble with two lines of text: a plain 2 px stroke in the button's ink, no brand mark. */
-function ChatGlyph() {
-  return (
-    <svg className={styles.glyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20.5v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5zM8 9.5h8M8 12.5h5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 /** "WhatsApp par poochiye": an <a href> to wa.me with the approved prefill, in a new tab. Renders nothing when there is no valid number. */
@@ -62,10 +47,10 @@ export function WhatsappButton({ number, size = 'large', testId = 'cta-whatsapp'
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={[classes(size, 'primary'), icon ? styles.iconBtn : ''].filter(Boolean).join(' ')}
+        className={[classes(size, 'primary'), styles.whatsapp, icon ? styles.iconBtn : ''].filter(Boolean).join(' ')}
         data-testid={testId}
       >
-        {icon ? <ChatGlyph /> : null}
+        <WhatsappMark />
         {icon ? <span className={styles.label}>{copy.whatsapp}</span> : copy.whatsapp}
       </a>
     </Jelly>

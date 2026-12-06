@@ -10,6 +10,7 @@
   --cta-ink: var(--ink, #1c2326);
   --cta-muted: var(--muted, #5d676b);
   --cta-line: var(--line, #e0d9cd);
+  --cta-whatsapp: var(--whatsapp, #25d366); /* WhatsApp's green: a FILL, ink on it is 8:1 */
   --cta-orange: var(--orange, #f7761a); /* a FILL: dark ink on it is 5.74:1, but as text on cream it is only 2.7:1 */
   --cta-danger: var(--danger, #b42318); /* an error line needs a red that holds 4.5:1 on the paper (it is 6.47:1) */
   --cta-scrim: var(--scrim, rgb(28 35 38 / 0.55));
@@ -54,14 +55,14 @@
   }
 }
 
-/* The top bar below 768 px keeps room for the logo and the Menu button: the WhatsApp button becomes a 44 x 44 chat glyph (its label stays in the
-   accessible name, visually hidden), and a call-back button that stands alone (no WhatsApp number) is left to the menu sheet. From 768 px the glyph
-   is not drawn and the label shows, as before. */
+/* The WhatsApp mark (the real logo, in the button's ink) sits before the label on every WhatsApp button. The top bar below 768 px keeps room for the logo and
+   the Menu button: there the WhatsApp button becomes a 44 x 44 mark (its label stays in the accessible name, visually hidden), and a call-back button that stands
+   alone (no WhatsApp number) is left to the menu sheet. */
 .glyph {
-  display: none;
+  display: block;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .iconBtn {
@@ -77,10 +78,6 @@
     width: 44px;
     min-width: 44px;
     padding: 0;
-  }
-
-  .compact .iconBtn .glyph {
-    display: block;
   }
 
   .compact .iconBtn .label {
@@ -119,6 +116,12 @@
 
 .primary {
   background: var(--cta-orange);
+}
+
+/* The WhatsApp button: WhatsApp's own green with the mark and the label side by side (D-33). It replaces the orange of .primary for this one button. */
+.whatsapp {
+  gap: 10px;
+  background: var(--cta-whatsapp);
 }
 
 .secondary {

@@ -9,6 +9,8 @@ import { settle } from './helpers/app';
 
 const WHATSAPP_NUMBER = '919876543210';
 const BRAND_ORANGE = 'rgb(247, 118, 26)';
+/** WhatsApp's own green (--whatsapp, D-33): the fill of every WhatsApp button. */
+const WHATSAPP_GREEN = 'rgb(37, 211, 102)';
 const PREFILL = 'Namaste, mujhe Restonu ke baare mein poochna hai. Mera restaurant: ___, shehar: ___.';
 
 interface LeadsMock {
@@ -80,8 +82,8 @@ test.describe('CTA buttons and call-back form', () => {
     const href = (await link.getAttribute('href')) ?? '';
     expect(href.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`), href).toBe(true);
     expect(decodeURIComponent(href.slice(href.indexOf('?text=') + '?text='.length))).toBe(PREFILL);
-    // Next to it, WhatsApp is the filled button and the call-back one steps back to an outline.
-    await expect(link).toHaveCSS('background-color', BRAND_ORANGE);
+    // Next to it, WhatsApp is the filled button, in WhatsApp's own green, and the call-back one steps back to an outline.
+    await expect(link).toHaveCSS('background-color', WHATSAPP_GREEN);
     await expect(page.getByTestId('cta-callback').first()).not.toHaveCSS('background-color', BRAND_ORANGE);
   });
 

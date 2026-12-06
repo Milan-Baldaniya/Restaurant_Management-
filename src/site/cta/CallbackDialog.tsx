@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { LEAD_LIMITS, validateLead, whatsappPrefill, type LeadClean, type LeadField } from '@/lib/leads';
 import { parsePhone, whatsappHref } from '@/lib/site';
+import { WhatsappMark } from './WhatsappMark';
 import { useHaptics } from '@/lib/useHaptics';
 import { CTA_COPY as copy } from './copy';
 import { sendLead, type LeadToken } from './leadsClient';
@@ -343,9 +344,10 @@ export function CallbackDialog({ open, onClose, onSent, getToken, whatsappNumber
                   href={fallbackHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={plain(styles.btn, styles.secondary, styles.small)}
+                  className={plain(styles.btn, styles.whatsapp, styles.small)}
                   data-testid="lead-fallback-whatsapp"
                 >
+                  <WhatsappMark />
                   {copy.whatsapp}
                 </a>
               </div>
