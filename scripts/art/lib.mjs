@@ -185,7 +185,7 @@ export function planCrop(srcWidth, srcHeight, { overscan = 0.08, anchor = 'top',
   const k = Math.max(1, Math.floor(baseWidth / zoom / 18));
   const cropWidth = 18 * k;
   const cropHeight = 32 * k;
-  const ax = anchor === 'tl' ? 0 : 0.5;
+  const ax = anchor === 'tl' ? 0 : anchor === 'tr' ? 1 : 0.5;
   const ay = anchor === 'center' ? 0.5 : 0;
   const x = even(Math.round((srcWidth - cropWidth) * ax));
   const y = even(Math.round((srcHeight - cropHeight) * ay));

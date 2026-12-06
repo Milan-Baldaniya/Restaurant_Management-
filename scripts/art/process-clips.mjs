@@ -71,7 +71,7 @@ Processes every file named A##_name.mp4 (A44_clip_t2.mp4) in the source folder. 
   --expect A44,A45,A46  warn about any of these that is missing (default: expect nothing)
   --start <s> --end <s> trim, in seconds, for every clip of this run (default: the whole clip; use --only to trim one clip)
   --overscan <0..0.5>   zoom crop that takes the corner mark off (default 0.08 = 8%)
-  --anchor top|tl|center  where the cut falls: top (default: all of it on the bottom, half on each side), tl (bottom and right), center (a plain zoom)
+  --anchor top|tl|tr|center  where the cut falls: top (default: all of it on the bottom, half on each side), tl (bottom and right), tr (bottom and left), center (a plain zoom)
   --mark-box 160x80     the corner box (px from the corner, at the source's size) that must end up cropped away; a warning is printed if it is not
   --audio               KEEP the sound (D-37: the owner wants the clips' sound on): AAC in the MP4, Opus in the WebM, loudness-normalised to -26 LUFS; default strips it
   --frames <fps>        also write WebP frames at this rate (12 is enough) into clips/<name>/f0001.webp ... for scroll scrubbing
@@ -120,8 +120,8 @@ const endFlag = values.end === undefined ? null : numberFlag(values, 'end', 0, {
 const overscan = numberFlag(values, 'overscan', 0.08, { min: 0, max: 0.5 });
 const keepAudio = Boolean(values.audio);
 const anchor = values.anchor ?? 'top';
-if (!['top', 'tl', 'center'].includes(anchor)) {
-  console.error(`--anchor must be top, tl or center (got "${anchor}")`);
+if (!['top', 'tl', 'tr', 'center'].includes(anchor)) {
+  console.error(`--anchor must be top, tl, tr or center (got "${anchor}")`);
   process.exit(2);
 }
 const markMatch = /^(\d+)x(\d+)$/.exec(values['mark-box'] ?? '160x80');

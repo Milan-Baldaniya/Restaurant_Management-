@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T11:51:29.098Z",
+  "generatedAt": "2026-12-06T12:26:43.784Z",
   "base": "/site/art",
   "slots": {
     "a01_owner_front": {
@@ -4588,8 +4588,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A44_clip_t2.mp4",
-        "sha1": "ae8b2ceb84d0018c9732c1d7dbbc1bcea28e1cc6",
-        "bytes": 9557788,
+        "sha1": "79891d0e94cef1cb648c5bcd8df6703d5da1b037",
+        "bytes": 10927507,
         "width": 1080,
         "height": 1920,
         "fps": 24,
@@ -4611,9 +4611,9 @@
       },
       "crop": {
         "overscan": 0.1268,
-        "anchor": "top",
+        "anchor": "tr",
         "window": {
-          "x": 62,
+          "x": 126,
           "y": 0,
           "width": 954,
           "height": 1696
@@ -4624,13 +4624,13 @@
           "scaled": true
         },
         "cutPx": {
-          "left": 62,
-          "right": 64,
+          "left": 126,
+          "right": 0,
           "top": 0,
           "bottom": 224
         },
         "cutPct": {
-          "right": 5.9,
+          "right": 0,
           "bottom": 11.7
         },
         "markBox": {
@@ -4647,7 +4647,7 @@
       "files": {
         "mp4": {
           "file": "clips/a44_clip_t2/a44_clip_t2.mp4",
-          "bytes": 988234,
+          "bytes": 989681,
           "codec": "h264",
           "crf": 24,
           "preset": "slow",
@@ -4658,7 +4658,7 @@
         },
         "webm": {
           "file": "clips/a44_clip_t2/a44_clip_t2.webm",
-          "bytes": 939153,
+          "bytes": 960556,
           "codec": "vp9",
           "crf": 34,
           "cpuUsed": 2,
@@ -4670,15 +4670,15 @@
         "file": "clips/a44_clip_t2/poster.webp",
         "width": 720,
         "height": 1280,
-        "bytes": 81636,
-        "lqip": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAACQBgCdASoYACsAPuVio02pJaMiNVQMASAciUAUu/snQA+PEvw2Iql/yrLKWky/y4WQZf+hrfZlAtiPyIIwAP7qFN+PYNTszuGI8w85ukB5WZdAQfEspCdpZLz3gvA1Y/Kh6NpafBRS8Y0a+co+cMouHn1cHAuZqhlJsQ+CHjYhzlM3GNdOo25wUW8X6XxBgORxh7O+Y0UoimKt1wMw6pt2wSu+Gcx86++7WhuAAAA=",
-        "meanColor": "#56473c"
+        "bytes": 80900,
+        "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAACQBgCdASoYACsAPtlco02oJaMiOrZoAQAbCUAYG4obkeUTNddZQ1Kj/IYJyjQe/Jj8LkA5DykcNtWdoGsAAP7yq4vIItH0TxRVHqbMOPRxfTmfsENLYV1ATylt+zGMNkGK9yyuvzRxiDD/09D1LoL0GMrkzgUZfWtJJdyznSYqFAeQjSxAqxyq2xk64+f8mEKXFe2vCVXjkFjzp3aDOIAAAAA=",
+        "meanColor": "#514239"
       },
       "frames": null,
       "meta": {
-        "optionsKey": "28f271ec3b7a",
+        "optionsKey": "73de09a5c0a5",
         "timings": {
-          "mp4": "1.3",
+          "mp4": "1.4",
           "webm": "4.8",
           "poster": "0.4"
         },
@@ -4802,8 +4802,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A46_clip_serve.mp4",
-        "sha1": "91bb6adfde6e2cae4bdbbf37f4ac6fed309267db",
-        "bytes": 2814700,
+        "sha1": "26b3b33cf71fd7a67a8b3b6f64053e48d5669de3",
+        "bytes": 7646400,
         "width": 1080,
         "height": 1920,
         "fps": 24,
@@ -4861,7 +4861,7 @@
       "files": {
         "mp4": {
           "file": "clips/a46_clip_serve/a46_clip_serve.mp4",
-          "bytes": 833676,
+          "bytes": 847212,
           "codec": "h264",
           "crf": 24,
           "preset": "slow",
@@ -4872,7 +4872,7 @@
         },
         "webm": {
           "file": "clips/a46_clip_serve/a46_clip_serve.webm",
-          "bytes": 791522,
+          "bytes": 799994,
           "codec": "vp9",
           "crf": 34,
           "cpuUsed": 2,
@@ -4884,17 +4884,17 @@
         "file": "clips/a46_clip_serve/poster.webp",
         "width": 720,
         "height": 1280,
-        "bytes": 76146,
-        "lqip": "data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAACQBgCdASoYACsAPtlco02oJaMiOrZoAQAbCWgArDODugArlCqLf5qFVSLwpk22i+JCVyBiPxZ8tlN9dR04AOIosQBjYjaenDOLUb4GTwUtDvhKY1oL4J06jrYEEzLRVz7+7iEstU4R5ka873n0pdqRNlnCnt7w1rgQYk7+oKWJLAvcmOvtUcCf3glCfqGKRYIo3X6O3OMXbW/tL9Rz14zeQ9CSaXSQ+PGnCryJnd3fTXaEO6x4OI7VE0xcD3528jSST7e3tn1Ff4YG+iKbQ1FdewkvSAAA",
-        "meanColor": "#634528"
+        "bytes": 80792,
+        "lqip": "data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAABQBwCdASoYACsAPtVYok2oJSMiOrmYAQAaiWgAnTODu9xBNlQWbJ/fV9+YC9fWbf3ke+QVPr8kTwGx648D53cSoU0AAOIosQBjYjaenDO/n7VERJHBDA46HX46ff1HuwIJmWHZhqD0ORCvZGkT3Vmh/q0Bn0ZTgITzCX6q9OfxtDiALvzXB5gjBontdo81Wb47Ac097IDDjsY40nj7IVYKQACBIWtnCAVQAmaGuixWPJX34QUmIuMRV2TQksHmKTJrNhy4nozYQJowS4GOA9CptwgAAA==",
+        "meanColor": "#614327"
       },
       "frames": null,
       "meta": {
         "optionsKey": "343a5fb805d7",
         "timings": {
           "mp4": "1.2",
-          "webm": "5.7",
-          "poster": "0.4"
+          "webm": "4.4",
+          "poster": "0.5"
         },
         "notes": [
           "audio kept (AAC / Opus, loudnorm -26 LUFS)"
