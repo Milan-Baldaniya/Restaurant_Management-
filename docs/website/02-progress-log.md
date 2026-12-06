@@ -159,3 +159,9 @@
 - **Built (one agent + me):** shared `lib-print.mjs` (the stills' output is byte-identical after the refactor), `bake-video-prints.mjs` (A46: static quads measured on frame 1 and checked on frame 94, per-frame occlusion masks for the tray, thali and steam, the phone screen cleaned and printed; A44: per-frame tracking with fingers in front), `track-a44-card.py`, the `--anchor tr` crop; both clips reprocessed with audio kept and checked frame by frame (consecutive frames show no flicker; the print stays straight in the fast frames 25-47 of A44).
 - **Checked:** contact sheets at frames 1, 30, 50, 58, 94 for A44 and A46; build; home, story and richness specs 38/38 on mobile and laptop.
 - **Not checked:** the clips played in a browser (frames only), the sound by ear, the webm files by eye.
+
+## 2026-12-06 (night, later) | The story's picture window is 9:16 (D-39)
+- **Owner:** the story images and the Serve clip are cut by their frame on a phone and a laptop; "9:16 nahi lag raha hai".
+- **Cause:** a 4:5 / strip window over 9:16 pictures (cover, anchored). **Fix:** `.frame` is 9:16 and fits its column (cq units), the static frames are 9:16, rounded at every size.
+- **Checked:** screenshots at 390x844, 360x640, 820x1180, 1440x800 (plate, weigh, limit face, tent macro, relief, Serve clip, ease) and the static tier: the whole picture shows, ratio 0.5625 everywhere; build; tsc; eslint; home, story and richness specs 38/38 on mobile and laptop; the story spec now asserts 9:16 at every p.
+- **Open:** a short phone (360x640) shows the picture small (138x246) because the Pehle/Ab card and the tally row set the words' height; compacting them is the next lever if the owner wants a bigger picture on a phone.
