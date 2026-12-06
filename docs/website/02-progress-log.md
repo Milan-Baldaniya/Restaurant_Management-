@@ -171,3 +171,7 @@
 - **Change:** `PACE` 1 -> 0.73 in `timeline.ts` (track 6.48 -> 5.0 screens); the track-length assertion of the story spec is now 4 to 6 screens; comments in `timeline.ts`, `Story.tsx` and the CSS fallback updated.
 - **Checked:** tsc, eslint, build, home, story, richness and lead-form specs on mobile and laptop (the five props still leave one by one, the tracker follows the chapters).
 - **Not checked:** how it feels under a real thumb on the S24 (the beats are closer together). One constant (`PACE`) tunes it.
+
+## 2026-12-06 (night, later) | The pinned story is cut another 20% (D-41)
+- **Owner:** a bit less again, about 20%. `PACE` 0.73 -> 0.58 (track 5.0 -> 4.2 screens, pinned 4.0 -> 3.2); the track assertion is 3.5 to 5.5 screens.
+- **Checked:** tsc, eslint, build, home, story, richness and lead-form specs 44/44 on mobile and laptop. **Not checked:** the feel under a real thumb (the beats are close; `PACE` tunes it).
