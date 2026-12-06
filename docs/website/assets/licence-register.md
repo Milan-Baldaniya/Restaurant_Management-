@@ -34,3 +34,6 @@ One row per file the scripts processed. The sha1 is of the source file exactly a
 | a20b_table7_forearm_down | A20b_table7_forearm_down.png | fc8a898eef55631302088fa2fc4097672107065c | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a21_owner_p02_first | A21_owner_p02_first.png | 478f140627fc828de4fc6dc40214860bb5752122 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a22_owner_p02_last | A22_owner_p02_last.png | b8c389e6bd790ddab0a24e5bd232c2f3b0d0137e | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a44_clip_t2 | A44_clip_t2.mp4 | 4212dfd0ac590636df47e27b7e0cc34a11329ca2 | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a45_clip_p06 | A45_clip_p06.mp4 | 3d431a0ee08ea6b10524221fb7f13fc6788e564e | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a46_clip_serve | A46_clip_serve.mp4 | e7c664082a51b7e06f2e5cbfecb1527fd132c2ba | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
