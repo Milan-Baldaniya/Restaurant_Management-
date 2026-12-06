@@ -43,5 +43,10 @@ One row per file the scripts processed. The sha1 is of the source file exactly a
 | a44_clip_t2 | A44_clip_t2.mp4 | ae8b2ceb84d0018c9732c1d7dbbc1bcea28e1cc6 | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a46_clip_serve | A46_clip_serve.mp4 | 91bb6adfde6e2cae4bdbbf37f4ac6fed309267db | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a18_plate_phone | A18_plate_phone.png | 1b096ea59ea22bd8758528026581bf99a5e2a339 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a44_clip_t2 | A44_clip_t2.mp4 | 79891d0e94cef1cb648c5bcd8df6703d5da1b037 | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a46_clip_serve | A46_clip_serve.mp4 | 553092e90a92b3ac044901747aa419398daaf8d5 | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a46_clip_serve | A46_clip_serve.mp4 | 26b3b33cf71fd7a67a8b3b6f64053e48d5669de3 | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 
 A12, A13, A18: our own vector QR pattern and Restonu logo printed on the object at ingest by scripts/art/bake-prints.mjs (not AI-made); originals kept in scratch-art/source-original/ (git-ignored). Each of these three slots has two rows: the earlier one is the untouched original, the later one is the printed file that the site actually serves.
+
+A44, A46: our own vector QR pattern and Restonu logo printed on the tent card (and on the phone in A46) in every frame by scripts/art/bake-video-prints.mjs (not AI-made); unprinted intermediates in scratch-art/clips-src-original/ (git-ignored). The last row of each is the printed clip that the site serves; the sound of the clips is the AI's own, copied unchanged.

@@ -153,3 +153,9 @@
 - **Built:** `process-clips.mjs --audio` (AAC + Opus, loudnorm -26 LUFS; A44 re-stabilised with its audio); A46 reprocessed from take1; `sound.ts` (wanted / blocked state, one unlock on the first gesture), `SoundToggle.tsx` under the clips heading, `ControlledClip` plays with sound and falls back to muted when the browser refuses (tested with a stubbed NotAllowedError: toggle says "Awaaz chalu", a click unmutes, the switch turns it off and on); nav logo 36/30/44 px high; phone logo 0.9 of the screen.
 - **Checked:** tsc, eslint, `icons:check`, build; nav fits at 320, 360, 390, 768, 820, 1024, 1280 (no overflow); screenshots; home, story, richness and lead-form specs 44/44 on mobile and laptop.
 - **Not checked:** the sound itself by ear (the loudness and the clink's level), and how a real phone treats autoplay with sound (Samsung Internet, Chrome Android).
+
+## 2026-12-06 (night, later) | The QR, logo and "SCAN KARO" printed inside the clips (D-38)
+- **Owner:** "videos ke ander to qr code set kar skte ho ?" Yes: done for A44 and A46 (A45 has neither card nor phone).
+- **Built (one agent + me):** shared `lib-print.mjs` (the stills' output is byte-identical after the refactor), `bake-video-prints.mjs` (A46: static quads measured on frame 1 and checked on frame 94, per-frame occlusion masks for the tray, thali and steam, the phone screen cleaned and printed; A44: per-frame tracking with fingers in front), `track-a44-card.py`, the `--anchor tr` crop; both clips reprocessed with audio kept and checked frame by frame (consecutive frames show no flicker; the print stays straight in the fast frames 25-47 of A44).
+- **Checked:** contact sheets at frames 1, 30, 50, 58, 94 for A44 and A46; build; home, story and richness specs 38/38 on mobile and laptop.
+- **Not checked:** the clips played in a browser (frames only), the sound by ear, the webm files by eye.
