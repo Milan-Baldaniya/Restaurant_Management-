@@ -444,3 +444,20 @@
     animation: none !important;
   }
 }
+
+/* The sound switch under the heading (it keeps to the left on a phone; from 768 px it sits at the right end of the heading row). */
+.sound {
+  justify-self: start;
+}
+
+@media (min-width: 768px) {
+  .head {
+    position: relative;
+  }
+
+  .sound {
+    position: absolute;
+    top: var(--s-5);
+    right: 0;
+  }
+}

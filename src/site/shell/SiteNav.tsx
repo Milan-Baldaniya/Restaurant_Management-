@@ -66,7 +66,7 @@ export function SiteNav({ onJump, whatsappNumber }: SiteNavProps) {
   return (
     <>
       <a href="#top" className={shell.logoLink} onClick={onJump} data-testid="nav-logo">
-        <Image className={shell.logo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="(min-width: 1024px) 91px, 79px" priority />
+        <Image className={shell.logo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="(min-width: 1024px) 125px, (min-width: 768px) 85px, 102px" priority />
       </a>
 
       <nav className={styles.nav} aria-label={NAV_COPY.menu} data-testid="nav-links">

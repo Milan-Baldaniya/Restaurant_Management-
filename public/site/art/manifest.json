@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T11:23:06.236Z",
+  "generatedAt": "2026-12-06T11:51:29.098Z",
   "base": "/site/art",
   "slots": {
     "a01_owner_front": {
@@ -3334,8 +3334,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A18_plate_phone.png",
-        "sha1": "eda2ed86bd508f5bf9124ddab5327dc0752ff552",
-        "bytes": 3085770,
+        "sha1": "1b096ea59ea22bd8758528026581bf99a5e2a339",
+        "bytes": 3086273,
         "width": 941,
         "height": 1671
       },
@@ -3347,42 +3347,42 @@
           "width": 480,
           "height": 852,
           "file": "a18_plate_phone-480.avif",
-          "bytes": 19718
+          "bytes": 19739
         },
         {
           "format": "webp",
           "width": 480,
           "height": 852,
           "file": "a18_plate_phone-480.webp",
-          "bytes": 32054
+          "bytes": 32088
         },
         {
           "format": "avif",
           "width": 768,
           "height": 1364,
           "file": "a18_plate_phone-768.avif",
-          "bytes": 41676
+          "bytes": 41730
         },
         {
           "format": "webp",
           "width": 768,
           "height": 1364,
           "file": "a18_plate_phone-768.webp",
-          "bytes": 65886
+          "bytes": 66506
         },
         {
           "format": "avif",
           "width": 941,
           "height": 1671,
           "file": "a18_plate_phone-941.avif",
-          "bytes": 58075
+          "bytes": 58277
         },
         {
           "format": "webp",
           "width": 941,
           "height": 1671,
           "file": "a18_plate_phone-941.webp",
-          "bytes": 89684
+          "bytes": 90682
         }
       ],
       "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAQBgCdASoYACsAPulgqk2pJaQiKq35IB0JZAC7OUFZAA3jyiF78i+iZP8ZHr2lyuwwxDfGrFE1hwAA4ii1ttXFf+ktNGEFMZHR1MLc0ewPG0tvnr0gL8MKsJLumx+xh0kbuJljgIny7loEKDtg/9LsFT1GcXHYxq52DGlXEGfj139npj3i096Dlr5TVCoSg8/84bmZkNJERozImPxtMNfSk9+89ej1Ks856B8M8b0hAAAA",
@@ -4588,14 +4588,14 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A44_clip_t2.mp4",
-        "sha1": "4212dfd0ac590636df47e27b7e0cc34a11329ca2",
-        "bytes": 9461576,
+        "sha1": "ae8b2ceb84d0018c9732c1d7dbbc1bcea28e1cc6",
+        "bytes": 9557788,
         "width": 1080,
         "height": 1920,
         "fps": 24,
         "durationSec": 3.917,
         "codec": "h264",
-        "hadAudio": false,
+        "hadAudio": true,
         "colour": {
           "space": "smpte170m",
           "primaries": "bt709",
@@ -4603,6 +4603,7 @@
           "range": "tv"
         }
       },
+      "audioKept": true,
       "trim": {
         "startSec": 0,
         "endSec": 3.917,
@@ -4646,7 +4647,7 @@
       "files": {
         "mp4": {
           "file": "clips/a44_clip_t2/a44_clip_t2.mp4",
-          "bytes": 938557,
+          "bytes": 988234,
           "codec": "h264",
           "crf": 24,
           "preset": "slow",
@@ -4657,7 +4658,7 @@
         },
         "webm": {
           "file": "clips/a44_clip_t2/a44_clip_t2.webm",
-          "bytes": 910267,
+          "bytes": 939153,
           "codec": "vp9",
           "crf": 34,
           "cpuUsed": 2,
@@ -4675,13 +4676,15 @@
       },
       "frames": null,
       "meta": {
-        "optionsKey": "15b712a44364",
+        "optionsKey": "28f271ec3b7a",
         "timings": {
-          "mp4": "1.2",
-          "webm": "3.7",
-          "poster": "0.3"
+          "mp4": "1.3",
+          "webm": "4.8",
+          "poster": "0.4"
         },
-        "notes": [],
+        "notes": [
+          "audio kept (AAC / Opus, loudnorm -26 LUFS)"
+        ],
         "warnings": []
       }
     },
@@ -4707,6 +4710,7 @@
           "range": "tv"
         }
       },
+      "audioKept": true,
       "trim": {
         "startSec": 0,
         "endSec": 3.917,
@@ -4750,7 +4754,7 @@
       "files": {
         "mp4": {
           "file": "clips/a45_clip_p06/a45_clip_p06.mp4",
-          "bytes": 638666,
+          "bytes": 688234,
           "codec": "h264",
           "crf": 24,
           "preset": "slow",
@@ -4761,7 +4765,7 @@
         },
         "webm": {
           "file": "clips/a45_clip_p06/a45_clip_p06.webm",
-          "bytes": 502956,
+          "bytes": 533271,
           "codec": "vp9",
           "crf": 34,
           "cpuUsed": 2,
@@ -4779,14 +4783,14 @@
       },
       "frames": null,
       "meta": {
-        "optionsKey": "15b712a44364",
+        "optionsKey": "28f271ec3b7a",
         "timings": {
-          "mp4": "1.1",
-          "webm": "3.2",
-          "poster": "0.2"
+          "mp4": "1.2",
+          "webm": "3.6",
+          "poster": "0.5"
         },
         "notes": [
-          "audio stripped (1 audio stream in the source)"
+          "audio kept (AAC / Opus, loudnorm -26 LUFS)"
         ],
         "warnings": []
       }
@@ -4798,8 +4802,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A46_clip_serve.mp4",
-        "sha1": "e7c664082a51b7e06f2e5cbfecb1527fd132c2ba",
-        "bytes": 2715365,
+        "sha1": "91bb6adfde6e2cae4bdbbf37f4ac6fed309267db",
+        "bytes": 2814700,
         "width": 1080,
         "height": 1920,
         "fps": 24,
@@ -4813,6 +4817,7 @@
           "range": "tv"
         }
       },
+      "audioKept": true,
       "trim": {
         "startSec": 0,
         "endSec": 3.917,
@@ -4856,7 +4861,7 @@
       "files": {
         "mp4": {
           "file": "clips/a46_clip_serve/a46_clip_serve.mp4",
-          "bytes": 749880,
+          "bytes": 833676,
           "codec": "h264",
           "crf": 24,
           "preset": "slow",
@@ -4867,7 +4872,7 @@
         },
         "webm": {
           "file": "clips/a46_clip_serve/a46_clip_serve.webm",
-          "bytes": 731747,
+          "bytes": 791522,
           "codec": "vp9",
           "crf": 34,
           "cpuUsed": 2,
@@ -4879,20 +4884,20 @@
         "file": "clips/a46_clip_serve/poster.webp",
         "width": 720,
         "height": 1280,
-        "bytes": 78866,
-        "lqip": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAACQBwCdASoYACsAPtVco02oJaMiOrZoAQAaiWgAqScmCKiQOhwOenk5jcPznW3v90iNq0JkmqMCfxnGhRLPUjMCeGKILYAA4iixAGNiNp6EhR2LBQT1iD4HPPrr8dQSeydseTvAhVdSqS9jI9rF1UQMWni9N1dMt0plvD766qOIx68zYRXfQ+wrTDFwYz+J0tnrHurlLqO4tBRqHovfxM4saokNQN1Anrx2O6WwJUDW8g5VA1G3z2884HsSGwLqFbi+f8ArcvyjTt/xD5eGxoAA",
-        "meanColor": "#624529"
+        "bytes": 76146,
+        "lqip": "data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAACQBgCdASoYACsAPtlco02oJaMiOrZoAQAbCWgArDODugArlCqLf5qFVSLwpk22i+JCVyBiPxZ8tlN9dR04AOIosQBjYjaenDOLUb4GTwUtDvhKY1oL4J06jrYEEzLRVz7+7iEstU4R5ka873n0pdqRNlnCnt7w1rgQYk7+oKWJLAvcmOvtUcCf3glCfqGKRYIo3X6O3OMXbW/tL9Rz14zeQ9CSaXSQ+PGnCryJnd3fTXaEO6x4OI7VE0xcD3528jSST7e3tn1Ff4YG+iKbQ1FdewkvSAAA",
+        "meanColor": "#634528"
       },
       "frames": null,
       "meta": {
-        "optionsKey": "f4f2e979b1a5",
+        "optionsKey": "343a5fb805d7",
         "timings": {
-          "mp4": "1.1",
-          "webm": "3.6",
-          "poster": "0.3"
+          "mp4": "1.2",
+          "webm": "5.7",
+          "poster": "0.4"
         },
         "notes": [
-          "audio stripped (1 audio stream in the source)"
+          "audio kept (AAC / Opus, loudnorm -26 LUFS)"
         ],
         "warnings": []
       }

@@ -12,7 +12,7 @@
 //   2. trims to --start/--end (default: the whole clip);
 //   3. crops the bottom-right mark OFF by a zoom crop (--overscan 0.08, never inpainted, never blurred: only cropped away, so SynthID stays), keeping 9:16
 //      and never larger than 720x1280 (never upscaled);
-//   4. strips the audio, encodes H.264 (CRF 24, preset slow, yuv420p, +faststart) and WebM VP9 (CRF 34);
+//   4. strips the audio (or keeps it with --audio), encodes H.264 (CRF 24, preset slow, yuv420p, +faststart) and WebM VP9 (CRF 34);
 //   5. extracts a poster WebP (the first frame of what was encoded) with a 24 px blurred LQIP;
 //   6. with --frames <fps> (12 is enough for scrolling) writes WebP frames f0001.webp, f0002.webp, ... for scroll scrubbing: the clips have one I-frame, so
 //      seeking a <video> back and forth stalls, and frames do not;
@@ -73,6 +73,7 @@ Processes every file named A##_name.mp4 (A44_clip_t2.mp4) in the source folder. 
   --overscan <0..0.5>   zoom crop that takes the corner mark off (default 0.08 = 8%)
   --anchor top|tl|center  where the cut falls: top (default: all of it on the bottom, half on each side), tl (bottom and right), center (a plain zoom)
   --mark-box 160x80     the corner box (px from the corner, at the source's size) that must end up cropped away; a warning is printed if it is not
+  --audio               KEEP the sound (D-37: the owner wants the clips' sound on): AAC in the MP4, Opus in the WebM, loudness-normalised to -26 LUFS; default strips it
   --frames <fps>        also write WebP frames at this rate (12 is enough) into clips/<name>/f0001.webp ... for scroll scrubbing
   --frame-width <px>    width of those frames (default 540, never larger than the clip)
   --tool veo|omni|"text"  what made the clips, for the licence register (default veo = Flow Veo 3.1 Lite)
@@ -99,6 +100,7 @@ const values = parseCli(
     frames: { type: 'string' },
     'frame-width': { type: 'string' },
     tool: { type: 'string' },
+    audio: { type: 'boolean' },
     force: { type: 'boolean' },
     'no-preview': { type: 'boolean' },
     checks: { type: 'string' },
@@ -116,6 +118,7 @@ const expected = values.expect ? splitList(values.expect) : [];
 const startFlag = numberFlag(values, 'start', 0, { min: 0, max: 3600 });
 const endFlag = values.end === undefined ? null : numberFlag(values, 'end', 0, { min: 0.1, max: 3600 });
 const overscan = numberFlag(values, 'overscan', 0.08, { min: 0, max: 0.5 });
+const keepAudio = Boolean(values.audio);
 const anchor = values.anchor ?? 'top';
 if (!['top', 'tl', 'center'].includes(anchor)) {
   console.error(`--anchor must be top, tl or center (got "${anchor}")`);
@@ -213,7 +216,7 @@ async function hasFaststart(file) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 const optionsKeyFor = () =>
-  sha1Of(Buffer.from(JSON.stringify({ v: PIPELINE_VERSION, start: startFlag, end: endFlag, overscan, anchor, markBox, framesFps, frameWidth, H264, VP9, MAX, POSTER, FRAME }))).slice(0, 12);
+  sha1Of(Buffer.from(JSON.stringify({ v: PIPELINE_VERSION, start: startFlag, end: endFlag, overscan, anchor, markBox, keepAudio, framesFps, frameWidth, H264, VP9, MAX, POSTER, FRAME }))).slice(0, 12);
 
 /** Why a clip is not accepted, or null. Only (nearly) 9:16 is accepted: Flow makes 9:16 or 16:9, and cropping a 16:9 clip to 9:16 cuts the story. */
 function refusal(fileName, info) {
@@ -296,7 +299,7 @@ async function processClip(sharp, name, realName, file, manifest) {
       `the crop does NOT clear a ${markBox.width}x${markBox.height} mark box (it cuts ${plan.cutPx.bottom} px at the bottom and ${plan.cutPx.right} px at the right): the AI mark may still show; try --overscan ${plan.suggestedOverscan}`,
     );
   }
-  if (info.audioStreams > 0) notes.push(`audio stripped (${info.audioStreams} audio stream${info.audioStreams > 1 ? 's' : ''} in the source)`);
+  if (info.audioStreams > 0) notes.push(keepAudio ? 'audio kept (AAC / Opus, loudnorm -26 LUFS)' : `audio stripped (${info.audioStreams} audio stream${info.audioStreams > 1 ? 's' : ''} in the source)`);
 
   await wipeClipFolder(clipDir);
   await mkdir(clipDir, { recursive: true });
@@ -305,7 +308,8 @@ async function processClip(sharp, name, realName, file, manifest) {
     .join(',');
   const input = [...(start > 0 ? ['-ss', String(start)] : []), '-i', file, '-t', String(duration)];
   // The same picture for every output: video only, no metadata, deterministic (bitexact), cropped and scaled by the one filter chain.
-  const common = [...input, '-map', '0:v:0', '-an', '-sn', '-dn', '-map_metadata', '-1', '-vf', filter, '-pix_fmt', 'yuv420p', '-fflags', '+bitexact', '-flags:v', '+bitexact'];
+  const sound = keepAudio && info.audioStreams > 0;
+  const common = [...input, '-map', '0:v:0', ...(sound ? ['-map', '0:a:0', '-af', 'loudnorm=I=-26:TP=-2:LRA=11'] : ['-an']), '-sn', '-dn', '-map_metadata', '-1', '-vf', filter, '-pix_fmt', 'yuv420p', '-fflags', '+bitexact', '-flags:v', '+bitexact'];
   const timings = {};
   const timed = async (label, work) => {
     const began = performance.now();
@@ -317,17 +321,18 @@ async function processClip(sharp, name, realName, file, manifest) {
   const mp4Path = join(clipDir, `${name}.mp4`);
   const webmPath = join(clipDir, `${name}.webm`);
   await timed('mp4', async () => {
-    await ff([...common, '-c:v', 'libx264', '-preset', H264.preset, '-crf', String(H264.crf), '-profile:v', H264.profile, '-level:v', H264.level, '-g', String(H264.gop), '-movflags', '+faststart', '-f', 'mp4', `${mp4Path}.part`]);
+    await ff([...common, '-c:v', 'libx264', '-preset', H264.preset, '-crf', String(H264.crf), '-profile:v', H264.profile, '-level:v', H264.level, '-g', String(H264.gop), ...(sound ? ['-c:a', 'aac', '-b:a', '96k'] : []), '-movflags', '+faststart', '-f', 'mp4', `${mp4Path}.part`]);
     await rename(`${mp4Path}.part`, mp4Path);
   });
   await timed('webm', async () => {
-    await ff([...common, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', String(VP9.crf), '-row-mt', '1', '-deadline', VP9.deadline, '-cpu-used', String(VP9.cpuUsed), '-g', String(VP9.gop), '-f', 'webm', `${webmPath}.part`]);
+    await ff([...common, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', String(VP9.crf), '-row-mt', '1', '-deadline', VP9.deadline, '-cpu-used', String(VP9.cpuUsed), '-g', String(VP9.gop), ...(sound ? ['-c:a', 'libopus', '-b:a', '64k'] : []), '-f', 'webm', `${webmPath}.part`]);
     await rename(`${webmPath}.part`, webmPath);
   });
 
   // What was really written (not what was asked for): size, length, no audio, fast start.
   const written = await probe(mp4Path);
-  if (written.audioStreams !== 0) throw new Error('the encoded MP4 still has an audio stream');
+  if (!sound && written.audioStreams !== 0) throw new Error('the encoded MP4 still has an audio stream');
+  if (sound && written.audioStreams !== 1) throw new Error('the encoded MP4 lost its audio stream');
   const faststart = await hasFaststart(mp4Path);
   if (!faststart) warnings.push('the MP4 does not have its index at the front (no faststart): it will not start before it has downloaded');
 
@@ -369,6 +374,7 @@ async function processClip(sharp, name, realName, file, manifest) {
     kind: 'clip',
     ingestedAt: todayLocal(),
     source: { file: realName, sha1, bytes: bytes.length, width: info.width, height: info.height, fps: info.fps, durationSec: round(info.durationSec, 3), codec: info.codec, hadAudio: info.audioStreams > 0, colour: info.colour },
+    audioKept: keepAudio && info.audioStreams > 0,
     trim: { startSec: start, endSec: round(end, 3), durationSec: duration },
     crop: plan,
     width: written.width,
@@ -397,7 +403,7 @@ function printEntry(entry) {
   const cut = entry.crop.cutPx;
   console.log(
     `      crop ${entry.crop.window.width}x${entry.crop.window.height} at ${entry.crop.window.x},${entry.crop.window.y} (cut: left ${cut.left}, right ${cut.right}, top ${cut.top}, bottom ${cut.bottom} px; ` +
-      `${entry.crop.markCleared ? 'the corner mark box is cropped away' : 'MARK BOX NOT CLEARED'}); audio ${entry.source.hadAudio ? 'stripped' : 'none'}`,
+      `${entry.crop.markCleared ? 'the corner mark box is cropped away' : 'MARK BOX NOT CLEARED'}); audio ${entry.source.hadAudio ? (keepAudio ? 'kept' : 'stripped') : 'none'}`,
   );
   for (const w of entry.meta.warnings ?? []) console.log(`      WARNING: ${w}`);
 }

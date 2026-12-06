@@ -1,5 +1,6 @@
 import { COPY } from '@/site/copy/hinglish';
 import { getClip } from '@/site/art/manifest';
+import { SoundToggle } from '@/site/art/SoundToggle';
 import { Words, wordMotion } from './Words';
 import { FacesStage, type FacesItem } from './FacesStage';
 import styles from './faces.module.css';
@@ -39,6 +40,7 @@ export function Faces() {
             <h2 id="faces-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
               <Words text={HEADING} />
             </h2>
+            <SoundToggle className={styles.sound} />
           </header>
         }
       />

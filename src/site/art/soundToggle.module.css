@@ -1,0 +1,46 @@
+/* The sound switch of the clips (src/site/art/SoundToggle.tsx). A small pill for the dark band: paper outline, paper text; saffron fill with ink text when the browser refused sound and
+   one tap is needed. 44 px high target, tokens only. Hidden where nothing plays (the static tier, reduced motion). */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border: 2px solid var(--paper);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  line-height: var(--lh-chip);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle[data-state='blocked'] {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.icon {
+  flex: none;
+}
+
+:global(html[data-motion='static']) .toggle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    display: none;
+  }
+}

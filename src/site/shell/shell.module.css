@@ -64,12 +64,13 @@
   border-radius: var(--r-xs);
 }
 
-/* 28 px high and 79 px wide on a phone, 32 and 91 from 1024 px (the file is 1200 x 424). The tagline inside the artwork is not meant to be read at this size. */
+/* 36 px high and 102 px wide on a phone, 30 and 85 from 768 px (the five links and the WhatsApp button share 704 px there), 44 and 125 from 1024 px (the file is 1200 x 424; the owner
+   found the logo small, D-37). The tagline inside the artwork is not meant to be read at this size. */
 .logo {
   display: block;
   flex: none;
   width: auto;
-  height: 28px;
+  height: 36px;
 }
 
 /* From 768 px the logo, five links and the WhatsApp button must share 704 px (about 690 are used at 768: the links in 14 px, the button in 15 px). */
@@ -82,6 +83,10 @@
   .logoLink {
     margin-right: 0;
   }
+
+  .logo {
+    height: 30px;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -91,7 +96,7 @@
   }
 
   .logo {
-    height: 32px;
+    height: 44px;
   }
 }
 
@@ -103,7 +108,7 @@
   }
 
   .logo {
-    height: 24px;
+    height: 30px;
   }
 }
 

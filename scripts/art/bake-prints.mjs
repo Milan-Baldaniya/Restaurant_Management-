@@ -87,11 +87,11 @@ const CARD = {
   letterSpacing: 0.18, // em
 };
 
-// Phone plane: 240 x 520 (0.4615 : 1, a 9 : 19.5 screen). The logo is 55% of the short side.
+// Phone plane: 240 x 520 (0.4615 : 1, a 9 : 19.5 screen). The logo is 90% of the short side.
 const PHONE = {
   planeW: 240,
   planeH: 520,
-  logoWidth: 0.55,
+  logoWidth: 0.9, // D-37: was 0.55; the owner found the logo on the phone too small
   logoOpacity: 0.92,
   logoCentreY: 0.4, // of the screen height
   barOpacity: 0.4,

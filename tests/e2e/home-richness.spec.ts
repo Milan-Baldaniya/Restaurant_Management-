@@ -111,16 +111,19 @@ test.describe('Home richness', () => {
     expect(await guides.count()).toBeGreaterThan(3);
     for (const alt of await guides.evaluateAll((nodes) => nodes.map((n) => `${n.getAttribute('alt')}|${n.getAttribute('aria-hidden')}`))) expect(alt).toBe('|true');
   });
-  test('"Ek order, teen log" shows three muted clips of the order, one per step', async ({ page }) => {
+  test('"Ek order, teen log" shows three clips of the order, one per step, and a sound switch', async ({ page }) => {
     await open(page);
     const items = page.getByTestId('faces-item');
     await expect(items).toHaveCount(3);
     await expect(items.nth(0)).toContainText('Scan');
     await expect(items.nth(1)).toContainText('Kitchen');
     await expect(items.nth(2)).toContainText('Serve');
-    // Every clip is a muted inline video with no controls (the files carry no audio track); the static tier keeps the poster.
+    // Every clip is an inline video with no controls (the files carry their quiet sound bed, D-37: it plays with sound unless the browser refuses; the toggle says so).
     const videos = page.locator('[data-testid="faces"] video');
     await expect(videos).toHaveCount(3);
-    for (const muted of await videos.evaluateAll((nodes) => nodes.map((n) => `${(n as HTMLVideoElement).muted}|${n.hasAttribute('controls')}|${n.hasAttribute('playsinline')}`))) expect(muted).toBe('true|false|true');
+    for (const flags of await videos.evaluateAll((nodes) => nodes.map((n) => `${n.hasAttribute('controls')}|${n.hasAttribute('playsinline')}`))) expect(flags).toBe('false|true');
+    const toggle = page.getByTestId('sound-toggle');
+    await expect(toggle).toHaveCount(1);
+    await expect(toggle).toHaveAttribute('aria-pressed', /true|false/);
   });
 });

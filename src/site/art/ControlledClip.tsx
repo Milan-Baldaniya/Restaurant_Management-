@@ -4,6 +4,7 @@ import * as React from 'react';
 import type { ClipView } from './manifest';
 import { StandIn } from './StandIn';
 import { motionAllowed } from '../motion/wobble';
+import { getSound, markSoundBlocked, subscribeSound } from './sound';
 import styles from './art.module.css';
 
 // A clip that somebody ELSE decides when to play (D-36): the page's own <Clip> plays by itself when it scrolls into view and keeps one decoder for the whole page, which is
@@ -13,7 +14,8 @@ import styles from './art.module.css';
 //   or, inside a parent that provides <ClipActive value={on}>, without the `active` prop;
 //   or, with neither, the clip follows the nearest ancestor that carries `data-on="true|false"` (the story stage flips that attribute on the DOM itself and never re-renders its
 //   cut-ins, so its Serve picture is driven this way).
-// While `active` is false the clip sits on its first frame (the poster). When `active` turns true it starts from the beginning, muted, once, and holds its last frame; `onEnded`
+// While `active` is false the clip sits on its first frame (the poster). When `active` turns true it starts from the beginning, once, WITH SOUND (D-37; sound.ts: if the browser refuses
+// autoplay with sound it plays muted until the visitor's first click, tap or key press, and <SoundToggle> says so), and holds its last frame; `onEnded`
 // is called at the end. Nothing plays under reduced motion or in the page's static tier (the poster stays; `onEnded` is NOT called, so a parent that advances on `onEnded` must
 // also offer a way to move on that does not depend on it), in a hidden tab, or where the browser refuses autoplay (the poster stays). The files carry no audio track.
 
@@ -72,7 +74,8 @@ function LiveControlledClip({ clip, given, onEnded, alt, className, style, prefe
     const video = videoRef.current;
     if (!video) return;
     if (on && motionAllowed() && !document.hidden) {
-      video.muted = true;
+      const sound = getSound();
+      video.muted = !sound.wanted || sound.blocked;
       video.preload = 'auto';
       try {
         video.currentTime = 0;
@@ -80,7 +83,17 @@ function LiveControlledClip({ clip, given, onEnded, alt, className, style, prefe
         /* not seekable yet: it starts from the beginning anyway */
       }
       const attempt = video.play();
-      if (attempt) attempt.catch(() => undefined);
+      if (attempt) {
+        attempt.catch((error: unknown) => {
+          // The browser refused to start it WITH sound (no gesture on the page yet): play it muted and remember, the first gesture unmutes everything.
+          if (!video.muted && (error as { name?: string } | null)?.name === 'NotAllowedError') {
+            video.muted = true;
+            markSoundBlocked();
+            const again = video.play();
+            if (again) again.catch(() => undefined);
+          }
+        });
+      }
     } else {
       video.pause();
       if (video.currentTime > 0) {
@@ -92,6 +105,18 @@ function LiveControlledClip({ clip, given, onEnded, alt, className, style, prefe
       }
     }
   }, [on]);
+
+  // The visitor's sound choice (the toggle, or the first gesture after a refused autoplay) reaches the playing clip at once, inside his gesture.
+  React.useEffect(
+    () =>
+      subscribeSound(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        const sound = getSound();
+        video.muted = !sound.wanted || sound.blocked;
+      }),
+    [],
+  );
 
   // The parent is told when the clip ends.
   React.useEffect(() => {
