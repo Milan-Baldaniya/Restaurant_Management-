@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react';
 import { Guide } from '@/site/guide/Guide';
+import { AWNING_HEIGHT, Awning } from '@/site/marks';
 import { FeatureCard } from './FeatureCard';
 import { FeatureMore } from './FeatureMore';
 import { FEATURE_SCENES } from './featureScenes';
@@ -7,6 +9,9 @@ import { Words, wordMotion } from './Words';
 import layout from './layout.module.css';
 import styles from './features.module.css';
 
+// The section hangs from a striped, scalloped AWNING (src/site/marks/Awning.tsx, the owner's "more art" round) across its top edge: a decorative `aria-hidden` SVG that adds its own height (AWNING_HEIGHT,
+// written to `--awning-h` here) to the section's top padding, so the heading keeps its spacing.
+//
 // The Features section (id="features"): a bento of nine coloured cards, each one PERFORMING its feature as a small scene (featureScenes.tsx) that plays once when
 // 60 % of the card is on screen and again on hover or tap, and then the collapsible "more" panel (FeatureMore.tsx) with the other things the product does. The
 // section is a full-bleed sand band (the page changes colour from block to block); the cards are the colours of the site's own palette (ink, saffron, the tints, paper:
@@ -26,7 +31,8 @@ const IDS = Object.keys(FEATURE_CARDS) as FeatureId[];
 
 export function Features() {
   return (
-    <section id="features" className={styles.features} aria-labelledby="features-title" data-testid="features">
+    <section id="features" className={styles.features} style={{ '--awning-h': `${AWNING_HEIGHT}px` } as CSSProperties} aria-labelledby="features-title" data-testid="features">
+      <Awning />
       <div className={`${layout.wrap} ${styles.grid}`}>
         <header className={`${layout.head} ${styles.head}`}>
           <h2 id="features-title" className={`t-headline ${wordMotion.scroll} ${styles.heading}`}>

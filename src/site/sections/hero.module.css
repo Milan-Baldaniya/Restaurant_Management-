@@ -150,6 +150,43 @@
   max-width: calc(100% - var(--tent-x) - var(--tent-w) - var(--s-3) * 2);
 }
 
+/* ---- The stamp (src/site/marks/StampBadge.tsx): a round sticker on the portrait's top-left corner, drawn and sized by its own module (88 px under 768, 136 px from 768, 112 px from
+   1024, 136 px again from 1280: its breakpoints are repeated here on purpose, because the offsets depend on the size). It covers only the portrait's empty top-left, clear of the
+   glasses and the face: the glasses' near lens corner is about 27 % of the frame's width in from its left edge and 15 % of its height down, the hair's left tips about 9 % and
+   25 %, and the photo drifts up to 6 % of the frame under the scroll. Every pair of offsets below was laid over the real portrait crop at 360 px (phone), 386 px (laptop at 1024),
+   480 px (tablet) and 486 px (wide laptop), at no drift, half drift and full drift (a sheet rendered from the real component, not a browser): the stamp stays clear of the face
+   at all of them, clear of the glasses by 5 px or more on a phone and 10 px or more elsewhere, and only brushes a few hair tips at full drift. Above the frame it hangs less than
+   the gap to the buttons (28 px on a phone and a tablet) and less than the hero's top padding (40 px on a laptop, so it never goes under the fixed bar); to the left it hangs
+   less than the free space between the frame and the headline (gutter + padding, 64 px). ------------------------------------------------------------------------------------ */
+
+.stamp {
+  position: absolute;
+  z-index: 3;
+  left: 6px;
+  top: -20px;
+}
+
+@media (min-width: 768px) {
+  .stamp {
+    left: -52px;
+    top: -16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stamp {
+    left: -42px;
+    top: -24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .stamp {
+    left: -48px;
+    top: -28px;
+  }
+}
+
 /* ---- Load choreography: CSS only, nothing waits for a script, everything is there without one. The h1 words rise first (words.module.css, 60 ms a word); behind them,
    90 ms apart and 480 ms each on `settle`: the line, the buttons, the strip, the frame, the card, the callout. Not <Jelly arrive>: it hides its shape after hydration and
    would flash. Off in Halka mode and under reduced motion (the static twin is simply the end state). ----------------------------------------------------------------- */
@@ -320,14 +357,14 @@
   }
 }
 
-/* ---- The cartoon guide (src/site/guide/Guide.tsx): waving. On a phone or tablet she stands on the portrait's lower-right corner; on a laptop at the bottom-left of the text column,
-   under the strip of facts, as the last thing in the column (it has room there: the portrait is taller than the text). ------------------------------------------------------------------------------------ */
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): waving, standing on the portrait's lower-right corner and overlapping the photo, as the tent card does on the other corner. She is
+   part of the picture, not a thing set after the text. ---------------------------------------------------------------------------------------------------------------------- */
 
 .grid {
   position: relative;
 }
 
-.guidePhone {
+.guide {
   position: absolute;
   z-index: 3;
   right: 3%;
@@ -336,20 +373,10 @@
   width: auto;
 }
 
-.guideDesk {
-  display: none;
-}
-
 @media (min-width: 1024px) {
-  .guidePhone {
-    display: none;
-  }
-
-  .guideDesk {
-    display: block;
-    justify-self: start;
-    height: clamp(190px, 18vw, 230px);
-    width: auto;
-    margin-top: var(--s-2);
+  .guide {
+    right: -3%;
+    bottom: -7%;
+    height: clamp(230px, 20vw, 290px);
   }
 }

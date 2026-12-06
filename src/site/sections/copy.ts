@@ -1,6 +1,6 @@
 // The words the sections add on top of the approved copy (src/site/copy/hinglish.ts, the ONE source of the approved lines). Everything in THIS file is NEW and
 // still waits for the owner's nod: each group is marked "NEW: needs the owner's nod". The approved lines are never spelled again here; a section imports
-// COPY for them. Nothing in this file may promise a time, a saving, a count or a percentage, say "GST compliant", mention online UPI or name a competitor
+// COPY for them. Nothing in this file may promise a time, a saving, a count or a percentage, mention online UPI or name a competitor (the owner LIFTED the ban on "POS", printer, WhatsApp bill and "GST compliant" on 2026-12-06, D-34: they are product promises that must be true by launch)
 // (docs/website/design/copy-spine.md "Claims register"; docs/website/research/v1-carryover.md).
 //
 // Ids and keys are hyphenated or camelCase on purpose: `npm run icons:check` reads every quoted lowercase word as a possible Material icon name.
@@ -44,7 +44,7 @@ export function faqItems(hasWhatsapp: boolean): readonly FaqItem[] {
     {
       id: 'pos-system',
       q: 'Kya Restonu POS system bhi hai?',
-      a: ['Haan. Restonu restaurant management POS system hai: guest ka order, kitchen screen, bill aur GST invoice, sab ek hi system mein. Free plan menu ke liye hai; POS ke hisse Pro plan mein hain.'],
+      a: ['Haan. Restonu restaurant management POS system hai: order guest ke QR se aata hai ya staff counter ke POS se daalta hai, ticket kitchen screen par aata hai, aur GST compliant bill printer par print hota hai ya WhatsApp par jaata hai. Free plan menu ke liye hai; POS ke hisse Pro plan mein hain.'],
     },
     {
       id: 'menu-kaun-badalta',

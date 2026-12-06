@@ -146,7 +146,17 @@
   }
 }
 
-/* ---- The cartoon guide (src/site/guide/Guide.tsx): standing under the heading in the left column, beside the questions (laptop and tablet, where the column is empty below the heading). --- */
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): waist-up with a thumbs-up at the bottom-left of the section, cropped by its lower edge: the left column is empty below the heading, so she
+   stands in the empty corner instead of being set under the heading (laptop and tablet). ---------------------------------------------------------------------------------------- */
+
+.faq {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.grid {
+  position: relative;
+}
 
 .guide {
   display: none;
@@ -154,10 +164,12 @@
 
 @media (min-width: 900px) {
   .guide {
+    position: absolute;
+    z-index: 1;
     display: block;
-    justify-self: start;
-    margin-top: var(--s-6);
-    height: clamp(180px, 16vw, 220px);
+    left: var(--s-6);
+    bottom: calc(var(--section-pad) * -1);
+    height: clamp(210px, 19vw, 270px);
     width: auto;
   }
 }

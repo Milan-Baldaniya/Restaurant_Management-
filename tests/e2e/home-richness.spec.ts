@@ -46,25 +46,25 @@ test.describe('Home richness', () => {
     expect(text, 'no rupee price for the Pro plan').not.toMatch(/(₹|\bRs\.?)\s?\d{3,}\s*(\/|per|mahine|month)/i);
   });
 
-  test('the Screens tabs switch between four product screens with the right ARIA state', async ({ page }) => {
+  test('the Screens tabs switch between five product screens with the right ARIA state', async ({ page }) => {
     await open(page);
     await page.locator('#screens').scrollIntoViewIfNeeded();
     const tabs = page.getByTestId('screen-tab');
-    await expect(tabs).toHaveCount(4);
-    expect(await tabs.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-screen')))).toEqual(['guest', 'editor', 'orders', 'kitchen']);
+    await expect(tabs).toHaveCount(5);
+    expect(await tabs.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-screen')))).toEqual(['guest', 'editor', 'orders', 'kitchen', 'pos']);
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-    for (const [i, name] of ['guest', 'editor', 'orders', 'kitchen'].entries()) {
+    for (const [i, name] of ['guest', 'editor', 'orders', 'kitchen', 'pos'].entries()) {
       await tabs.nth(i).click();
       await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator(`[data-testid="screen-panel"]:visible`)).toHaveCount(1);
       await expect(page.locator(`[data-testid="screen-tab"][data-screen="${name}"]`)).toHaveAttribute('aria-selected', 'true');
     }
     // Keyboard: Home goes to the first tab, End to the last, and the selection follows.
-    await tabs.nth(3).focus();
+    await tabs.nth(4).focus();
     await page.keyboard.press('Home');
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('End');
-    await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
   });
 
   test('the Proof section makes the offer in the approved words', async ({ page }) => {

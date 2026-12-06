@@ -1,0 +1,91 @@
+/* The awning (src/site/marks/Awning.tsx). A clipping box the section's full width and as tall as the awning (--awning-h, written by Features.tsx from AWNING_HEIGHT; 56 px is
+   the fallback), with a 3060 px wide SVG centred inside it, so the stripes run edge to edge at any width and the page never scrolls sideways. Colours are root tokens
+   (src/site/tokens.css): saffron and paper stripes, the rail and the hem in ink. No gradient, no shadow, no blur. */
+
+.awning {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--awning-h, 56px);
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+  /* The scroll-scrubbed sway reads the position of this still box (the swaying child is a different element, so it cannot feed back into its own timeline). */
+  view-timeline: --awning block;
+}
+
+.sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+}
+
+.art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: block;
+  /* Half of the SVG's 3060 px: its middle (a saffron stripe) sits under the middle of the page. */
+  margin-left: -1530px;
+  max-width: none;
+}
+
+.paper {
+  fill: var(--paper);
+}
+
+.saffron {
+  fill: var(--saffron);
+}
+
+.rail {
+  fill: var(--ink);
+}
+
+/* The stitching under the hem: zero-length dashes with round caps are round dots 2 px across, 7 px apart along each scallop. */
+.stitch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 7;
+}
+
+.hem {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- The sway: once, while the section scrolls in. The hem swings out and back from the rail (skew about the top edge), rest at both ends, so the still picture and the moving
+   one are the same picture. Scrubbed by the scroll over the first part of the awning's pass through the screen (about a quarter of a screen of scrolling). Off in Halka mode, under
+   reduced motion and where the browser has no scroll-driven animations (the awning is then simply at rest). ------------------------------------------------------------------ */
+
+@keyframes sway {
+  0% {
+    transform: skewX(0deg);
+  }
+  30% {
+    transform: skewX(-4deg);
+  }
+  62% {
+    transform: skewX(2.6deg);
+  }
+  100% {
+    transform: skewX(0deg);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .sway {
+      animation: sway linear both;
+      animation-timeline: --awning;
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}

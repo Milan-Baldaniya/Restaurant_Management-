@@ -1,0 +1,85 @@
+/* The table tent (src/site/marks/TableTent.tsx). A 64 x 74 px box that carries the perspective, one panel inside it that leans (a turn about its bottom edge) and the SVG drawn on the
+   panel. The PLACE is the section's (plans.module.css passes a class with position and offsets). Colours are root tokens (src/site/tokens.css): ink strokes on paper, a saffron
+   strip, an ink foot. No gradient, no shadow, no blur. */
+
+.tent {
+  display: block;
+  width: 64px;
+  height: 74px;
+  /* A gentle perspective (the card is 74 px tall): at the resting lean of 12 degrees the top is about 3 % narrower than the foot, which is what makes it read as a tent. */
+  perspective: 360px;
+  pointer-events: none;
+  user-select: none;
+  /* A named view timeline on this still box (the panel inside it moves, so it cannot be its own subject): the stand-up below follows where the tent is on the screen. */
+  view-timeline: --tent block;
+}
+
+.panel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Its resting pose, the static twin: standing, leaning back 12 degrees about the bottom edge. */
+  transform-origin: 50% 100%;
+  transform: rotateX(12deg);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.foot {
+  fill: var(--ink);
+}
+
+.card {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.strip {
+  fill: var(--saffron);
+}
+
+.rule {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.qr {
+  fill: var(--ink);
+  shape-rendering: crispEdges;
+}
+
+/* The label: Onest 700 at 14 px (the viewBox is the CSS size), ink on saffron (5.74:1). */
+.label {
+  font-family: var(--font-body, system-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-rendering: geometricPrecision;
+}
+
+/* ---- The stand-up: it lies nearly flat (82 degrees, a sliver) when it first touches the bottom of the screen and has folded up to its lean by the time it is about a third of the
+   way across. Scrubbed by the scroll, eased on the site's settle curve, finished by then and held. Off in Halka mode, under reduced motion and where the browser has no
+   scroll-driven animations (the tent is then simply standing, which is its resting pose). ----------------------------------------------------------------------------------- */
+
+@keyframes standUp {
+  from {
+    transform: rotateX(82deg);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .panel {
+      animation: standUp var(--ease-settle) both;
+      animation-timeline: --tent;
+      animation-range: cover 6% cover 36%;
+    }
+  }
+}

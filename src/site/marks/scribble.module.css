@@ -1,0 +1,56 @@
+/* The scribble (src/site/marks/Scribble.tsx). The wrapper is an inline-block that keeps its words on one line, is the positioning box of the underline and carries the named
+   view timeline that draws it. The SVG hangs under the baseline, a little wider than the words (4 % each side). Colour is the root token --orange (a fill and a stroke, never
+   text, D4.15); the stroke is 3 px, round caps and joins. No gradient, no shadow. */
+
+.mark {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  /* A named view timeline: the draw-on below reads where this wrapper is on the screen (an SVG path has no box of its own for a view() timeline of its own). */
+  view-timeline: --scribble block;
+}
+
+/* 16 px tall at 1 unit = 1 px, so the 3 px stroke is 3 px wherever the width stretches. Onest's baseline is about 0.39 em above the bottom of a 1.45 line box (ascent 0.97,
+   descent 0.305), and the first stroke runs 3 to 6 px down the SVG, so an offset of 0.18 em less 13 px puts that stroke about 3 px under the letters (and the return stroke
+   about 7 px under the line box, in the 40 px gap under the heading block, clear of everything). */
+.line {
+  position: absolute;
+  left: -4%;
+  bottom: calc(0.18em - 13px);
+  display: block;
+  width: 108%;
+  height: 16px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* pathLength is 1, so the dash is 1 long: fully drawn at offset 0. The gap (2) is longer than the path, so a path that is not yet drawn shows no stray dot of its round cap at its
+   far end. */
+.line path {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+
+/* ---- The draw-on: scrubbed by the scroll while the words come up the screen, finished when they are about two thirds of the way up. Off in Halka mode, under reduced motion and
+   where the browser has no scroll-driven animations (the line is then drawn in full, which is its resting state). ----------------------------------------------------------- */
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .line path {
+      animation: draw linear both;
+      animation-timeline: --scribble;
+      animation-range: cover 14% cover 42%;
+    }
+  }
+}

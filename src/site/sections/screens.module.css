@@ -1,4 +1,4 @@
-/* The "Screens" section (src/site/sections/Screens.tsx, ScreenTabs.tsx, ScreenFrames.tsx). Four product screens drawn as paper and ink, one visible at a time under a tab
+/* The "Screens" section (src/site/sections/Screens.tsx, ScreenTabs.tsx, ScreenFrames.tsx). Five product screens drawn as paper and ink, one visible at a time under a tab
    row. Own design language (design-system-site.md; design-site.md): warm paper plate on a pale-saffron band, sand frame, paper cards, 1 px hairlines, 2 px ink strokes on
    controls, radii 14 / 20 / 26, Onest with tabular numerals, no gradient, no glow, no blur, no shadow, no emoji. This file has no colour literal. Orange (the saffron token)
    is only ever a small FILL with dark ink: the Pro chip, the selected category, the switch that is on, the current status (Ready) and the highlighted kitchen ticket's top
@@ -10,15 +10,17 @@
                   sample caption, all on the page's own axis at every width. Nothing in it is positioned with a magic margin: the column is `width: 100%; max-width`, centred by
                   its grid (justify-items), and the tab row's own centring is `margin-inline: auto` on its first and last tab.
      the plate    paper, a 1 px hairline, radius 26: two rows, the WELL (the mat, then the frame) and the NOTE (the callout sentence under a hairline). The well's height is
-                  one number per breakpoint for all four tabs (--frame-h plus the two mats, and the tallest tab wins by subgrid), so switching tabs never moves anything. The
-                  guest phone (300 px, centred) and the three wide frames (they fill the well) sit on the same plate.
+                  one number per breakpoint for all five tabs (--frame-h plus the two mats, and the tallest tab wins by subgrid), so switching tabs never moves anything. The
+                  guest phone (300 px, centred) and the four wide frames (they fill the well) sit on the same plate. The POS counter is the tallest on a phone (it stacks a
+                  dish pane and a bill), so there it sets the plate's height for all five; from 768 px it fits the 520 px floor like the others.
+     the tab row  five pills in the 960 px column (the plate's own width, so the row, the plate and the caption share both edges at 1024 and up): see .tablist below.
      the leader   one hairline from the thing the sentence is about, out along the empty mat on the right (always the same x: the middle of the right mat), down to the note
                   and in to the sentence's last word. Measured by ScreenTabs.tsx from the real layout.
 
    TWO MODES, written by ScreenTabs.tsx on .root[data-tabs]:
-     stack  no JavaScript, Halka mode (html[data-motion='static'], which the phone's reduced-motion setting also sets) and the first paint: all four panels one under the
+     stack  no JavaScript, Halka mode (html[data-motion='static'], which the phone's reduced-motion setting also sets) and the first paint: all five panels one under the
             other, each its own plate with its h3 in a title row, nothing hidden, nothing moving. The default CSS IS this mode.
-     tabs   JavaScript on and the full motion tier: the stage is the plate, the four panels sit in the SAME grid cell (the inactive ones `visibility: hidden`, so every panel
+     tabs   JavaScript on and the full motion tier: the stage is the plate, the five panels sit in the SAME grid cell (the inactive ones `visibility: hidden`, so every panel
             counts for the height and no tab can change it), the frame slides in over 200 ms, its rows stagger 60 ms apart, the leader is drawn on. Hidden start states exist
             ONLY here, only with motion allowed, and ScreenTabs reveals everything after 10 s even if the observer never fires. */
 
@@ -90,7 +92,13 @@
 /* The tab row. It bleeds to the screen edges (the page margin out on both sides) so a row that does not fit shows its cut-off last tab and scrolls (scroll-snap, no
    scrollbar); a row that fits is centred by `margin-inline: auto` on its first and last tab (auto margins take free space only, so nothing is ever pushed out of reach on
    the left, which `justify-content: center` would do). The padding is room for the focus ring (3 px outline + 3 px offset + 3 px halo = 9 px), which a scroll container
-   would otherwise clip; the negative margin takes it back out. */
+   would otherwise clip; the negative margin takes it back out.
+
+   FIVE PILLS (the POS counter is the fifth). At 1024 the page leaves a 960 px column (945 with a scrollbar) and five pills at the old desktop size (17 px text, 16 px
+   left padding, 12 px gaps) took about 1000 to 1070 px, so the row would have scrolled on a laptop. The row stays INSIDE the plate's column rather than growing out to the
+   1200 px wrap (at 1024 there is no wrap to grow into, and from 1280 a row 40 px wider than the plate on each side reads as a mistake, not as a choice), so the pills are
+   the same compact size at every width (14 to 15 px text, 8 px gaps, 12 / 10 px padding, about 850 to 930 px for the five), "Kitchen screen" is shortened to "Kitchen",
+   and the row is centred in the plate's column. If a font ever comes out wider than that, it falls back to the phone's behaviour (snap scroll), never to a broken row. */
 .tablist {
   display: flex;
   gap: var(--s-2);
@@ -124,7 +132,7 @@
   margin-inline-end: auto;
 }
 
-/* 48 px high (44 is the floor) for all four, a static hit area: the jelly wobbles the body inside it, never the slot. The selected tab inverts (ink fill, paper text): a
+/* 48 px high (44 is the floor) for all five, a static hit area: the jelly wobbles the body inside it, never the slot. The selected tab inverts (ink fill, paper text): a
    contrast change, not a hue, and the tab's aria-selected says it in words. A tab that is not selected fills with ink from the bottom when the mouse is on it (the ::before
    rises, the label turns to paper); the fill is a state, so with no motion it simply is there. */
 .tab {
@@ -179,18 +187,6 @@
   align-self: center;
 }
 
-@media (min-width: 1024px) {
-  .tablist {
-    gap: var(--s-3);
-  }
-
-  .tab {
-    gap: var(--s-3);
-    padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
-    font-size: var(--fs-body);
-  }
-}
-
 /* ---- The plate: the stage in the tab mode, each panel in the stack mode ------------------------------------------------------------------------------------------- */
 
 .stage {
@@ -233,7 +229,7 @@
   margin: 0;
 }
 
-/* Tab mode: the stage is the plate, and all four panels are laid in its one cell. With subgrid the panels share the stage's two rows, so the tallest panel sets the height of
+/* Tab mode: the stage is the plate, and all five panels are laid in its one cell. With subgrid the panels share the stage's two rows, so the tallest panel sets the height of
    all of them (a screen can never be cropped, and no tab can move the page); where subgrid is missing each panel keeps the same two minimum rows. */
 .root[data-tabs='true'] .stage {
   grid-template-rows: minmax(var(--well-h), auto) minmax(var(--note-h), auto);
@@ -349,7 +345,7 @@
   overflow: clip;
 }
 
-/* ---- Small parts the four screens share ---------------------------------------------------------------------------------------------------------------------------- */
+/* ---- Small parts the screens share ---------------------------------------------------------------------------------------------------------------------------- */
 
 .sr {
   position: absolute;
@@ -1071,6 +1067,302 @@
   }
 }
 
+/* ---- 5. POS counter: the table switcher on top, then the dish pane and the bill. A phone stacks them (two tiles across and only the first four tiles, the bill under
+   them, the three actions full width); from 768 px the pane and the bill sit side by side and fill the frame's height (the bill is a fixed 21 rem, 22 rem from 1024 px, the
+   pane takes the rest, two tiles across and then three). Paper cards on the sand frame, 2 px ink strokes on the controls, no gradient. "Bill banao" is the one ink-filled
+   control (the same ink bar as the guest cart) and the callout line points at it. Orange is only on the selected table and the selected category. ------------------------ */
+
+.pos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.pTables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.pBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.pMenu {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3);
+}
+
+/* A drawn search field: the same 2 px ink stroke as the price field, the placeholder in the muted ink. */
+.pSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pCats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The two last tiles are dropped on a phone (the dishes on the bill are all in the first four): the plate is as tall as the tallest tab, so every row here is a row every tab
+   pays for. */
+.pTile:nth-child(n + 5) {
+  display: none;
+}
+
+/* A dish tile: the veg marker (and the count already on the bill) on top, the name and the price at the bottom. A tile that is on the bill gets the ink ring (.hl). */
+.pTile {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 10px var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.pTileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 24px;
+}
+
+.pTileText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pBadge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-xs);
+  background: var(--ink);
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+/* The bill: a paper card on the right (under the pane on a phone). The lines take the free height, so the totals and the actions sit at the bottom like a receipt. */
+.pBill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.pBillHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.pMeta {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pLines {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3.75rem;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pLine > :last-child {
+  justify-self: end;
+}
+
+/* A drawn quantity stepper: minus, the number, plus, in one 2 px ink stroke. */
+.pStep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  padding: 0 var(--s-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+.pSums {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-top: var(--s-2);
+}
+
+.pSum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.pSum dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pSum dd,
+.pTotal dd {
+  margin: 0;
+}
+
+/* The total: a 2 px ink rule above it, the figure in the body size, and the "GST compliant" chip (.tag: an ink ring on paper, never a colour) beside the word. */
+.pTotal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  margin-top: var(--s-1);
+  padding-top: var(--s-2);
+  border-top: 2px solid var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+
+.pTotal dt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+
+.pActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+/* "Bill banao": 48 px, ink fill, paper text. A <span>: the drawing is not operable. */
+.pPrimary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Print and WhatsApp: the drawn button (.btn) with a stroke glyph, and room to wrap a long label inside the same 44 px (two lines of 14 px fit). */
+.pAct {
+  gap: var(--s-2);
+  padding: 0 var(--s-3);
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .pTables {
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .pBody {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  .pMenu {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: var(--s-4);
+  }
+
+  .pTile:nth-child(n + 5) {
+    display: grid;
+  }
+
+  .pBill {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .pActions {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .pPrimary {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pBody {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .pGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .pBill {
+    padding: var(--s-4);
+  }
+}
+
 /* ---- Motion ------------------------------------------------------------------------------------------------------------------------------------------------------ */
 /* Every animation below has its static twin by construction: the base rules above ARE the static look (no JavaScript, Halka mode, reduced motion), and these rules only
    exist for the tab mode with motion allowed. Hidden start states are in this block and nowhere else. */
@@ -1166,29 +1458,24 @@
   }
 }
 
-/* ---- The cartoon guide (src/site/guide/Guide.tsx): waist-up with a tablet, standing in the page's side margin at the section's lower edge (the section crops her at its bottom). ------ */
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): waist-up with a tablet, right of the heading, dissolving at the waist so she needs nothing to stand behind (from 768 px; a phone has no room). */
 
-.screens {
-  overflow: hidden;
-  overflow: clip;
-}
-
-.grid {
+.head {
   position: relative;
 }
 
 .guide {
-  position: absolute;
-  z-index: 2;
-  right: 4px;
-  bottom: calc(var(--section-pad) * -1);
-  height: clamp(120px, 34vw, 160px);
-  width: auto;
+  display: none;
 }
 
 @media (min-width: 768px) {
   .guide {
-    right: 0;
-    height: clamp(190px, 18vw, 240px);
+    position: absolute;
+    z-index: 1;
+    display: block;
+    right: var(--s-2);
+    bottom: 0;
+    height: clamp(230px, 21vw, 300px);
+    width: auto;
   }
 }

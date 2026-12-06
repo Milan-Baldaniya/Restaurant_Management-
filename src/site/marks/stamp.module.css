@@ -1,0 +1,162 @@
+/* The stamp badge (src/site/marks/StampBadge.tsx). The PLACE is the section's (hero.module.css passes a class that sets position, z-index and the offsets for each size); this
+   file draws it: a square the size of the active ring (--stamp), three rings of which one shows at a time, the words on their circle, the saffron disc and the tent mark.
+   Sizes by viewport (hero.module.css uses the same breakpoints for its offsets): under 768 px 88 px (3 words), 768 to 1023 px 136 px (5 words), 1024 to 1279 px 112 px
+   (4 words), from 1280 px 136 px (5 words). Every colour is a root token (src/site/tokens.css): ink strokes on paper, a saffron disc and bullets. No gradient, no shadow. */
+
+/* The root is positioned (absolute) by the section's own class, which is also what makes it the containing block of the three rings. */
+.stamp {
+  --stamp: 88px;
+  display: block;
+  width: var(--stamp);
+  height: var(--stamp);
+  pointer-events: none;
+  user-select: none;
+}
+
+.variant {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.small {
+  display: block;
+}
+
+.base,
+.ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The sticker: a paper disc with a 2 px ink rim, so it reads on the grey portrait and on the paper page alike. */
+.sticker {
+  fill: var(--paper);
+}
+
+.rim,
+.track {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.disc {
+  fill: var(--saffron);
+}
+
+.ink {
+  fill: var(--ink);
+}
+
+.paperFill {
+  fill: var(--paper);
+}
+
+/* The words: Onest 700, 14 px (the ring's viewBox is its CSS size, so the unit is the pixel), ink; the bullets between them are saffron. */
+.words {
+  font-family: var(--font-body, system-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-rendering: geometricPrecision;
+}
+
+.dot {
+  fill: var(--saffron);
+}
+
+@media (min-width: 768px) {
+  .stamp {
+    --stamp: 136px;
+  }
+
+  .small {
+    display: none;
+  }
+
+  .large {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stamp {
+    --stamp: 112px;
+  }
+
+  .large {
+    display: none;
+  }
+
+  .mid {
+    display: block;
+  }
+}
+
+@media (min-width: 1280px) {
+  .stamp {
+    --stamp: 136px;
+  }
+
+  .mid {
+    display: none;
+  }
+
+  .large {
+    display: block;
+  }
+}
+
+/* ---- Motion: both twins are the badge at rest. -------------------------------------------------------------------------------------------------------------------------- */
+
+/* Slapped on once, after the portrait (510 ms) and the tent card (600 ms) have arrived: opacity, a 1.3 scale and a few degrees of turn settle into place. The individual
+   transform properties (scale, rotate) leave the `transform` of the ring inside alone. Off in Halka mode and under reduced motion. */
+@keyframes stick {
+  from {
+    opacity: 0;
+    scale: 1.3;
+    rotate: -14deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='static']) .stamp {
+    animation: stick var(--t-arc) var(--ease-settle) 800ms backwards;
+  }
+}
+
+/* The ring turns a half turn while the page scrolls its first few hundred pixels: scrubbed by the page's own scroll (no clock, no loop), at 0 degrees where the page starts and
+   at 180 degrees where the badge has gone off the top of the screen (the range is a little longer on a phone, where the portrait is further down the page). A browser without
+   scroll-driven animations, Halka mode and reduced motion show the ring at rest. */
+@keyframes turn {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='static']) .ring {
+      animation: turn linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 520px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    html:not([data-motion='static']) .ring {
+      animation-range: 0px 420px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    html:not([data-motion='static']) .ring {
+      animation-range: 0px 340px;
+    }
+  }
+}

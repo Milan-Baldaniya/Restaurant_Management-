@@ -1,17 +1,17 @@
-// The words and the sample data of the "Screens" section (id="screens"): four paper-and-ink drawings of the product's own screens, each cropped by a quiet
-// frame. Two kinds of words live here:
+// The words and the sample data of the "Screens" section (id="screens"): five paper-and-ink drawings of the product's screens (the fifth, the staff's POS counter, is
+// a promise the product must keep by launch: D-34), each cropped by a quiet frame. Two kinds of words live here:
 //   1. The section's own Hinglish (the heading, the lead, the tab labels, the one line per screen, the sample-data caption). Every one is NEW and waits for
 //      the owner's nod (see the NEW list in the build report); none promises a time, a saving, a count or a price.
 //   2. The product's real English UI labels, as the product shows them, shortened. Where each comes from is written beside it ("src/i18n/messages/..." paths
 //      are read-only sources; nothing is imported from the product).
 // All numbers and names are SAMPLE data: dishes from the approved list (Paneer Tikka, Masala Dosa, Dal Tadka, Butter Naan, Jeera Rice, Masala Chai), whole-rupee
-// prices as plain numbers with a small "Rs" label, Table 2 / 4 / 5 / 7.
+// prices as plain numbers with a small "Rs" label, Table 2 / 4 / 5 / 7 (the POS counter's switcher says T-3 / T-7 / T-9).
 //
 // Ids and keys are camelCase or capitalised on purpose: `npm run icons:check` reads every quoted all-lowercase word as a possible Material icon name.
 
 import type { Plan } from '@/site/copy/hinglish';
 
-export type ScreenId = 'Guest' | 'Editor' | 'Orders' | 'Kitchen';
+export type ScreenId = 'Guest' | 'Editor' | 'Orders' | 'Kitchen' | 'Pos';
 
 export interface ScreenMeta {
   id: ScreenId;
@@ -23,8 +23,8 @@ export interface ScreenMeta {
 }
 
 // ---- The section's own words. NEW: needs the owner's nod. ----
-export const SCREENS_HEADING = 'Chaar screen, ek hi order';
-export const SCREENS_LEAD = 'Tab badaliye aur dekhiye: guest ka phone, aapka menu editor, orders aur kitchen screen.';
+export const SCREENS_HEADING = 'Paanch screen, ek hi order';
+export const SCREENS_LEAD = 'Tab badaliye aur dekhiye: guest ka phone, aapka menu editor, orders, kitchen aur counter ka POS.';
 export const SCREENS_SAMPLE = 'Sirf samjhane ke liye: sample data';
 export const SCREENS_TABLIST_LABEL = 'Product ki screens';
 
@@ -32,7 +32,8 @@ export const SCREEN_LIST: readonly ScreenMeta[] = [
   { id: 'Guest', label: 'Guest ka phone', plan: 'Free', callout: 'Free mein menu aur offers. Add aur cart Pro mein, order ke saath.' },
   { id: 'Editor', label: 'Menu editor', plan: 'Free', callout: 'Dish khatam? Switch band kijiye, guest ko Sold out dikhega.' },
   { id: 'Orders', label: 'Orders', plan: 'Pro', callout: 'Har order ka status badalta hai aur guest ke phone par dikhta hai.' },
-  { id: 'Kitchen', label: 'Kitchen screen', plan: 'Pro', callout: 'Parchi ki jagah live ticket: table, dish aur timer ek nazar mein.' },
+  { id: 'Kitchen', label: 'Kitchen', plan: 'Pro', callout: 'Parchi ki jagah live ticket: table, dish aur timer ek nazar mein.' },
+  { id: 'Pos', label: 'POS counter', plan: 'Pro', callout: 'Counter par order daaliye; bill GST ke saath print ya WhatsApp par.' },
 ];
 
 // ---- Sample dishes (whole rupees) ----
@@ -46,6 +47,8 @@ export const DISH = {
   masalaDosa: { name: 'Masala Dosa', price: 140 },
   dalTadka: { name: 'Dal Tadka', price: 180 },
   jeeraRice: { name: 'Jeera Rice', price: 120 },
+  butterNaan: { name: 'Butter Naan', price: 50 },
+  masalaChai: { name: 'Masala Chai', price: 40 },
 } as const satisfies Record<string, Dish>;
 
 // ---- 1. Guest ka phone. Labels from the guest menu: menu.add "Add", menu.offerCode "Code {code}", cart.itemMany "{count} items", menu.viewCart "View cart",
@@ -197,3 +200,52 @@ export const KITCHEN = {
     },
   ] as readonly KitchenColumn[],
 } as const;
+
+// ---- 5. POS counter (a NEW screen, D-34: the owner's order, "yeh sab chahiye bhale hamari product me na ho"; the product has no staff-side order entry today, so
+//      there is nothing to copy and the claim must be true by launch). Where the product already has a word it is reused: adminCatalog.menu.searchLabel "Search dishes",
+//      cart.subtotal "Subtotal" and cart.total "Total" (src/i18n/messages/en.ts), order.print "Print", adminInvoices.list.cgstSgst "CGST + SGST". The three actions
+//      ("Bill banao", "Print", "WhatsApp par bhejo") and the chip "GST compliant" are the owner's own words (NEW). Table 7's running bill: GST at 5 % shown as 2.5 % CGST +
+//      2.5 % SGST on the subtotal, in whole rupees; every figure is DERIVED from the lines below so the sums can never disagree on the page. ----
+export interface PosLine {
+  dish: Dish;
+  qty: number;
+}
+
+const POS_LINES: readonly PosLine[] = [
+  { dish: DISH.paneerTikka, qty: 1 },
+  { dish: DISH.dalTadka, qty: 2 },
+  { dish: DISH.butterNaan, qty: 2 },
+];
+const POS_ITEMS = POS_LINES.reduce((sum, line) => sum + line.qty, 0);
+const POS_SUBTOTAL = POS_LINES.reduce((sum, line) => sum + line.dish.price * line.qty, 0);
+/** 2.5 % of the subtotal, whole rupees (680 gives 17). */
+const POS_HALF_TAX = Math.round((POS_SUBTOTAL * 25) / 1000);
+const POS_TILES: readonly Dish[] = [DISH.paneerTikka, DISH.masalaDosa, DISH.dalTadka, DISH.butterNaan, DISH.jeeraRice, DISH.masalaChai];
+
+export const POS = {
+  tablesLabel: 'Tables',
+  tables: ['T-3', 'T-7', 'T-9'],
+  selectedTable: 'T-7',
+  search: 'Search dishes',
+  categories: ['All', 'Starters', 'Main course', 'Breads'],
+  selectedCategory: 'All',
+  inBill: 'In the bill',
+  /** The dish grid: every dish, with how many of it are already on the bill (0 = none). */
+  tiles: POS_TILES.map((dish): PosLine => ({ dish, qty: POS_LINES.find((line) => line.dish.name === dish.name)?.qty ?? 0 })),
+  billTitle: GUEST.table,
+  itemCount: `${POS_ITEMS} items`,
+  qtyLabel: 'Quantity',
+  lines: POS_LINES,
+  subtotalLabel: 'Subtotal',
+  subtotal: POS_SUBTOTAL,
+  taxes: [
+    { label: 'CGST 2.5%', amount: POS_HALF_TAX },
+    { label: 'SGST 2.5%', amount: POS_HALF_TAX },
+  ],
+  totalLabel: 'Total',
+  total: POS_SUBTOTAL + 2 * POS_HALF_TAX,
+  gst: 'GST compliant',
+  makeBill: 'Bill banao',
+  print: 'Print',
+  whatsapp: 'WhatsApp par bhejo',
+};

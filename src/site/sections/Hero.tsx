@@ -3,6 +3,7 @@ import { COPY } from '@/site/copy/hinglish';
 import { Plate } from '@/site/art/Plate';
 import { CtaButtons } from '@/site/cta/CtaButtons';
 import { Guide } from '@/site/guide/Guide';
+import { StampBadge } from '@/site/marks';
 import { Parallax } from '@/site/motion/Parallax';
 import { Tilt } from '@/site/motion/Tilt';
 import { HERO_ALT } from './copy';
@@ -28,6 +29,9 @@ import styles from './hero.module.css';
 //
 // The callout (a hairline leader drawn on from the card to a small tag) is built only from the approved copy: "Table 7" is a verbatim fragment of the approved lines
 // ("Table 7 ka ek order ...", "Table 7 teesri baar ..."), and a tent card on a table is where a table number lives. It is `aria-hidden`: the card's alt text says it.
+//
+// The stamp (src/site/marks/StampBadge.tsx, the owner's "more art" round) is a round paper sticker on the portrait's top-left corner, built from the approved chapter words, `aria-hidden`; it only covers the
+// portrait's empty top-left (background, clear of the glasses and the face) and its offsets per size are in hero.module.css.
 //
 // New words (NEW: need the owner's nod): the four strip labels and the portrait's alt text. The approved line and headline come from COPY, never respelled here.
 // Words are camelCase or capitalised on purpose: `npm run icons:check` reads every quoted lowercase word as a possible Material icon name.
@@ -122,7 +126,6 @@ export function Hero() {
               </li>
             ))}
           </ul>
-          <Guide pose="wave" className={styles.guideDesk} sizes="230px" />
         </div>
 
         <figure className={`${layout.bleed} ${styles.figure}`}>
@@ -147,7 +150,8 @@ export function Hero() {
             </svg>
             <span className={`t-chip ${styles.tag}`}>{TABLE_TAG}</span>
           </div>
-          <Guide pose="wave" className={styles.guidePhone} sizes="170px" />
+          <StampBadge className={styles.stamp} />
+          <Guide pose="wave" className={styles.guide} sizes="(min-width: 1024px) 260px, 170px" />
         </figure>
       </div>
     </section>

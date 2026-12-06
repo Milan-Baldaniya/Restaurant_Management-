@@ -33,10 +33,14 @@
    columns by three rows (12 cells, 9 cards: QR and Bill two rows tall, Orders two columns wide): row 1 QR | Rate | Offers | Bill, row 2 (QR) | Tables | Waiter | (Bill),
    row 3 Orders (two cells) | Staff | Language. DOM order is reading order; the grid places the cards, nothing is moved by CSS `order`. */
 
+/* The awning (src/site/marks/Awning.tsx) hangs across the top edge, in the section's own box, so the section is its containing block and its top padding grows by the awning's
+   height (--awning-h, written by Features.tsx from AWNING_HEIGHT: 56 px, a 6 px rail, an 18 px valance and 30 px scallops). The heading keeps its usual space under the scallops. */
 .features {
+  position: relative;
   background: var(--sand);
   color: var(--ink);
   padding-block: var(--section-pad);
+  padding-top: calc(var(--section-pad) + var(--awning-h, 56px));
 }
 
 .grid {
@@ -499,7 +503,8 @@
   }
 }
 
-/* ---- The cartoon guide (src/site/guide/Guide.tsx): pointing at the heading from the right end of the heading block, standing on the gap above the cards (laptop and tablet). --- */
+/* ---- The cartoon guide (src/site/guide/Guide.tsx): pointing at the heading from the right end of the heading block (laptop and tablet). Her fingertip is 25 % down her own height, and
+   it must be level with the middle of the heading's first line, so her top is the heading's own half line (padding + font-size x line-height / 2) minus that quarter. ---------- */
 
 .head {
   position: relative;
@@ -511,12 +516,13 @@
 
 @media (min-width: 900px) {
   .guide {
+    --g-h: clamp(190px, 16vw, 230px);
     position: absolute;
     z-index: 1;
     display: block;
     right: 0;
-    bottom: calc(var(--s-4) * -1);
-    height: clamp(210px, 20vw, 270px);
+    top: calc(var(--s-5) + var(--fs-headline) * var(--lh-headline) / 2 - var(--g-h) * 0.25);
+    height: var(--g-h);
     width: auto;
   }
 }

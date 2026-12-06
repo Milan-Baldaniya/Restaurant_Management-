@@ -44,7 +44,6 @@ export function Faq() {
           <h2 id="faq-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
             <Words text={FAQ_HEADING} />
           </h2>
-          <Guide pose="front" className={styles.guide} sizes="110px" />
         </header>
 
         <div className={styles.list} data-testid="faq-list">
@@ -61,6 +60,7 @@ export function Faq() {
             </details>
           ))}
         </div>
+        <Guide pose="wave" className={styles.guide} sizes="170px" />
       </div>
     </section>
   );

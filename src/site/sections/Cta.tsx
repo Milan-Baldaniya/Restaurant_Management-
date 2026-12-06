@@ -39,7 +39,7 @@ export function Cta(_props: CtaProps) {
             <Words text={COPY.cta.headline} beats />
           </h2>
           <CtaButtons size="large" testIdPrefix="closing-cta" />
-          <Guide pose="thumbs" className={styles.guide} sizes="220px" />
+          <Guide pose="thumbs" fade className={styles.guide} sizes="220px" />
         </div>
 
         <figure className={styles.plate}>

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { COPY, type Plan } from '@/site/copy/hinglish';
 import { Plate } from '@/site/art/Plate';
 import { CallbackButton, WhatsappButton } from '@/site/cta/CtaButtons';
+import { Scribble, TableTent } from '@/site/marks';
 import { whatsappPrefill } from '@/lib/leads';
 import { whatsappHref } from '@/lib/site';
 import { Chip } from './Chip';
@@ -26,6 +27,10 @@ import styles from './plans.module.css';
 // Two calm columns, Free | Pro, each named by its chip (the chip is the column's accessible name: colour never carries the plan alone, D4.21). No icons, no three
 // equal cards. The two columns arrive in place (opacity and 8 px, scrubbed with the scroll where the browser can). The picture is the card, lit, alone with its
 // tumbler: no face, so nothing reads as a testimonial; it pushes in 5 % as it crosses the screen. The AI caption sits in its figure.
+//
+// Two hand-made marks (src/site/marks, the owner's "more art" round), both decorative and with a static twin: a saffron SCRIBBLE under "nahi hai" in the "Yeh delivery app nahi hai" line (drawn on as it scrolls
+// into view), and a TABLE TENT pinned to the top-right corner of the Free card that stands up as it scrolls into view (it hangs 28 px above the card, which is less than the 40 px
+// gap under the heading block, so it never touches the line above or the scribble's return stroke; its other 46 px are in the card's empty top-right, clear of the chip and of the first fact).
 //
 // Kinds are camelCase with a capital on purpose: `npm run icons:check` reads every quoted lowercase word as a possible Material icon name.
 
@@ -67,11 +72,27 @@ const inPlan = (plan: Plan): readonly string[] => FACTS.filter((fact) => PLAN_OF
 const HAS_OWN_PLACE: readonly FactKind[] = ['dineIn', 'notDelivery', 'priceOnWhatsapp'];
 const PLAIN_ROWS: readonly string[] = FACTS.filter((fact) => PLAN_OF_KIND[fact.kind] === null && !HAS_OWN_PLACE.includes(fact.kind)).map((fact) => fact.text);
 
+// The one phrase of the "not a delivery app" line that carries its message, its closing words: the Scribble draws a saffron hand-made underline under it (the words stay the
+// approved ones and stay real text; if the line ever ends differently it is simply drawn plain).
+const SCRIBBLED_TAIL = 'nahi hai';
+
+function withScribble(line: string) {
+  if (!line.endsWith(SCRIBBLED_TAIL)) return line;
+  return (
+    <>
+      {line.slice(0, line.length - SCRIBBLED_TAIL.length)}
+      <Scribble>{SCRIBBLED_TAIL}</Scribble>
+    </>
+  );
+}
+
 function PlanColumn({ plan, facts, order }: { plan: Plan; facts: readonly string[]; order: number }) {
   const chipId = `plans-chip-${plan}`;
   return (
     <div className={styles.col} role="group" aria-labelledby={chipId} style={{ '--n': order } as CSSProperties} data-plan={plan}>
       <Chip plan={plan} id={chipId} />
+      {/* The table tent stands up on the Free card: the table QR is what Free is. Decorative. */}
+      {plan === 'Free' ? <TableTent className={styles.tent} /> : null}
       <ul className={styles.facts}>
         {facts.map((fact) => (
           <li key={fact} className={`t-lead ${styles.fact}`}>
@@ -105,7 +126,7 @@ export function Plans({ phonePlate = true }: PlansProps) {
           <h2 id="plans-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
             <Words text={headline} />
           </h2>
-          {notDelivery ? <p className={`t-lead ${styles.lead}`}>{notDelivery}</p> : null}
+          {notDelivery ? <p className={`t-lead ${styles.lead}`}>{withScribble(notDelivery)}</p> : null}
         </header>
 
         <div className={styles.compare}>

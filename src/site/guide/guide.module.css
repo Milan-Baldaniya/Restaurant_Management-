@@ -13,3 +13,9 @@
 .flip {
   scale: -1 1;
 }
+
+/* The dissolve: the alpha mask (the only gradient the site allows, a technical mask) takes away the lowest fifth, so a waist-up figure looks like she is emerging from the page. */
+.fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+}
