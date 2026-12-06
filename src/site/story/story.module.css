@@ -44,9 +44,9 @@
 }
 
 .track[data-enhanced='true'] {
-  --travel: calc((var(--track, 5) - 1) * 100svh);
-  height: calc(var(--track, 5) * 100vh);
-  height: calc(var(--track, 5) * 100svh);
+  --travel: calc((var(--track, 4.2) - 1) * 100svh);
+  height: calc(var(--track, 4.2) * 100vh);
+  height: calc(var(--track, 4.2) * 100svh);
 }
 
 .stage {

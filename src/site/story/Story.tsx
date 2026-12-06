@@ -25,8 +25,8 @@ import styles from './story.module.css';
 //   StoryStage.tsx   reads <html data-motion> and picks one of the two. The server markup is the live stage in its plain flowing form (no script: every
 //                    approved line, the full counter and the tally are on the page, nothing hidden).
 //
-// TRACK LENGTH. TRACK_SVH = 5.0 screens (4.0 of pinned scroll): the owner asked for about 5 scrolls (D-40). The designed pace was 6.48 screens (5.48 pinned);
-// `PACE` in timeline.ts (0.73) scales every beat at once. The page above the track must not clip overflow with `overflow: hidden` or `auto` (that kills
+// TRACK LENGTH. TRACK_SVH = 4.2 screens (3.2 of pinned scroll): the owner asked for about 5 scrolls (D-40) and then 20% less (D-41). The designed pace was 6.48 screens
+// (5.48 pinned); `PACE` in timeline.ts (0.58) scales every beat at once. The page above the track must not clip overflow with `overflow: hidden` or `auto` (that kills
 // `position: sticky`); use `overflow-x: clip` as SiteShell's page does.
 //
 // SLOT IDS (public/site/art/manifest.json; the lower-cased file stems of the owner's N0 pictures)
