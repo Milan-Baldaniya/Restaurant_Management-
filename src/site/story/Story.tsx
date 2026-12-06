@@ -1,4 +1,6 @@
 import { Plate } from '@/site/art/Plate';
+import { ControlledClip } from '@/site/art/ControlledClip';
+import { getClip } from '@/site/art/manifest';
 import { hasSlot } from '@/site/art/manifest';
 import { ART_KEYS, ART_SIZES, ART_SLOTS, type ArtMap } from './data';
 import { StoryStage } from './StoryStage';
@@ -40,7 +42,7 @@ import styles from './story.module.css';
 //                             here on); a13 is also cut (clipped around the card) to the small round table, left of the tumbler (x 64.5-80, y 68-76), as the lit card that stays.
 //   a07_owner_state_weighing  after the first scene (P-02).      a08_owner_state_limit   at the third call, held through the headline (P-08, T-1).
 //   a09_owner_state_relief    the turn (T-3).                    a10_owner_state_ease    Bill.
-//   a20b_table7_forearm_down  the arm at rest in Serve (a20_table7_forearm, the raised arm, if the resting one is missing).
+//   a46_clip_serve (a clip)   the Serve cut-in: the waiter sets the thali on the table (D-36); the still a20b_table7_forearm_down (the guest's arm at rest) is the stand-in if the clip is missing.
 //   Percent of the 9:16 plate, measured on the owner's real pictures (2026-12-06); tune them in data.ts (OBJECTS) with ?dev=1. All plates must share ONE aspect (9:16) or the patches will not register with the base.
 //
 // DATA ATTRIBUTES THE SHELL READS (src/site/shell/useTracker.ts; the pinned stage cannot use in-flow wrappers, so these are invisible 1 px-wide boxes
@@ -75,5 +77,8 @@ export default function Story() {
     // alt="": every picture is decorative, the words beside it (the approved lines and their chips) carry the story.
     if (slot) art[key] = <Plate slot={slot} alt="" sizes={ART_SIZES} className={styles.pic} />;
   }
+  // The Serve cut-in is the waiter's clip (A46, D-36), not a still: it plays once when the stage shows it, on its first frame otherwise and in the static tier.
+  const serve = getClip('a46_clip_serve');
+  if (serve) art.forearm = <ControlledClip clip={serve} alt="" className={styles.pic} />;
   return <StoryStage art={art} />;
 }

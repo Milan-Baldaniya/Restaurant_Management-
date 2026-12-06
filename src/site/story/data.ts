@@ -145,7 +145,7 @@ export const CUTINS: Readonly<Record<Exclude<ViewId, 'plate' | 'macro'>, CutInSp
   weigh: { art: 'weigh', anchor: 0.4, label: 'Owner: weighing the price (a07)' },
   limit: { art: 'limit', anchor: 0.4, label: 'Owner: at the limit, eyes closed (a08)' },
   relief: { art: 'relief', anchor: 0.4, label: 'Owner: relief (a09)' },
-  forearm: { art: 'forearm', anchor: 0.55, label: "Table 7's arm at rest (a20b)" },
+  forearm: { art: 'forearm', anchor: 0.35, label: 'Serve: the waiter sets the thali down (a46 clip)' },
   ease: { art: 'ease', anchor: 0.4, label: 'Owner: at ease (a10)' },
 };
 

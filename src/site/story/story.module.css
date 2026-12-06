@@ -384,18 +384,24 @@
   transition: opacity 250ms var(--st-settle);
 }
 
-/* ---- Table 7's three calls and the AI line, over the picture ------------------------------------------------------------------------------------ */
+/* ---- Table 7's three calls, in the copy column (D-36: they used to sit on the picture as two white pills, which looked stuck on) ------------------------------------------ */
 
 .hud {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  max-width: calc(100% - 20px);
+  margin: 0 0 var(--s-3, 12px);
+}
+
+/* On the live stage the copy column is a one-cell stack (every phase in the same cell, one on show): the tally takes the row above it. */
+.track[data-enhanced='true'] .copy > .hud {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.track[data-enhanced='true'] .copy > .phase {
+  grid-area: 2 / 1;
 }
 
 .track[data-enhanced='true'] .hud {
@@ -418,10 +424,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px;
-  border: 2px solid var(--st-ink);
-  border-radius: var(--st-r-sm);
-  background: var(--st-paper);
+  padding: 0;
   color: var(--st-ink);
 }
 
@@ -688,14 +691,12 @@
   margin: 4px 0 0;
 }
 
-/* The payoff line of the story, a solid paper pill under the tally (no text over a picture without one, D4.20). */
+/* The payoff line of the story, plain text under the tally with a saffron bar at its left (it is no longer over a picture, so it needs no pill). */
 .slot4Note {
   margin: 0;
   max-width: var(--measure-caption, 22em);
-  padding: 6px 10px;
-  border: 2px solid var(--st-ink);
-  border-radius: var(--st-r-sm);
-  background: var(--st-paper);
+  padding: 0 0 0 10px;
+  border-left: 3px solid var(--orange);
   color: var(--st-ink);
   font-weight: 600;
 }

@@ -1,13 +1,25 @@
-/* "Ek order, teen log" (src/site/sections/Faces.tsx): a dark band with three 9:16 clips in paper frames, one per step of the order. Tokens only; no colour literal. Phone: a row
-   that scrolls sideways with snap; from 768 px three equal columns. The clip's own box keeps the 9:16 aspect, the frame only adds the paper border and the radius. */
+/* "Ek order, teen log" (src/site/sections/Faces.tsx + FacesStage.tsx): a dark band with three 9:16 clips in paper frames, one per step of the order. Tokens only; no colour literal.
+   The markup is the same in every mode (a list of three cards); `data-mode` on .root (written by FacesStage after hydration) picks the look:
+     still     the server HTML and the static tier: from 768 px three equal columns, on a phone a sideways row with snap. Nothing moves, nothing is pinned.
+     carousel  from 768 px: the three cards stacked in one grid cell and set left / middle / right by `data-pos` (transform only); the middle card is full size, the others
+               0.78 and dimmed, all on one baseline (the frame scales from its bottom edge). Turns in --faces-move with the settle curve.
+     pinned    a phone: .root is a tall track (--faces-track screens), .stage is sticky inside it (the story's pattern), the strip is moved sideways by --i (the card the
+               scroll has reached), three dashes show where you are.
+   The clip's own box keeps the 9:16 aspect, the frame only adds the paper border and the radius. Text is never scaled: only the frame is, so every caption stays at its size. */
 
 .faces {
   background: var(--ink);
   color: var(--paper);
+}
+
+.root {
+  --faces-track: 3.2;
+  --faces-move: 650ms;
+  --faces-pin-move: 450ms;
   padding-block: var(--section-pad);
 }
 
-.grid {
+.stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--s-8);
@@ -26,12 +38,16 @@
   color: var(--paper);
 }
 
-/* ---- Phone: a sideways row with snap that bleeds to the screen edges (the wrap's margin is the row's own padding) ------------------------------------------------------------ */
+.viewport {
+  min-width: 0;
+}
+
+/* ---- Phone, still: a sideways row with snap that runs to the screen edges (the page margin is the row's own padding) ------------------------------------------------------- */
 
 .list {
   display: flex;
   gap: var(--s-4);
-  margin: 0 calc(var(--page-margin) * -1);
+  margin: 0;
   padding: var(--s-2) var(--page-margin) var(--s-4);
   list-style: none;
   overflow-x: auto;
@@ -51,6 +67,10 @@
   min-width: 0;
 }
 
+.card {
+  display: block;
+}
+
 .figure {
   display: grid;
   gap: var(--s-4);
@@ -65,7 +85,7 @@
   background: var(--bluegrey);
 }
 
-/* The <Clip> box fills the frame: its own aspect ratio (9:16) decides the height. */
+/* The <ControlledClip> box fills the frame: its own aspect ratio (9:16) decides the height. */
 .clip {
   display: block;
   width: 100%;
@@ -91,9 +111,48 @@
   color: var(--paper);
 }
 
-/* ---- From 768 px: three columns, nothing scrolls sideways --------------------------------------------------------------------------------------------------------------------- */
+/* The pinned dashes exist only while the stage is pinned (FacesStage draws them only then). */
+.dashes {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash {
+  width: var(--s-7);
+  height: var(--s-1);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  opacity: 0.5;
+}
+
+.dash[data-on='true'] {
+  background: var(--orange);
+  opacity: 1;
+}
+
+/* The ring of a card that is a control: the site's ring is ink, which a dark band swallows, so the card draws saffron around its FRAME (the card box is wider than the
+   scaled frame of a side card). A control never loses its focus indication. */
+.card:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.card:focus-visible .frame {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* ---- From 768 px, still: three equal columns, nothing scrolls sideways --------------------------------------------------------------------------------------------------- */
 
 @media (min-width: 768px) {
+  .viewport {
+    padding-inline: var(--page-margin);
+  }
+
   .list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -107,9 +166,281 @@
   .item {
     flex: none;
   }
+}
 
-  /* The middle one sits a little lower so the three frames do not read as a row of identical cards. */
-  .item:nth-child(2) {
-    margin-top: var(--s-9);
+/* ---- From 768 px, carousel: left / middle / right on one baseline ---------------------------------------------------------------------------------------------------------- */
+
+@keyframes wrapA {
+  0% {
+    opacity: 1;
+  }
+
+  36% {
+    opacity: 0;
+  }
+
+  46% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes wrapB {
+  0% {
+    opacity: 1;
+  }
+
+  36% {
+    opacity: 0;
+  }
+
+  46% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  .root[data-mode='carousel'] {
+    /* The middle card's width (about 380 px at 1280), the side cards' scale and how far a side card's centre is from the middle: half of each card plus 16 px between them
+       (a side card never reaches the middle card's face). */
+    --cw: clamp(15rem, 30vw, 23.75rem);
+    --side: 0.78;
+    --step: calc(var(--cw) * (1 + var(--side)) / 2 + var(--s-4));
+  }
+
+  .root[data-mode='carousel'] .list {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: start;
+    gap: 0;
+  }
+
+  .root[data-mode='carousel'] .item {
+    grid-area: 1 / 1;
+    width: var(--cw);
+    max-width: 100%;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .root[data-mode='carousel'] .item[data-pos='middle'] {
+    z-index: 2;
+  }
+
+  .root[data-mode='carousel'] .item[data-pos='before'] {
+    transform: translate3d(calc(var(--step) * -1), 0, 0);
+  }
+
+  .root[data-mode='carousel'] .item[data-pos='after'] {
+    transform: translate3d(var(--step), 0, 0);
+  }
+
+  /* The frame scales from its bottom edge, so the three bottoms (and the captions under them) stay on one line. */
+  .root[data-mode='carousel'] .frame {
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+
+  .root[data-mode='carousel'] .item:not([data-pos='middle']) .frame {
+    transform: scale(var(--side));
+    opacity: 0.55;
+  }
+
+  /* The caption keeps its own size under every card and is centred; the side captions are dimmed (the chips stay, so the three chapter labels are always readable). */
+  .root[data-mode='carousel'] .caption {
+    width: calc(var(--cw) * 0.84);
+    margin-inline: auto;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .root[data-mode='carousel'] .item:not([data-pos='middle']) .line {
+    opacity: 0.6;
+  }
+
+  /* The card box is wider than a side card's picture: only the picture and the words take the pointer, so there is no invisible target. */
+  .root[data-mode='carousel'] .card {
+    pointer-events: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .root[data-mode='carousel'] .frame,
+  .root[data-mode='carousel'] .caption {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  /* Motion is switched on two frames after the first enhanced paint (data-ready), so arriving in the carousel is a snap, and every move is transform and opacity only. */
+  .root[data-mode='carousel'][data-ready='true'] .item {
+    transition: transform var(--faces-move) var(--ease-settle);
+  }
+
+  .root[data-mode='carousel'][data-ready='true'] .frame {
+    transition:
+      transform var(--faces-move) var(--ease-settle),
+      opacity var(--faces-move) var(--ease-settle);
+  }
+
+  .root[data-mode='carousel'][data-ready='true'] .line {
+    transition: opacity var(--faces-move) var(--ease-settle);
+  }
+
+  /* The card that changes sides: it holds its old place for 300 ms while it fades out, jumps (a zero-length move after that delay) while invisible and fades back in on the
+     other side, so it never flies across the middle card. The two keyframe names make a second wrap on the same card start over. */
+  .root[data-mode='carousel'][data-ready='true'] .item[data-wrap] {
+    transition: transform 0s linear 300ms;
+  }
+
+  .root[data-mode='carousel'][data-ready='true'] .item[data-wrap='a'] {
+    animation: wrapA var(--faces-move) var(--ease-settle);
+  }
+
+  .root[data-mode='carousel'][data-ready='true'] .item[data-wrap='b'] {
+    animation: wrapB var(--faces-move) var(--ease-settle);
+  }
+}
+
+/* ---- A phone, pinned: the story's pattern (a tall track, one sticky stage) ------------------------------------------------------------------------------------------------- */
+
+/* Not on a phone held sideways (under 521 px tall): there the plain row stays (FacesStage keeps that mode `still` with the same query). */
+@media (max-width: 767px) and (min-height: 521px) {
+  /* The track: about 3 screens of page scroll. Without the script (and before it runs) none of this applies: the band is the plain row. It must not sit inside an ancestor
+     with overflow hidden or auto (that kills position: sticky): the page uses overflow-x: clip. */
+  .root[data-mode='pinned'] {
+    --faces-caption: 8.5rem;
+    min-height: calc(var(--faces-track) * 100vh);
+    min-height: calc(var(--faces-track) * 100svh);
+    padding-block: 0;
+  }
+
+  /* The stage: the screen's height, pinned at the top (the fixed bar covers its first --bar-h, which is its padding). Heading, strip, dashes. */
+  .root[data-mode='pinned'] .stage {
+    position: sticky;
+    top: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: var(--s-4);
+    height: 100vh;
+    height: 100svh;
+    padding-top: var(--bar-h);
+    padding-bottom: var(--s-6);
+    overflow: hidden;
+    overflow: clip;
+    background: var(--ink);
+  }
+
+  .root[data-mode='pinned'] .head {
+    gap: var(--s-2);
+    padding-top: var(--s-4);
+  }
+
+  .root[data-mode='pinned'] .title {
+    font-size: calc(var(--fs-headline) * 0.85);
+  }
+
+  /* The strip's window: it takes whatever height the heading and the dashes leave, and is a size container so the cards can be sized from it. */
+  .root[data-mode='pinned'] .viewport {
+    display: grid;
+    align-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+
+  /* --w is a card's width: 68 % of the screen, 300 px at most, and never so wide that picture + caption outgrow the window (9:16 picture). The strip is as wide as the window
+     and padded so that card i is centred when it is moved left by i steps; --i is written by FacesStage from the scroll. */
+  .root[data-mode='pinned'] .list {
+    --w: max(9rem, min(68vw, 18.75rem, calc((100svh - var(--bar-h) - 15rem) * 0.5625)));
+    --faces-gap: var(--s-4);
+    width: 100%;
+    gap: var(--faces-gap);
+    padding: var(--s-1) calc((100vw - var(--w)) / 2) 0;
+    overflow: visible;
+    scroll-snap-type: none;
+    transform: translate3d(calc(var(--i, 0) * (var(--w) + var(--faces-gap)) * -1), 0, 0);
+    will-change: transform;
+  }
+
+  @supports (width: 1cqw) {
+    .root[data-mode='pinned'] .list {
+      --w: max(9rem, min(68vw, 18.75rem, calc((100cqh - var(--faces-caption)) * 0.5625)));
+      padding-inline: calc((100cqw - var(--w)) / 2);
+    }
+  }
+
+  .root[data-mode='pinned'] .item {
+    flex: 0 0 var(--w);
+  }
+
+  .root[data-mode='pinned'] .figure {
+    gap: var(--s-3);
+  }
+
+  .root[data-mode='pinned'] .caption {
+    justify-items: center;
+    text-align: center;
+  }
+
+  /* The card on show is full size; its neighbours peek in from the screen edges, a little smaller and dimmed (the frame scales from its bottom edge, the words keep their size). */
+  .root[data-mode='pinned'] .frame {
+    transform-origin: 50% 100%;
+  }
+
+  .root[data-mode='pinned'] .item[data-active='false'] .frame {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+
+  .root[data-mode='pinned'] .item[data-active='false'] .line {
+    opacity: 0.6;
+  }
+
+  .root[data-mode='pinned'][data-ready='true'] .list {
+    transition: transform var(--faces-pin-move) var(--ease-settle);
+  }
+
+  .root[data-mode='pinned'][data-ready='true'] .frame {
+    transition:
+      transform var(--faces-pin-move) var(--ease-settle),
+      opacity var(--faces-pin-move) var(--ease-settle);
+  }
+
+  .root[data-mode='pinned'][data-ready='true'] .line {
+    transition: opacity var(--faces-pin-move) var(--ease-settle);
+  }
+
+  .root[data-mode='pinned'][data-ready='true'] .dash {
+    transition:
+      opacity var(--t-state) var(--ease-settle),
+      background-color var(--t-state) var(--ease-settle);
+  }
+}
+
+/* ---- The static tier belt ---------------------------------------------------------------------------------------------------------------------------------------------- */
+
+/* The modes above only exist while motion is allowed, so this is the belt for the moment between a switch to the static tier and the re-render: nothing here transitions
+   or animates in Halka mode or under reduced motion. */
+:global(html[data-motion='static']) .root,
+:global(html[data-motion='static']) .root *,
+:global(html[data-motion='static']) .root *::before,
+:global(html[data-motion='static']) .root *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

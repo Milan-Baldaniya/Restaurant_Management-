@@ -399,18 +399,12 @@
 /* ---- The page and the footer ---------------------------------------------------------------------------------------------------------------------- */
 
 /* The bar is fixed, so the page starts below it (the tracker's strip, from 768 px, overlays the page from S4 on and is cleared by --bar-h and the scroll
-   padding where something is pinned or jumped to); below 768 px the dock must not cover the end of the page. A wobbling button or card bulges past its
+   padding where something is pinned or jumped to); the phone's dock belongs to the story and leaves after it (D-32), so the page reserves nothing at its end (a reserved strip showed as a white band under the footer). A wobbling button or card bulges past its
    row for a moment: `clip` (not `hidden`, which would make this a scroll container and break the pinned stage's position: sticky) keeps the page
    from ever scrolling sideways. A browser without `clip` just ignores the line. */
 .page {
   padding-top: var(--bar-row-h);
   overflow-x: clip;
-}
-
-@media (max-width: 767px) {
-  .page {
-    padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 .footer {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T10:51:44.930Z",
+  "generatedAt": "2026-12-06T11:23:06.236Z",
   "base": "/site/art",
   "slots": {
     "a01_owner_front": {
@@ -2124,8 +2124,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A12_tent_blank.png",
-        "sha1": "e407dd271e45c9e1f75d8043deb536ec065a6593",
-        "bytes": 1924974,
+        "sha1": "b584070e77072017b4e045b87fbc2cc93e22b8f3",
+        "bytes": 2786955,
         "width": 941,
         "height": 1672
       },
@@ -2137,47 +2137,47 @@
           "width": 480,
           "height": 853,
           "file": "a12_tent_blank-480.avif",
-          "bytes": 13843
+          "bytes": 17799
         },
         {
           "format": "webp",
           "width": 480,
           "height": 853,
           "file": "a12_tent_blank-480.webp",
-          "bytes": 22104
+          "bytes": 29988
         },
         {
           "format": "avif",
           "width": 768,
           "height": 1365,
           "file": "a12_tent_blank-768.avif",
-          "bytes": 31722
+          "bytes": 37242
         },
         {
           "format": "webp",
           "width": 768,
           "height": 1365,
           "file": "a12_tent_blank-768.webp",
-          "bytes": 53298
+          "bytes": 63910
         },
         {
           "format": "avif",
           "width": 941,
           "height": 1672,
           "file": "a12_tent_blank-941.avif",
-          "bytes": 45808
+          "bytes": 50672
         },
         {
           "format": "webp",
           "width": 941,
           "height": 1672,
           "file": "a12_tent_blank-941.webp",
-          "bytes": 70158
+          "bytes": 87392
         }
       ],
-      "lqip": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAADwBQCdASoYACsAPulcp02pJSOiOrM4ASAdCWIAnTM0gMM9hWr6sgsgV8EH7CRGCG80hAk3w7oeAAD96olVVUcz8sIKW+58uQ6b9BuR093O3azuMxiv91rqPfqTC34vET6BbKUVdmUWBarFz1YFn2U6LU2T2mYz8L676A/7LKQlSFvEPPS2RqL5XHCqdmAZsLUPFJELAEtunVU+D9oiNOa5eQ0DUyspKZsUh4MCAZVN/W+A/2/t5NtRAAA=",
+      "lqip": "data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABwBgCdASoYACsAPuVWqk2pJCQiNVgMASAciWIAsR9Y/TAhQ5ao1EWeQwE56/ENXXqqMGumjomQ/9eJeYAA/eqJVleMtJlscLeVDrFL6ZaVmgeIXRZx8hHScYq+mfVCBdGZ6KijIgPtmYfjO/Z23kQ2+X2dV+Sk7AnWBHXUJMYAHgXsR5AvDlrloSwoZkAF7Fjdlw54/ZgzpQwdYlsmQTyZ9RvAY1Qsq2obHet052U/LAf1S4yQ/X/47bsemQy2GHxf0AAA",
       "meta": {
-        "meanColor": "#8f653e",
+        "meanColor": "#885f3a",
         "hasAlpha": false,
         "aspect": {
           "ratio": 0.5628,
@@ -2309,8 +2309,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A13_tent_glow.png",
-        "sha1": "c2c20cb82ff70e8213f88251d4341adbd1667723",
-        "bytes": 1814844,
+        "sha1": "0eea1352b6cf1e7accf00ce7712bea220a011dc0",
+        "bytes": 2822933,
         "width": 941,
         "height": 1672
       },
@@ -2322,47 +2322,47 @@
           "width": 480,
           "height": 853,
           "file": "a13_tent_glow-480.avif",
-          "bytes": 12962
+          "bytes": 16851
         },
         {
           "format": "webp",
           "width": 480,
           "height": 853,
           "file": "a13_tent_glow-480.webp",
-          "bytes": 19534
+          "bytes": 29560
         },
         {
           "format": "avif",
           "width": 768,
           "height": 1365,
           "file": "a13_tent_glow-768.avif",
-          "bytes": 24534
+          "bytes": 30847
         },
         {
           "format": "webp",
           "width": 768,
           "height": 1365,
           "file": "a13_tent_glow-768.webp",
-          "bytes": 38942
+          "bytes": 55292
         },
         {
           "format": "avif",
           "width": 941,
           "height": 1672,
           "file": "a13_tent_glow-941.avif",
-          "bytes": 32561
+          "bytes": 40495
         },
         {
           "format": "webp",
           "width": 941,
           "height": 1672,
           "file": "a13_tent_glow-941.webp",
-          "bytes": 53074
+          "bytes": 71060
         }
       ],
-      "lqip": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAABQBgCdASoYACsAPuFepU2opSOiOrM4ARAcCWwAnTL/TYwKi3fm6yyYn4bhonbDa5ZEekOaepWtImyjwAD96zaPaSAXKHozM+1lBeqYrX0G+KxDvtvwO5/3WujelwB4jhxJcGVFjRsrZT47hf3VFLG1+pY2jSm903vJLVeCrsBOqMh8SPh4qORreuSgA+dk2pZWAPDspFClQ2xOFM8Ll1o9bF6lmH6Bw6+hMHGwFtw/ERMcHzPB0x9xYdMsIpGOK/bhxe5Ash/RZdkAAAA=",
+      "lqip": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAQBgCdASoYACsAPuFYpU2opSOiOrZoARAcCWgAnTL7gYKXExRzOVB15x/5OVMVXlipTAC7vail4AAA/es2j2kgFyh6MzPtZQXqmK19BvisQ77ejcw3V9UIpVPoqle5SpeduC1c8LmrWdpDSfYjamNnxQwBMS/a1nEYz9440SmiarSRUvfP4nywbFRfbUto7PDBOhYuUNh2FjpIFcw0FnllWHQPJlAre0KUMXBEym7+oURov7c0FxDhtGD8zOhmMw5e5KkpKTcTKwHFgAA=",
       "meta": {
-        "meanColor": "#9a5820",
+        "meanColor": "#925420",
         "hasAlpha": false,
         "aspect": {
           "ratio": 0.5628,
@@ -3334,8 +3334,8 @@
       "ingestedAt": "2026-12-06",
       "source": {
         "file": "A18_plate_phone.png",
-        "sha1": "296adbb999e3792276b762c86b03fa4f8063017d",
-        "bytes": 1973103,
+        "sha1": "eda2ed86bd508f5bf9124ddab5327dc0752ff552",
+        "bytes": 3085770,
         "width": 941,
         "height": 1671
       },
@@ -3347,45 +3347,45 @@
           "width": 480,
           "height": 852,
           "file": "a18_plate_phone-480.avif",
-          "bytes": 19590
+          "bytes": 19718
         },
         {
           "format": "webp",
           "width": 480,
           "height": 852,
           "file": "a18_plate_phone-480.webp",
-          "bytes": 31736
+          "bytes": 32054
         },
         {
           "format": "avif",
           "width": 768,
           "height": 1364,
           "file": "a18_plate_phone-768.avif",
-          "bytes": 41549
+          "bytes": 41676
         },
         {
           "format": "webp",
           "width": 768,
           "height": 1364,
           "file": "a18_plate_phone-768.webp",
-          "bytes": 65312
+          "bytes": 65886
         },
         {
           "format": "avif",
           "width": 941,
           "height": 1671,
           "file": "a18_plate_phone-941.avif",
-          "bytes": 57828
+          "bytes": 58075
         },
         {
           "format": "webp",
           "width": 941,
           "height": 1671,
           "file": "a18_plate_phone-941.webp",
-          "bytes": 89030
+          "bytes": 89684
         }
       ],
-      "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAwBgCdASoYACsAPulYqU2pJKQiMBqtUSAdCWQAuzlBWQAN48oi+Q35FjdlYuXRXoxwxKhSd66MbXKQAOIotbbVxX/pLTRhBTGR0dTC3NHsDxtLb569IC/DCkApyEwMzUtvyeqXd1q3H7SacQoO2D/0uwVPUZxcdjGrnDaOo0k9x3V7PTHvFp70HLXWvrAnfU7nJw1YIIhUpS4VVnKpyEvQDl0q7LVmBnzGBCwy0fetCAAA",
+      "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAQBgCdASoYACsAPulgqk2pJaQiKq35IB0JZAC7OUFZAA3jyiF78i+iZP8ZHr2lyuwwxDfGrFE1hwAA4ii1ttXFf+ktNGEFMZHR1MLc0ewPG0tvnr0gL8MKsJLumx+xh0kbuJljgIny7loEKDtg/9LsFT1GcXHYxq52DGlXEGfj139npj3i096Dlr5TVCoSg8/84bmZkNJERozImPxtMNfSk9+89ej1Ks856B8M8b0hAAAA",
       "meta": {
         "meanColor": "#663f20",
         "hasAlpha": false,

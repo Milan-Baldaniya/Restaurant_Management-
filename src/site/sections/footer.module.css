@@ -5,7 +5,7 @@
    The ghost: Imbue (the `--font-display` role, the one weight the file has), `--line` on sand (a low-contrast tint, decoration only), one line, sized from the FOOTER's own width with
    container query units (the footer is the container: `container-type: inline-size`), so it fills the footer at every width from 360 to 1440 and never makes the page scroll sideways
    (`overflow: hidden` here, `white-space: nowrap` there). "Restonu" in this face is 2.12 em wide (measured from the font file), so 44 % of the footer's width is a font size of about
-   0.93 of its width. The box is 0.46 of that size high, which shows the top two thirds of the capitals and crops the rest at the footer's bottom edge. `vw` is the fallback where
+   0.93 of its width. The box is 0.62 of that size high, which shows about nine tenths of the capitals and crops the rest at the footer's bottom edge (D-36: the owner wanted the name to read more). `vw` is the fallback where
    container units are missing. */
 
 .footer {
@@ -134,7 +134,7 @@
 .ghostBox {
   position: relative;
   overflow: hidden;
-  height: calc(var(--ghost) * 0.46);
+  height: calc(var(--ghost) * 0.62);
   margin-top: var(--s-7);
   pointer-events: none;
   -webkit-user-select: none;

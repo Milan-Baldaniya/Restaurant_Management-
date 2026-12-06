@@ -80,9 +80,10 @@ export function StaticStory({ art }: { art: ArtMap }) {
             return (
               <article key={step.key} id={step.key} data-chapter={step.key} className={styles.sChapter} data-testid="static-chapter">
                 <figure className={styles.sFigure}>
-                  <Frame art={art} state={state} mode="still" className={styles.sFrame} hud={i === 3 ? <Hud state={state} /> : undefined} />
+                  <Frame art={art} state={state} mode="still" className={styles.sFrame} />
                 </figure>
                 <div className={styles.sWords}>
+                  {i === 3 ? <Hud state={state} /> : null}
                   <ChapterCopy step={step} index={i} state={state} active />
                 </div>
               </article>
