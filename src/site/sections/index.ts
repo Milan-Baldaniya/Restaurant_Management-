@@ -6,6 +6,7 @@ export { Plans, type PlansProps } from './Plans';
 export { Screens } from './Screens';
 export { Proof } from './Proof';
 export { Faq } from './Faq';
+export { Faces } from './Faces';
 export { Features } from './Features';
 export { Cta, type CtaProps } from './Cta';
 export { Footer } from './Footer';

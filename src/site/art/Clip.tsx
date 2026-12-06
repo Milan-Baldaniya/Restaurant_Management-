@@ -50,6 +50,8 @@ interface Controller {
   id: number;
   ratio: number;
   canStart: () => boolean;
+  /** The clip has played to its end (it holds its last frame). */
+  finished: () => boolean;
   play: () => void;
   pause: () => void;
   prefetch: () => void;
@@ -65,6 +67,10 @@ let nextId = 1;
 
 function arbitrate(): void {
   const all = [...controllers.values()];
+  // A clip that has played to its end keeps its last frame on screen but no longer holds the decoder, so the next visible clip takes its turn (three clips side by side play
+  // one after another). When it has left the screen it goes back to its poster and plays again on its next visit.
+  if (owner?.finished()) owner = null;
+  for (const controller of all) if (controller.finished() && controller.ratio < 0.05) controller.release();
   const winnerId = pickClip(
     all.map((controller) => ({ id: controller.id, ratio: controller.ratio, canStart: controller.canStart() })),
     owner?.id ?? null,
@@ -215,7 +221,8 @@ function LiveClip({ clip, alt, className, style, priority = false, loop = false,
     const controller: Controller = {
       id: nextId++,
       ratio: 0,
-      canStart: () => !userPaused.current && !document.hidden,
+      canStart: () => !userPaused.current && !document.hidden && !video.ended,
+      finished: () => video.ended,
       play: () => {
         // A clip that finished holds its last frame until it leaves the screen (then it is released and will play again on its next visit).
         if (video.ended) return;
@@ -237,8 +244,10 @@ function LiveClip({ clip, alt, className, style, priority = false, loop = false,
     };
     claimRef.current = () => claim(controller);
     register(box, controller);
+    video.addEventListener('ended', arbitrate);
     setLive(true);
     return () => {
+      video.removeEventListener('ended', arbitrate);
       claimRef.current = null;
       unregister(box);
       setLive(false);

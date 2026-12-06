@@ -368,7 +368,8 @@ test.describe('Home story', () => {
     await expect(page.locator('[data-tracker-start]')).toHaveCount(1);
     for (const step of COPY.how.steps) {
       await expect(page.getByRole('heading', { level: 3, name: `${step.label}.` })).toBeVisible();
-      await expect(page.getByText(step.line, { exact: true })).toBeVisible();
+      // The same approved lines are captions of "Ek order, teen log" further down: the story's own copy comes first in the page.
+      await expect(page.getByText(step.line, { exact: true }).first()).toBeVisible();
     }
 
     // Every approved line is plain text on the page: headlines, scenes, the five Pehle -> Ab rows with their chips.
@@ -451,7 +452,8 @@ test.describe('Home story without JavaScript', () => {
     }
     for (const step of COPY.how.steps) {
       await expect(page.getByRole('heading', { level: 3, name: `${step.label}.` })).toBeVisible();
-      await expect(page.getByText(step.line, { exact: true })).toBeVisible();
+      // The same approved lines are captions of "Ek order, teen log" further down: the story's own copy comes first in the page.
+      await expect(page.getByText(step.line, { exact: true }).first()).toBeVisible();
     }
     // The tally and its empty fourth slot are printed, the five props are on the counter, and the section is not six screens tall without the script.
     await expect(page.getByTestId('tally-mark')).toHaveCount(3);

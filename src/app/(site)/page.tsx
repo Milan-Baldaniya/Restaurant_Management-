@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { siteUrl } from '@/lib/site';
 import { COPY } from '@/site/copy/hinglish';
-import { Cta, Faq, Features, Footer, Hero, Plans, Proof, Screens } from '@/site/sections';
+import { Cta, Faces, Faq, Features, Footer, Hero, Plans, Proof, Screens } from '@/site/sections';
 import { SiteShell } from '@/site/shell/SiteShell';
 import Story from '@/site/story/Story';
 
 // The public website's home page (D-A18 "Counter saaf" + Table 7's three calls; design/storyboard-counter-saaf.md). Still noindex while it is a work
-// in progress (D-06); launch flips that (design/d4-amendments.md). Order (D-29, D-30): Hero, the story (one
-// scroll-driven stage), Features (9 cards that perform), Screens (product UI in tabs), Plans, Proof ("hum bana ke denge"), CTA, the FAQ as a plain block,
+// in progress (D-06); launch flips that (design/d4-amendments.md). Order (D-29, D-30, D-35): Hero, the story (one
+// scroll-driven stage), Faces (three clips), Features (9 cards that perform), Screens (product UI in tabs), Plans, Proof ("hum bana ke denge"), CTA, the FAQ as a plain block,
 // then the footer. The shell owns the nav, the call-back dialog and the order tracker (which leaves after the story, D-32).
 const TITLE = 'Restonu: Restaurant ke liye QR menu, order aur POS system';
 const DESCRIPTION = COPY.hero.line;
@@ -35,6 +35,7 @@ export default function Page() {
       <main id="main">
         <Hero />
         <Story />
+        <Faces />
         <Features />
         <Screens />
         <Plans phonePlate={false} />
