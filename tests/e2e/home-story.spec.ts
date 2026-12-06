@@ -69,13 +69,13 @@ test.describe('Home story', () => {
     await expect(page.locator(STAGE)).toHaveCount(1);
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn');
 
-    // The track is about 6.5 screens tall (S1 + this + S5/S6 = 8.5, the target of D4 6.5): well over five, never over seven.
+    // The track is 5 screens tall (the owner: "5 scroll me hi ho jaye", D-40): four of pinned scroll. Never under four, never over six.
     const screens = await page.evaluate(() => {
       const track = document.querySelector<HTMLElement>('[data-testid="counter-track"]');
       return track ? track.offsetHeight / window.innerHeight : 0;
     });
-    expect(screens).toBeGreaterThan(5.5);
-    expect(screens).toBeLessThan(7);
+    expect(screens).toBeGreaterThan(4);
+    expect(screens).toBeLessThan(6);
     expect(Math.abs(screens - TRACK_SVH), 'the track is TRACK_SVH screens tall').toBeLessThan(0.05);
 
     // The order tracker's geometry: five [data-chapter] sentinels in the order of the approved chapters, one start mark, five anchors.

@@ -25,10 +25,9 @@ import styles from './story.module.css';
 //   StoryStage.tsx   reads <html data-motion> and picks one of the two. The server markup is the live stage in its plain flowing form (no script: every
 //                    approved line, the full counter and the tally are on the page, nothing hidden).
 //
-// TRACK LENGTH. TRACK_SVH = 6.48 screens (5.48 of pinned scroll): S1 (1.0) + this + S5/S6 (1.0) = 8.48, inside the story-act target of D4 6.5 item 7 (8.5,
-// hard fail 9.0). `PACE` in timeline.ts stretches every beat at once (1.25 gives about 8 screens: the brief's "about 8" is PACE 1.25, the doc's budget is
-// PACE 1). The page above the track must not clip overflow with `overflow: hidden` or `auto` (that kills `position: sticky`); use `overflow-x: clip` as
-// SiteShell's page does.
+// TRACK LENGTH. TRACK_SVH = 5.0 screens (4.0 of pinned scroll): the owner asked for about 5 scrolls (D-40). The designed pace was 6.48 screens (5.48 pinned);
+// `PACE` in timeline.ts (0.73) scales every beat at once. The page above the track must not clip overflow with `overflow: hidden` or `auto` (that kills
+// `position: sticky`); use `overflow-x: clip` as SiteShell's page does.
 //
 // SLOT IDS (public/site/art/manifest.json; the lower-cased file stems of the owner's N0 pictures)
 //   a11_plate_empty           the empty counter plate: the base of every plate view.

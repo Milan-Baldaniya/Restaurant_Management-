@@ -3,8 +3,9 @@
 // e2e spec imports it and the thresholds it checks are the page's own.
 //
 // Every beat is written in VIEWPORTS OF PINNED SCROLL from the first state (the unit of design-system-site.md 6.5: holds and gaps are measured in
-// screens, not in fractions). The track is `1 + total` screens tall: with the beats below that is 6.48 screens, so S1 (1.0) + this + S5/S6 (1.0) is
-// 8.48, inside the story-act target of D4 6.5 item 7 (8.5, hard fail 9.0). `PACE` stretches every beat at once: 1.25 gives about eight screens.
+// screens, not in fractions). The beats below add up to 5.48 screens at the designed pace; the owner found that too long to scroll (D-40: "5 scroll me hi
+// ho jaye"), so `PACE` shortens every beat at once to 0.73: 4.0 screens of pinned scroll, a track of 5.0 screens. The beat numbers below stay in
+// designed-pace screens; every p-fraction (AT) is independent of PACE.
 //
 //   S2 Problems    0.00 - 1.86   six scenes; the pile builds (card + onion, then slips, tray, bell); the owner weighs the price (a07) after the first
 //                                scene; Table 7's calls 1, 2, 3 tick into the tally, each a beat sooner; at the third call the owner's eyes close (a08)
@@ -32,8 +33,8 @@ export const SCENES = 6;
 export const ROWS = 5;
 export const CHAPTERS = 5;
 
-/** Stretches every beat at once. 1 is the designed pace (a 6.5 screen track); 1.25 gives about eight screens. */
-export const PACE = 1;
+/** Scales every beat at once. 1 is the designed pace (a 6.48 screen track); 0.73 is the owner's "about 5 scrolls" (a 5.0 screen track, 4.0 pinned). */
+export const PACE = 0.73;
 
 // ---- The beats, in viewports of pinned scroll ------------------------------------------------------------------------------------------------
 const VP = {
