@@ -4,7 +4,7 @@
 
 ## APPROVED COPY (final for storyboards and the build)
 **1 Hero & Introduction (slots 1-2)**
-- Headline: Restaurant ke liye QR menu aur order system
+- Headline: Restaurant ke liye QR menu, order aur POS system (changed by the owner on 2026-12-06, D-32; was "Restaurant ke liye QR menu aur order system")
 - Line: Dine-in restaurants ke liye: guest table ke QR se menu dekhta hai, order bhejta hai, aur order kitchen screen par aata hai.
 - Buttons (slot 12's labels): WhatsApp par poochiye | Call-back chahiye
 
