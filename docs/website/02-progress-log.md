@@ -165,3 +165,9 @@
 - **Cause:** a 4:5 / strip window over 9:16 pictures (cover, anchored). **Fix:** `.frame` is 9:16 and fits its column (cq units), the static frames are 9:16, rounded at every size.
 - **Checked:** screenshots at 390x844, 360x640, 820x1180, 1440x800 (plate, weigh, limit face, tent macro, relief, Serve clip, ease) and the static tier: the whole picture shows, ratio 0.5625 everywhere; build; tsc; eslint; home, story and richness specs 38/38 on mobile and laptop; the story spec now asserts 9:16 at every p.
 - **Open:** a short phone (360x640) shows the picture small (138x246) because the Pehle/Ab card and the tally row set the words' height; compacting them is the next lever if the owner wants a bigger picture on a phone.
+
+## 2026-12-06 (night, later) | The pinned story is 5 screens (D-40)
+- **Owner:** the scroll-driven part is far too long; make it about 5 scrolls.
+- **Change:** `PACE` 1 -> 0.73 in `timeline.ts` (track 6.48 -> 5.0 screens); the track-length assertion of the story spec is now 4 to 6 screens; comments in `timeline.ts`, `Story.tsx` and the CSS fallback updated.
+- **Checked:** tsc, eslint, build, home, story, richness and lead-form specs on mobile and laptop (the five props still leave one by one, the tracker follows the chapters).
+- **Not checked:** how it feels under a real thumb on the S24 (the beats are closer together). One constant (`PACE`) tunes it.

@@ -100,3 +100,4 @@ TASTE BOARD G0
 **After the live deploy (2026-12-06, night), verbatim (typos kept):** "yes mobile ka logo bada kro and hamare nav bar ka bhi bada kar do woh chota lag raha hai me bol rahha hu A46_serve_take1.mp4.mp4 yeh clip use karo and sound on rakho sabhi videos ke A46_serve_take2.mp4.mp4 yeh nikal do"
 **Question after the sound change (2026-12-06, night), verbatim:** "videos ke ander to qr code set kar skte ho ?"
 **After the QR-in-clips push (2026-12-06, night), with 5 screenshots of the story stage, verbatim (typos kept):** "yeh jo problem vala part hai scroll and changing images usme jo images hai woh cut ho rahi hai uski frame se mobile and laptop dono me video bhi cut ho raha hai usme ek dala hai woh dekho phone and laptop dono me problem hai to usko dheek kro 9:16 nahi lag raha hai"
+**After the 9:16 frame push (2026-12-06, night), verbatim (typos kept):** "jo scroll se hai woh bahut jyada hai pleage use kam krdo 5 scroll me hi how jaye esa kuch 5"
