@@ -503,6 +503,7 @@ Every interactive element (buttons, icon buttons, chips, tabs, quantity steppers
 #### 5. `TableQrCard`
 - **Purpose:** Admin QR generation, preview, and print/download card for dine-in tables and takeaway (`parcel`).
 - **Critical Invariant:** The QR code matrix and `>= 4-module` quiet zone **MUST** always render `#000000` foreground on `#FFFFFF` background (`--md-domain-qr-fg` / `--md-domain-qr-bg`), regardless of whether the Admin Console is in `dark` or `dark-high-contrast` mode.
+- **The printed card is the Restonu standee (`docs/10-qr-standee.md`): one fixed 4 x 6 inch design for every table of every restaurant.** The admin card shows its preview; the older spec below describes the card's first version.
 - **Card Spec:** `Outlined` Card (`surface-container-lowest`, `corner-large`), restaurant logo + name, prominent Table badge (`Table 04` / `Parcel`), crisp SVG/Canvas QR (`min 180×180px` preview, vector SVG/high-DPI PNG export), direct URL caption, and `44px+` `"Download SVG/PNG"` and `"Print Card"` action buttons (`@media print` hides navigation chrome and outputs clean page-break-avoiding cards).
 
 #### 6. `LanguageSwitcher`

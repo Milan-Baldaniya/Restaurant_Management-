@@ -326,6 +326,8 @@ export interface AdminTable {
   qrToken: string;
   /** ISO time the current token was made. */
   qrRotatedAt: string;
+  /** The name printed on the table's QR standee (at most 24 characters); `null` or missing prints "TABLE NO.<number>" (the parcel counter: "PARCEL"). */
+  label?: string | null;
 }
 
 export interface StaffMember {
@@ -554,6 +556,8 @@ export interface AdminService {
     setActive(restaurant: RestaurantInfo, number: number, isActive: boolean): Promise<AdminTable[]>;
     /** New secret for the table's QR link. Printed codes with the old one stop working once the server checks it (Phase 3). */
     rotate(restaurant: RestaurantInfo, number: number): Promise<AdminTable[]>;
+    /** The name printed on the table's QR standee; an empty text puts the default back. Never changes the number or the link. */
+    setLabel(restaurant: RestaurantInfo, number: number, label: string): Promise<AdminTable[]>;
   };
 
   staff: {

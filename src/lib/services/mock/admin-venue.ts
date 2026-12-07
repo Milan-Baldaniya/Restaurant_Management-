@@ -222,6 +222,17 @@ export const adminVenue: Pick<AdminService, 'overview' | 'tables' | 'staff' | 's
         }).tables,
       );
     },
+    async setLabel(_restaurant, number, label) {
+      const text = label.trim();
+      if (text.length > 24) throw new Error('label-too-long');
+      return sortedTables(
+        updateDb((db) => {
+          const table = db.tables.find((t) => t.number === number);
+          if (!table) throw new Error(VENUE_ERRORS.notFound);
+          table.label = text || null;
+        }).tables,
+      );
+    },
     async rotate(_restaurant, number) {
       return sortedTables(
         updateDb((db) => {

@@ -136,7 +136,7 @@ test.describe('Overview', () => {
 });
 
 test.describe('Tables', () => {
-  test('every table and the parcel counter has a crisp black-on-white QR and its link', async ({ page }, testInfo) => {
+  test('every table and the parcel counter has a QR standee (the 4 x 6 inch card) with its name and its link', async ({ page }, testInfo) => {
     await openAdmin(page, '/admin/tables');
     const grid = page.getByTestId('table-grid');
     await expect(grid.locator('[data-testid^="table-card-"]')).toHaveCount(13);
@@ -144,22 +144,32 @@ test.describe('Tables', () => {
     const five = card(page, 5);
     await expect(five.getByRole('heading', { name: 'Table 5' })).toBeVisible();
     await expect(five.getByTestId('qr').locator('svg')).toBeVisible();
+    // The card is 2:3 (4 x 6 inches) and says what is on the plate: "TABLE NO.05", and "PARCEL" for the parcel counter.
+    const box = (await five.getByTestId('qr').boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(2 / 3, 1);
+    await expect(five.getByTestId('qr').locator('text').last()).toHaveText('www.restonu.com');
+    await expect(five.getByTestId('qr').locator('text').nth(2)).toHaveText('TABLE NO.05');
+    await expect(card(page, 0).getByTestId('qr').locator('text').nth(2)).toHaveText('PARCEL');
     expect(await urlOf(five)).toMatch(/\/r\/demo\?table=5&t=\w{3,}$/);
     expect(await urlOf(card(page, 0))).toMatch(/\/r\/demo\?table=parcel&t=\w{3,}$/);
     await expect(card(page, 0).getByRole('heading', { name: 'Parcel' })).toBeVisible();
     await shot(page, 'tables', testInfo);
   });
 
-  test('the QR stays black on white in the dark theme', async ({ page }) => {
+  test('the standee keeps its own colours in the dark theme (it is paper, not screen)', async ({ page }) => {
     await setTheme(page, { appearance: 'dark' });
     await openAdmin(page, '/admin/tables');
     await waitForMode(page, 'dark');
     const qr = card(page, 5).getByTestId('qr');
     await expect(qr.locator('svg')).toBeVisible();
-    const colours = await qr.evaluate((el) => ({ ink: getComputedStyle(el).color, ground: getComputedStyle(el).backgroundColor, stroke: getComputedStyle(el.querySelector('path[stroke]')!).stroke }));
-    expect(colours.ground).toBe('rgb(255, 255, 255)');
-    expect(colours.ink).toBe('rgb(0, 0, 0)');
-    expect(colours.stroke).toBe('rgb(0, 0, 0)');
+    const colours = await qr.evaluate((el) => ({
+      ground: getComputedStyle(el.querySelector('svg > rect')!).fill,
+      modules: getComputedStyle(el.querySelector('path[shape-rendering]')!).fill,
+      plate: getComputedStyle(el.querySelector('rect[rx]')!).fill,
+    }));
+    expect(colours.ground).toBe('rgb(254, 248, 236)');
+    expect(colours.modules).toBe('rgb(0, 0, 0)');
+    expect(colours.plate).toBe('rgb(245, 211, 6)');
   });
 
   test('rotating a code asks first, explains itself and changes the link', async ({ page }) => {
@@ -236,7 +246,7 @@ test.describe('Tables', () => {
     await guest.waitForURL('**/r/demo/menu');
   });
 
-  test('downloads the code as SVG and as a 1024px PNG', async ({ page }) => {
+  test('downloads the standee as SVG (4 x 6 in, logo and fonts inside) and as a 1200 x 1800 PNG (4 x 6 in at 300 dpi)', async ({ page }) => {
     await openAdmin(page, '/admin/tables');
     const three = card(page, 3);
     await expect(three.getByTestId('qr').locator('svg')).toBeVisible();
@@ -245,18 +255,19 @@ test.describe('Tables', () => {
     expect(svg.suggestedFilename()).toBe('demo-table-3.svg');
     const markup = readFileSync((await svg.path())!, 'utf8');
     expect(markup).toContain('<svg');
-    expect(markup).toContain('width="1024"');
-    // A file for a printer has real colours, not `currentColor`.
+    expect(markup).toContain('width="4in" height="6in"');
+    expect(markup).toContain('TABLE NO.03');
+    // A file for a print shop carries its own logo and fonts, and real colours.
+    expect(markup).toContain('data:image/png;base64');
+    expect(markup).toContain('@font-face');
     expect(markup).not.toContain('currentColor');
-    // Black, written long in development and short (#000) once the stylesheet is minified.
-    expect(markup).toMatch(/stroke="#(000000|000)"/i);
 
     const [png] = await Promise.all([page.waitForEvent('download'), three.getByRole('button', { name: 'Download PNG for Table 3' }).click()]);
     expect(png.suggestedFilename()).toBe('demo-table-3.png');
     const bytes = readFileSync((await png.path())!);
     expect(bytes.subarray(1, 4).toString()).toBe('PNG');
     // IHDR: width and height are the next eight bytes after the signature and chunk header.
-    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1024, 1024]);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 1800]);
   });
 
   test('adds the next table', async ({ page }) => {
@@ -307,7 +318,34 @@ test.describe('Tables', () => {
     await expect(guest.getByTestId('not-found-ticket')).toBeVisible();
   });
 
-  test('prints one card, or all of them as a clean grid with the app hidden', async ({ page }) => {
+  test('the name on a standee can be changed, shows as typed, survives a reload and goes back to the default when emptied', async ({ page }) => {
+    await openAdmin(page, '/admin/tables');
+    const four = card(page, 4);
+    await four.getByTestId('edit-name').click();
+    const dialog = page.getByTestId('name-dialog');
+    await expect(dialog).toContainText('Name on the standee for Table 4');
+    await expect(dialog).toContainText('TABLE NO.04');
+    await dialog.getByRole('textbox', { name: 'Name on the standee' }).fill('Garden 2');
+    await expect(dialog.getByTestId('name-preview').locator('text').nth(2)).toHaveText('GARDEN 2');
+    // The number and the link are not touched.
+    const before = await urlOf(four);
+    await dialog.getByTestId('name-save').click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('venue-toast')).toContainText('Name saved for Table 4');
+    await expect(four.getByTestId('qr').locator('text').nth(2)).toHaveText('GARDEN 2');
+    expect(await urlOf(four)).toBe(before);
+    await expect(four.getByRole('heading', { name: 'Table 4' })).toBeVisible();
+
+    await page.reload();
+    await expect(card(page, 4).getByTestId('qr').locator('text').nth(2)).toHaveText('GARDEN 2');
+
+    await card(page, 4).getByTestId('edit-name').click();
+    await page.getByRole('textbox', { name: 'Name on the standee' }).fill('');
+    await page.getByTestId('name-save').click();
+    await expect(card(page, 4).getByTestId('qr').locator('text').nth(2)).toHaveText('TABLE NO.04');
+  });
+
+  test('prints one standee per 4 x 6 inch page, or all of them, with the app hidden', async ({ page }) => {
     await page.addInitScript(() => {
       (window as unknown as { printed: number }).printed = 0;
       window.print = () => {
@@ -321,13 +359,16 @@ test.describe('Tables', () => {
     await expect.poll(printed).toBe(1);
     const sheet = page.getByTestId('print-sheet');
     await expect(sheet.locator('[data-testid^="print-card-"]')).toHaveCount(1);
-    await expect(sheet.getByTestId('print-card-3')).toContainText('Table 3');
+    await expect(sheet.getByTestId('print-card-3')).toHaveAttribute('data-label', 'TABLE NO.03');
     // On screen the sheet is never shown; in print the app is gone and only the sheet is left.
     await expect(sheet).toBeHidden();
     await page.emulateMedia({ media: 'print' });
     await expect(sheet).toBeVisible();
     await expect(page.getByTestId('admin-shell')).toBeHidden();
     expect(await sheet.getByTestId('print-card-3').evaluate((el) => getComputedStyle(el).breakInside)).toBe('avoid');
+    // Each standee is a 4 x 6 inch page: 384 x 576 CSS pixels.
+    const printed4x6 = await sheet.getByTestId('print-card-3').evaluate((el) => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]);
+    expect(printed4x6.map(Math.round)).toEqual([384, 576]);
     const onePage = await page.pdf({ format: 'A4' });
     await page.emulateMedia({ media: 'screen' });
 

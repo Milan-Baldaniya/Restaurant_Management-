@@ -1,0 +1,2 @@
+Oswald (oswald-700.woff2) and Montserrat (montserrat-500.woff2) are from Google Fonts and are licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org). They are the Latin subsets, used only to draw the printable QR standee (src/components/admin/venue/standee.ts).

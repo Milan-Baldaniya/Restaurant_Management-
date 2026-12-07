@@ -7,9 +7,12 @@ import type { AdminTable } from '@/lib/services/types';
 import { AdminPage } from './AdminPage';
 import { PageState } from './venue/PageState';
 import { QrPrintSheet, type PrintRun } from './venue/QrPrintSheet';
+import { TableNameDialog } from './venue/TableNameDialog';
 import { TableQrCard, useTableName } from './venue/TableQrCard';
 import { VenueToast } from './venue/VenueToast';
-import { qrMarkup, qrPng, saveFile, svgBlob, tableFilename, tableUrl } from './venue/qr';
+import { saveFile, tableFilename, tableUrl } from './venue/qr';
+import { standeeLabel } from './venue/standee';
+import { standeeFileMarkup, standeePngBlob, standeeSvgBlob } from './venue/standeeFiles';
 import { useResource, useVenue } from './venue/useVenue';
 import { changeErrorText } from './venue/venueErrors';
 
@@ -19,8 +22,8 @@ const px44 = (theme: any) => theme.spacing(11);
 const display = (tables: AdminTable[]) => [...tables.filter((t) => t.number > 0), ...tables.filter((t) => t.number === 0)];
 
 /**
- * A QR code for every table and the parcel counter. Each can be downloaded, printed or given a new secret, and a table can be
- * switched off so guests who scan it are told it is not taking orders.
+ * A QR standee (the 4 x 6 inch card, one design for every restaurant) for every table and the parcel counter. Each can be given its own name on the card,
+ * downloaded, printed or given a new secret, and a table can be switched off so guests who scan it are told it is not taking orders.
  */
 export function TablesAdminPage() {
   const { t } = useLocale();
@@ -31,6 +34,7 @@ export function TablesAdminPage() {
   const [toast, setToast] = React.useState<string | null>(null);
   const [rotating, setRotating] = React.useState<number | null>(null);
   const [deleting, setDeleting] = React.useState<number | null>(null);
+  const [editing, setEditing] = React.useState<number | null>(null);
   const [printRun, setPrintRun] = React.useState<PrintRun | null>(null);
   const closeToast = React.useCallback(() => setToast(null), []);
   const endPrint = React.useCallback(() => setPrintRun(null), []);
@@ -74,11 +78,22 @@ export function TablesAdminPage() {
 
   const download = async (number: number, kind: 'svg' | 'png') => {
     try {
-      const markup = await qrMarkup(tableUrl(origin, restaurant.slug, find(number)));
-      saveFile(kind === 'svg' ? svgBlob(markup) : await qrPng(markup), tableFilename(restaurant.slug, number, kind));
+      const table = find(number);
+      const markup = await standeeFileMarkup(tableUrl(origin, restaurant.slug, table), standeeLabel(table));
+      saveFile(kind === 'svg' ? standeeSvgBlob(markup) : await standeePngBlob(markup), tableFilename(restaurant.slug, number, kind));
     } catch {
       setToast(t('adminVenue.tables.downloadFailed'));
     }
+  };
+
+  const saveName = async (label: string) => {
+    if (editing === null) return;
+    const number = editing;
+    setEditing(null);
+    await attempt(async () => {
+      set(await admin.tables.setLabel(restaurant, number, label));
+      setToast(t('adminVenue.tables.nameSavedToast', { name: nameOf(number) }));
+    });
   };
 
   const confirmRotate = async () => {
@@ -123,6 +138,7 @@ export function TablesAdminPage() {
               origin={origin}
               slug={restaurant.slug}
               onActiveChange={(n, on) => void setActive(n, on)}
+              onEditName={setEditing}
               onDownload={(n, kind) => void download(n, kind)}
               onPrint={(n) => setPrintRun({ id: Date.now(), numbers: [n] })}
               onRotate={setRotating}
@@ -131,6 +147,8 @@ export function TablesAdminPage() {
           </li>
         ))}
       </ul>
+
+      {editing !== null ? <TableNameDialog key={editing} table={find(editing)} origin={origin} slug={restaurant.slug} onClose={() => setEditing(null)} onSave={saveName} /> : null}
 
       <EntDialog
         open={rotating !== null}
@@ -173,7 +191,7 @@ export function TablesAdminPage() {
         {t('adminVenue.tables.deleteBody', { name: deleting === null ? '' : nameOf(deleting) })}
       </EntDialog>
 
-      <QrPrintSheet run={printRun} tables={data} origin={origin} slug={restaurant.slug} restaurantName={restaurant.name} onDone={endPrint} />
+      <QrPrintSheet run={printRun} tables={data} origin={origin} slug={restaurant.slug} onDone={endPrint} />
       <VenueToast message={toast} onClose={closeToast} />
     </AdminPage>
   );

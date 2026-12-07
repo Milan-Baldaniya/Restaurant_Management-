@@ -350,6 +350,7 @@ const tables: AdminService['tables'] = {
   delete: (restaurant, number) => callRpc<AdminTable[]>('tables_delete', { p_restaurant: restaurant.id, p_number: number }),
   setActive: (restaurant, number, isActive) => callRpc<AdminTable[]>('tables_set_active', { p_restaurant: restaurant.id, p_number: number, p_active: isActive }),
   rotate: (restaurant, number) => callRpc<AdminTable[]>('tables_rotate', { p_restaurant: restaurant.id, p_number: number }),
+  setLabel: (restaurant, number, label) => callRpc<AdminTable[]>('tables_set_label', { p_restaurant: restaurant.id, p_number: number, p_label: label }),
 };
 
 // ── Team ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

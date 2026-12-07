@@ -26,12 +26,32 @@
   }
 }
 
-/* table QR cards print */
-/* The sheet is mounted next to the app only while a print run lasts (see QrPrintSheet). On screen it is never shown. In print
-   the rest of the page goes away, and the cards flow as a plain grid that may run over several pages. The QR colour tokens keep
-   every card black on white, whatever theme the admin is in. */
+/* table QR standees print */
+/* A standee is a 4 x 6 inch card (the size most QR stands take), the same design for every table of every restaurant (venue/standee.ts draws it as one SVG).
+   The sheet is mounted next to the app only while a print run lasts (see QrPrintSheet). On screen it is never shown. In print the rest of the page goes away and
+   every standee gets a page of its own, 4 x 6 inches with no margin (the named page "standee"; the browser's print dialog may still be set to another paper). The
+   colours are the design's own, so they are printed exactly whatever the theme on screen. */
+@font-face {
+  font-family: 'Standee Oswald';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/standee/oswald-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Standee Montserrat';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/standee/montserrat-500.woff2') format('woff2');
+}
+
 .print-qr-sheet {
   display: none;
+}
+
+@page standee {
+  size: 4in 6in;
+  margin: 0;
 }
 
 @media print {
@@ -45,55 +65,30 @@
   }
 
   body[data-print-qr] .print-qr-sheet {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(80mm, 1fr));
-    gap: 8mm;
-    padding: 12mm;
-    background: var(--md-domain-qr-bg);
-    color: var(--md-domain-qr-fg);
+    display: block;
+    page: standee;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .print-qr-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3mm;
-    padding: 6mm;
-    border: 0.3mm solid var(--md-domain-qr-fg);
-    text-align: center;
+    width: 4in;
+    height: 6in;
+    overflow: hidden;
+    break-after: page;
     break-inside: avoid;
   }
 
-  .print-qr-restaurant,
-  .print-qr-title,
-  .print-qr-hint {
-    margin: 0;
+  .print-qr-card:last-child {
+    break-after: auto;
   }
 
-  .print-qr-restaurant {
-    font-size: 11pt;
-  }
-
-  .print-qr-title {
-    font-size: 24pt;
-    font-weight: 500;
-  }
-
-  .print-qr-hint {
-    font-size: 10pt;
-  }
-
-  .print-qr-code {
-    width: 60mm;
-    height: 60mm;
-    background: var(--md-domain-qr-bg);
-    color: var(--md-domain-qr-fg);
-  }
-
-  .print-qr-code svg {
+  .print-qr-card svg {
     display: block;
-    width: 100%;
-    height: 100%;
+    width: 4in;
+    height: 6in;
   }
 }
 

@@ -263,6 +263,19 @@ describe('multi-tenant database', { skip: ready ? false : 'e2e tenants not set u
       assert.equal((await owner.from('menu_items').delete().eq('id', made.data.id)).error, null);
     });
 
+    test('the name printed on a table QR standee: owner and manager set it, the list carries it, a cook cannot, and it is at most 24 characters', async () => {
+      const named = await manager.rpc('tables_set_label', { p_restaurant: BISTRO, p_number: 3, p_label: '  Garden 3 ' });
+      assert.equal(named.error, null, named.error?.message);
+      assert.equal(named.data.find((t) => t.number === 3).label, 'Garden 3', 'trimmed, and returned in the table list');
+      assert.equal(named.data.find((t) => t.number === 3).qrToken, table3.qr_token, 'the secret of the link is not touched');
+      assert.ok((await kitchen.rpc('tables_set_label', { p_restaurant: BISTRO, p_number: 3, p_label: 'Cook was here' })).error, 'kitchen staff cannot name a table');
+      assert.ok((await cafeOwner.rpc('tables_set_label', { p_restaurant: BISTRO, p_number: 3, p_label: 'Other restaurant' })).error, 'another restaurant cannot');
+      assert.equal((await owner.rpc('tables_set_label', { p_restaurant: BISTRO, p_number: 3, p_label: 'x'.repeat(25) })).error?.message, 'label-too-long');
+      assert.equal((await owner.rpc('tables_set_label', { p_restaurant: BISTRO, p_number: 999, p_label: 'Nowhere' })).error?.message, 'not-found');
+      const cleared = await owner.rpc('tables_set_label', { p_restaurant: BISTRO, p_number: 3, p_label: '   ' });
+      assert.equal(cleared.data.find((t) => t.number === 3).label, null, 'an empty name puts the default back');
+    });
+
     test('only owner and manager change settings', async () => {
       assert.equal((await manager.from('restaurants').update({ tax_rate_bps: 500 }).eq('id', BISTRO)).error, null);
       assert.deepEqual((await kitchen.from('restaurants').update({ tax_rate_bps: 0 }).eq('id', BISTRO).select('id')).data, []);

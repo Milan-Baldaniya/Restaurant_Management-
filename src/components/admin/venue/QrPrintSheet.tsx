@@ -4,8 +4,8 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from '@/i18n';
 import type { AdminTable } from '@/lib/services/types';
-import { tableUrl, useQrMarkup } from './qr';
-import { useTableName } from './TableQrCard';
+import { tableUrl } from './qr';
+import { standeeLabel, standeeSvg } from './standee';
 
 export interface PrintRun {
   /** A new run each time, so printing the same card twice prints twice. */
@@ -13,34 +13,32 @@ export interface PrintRun {
   numbers: number[];
 }
 
-function PrintCard({ table, origin, slug, restaurantName }: { table: AdminTable; origin: string; slug: string; restaurantName: string }) {
-  const { t } = useLocale();
-  const nameOf = useTableName();
-  const svg = useQrMarkup(tableUrl(origin, slug, table));
-  return (
-    <div className="print-qr-card" data-testid={`print-card-${table.number}`}>
-      <p className="print-qr-restaurant">{restaurantName}</p>
-      <h2 className="print-qr-title">{nameOf(table.number)}</h2>
-      <div className="print-qr-code" dangerouslySetInnerHTML={{ __html: svg ?? '' }} />
-      <p className="print-qr-hint">{t('adminVenue.tables.printScan')}</p>
-    </div>
-  );
+/** One standee, 4 x 6 inches: the whole card is the picture (print.css sets the page and the card to that size). */
+function PrintCard({ table, origin, slug }: { table: AdminTable; origin: string; slug: string }) {
+  const url = tableUrl(origin, slug, table);
+  const label = standeeLabel(table);
+  const markup = React.useMemo(() => standeeSvg({ url, label }), [url, label]);
+  return <div className="print-qr-card" data-testid={`print-card-${table.number}`} data-label={label} dangerouslySetInnerHTML={{ __html: markup }} />;
 }
 
 /**
- * The sheet the browser prints: only the cards asked for, laid out as a plain grid. It is mounted next to the app (not inside
- * the admin frame, whose scroll box would clip it) while a print run lasts, and print.css hides everything else then.
+ * The pages the browser prints: only the standees asked for, one per 4 x 6 inch page. It is mounted next to the app (not inside the admin frame, whose
+ * scroll box would clip it) while a print run lasts, and print.css hides everything else then.
  */
-export function QrPrintSheet({ run, tables, origin, slug, restaurantName, onDone }: { run: PrintRun | null; tables: AdminTable[]; origin: string; slug: string; restaurantName: string; onDone: () => void }) {
+export function QrPrintSheet({ run, tables, origin, slug, onDone }: { run: PrintRun | null; tables: AdminTable[]; origin: string; slug: string; onDone: () => void }) {
   const { t } = useLocale();
 
   React.useEffect(() => {
     if (!run) return;
     document.body.setAttribute('data-print-qr', '');
     window.addEventListener('afterprint', onDone, { once: true });
-    const frame = window.requestAnimationFrame(() => window.print());
+    // Print once the logo and the two fonts of the cards are ready, or the first page would come out with fallback letters.
+    let cancelled = false;
+    void Promise.all([document.fonts.load("700 100px 'Standee Oswald'"), document.fonts.load("500 50px 'Standee Montserrat'")]).catch(() => undefined).then(() => {
+      if (!cancelled) window.requestAnimationFrame(() => window.print());
+    });
     return () => {
-      window.cancelAnimationFrame(frame);
+      cancelled = true;
       window.removeEventListener('afterprint', onDone);
       document.body.removeAttribute('data-print-qr');
     };
@@ -51,7 +49,7 @@ export function QrPrintSheet({ run, tables, origin, slug, restaurantName, onDone
   return createPortal(
     <div className="print-qr-sheet" role="region" aria-label={t('adminVenue.tables.sheetLabel')} data-testid="print-sheet">
       {wanted.map((table) => (
-        <PrintCard key={table.number} table={table} origin={origin} slug={slug} restaurantName={restaurantName} />
+        <PrintCard key={table.number} table={table} origin={origin} slug={slug} />
       ))}
     </div>,
     document.body,

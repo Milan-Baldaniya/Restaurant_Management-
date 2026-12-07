@@ -1,9 +1,11 @@
 'use client';
 
+import * as React from 'react';
 import { EntButton, EntIcon, EntSwitch } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import type { AdminTable } from '@/lib/services/types';
-import { tableUrl, useQrMarkup } from './qr';
+import { tableUrl } from './qr';
+import { standeeLabel, standeeSvg } from './standee';
 
 const px44 = (theme: any) => theme.spacing(11);
 const action = { minHeight: px44, flexGrow: 1 };
@@ -14,14 +16,16 @@ export function useTableName() {
 }
 
 /**
- * One table's code: the QR (black on white in every theme), the link it opens, whether the table takes orders, and what to do
- * with the code (download, print, replace its secret). A table that is switched off says so and keeps its code visible.
+ * One table's standee: the printable 4 x 6 inch QR card (the same design for every table, in every theme: it is paper, not screen), the link it
+ * opens, whether the table takes orders, and what to do with it (change the name on it, download, print, replace its secret). A table that is
+ * switched off says so and keeps its standee visible.
  */
 export function TableQrCard({
   table,
   origin,
   slug,
   onActiveChange,
+  onEditName,
   onDownload,
   onPrint,
   onRotate,
@@ -31,6 +35,7 @@ export function TableQrCard({
   origin: string;
   slug: string;
   onActiveChange: (number: number, isActive: boolean) => void;
+  onEditName: (number: number) => void;
   onDownload: (number: number, kind: 'svg' | 'png') => void;
   onPrint: (number: number) => void;
   onRotate: (number: number) => void;
@@ -40,7 +45,8 @@ export function TableQrCard({
   const nameOf = useTableName();
   const name = nameOf(table.number);
   const url = tableUrl(origin, slug, table);
-  const svg = useQrMarkup(url);
+  const label = standeeLabel(table);
+  const markup = React.useMemo(() => standeeSvg({ url, label }), [url, label]);
   const titleId = `table-${table.number}-title`;
 
   return (
@@ -66,8 +72,8 @@ export function TableQrCard({
         role="img"
         aria-label={t('adminVenue.tables.qrLabel', { name })}
         data-testid="qr"
-        className="mx-auto aspect-square w-full max-w-52 rounded-m3-md bg-qr-bg text-qr-fg [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
-        dangerouslySetInnerHTML={{ __html: svg ?? '' }}
+        className="mx-auto aspect-[2/3] w-full max-w-60 overflow-hidden rounded-m3-md border border-outline-variant [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+        dangerouslySetInnerHTML={{ __html: markup }}
       />
 
       <div className="flex flex-col gap-1">
@@ -83,6 +89,9 @@ export function TableQrCard({
       <EntSwitch label={t('adminVenue.tables.active')} checked={table.isActive} onChange={(e) => onActiveChange(table.number, e.target.checked)} />
 
       <div className="flex flex-wrap gap-2">
+        <EntButton variant="outlined" icon="edit" onClick={() => onEditName(table.number)} aria-label={t('adminVenue.tables.editNameLabel', { name })} sx={action} data-testid="edit-name">
+          {t('adminVenue.tables.editName')}
+        </EntButton>
         <EntButton variant="outlined" icon="download" onClick={() => onDownload(table.number, 'svg')} aria-label={t('adminVenue.tables.svgLabel', { name })} sx={action}>
           {t('adminVenue.tables.svg')}
         </EntButton>

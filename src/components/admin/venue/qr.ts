@@ -76,6 +76,4 @@ export function saveFile(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
-export const svgBlob = (markup: string) => new Blob([standaloneSvg(markup)], { type: 'image/svg+xml' });
-
 export const tableFilename = (slug: string, number: number, extension: 'svg' | 'png') => `${slug}-${number === 0 ? 'parcel' : `table-${number}`}.${extension}`;
