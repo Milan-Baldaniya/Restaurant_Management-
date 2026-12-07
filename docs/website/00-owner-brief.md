@@ -102,3 +102,4 @@ TASTE BOARD G0
 **After the QR-in-clips push (2026-12-06, night), with 5 screenshots of the story stage, verbatim (typos kept):** "yeh jo problem vala part hai scroll and changing images usme jo images hai woh cut ho rahi hai uski frame se mobile and laptop dono me video bhi cut ho raha hai usme ek dala hai woh dekho phone and laptop dono me problem hai to usko dheek kro 9:16 nahi lag raha hai"
 **After the 9:16 frame push (2026-12-06, night), verbatim (typos kept):** "jo scroll se hai woh bahut jyada hai pleage use kam krdo 5 scroll me hi how jaye esa kuch 5"
 **After the 5-screen story push (2026-12-06, night), verbatim (typos kept):** "thodi or kam ho sake to krdo na 20% jitna"
+**Domain (2026-12-07), verbatim:** "restonu.in liya hai hamne domain to .com ki jagah .in karna hai"

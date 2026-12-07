@@ -147,7 +147,7 @@ test.describe('Tables', () => {
     // The card is 2:3 (4 x 6 inches) and says what is on the plate: "TABLE NO.05", and "PARCEL" for the parcel counter.
     const box = (await five.getByTestId('qr').boundingBox())!;
     expect(box.width / box.height).toBeCloseTo(2 / 3, 1);
-    await expect(five.getByTestId('qr').locator('text').last()).toHaveText('www.restonu.com');
+    await expect(five.getByTestId('qr').locator('text').last()).toHaveText('www.restonu.in');
     await expect(five.getByTestId('qr').locator('text').nth(2)).toHaveText('TABLE NO.05');
     await expect(card(page, 0).getByTestId('qr').locator('text').nth(2)).toHaveText('PARCEL');
     expect(await urlOf(five)).toMatch(/\/r\/demo\?table=5&t=\w{3,}$/);

@@ -282,7 +282,7 @@ export function standeeSvg({ url, label, mode = 'page', assets }: StandeeInput):
     `</g>` +
     // Footer: the web address and the checker band.
     `<g transform="translate(0 108) scale(${K})">` +
-    `<text x="812" y="2038" text-anchor="middle" font-family="${TEXT_FONT}" font-weight="500" font-size="54" textLength="502" lengthAdjust="spacing" fill="${C.ink}">www.restonu.com</text>` +
+    `<text x="812" y="2038" text-anchor="middle" font-family="${TEXT_FONT}" font-weight="500" font-size="54" textLength="470" lengthAdjust="spacing" fill="${C.ink}">www.restonu.in</text>` +
     checker() +
     `</g>` +
     `</svg>`
