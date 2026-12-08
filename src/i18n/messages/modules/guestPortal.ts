@@ -33,6 +33,17 @@ const en = {
   cartUpdatedTitle: 'Your order was updated',
   removedUnavailable: 'Not available right now, so it was taken off your order.',
 
+  // Combos: dishes of the menu that come together (docs/menu/combo-spec.md). The names are the dishes' own, in the guest's language.
+  /** The heading above the dishes a combo always includes in the option sheet. */
+  includedTitle: 'Included',
+  /** The quiet line under a combo's name on the menu: what comes with it, then what the guest chooses ("Burger", "Drink"). */
+  comboIncludes: 'Includes {items}',
+  comboChoose: 'Your choice: {groups}',
+  /** A part of a combo that is sold out, in that line. */
+  partSoldOut: '{name} (sold out)',
+  /** In the option sheet, when a combo cannot be ordered because something it needs is sold out. */
+  blockedNote: 'Sold out right now: {names}. This cannot be ordered until it is back.',
+
   // Offers. A chip says what an offer does in plain words, built from the offer's own fields (kind, quantities, percent, minimum, cap, what it counts); the
   // owner's title is kept for screen readers. No sentence here depends on a number being one or many.
   chipBuyGetFree: 'Buy {buy} Get {get} free',
@@ -83,6 +94,11 @@ const hi: typeof en = {
   optionsFor: '{name} के विकल्प',
   cartUpdatedTitle: 'आपका ऑर्डर अपडेट हुआ',
   removedUnavailable: 'अभी उपलब्ध नहीं है, इसलिए आपके ऑर्डर से हटा दिया गया।',
+  includedTitle: 'शामिल',
+  comboIncludes: 'इसमें शामिल: {items}',
+  comboChoose: 'आपकी पसंद: {groups}',
+  partSoldOut: '{name} (खत्म)',
+  blockedNote: 'अभी खत्म है: {names}। जब तक यह वापस नहीं आता, इसे ऑर्डर नहीं किया जा सकता।',
   chipBuyGetFree: '{buy} खरीदें, {get} मुफ़्त पाएँ',
   chipBuyGetPercent: '{buy} खरीदें, {get} पर {percent}% छूट पाएँ',
   chipPercent: '{percent}% छूट',
@@ -127,6 +143,11 @@ const gu: typeof en = {
   optionsFor: '{name} ના વિકલ્પો',
   cartUpdatedTitle: 'તમારો ઓર્ડર અપડેટ થયો',
   removedUnavailable: 'હમણાં ઉપલબ્ધ નથી, તેથી તમારા ઓર્ડરમાંથી કાઢી નાખ્યું.',
+  includedTitle: 'સામેલ',
+  comboIncludes: 'તેમાં સામેલ: {items}',
+  comboChoose: 'તમારી પસંદગી: {groups}',
+  partSoldOut: '{name} (ખતમ)',
+  blockedNote: 'હમણાં ખતમ છે: {names}. તે પાછું ન આવે ત્યાં સુધી તેનો ઓર્ડર આપી શકાશે નહીં.',
   chipBuyGetFree: '{buy} ખરીદો, {get} મફત મેળવો',
   chipBuyGetPercent: '{buy} ખરીદો, {get} પર {percent}% છૂટ મેળવો',
   chipPercent: '{percent}% છૂટ',

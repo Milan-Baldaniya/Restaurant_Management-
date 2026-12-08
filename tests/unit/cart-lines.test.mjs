@@ -2,7 +2,11 @@
 // again against a fresh menu). The pricing rules themselves are proven in price-basket.test.mjs; here the question is what happens to the LINES.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addLine, clearGroup, dishIdOf, hydrateLines, lastLineOfDish, lineQuantity, MAX_LINE_QUANTITY, missingGroups, pickChoice, quantityOfDish, reResolveLines, setLineQuantity, startingChoices } from '../../src/lib/ordering/cart-lines.ts';
+import { registerAtAlias } from './helpers/at-alias.mjs';
+
+// cart-lines.ts reads the combo helpers of src/lib/menu/links.ts, which imports its neighbour without an extension: the alias hook resolves that.
+registerAtAlias();
+const { addLine, blockedBy, canOrder, clearGroup, comboSummary, dishIdOf, hydrateLines, includedChoiceIds, isIncludedGroup, lastLineOfDish, lineOptionsText, lineQuantity, MAX_LINE_QUANTITY, missingGroups, partLabel, pickChoice, priceDependsOnChoice, quantityOfDish, reResolveLines, setLineQuantity, startingChoices } = await import('../../src/lib/ordering/cart-lines.ts');
 
 const choice = (id, delta = 0, over = {}) => ({ id, name: { en: id }, delta, available: true, ...over });
 const group = (id, kind, min, max, choices) => ({ id, name: { en: id }, kind, min, max, choices });
@@ -230,4 +234,169 @@ test('the option sheet starts from the dish defaults, or from the draft the gues
   assert.deepEqual(startingChoices(dish, ['half', 'butter']), ['half', 'butter'], 'a draft wins over the defaults');
   assert.deepEqual(startingChoices(dish, []), [], 'a guest who cleared everything is not given the defaults back');
   assert.deepEqual(startingChoices(dish, ['half', 'gone']), ['half'], 'a choice the owner has since removed is dropped from the draft');
+});
+
+// ── Combos: dishes of the menu inside a dish (docs/menu/combo-spec.md) ─────────────────────────────────────────────────────────────────────────
+// What the guest receives is already resolved: a linked choice carries the dish's live name, picture, dietary mark and count, and `available` already says
+// whether the dish is on sale. A combo is an ordinary dish: its line key, its pricing and its merging are the ones every dish has.
+
+const ROTI = '00000000-0000-4000-8000-000000000001';
+const ALOO = '00000000-0000-4000-8000-000000000002';
+const VEG = '00000000-0000-4000-8000-000000000003';
+const COKE = '00000000-0000-4000-8000-000000000004';
+const SPRITE = '00000000-0000-4000-8000-000000000005';
+
+const part = (id, dishId, en, over = {}) => ({ id, name: { en, hi: `${en} hi` }, delta: 0, available: true, itemId: dishId, qty: 1, imageUrl: null, dietary: 'veg', ...over });
+
+/** Burger combo 99: Included roti x2, a burger to choose (Aloo tikki / Veg +20) and a drink to choose (Coke / Sprite). */
+function combo(over = {}, parts = {}) {
+  return {
+    id: 'combo', categoryId: 'combos', name: { en: 'Burger combo' }, description: {}, price: 99, imageUrl: null, dietary: 'veg', isAvailable: true, isPopular: false, badges: ['combo'],
+    options: [
+      group('rotigrp1', 'single', 1, 1, [part('rotich01', ROTI, 'Roti', { qty: 2, ...(parts.roti ?? {}) })]),
+      group('burgergr', 'single', 1, 1, [part('alooburg1', ALOO, 'Aloo tikki', parts.aloo), part('vegburg01', VEG, 'Veg', { delta: 20, ...(parts.veg ?? {}) })]),
+      group('drinkgrp1', 'single', 1, 1, [part('cokedrin1', COKE, 'Coke', parts.coke), part('spritedr1', SPRITE, 'Sprite', parts.sprite)]),
+    ],
+    ...over,
+  };
+}
+
+test('a combo is added like any dish: its line key is the dish and the sorted choices, and a part carries its dish and count', () => {
+  const lines = addLine([], combo(), ['rotich01', 'alooburg1', 'cokedrin1']);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].itemId, 'combo:alooburg1.cokedrin1.rotich01');
+  assert.equal(lines[0].price, 99);
+  assert.deepEqual(lines[0].options.map((o) => [o.choiceId, o.itemId, o.qty]), [['rotich01', ROTI, 2], ['alooburg1', ALOO, 1], ['cokedrin1', COKE, 1]]);
+  assert.equal(lines[0].options[0].choiceName.en, 'Roti', 'the name is the dish name the guest received');
+});
+
+test('a count is not part of the line key: the same parts merge, another burger is another line, and a premium burger adds its charge', () => {
+  let lines = addLine([], combo(), ['rotich01', 'alooburg1', 'cokedrin1']);
+  lines = addLine(lines, combo(), ['cokedrin1', 'alooburg1', 'rotich01']);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].quantity, 2);
+  lines = addLine(lines, combo(), ['rotich01', 'vegburg01', 'spritedr1']);
+  assert.equal(lines.length, 2);
+  assert.equal(lines[1].price, 119, '99 + 20');
+  assert.equal(quantityOfDish(lines, 'combo'), 3);
+});
+
+test('a combo cannot be added without its choices, or with a sold-out part', () => {
+  assert.equal(addLine([], combo(), []), null, 'nothing chosen: the included roti and both groups are missing');
+  assert.equal(addLine([], combo(), ['alooburg1', 'cokedrin1']), null, 'the included roti was not chosen');
+  assert.equal(addLine([], combo(), ['rotich01', 'alooburg1']), null, 'no drink');
+  assert.equal(addLine([], combo({}, { coke: { available: false } }), ['rotich01', 'alooburg1', 'cokedrin1']), null, 'Coke is sold out');
+  assert.notEqual(addLine([], combo({}, { coke: { available: false } }), ['rotich01', 'alooburg1', 'spritedr1']), null, 'Sprite is still there');
+  assert.equal(addLine([], combo({}, { roti: { available: false } }), ['rotich01', 'alooburg1', 'cokedrin1']), null, 'the included roti is sold out');
+});
+
+test('an included group is a required single group with one linked choice; a typed one-choice group stays a radio', () => {
+  const [included, burger2, drink] = combo().options;
+  assert.equal(isIncludedGroup(included), true);
+  assert.equal(isIncludedGroup(burger2), false, 'two choices: the guest chooses');
+  assert.equal(isIncludedGroup(drink), false);
+  assert.equal(isIncludedGroup(group('typed001', 'single', 1, 1, [choice('only0001')])), false, 'a typed choice is not a dish of the menu');
+  assert.equal(isIncludedGroup(group('optional1', 'single', 0, 1, [part('chipsch01', ROTI, 'Chips')])), false, 'optional: the guest may leave it');
+  assert.equal(isIncludedGroup(group('multi0001', 'multi', 1, 1, [part('chipsch01', ROTI, 'Chips')])), false);
+});
+
+test('the included parts are chosen for the guest, with or without a default flag, once and only while on sale', () => {
+  assert.deepEqual(includedChoiceIds(combo()), ['rotich01']);
+  assert.deepEqual(includedChoiceIds(combo({}, { roti: { available: false } })), [], 'a sold-out part cannot be chosen');
+  assert.deepEqual(startingChoices(combo(), undefined), ['rotich01']);
+  const flagged = combo({}, { roti: { isDefault: true } });
+  assert.deepEqual(startingChoices(flagged, undefined), ['rotich01'], 'the default flag and the included rule name it once');
+  assert.deepEqual(startingChoices(combo(), ['alooburg1']), ['alooburg1', 'rotich01'], 'a draft keeps its choices and the included part is still there');
+  assert.deepEqual(startingChoices(combo(), []), ['rotich01'], 'clearing everything never takes an included part away');
+  assert.deepEqual(missingGroups(combo(), startingChoices(combo(), undefined)).map((g) => g.id), ['burgergr', 'drinkgrp1']);
+});
+
+test('canOrder: a combo whose only chips are sold out cannot be ordered; one sold-out drink of two can; a stub without options is judged on its own flag', () => {
+  assert.equal(canOrder(combo()), true);
+  assert.equal(canOrder(combo({}, { coke: { available: false } })), true);
+  assert.equal(canOrder(combo({}, { coke: { available: false }, sprite: { available: false } })), false, 'every drink is gone');
+  assert.equal(canOrder(combo({}, { roti: { available: false } })), false, 'the included part is gone');
+  assert.equal(canOrder(combo({ isAvailable: false })), false);
+  assert.equal(canOrder({ isAvailable: true }), true);
+  assert.equal(canOrder({ isAvailable: false }), false);
+  assert.equal(canOrder(burger()), true, 'a dish with typed options is judged the same way');
+});
+
+test('blockedBy names what stops a combo: the sold-out included dish, or the group whose every choice is gone', () => {
+  assert.deepEqual(blockedBy(combo()), []);
+  assert.deepEqual(blockedBy(combo({}, { roti: { available: false } })).map((n) => n.en), ['Roti']);
+  assert.deepEqual(blockedBy(combo({}, { coke: { available: false }, sprite: { available: false } })).map((n) => n.en), ['drinkgrp1'], 'the group name (the fixture names a group by its id)');
+  assert.deepEqual(blockedBy(combo({}, { coke: { available: false } })), [], 'one choice left is enough');
+});
+
+test('comboSummary: what is included (with counts and sold-out marks) and what the guest chooses; null for a dish that is not a combo', () => {
+  const summary = comboSummary(combo({}, { roti: { available: false } }));
+  assert.deepEqual(summary.included.map((p) => [p.name.en, p.qty, p.available]), [['Roti', 2, false]]);
+  assert.deepEqual(summary.choose.map((g) => [g.name.en, g.available]), [['burgergr', true], ['drinkgrp1', true]]);
+  const noDrinks = comboSummary(combo({}, { coke: { available: false }, sprite: { available: false } }));
+  assert.deepEqual(noDrinks.choose.map((g) => [g.name.en, g.available]), [['burgergr', true], ['drinkgrp1', false]], 'a group with nothing left on sale is marked');
+  assert.equal(comboSummary(burger()), null, 'a typed Size and Extras are not a combo');
+  assert.equal(comboSummary(plain()), null);
+  const optionalOnly = combo({ options: [group('addchips1', 'multi', 0, 1, [part('chipsch01', ROTI, 'Chips')])] });
+  assert.deepEqual(comboSummary(optionalOnly), { included: [], choose: [] }, 'an optional add-on is not listed as included or as a choice');
+});
+
+test('partLabel and lineOptionsText write a count above one after the name, "Roti x2", and nothing for one', () => {
+  assert.equal(partLabel('Roti', 2), 'Roti x2');
+  assert.equal(partLabel('Roti', 1), 'Roti');
+  assert.equal(partLabel('Roti', undefined), 'Roti');
+  assert.equal(partLabel('', 3), '');
+  const line = addLine([], combo(), ['rotich01', 'alooburg1', 'cokedrin1'])[0];
+  assert.equal(lineOptionsText(line.options, 'en'), 'Roti x2, Aloo tikki, Coke');
+  assert.equal(lineOptionsText(line.options, 'hi'), 'Roti hi x2, Aloo tikki hi, Coke hi', 'the dish names come in the guest language');
+  assert.equal(lineOptionsText([], 'en'), '');
+  assert.equal(lineOptionsText(undefined, 'en'), '');
+  const sized = addLine([], burger(), ['full', 'butter'])[0];
+  assert.equal(lineOptionsText(sized.options, 'en'), 'full, butter', 'typed choices read as before (the fixture names a choice by its id)');
+});
+
+test('re-resolving a combo against the same menu changes nothing; a renamed part shows its new name; a sold-out part takes the line off', () => {
+  const lines = addLine([], combo(), ['rotich01', 'alooburg1', 'cokedrin1']);
+  const same = reResolveLines(lines, [combo()]);
+  assert.equal(same.changed, false);
+  assert.deepEqual(same.lines, lines);
+
+  const renamed = reResolveLines(lines, [combo({}, { aloo: { name: { en: 'Aloo tikki burger' } } })]);
+  assert.equal(renamed.changed, true);
+  assert.equal(renamed.lines[0].options[1].choiceName.en, 'Aloo tikki burger', 'the cart shows the dish name of today');
+  assert.equal(renamed.lines[0].itemId, lines[0].itemId, 'the key is the same');
+
+  const cokeGone = reResolveLines(lines, [combo({}, { coke: { available: false } })]);
+  assert.deepEqual(cokeGone.removed.map((r) => r.reason), ['changed'], 'the guest has to choose another drink');
+  const chipsGone = reResolveLines(lines, [combo({}, { roti: { available: false } })]);
+  assert.deepEqual(chipsGone.removed.map((r) => r.reason), ['unavailable'], 'the combo cannot be served at all');
+  const allDrinksGone = reResolveLines(lines, [combo({}, { coke: { available: false }, sprite: { available: false } })]);
+  assert.deepEqual(allDrinksGone.removed.map((r) => r.reason), ['unavailable']);
+});
+
+test('a combo line saved before the link fields existed is rebuilt with them', () => {
+  const lines = addLine([], combo(), ['rotich01', 'alooburg1', 'cokedrin1']);
+  const saved = lines.map((line) => ({ ...line, options: line.options.map(({ itemId, qty, ...rest }) => rest) }));
+  assert.equal(saved[0].options[0].qty, undefined, 'the saved line has no count');
+  const result = reResolveLines(hydrateLines(saved), [combo()]);
+  assert.equal(result.lines[0].options[0].qty, 2);
+  assert.equal(result.lines[0].options[0].itemId, ROTI);
+  assert.equal(result.changed, true);
+});
+
+test('a combo line survives a JSON round trip with its parts', () => {
+  const lines = addLine([], combo(), ['rotich01', 'vegburg01', 'spritedr1']);
+  assert.deepEqual(hydrateLines(JSON.parse(JSON.stringify(lines))), lines);
+});
+
+test('the menu says "from" only when what the guest picks changes the price: a size does, a fixed-price combo and optional extras do not', () => {
+  assert.equal(priceDependsOnChoice(burger()), true, 'a required Size of Half / Full +100');
+  assert.equal(priceDependsOnChoice(plain()), false, 'no options');
+  assert.equal(priceDependsOnChoice(plain({ options: [group('extra', 'multi', 0, 1, [choice('butter', 10)])] })), false, 'extras are optional');
+  assert.equal(priceDependsOnChoice(combo()), true, 'the veg burger of the combo costs 20 more');
+  const fixed = combo({ options: combo().options.map((g) => ({ ...g, choices: g.choices.map((c) => ({ ...c, delta: 0 })) })) });
+  assert.equal(priceDependsOnChoice(fixed), false, 'every choice costs the same: the price is the combos own');
+  const oneLeft = combo({}, { aloo: { available: false } });
+  assert.equal(priceDependsOnChoice(oneLeft), false, 'only the premium burger is on sale, so it is the price');
+  assert.equal(priceDependsOnChoice({ options: undefined }), false, 'a stub without options');
 });

@@ -3,7 +3,9 @@
 import * as React from 'react';
 import { EntButton, EntIcon, EntSegmentedButtons, EntSwitch, EntTextField } from '@/design-system/ent';
 import { LOCALES, LOCALE_META, resolveLocalizedText, useLocale, type Locale, type LocalizedText, type MessageKey } from '@/i18n';
-import { draftFromGroups, groupsFromDraft, type GroupDraft } from '@/lib/menu/option-draft';
+import { comboFromGroups, comboProblems, groupsFromCombo, splitGroups, wholeDishProblems, type ComboGroupDraft } from '@/lib/menu/combo-draft';
+import { combosUsing, linkedItemIds } from '@/lib/menu/links';
+import { draftFromGroups, groupsFromDraft, takenIds, type GroupDraft } from '@/lib/menu/option-draft';
 import type { Dietary, DishBadge, ItemOptionGroup, MenuCategory, MenuItem } from '@/lib/services';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
 import { AppSelect } from '@/components/ui/AppSelect';
@@ -11,6 +13,7 @@ import { FileUploadDropzone } from '@/components/ui/FileUploadDropzone';
 import { CatalogDialog } from './CatalogDialog';
 import { CategoryEditorDialog } from './CategoryEditorDialog';
 import { CopyOptionsDialog } from './CopyOptionsDialog';
+import { DishComboSection } from './DishComboSection';
 import { DishOptionsSection } from './DishOptionsSection';
 import { DishTagsSection } from './DishTagsSection';
 import { FormAlert } from './FormAlert';
@@ -30,10 +33,14 @@ interface Draft {
   spice: SpiceChoice;
   prep: string;
   isAvailable: boolean;
+  /** "Show on the menu": off keeps the dish off the guest menu (it can still be part of a combo). */
+  isListed: boolean;
   isPopular: boolean;
   imageUrl: string | null;
   /** The sizes and extras as text boxes (see src/lib/menu/option-draft.ts). */
   options: GroupDraft[];
+  /** The combo's parts: groups of dishes picked from the menu (see src/lib/menu/combo-draft.ts). */
+  combo: ComboGroupDraft[];
   badges: DishBadge[];
 }
 
@@ -44,12 +51,14 @@ interface Problems {
   prep?: MessageKey;
   /** Something in the sizes and extras is wrong; the section says what. */
   options?: boolean;
+  /** Something in the combo is wrong; the section says what. */
+  combo?: boolean;
 }
 
 type Field = keyof Problems;
 
-const FIELD_ORDER: Field[] = ['name', 'price', 'category', 'prep', 'options'];
-const FIELD_ID: Record<Field, string> = { name: 'dish-name', price: 'dish-price', category: 'dish-category', prep: 'dish-prep', options: 'dish-options' };
+const FIELD_ORDER: Field[] = ['name', 'price', 'category', 'prep', 'options', 'combo'];
+const FIELD_ID: Record<Field, string> = { name: 'dish-name', price: 'dish-price', category: 'dish-category', prep: 'dish-prep', options: 'dish-options', combo: 'dish-combo' };
 const DIET_NAME: Record<Dietary, 'dietary.veg' | 'dietary.nonVeg' | 'dietary.egg'> = { veg: 'dietary.veg', non_veg: 'dietary.nonVeg', egg: 'dietary.egg' };
 
 /** Segmented buttons sized to the 44px floor, wrapping their words rather than overflowing in a longer language. */
@@ -57,8 +66,10 @@ const SEGMENTS_SX = { width: '100%', height: 'auto', '& .MuiToggleButton-root.Mu
 
 function draftOf(item: MenuItem | null, categoryId: string): Draft {
   if (!item) {
-    return { names: emptyTexts(), descriptions: emptyTexts(), price: '', categoryId, dietary: 'none', spice: 'none', prep: '', isAvailable: true, isPopular: false, imageUrl: null, options: [], badges: [] };
+    return { names: emptyTexts(), descriptions: emptyTexts(), price: '', categoryId, dietary: 'none', spice: 'none', prep: '', isAvailable: true, isListed: true, isPopular: false, imageUrl: null, options: [], combo: [], badges: [] };
   }
+  // A dish saved before options existed may not carry the fields at all; a combo's groups (those with a linked dish) are kept apart from the typed ones.
+  const { typed, combo } = splitGroups(item.options ?? []);
   return {
     names: textsOf(item.name),
     descriptions: textsOf(item.description),
@@ -68,16 +79,17 @@ function draftOf(item: MenuItem | null, categoryId: string): Draft {
     spice: item.spiceLevel === null || item.spiceLevel === undefined ? 'none' : (String(item.spiceLevel) as SpiceChoice),
     prep: item.prepMinutes ? String(item.prepMinutes) : '',
     isAvailable: item.isAvailable,
+    isListed: item.isListed !== false,
     isPopular: item.isPopular,
     imageUrl: item.imageUrl,
-    // A dish saved before options existed may not carry the fields at all.
-    options: draftFromGroups(item.options ?? [], item.price),
+    options: draftFromGroups(typed, item.price),
+    combo: comboFromGroups(combo),
     badges: [...(item.badges ?? [])],
   };
 }
 
 /** `sized`: the dish has a size group, so its price is the cheapest size and the price field is not checked. */
-function problemsOf(draft: Draft, categories: MenuCategory[], auto: boolean, sized: boolean, optionProblems: number): Problems {
+function problemsOf(draft: Draft, categories: MenuCategory[], auto: boolean, sized: boolean, optionProblems: number, comboProblemCount: number): Problems {
   const found: Problems = {};
   // With automatic translation any one language is enough (the others are made from it); without it English is the one that is required.
   if (auto ? !hasAnyText(draft.names) : !draft.names.en.trim()) found.name = auto ? 'adminCatalog.dish.nameRequiredAny' : 'adminCatalog.dish.nameRequired';
@@ -89,6 +101,7 @@ function problemsOf(draft: Draft, categories: MenuCategory[], auto: boolean, siz
   if (!categories.some((c) => c.id === draft.categoryId)) found.category = 'adminCatalog.dish.categoryRequired';
   if (draft.prep.trim() && parsePrepMinutes(draft.prep) === null) found.prep = 'adminCatalog.dish.prepInvalid';
   if (optionProblems > 0) found.options = true;
+  if (comboProblemCount > 0) found.combo = true;
   return found;
 }
 
@@ -121,6 +134,7 @@ export function DishEditorDialog({
   onDelete,
   onCreateCategory,
   onCopyOptions,
+  onCreateDish,
   autoTranslate = false,
 }: {
   open: boolean;
@@ -138,6 +152,8 @@ export function DishEditorDialog({
   onCreateCategory?: (name: LocalizedText) => Promise<MenuCategory>;
   /** Copies these sizes and extras to the dishes with these ids and resolves once the list has been refreshed. Without it the form cannot copy. */
   onCopyOptions?: (options: ItemOptionGroup[], dishIds: string[]) => Promise<void>;
+  /** Saves a new dish for the combo (it is made from inside the combo's dish picker) and resolves with it once the list has been refreshed. Without it the picker cannot create dishes. */
+  onCreateDish?: (dish: MenuItem) => Promise<MenuItem>;
   /** Automatic translation is on for this restaurant: one language is enough, and the others are made from it. */
   autoTranslate?: boolean;
 }) {
@@ -157,7 +173,18 @@ export function DishEditorDialog({
   // The stored groups the sizes and extras boxes make, and the dish price the sizes imply (null without sizes).
   const built = React.useMemo(() => groupsFromDraft(draft.options), [draft.options]);
   const sized = draft.options.some((group) => group.mode === 'size');
-  const problems = problemsOf(draft, categories, autoTranslate, sized, built.problems.length);
+  // The combo: its dishes are looked up by id in the menu as it is now, so the screen always shows (and saves) the dish's live name. The dish's groups are the combo's
+  // and the typed ones together; the limits that count the whole dish, and the rules about links, are checked on that whole.
+  const menuItems = React.useMemo(() => categories.flatMap((c) => c.items), [categories]);
+  const dishById = React.useMemo(() => new Map(menuItems.map((dish) => [dish.id, dish] as const)), [menuItems]);
+  const selfId = item?.id ?? '';
+  const comboBuilt = React.useMemo(() => groupsFromCombo(draft.combo, (id) => dishById.get(id)), [draft.combo, dishById]);
+  const allGroups = React.useMemo(() => [...comboBuilt.groups, ...built.groups], [comboBuilt, built]);
+  const comboCodes = React.useMemo(() => comboProblems(comboBuilt, allGroups, { id: selfId }, menuItems), [comboBuilt, allGroups, selfId, menuItems]);
+  const optionCodes = React.useMemo(() => [...new Set([...built.problems, ...wholeDishProblems(allGroups)])], [built, allGroups]);
+  const usedBy = React.useMemo(() => (selfId ? combosUsing(menuItems, selfId) : []), [menuItems, selfId]);
+  const typedIds = React.useMemo(() => takenIds(draft.options), [draft.options]);
+  const problems = problemsOf(draft, categories, autoTranslate, sized, optionCodes.length, comboCodes.length);
   const shown: Problems = attempted ? problems : {};
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setText = (key: 'names' | 'descriptions', value: string) => setDraft((d) => ({ ...d, [key]: { ...d[key], [lang]: value } }));
@@ -177,6 +204,11 @@ export function DishEditorDialog({
     if (focus.field === 'options') {
       const bad = document.querySelector<HTMLElement>('#dish-options [aria-invalid="true"]');
       (bad ?? document.getElementById('dish-options-problems') ?? document.getElementById('dish-options'))?.focus();
+      return;
+    }
+    if (focus.field === 'combo') {
+      const bad = document.querySelector<HTMLElement>('#dish-combo [aria-invalid="true"]');
+      (bad ?? document.getElementById('dish-combo-problems') ?? document.getElementById('dish-combo'))?.focus();
       return;
     }
     document.getElementById(FIELD_ID[focus.field])?.focus();
@@ -218,13 +250,15 @@ export function DishEditorDialog({
         description: localizedOf(draft.descriptions),
         // With sizes the dish price is the cheapest size, never what the (disabled) price field shows.
         price: sized ? built.price! : parseAmount(draft.price)!,
-        options: built.groups,
+        // The combo's parts first (they are what the dish is), then the sizes and extras; every linked choice carries the dish's current names.
+        options: allGroups,
         badges: draft.badges,
         imageUrl: draft.imageUrl,
         dietary: draft.dietary === 'none' ? null : draft.dietary,
         spiceLevel: draft.spice === 'none' ? null : (Number(draft.spice) as 0 | 1 | 2 | 3),
         prepMinutes: draft.prep.trim() ? parsePrepMinutes(draft.prep) : null,
         isAvailable: draft.isAvailable,
+        isListed: draft.isListed,
         isPopular: draft.isPopular,
       });
     } catch (error) {
@@ -237,11 +271,11 @@ export function DishEditorDialog({
   const fieldText = (key: MessageKey | undefined) => (key ? t(key, { max: number(MAX_PRICE + 0.01) }) : undefined);
   const hasProblems = attempted && Object.keys(problems).length > 0;
 
-  // Copying uses what is on the screen, so it waits until the sizes and extras are valid.
+  // Copying uses what is on the screen (sizes, extras and the combo's dishes), so it waits until they are valid.
   const startCopy = () => {
-    if (built.problems.length > 0) {
+    if (optionCodes.length > 0 || comboCodes.length > 0) {
       setAttempted(true);
-      return setFocus({ field: 'options' });
+      return setFocus({ field: optionCodes.length > 0 ? 'options' : 'combo' });
     }
     setCopying(true);
   };
@@ -416,9 +450,32 @@ export function DishEditorDialog({
               checked={draft.isAvailable}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => set('isAvailable', e.target.checked)}
             />
+            <EntSwitch
+              label={t('adminCatalog.dish.listed')}
+              supportingText={t('adminCatalog.dish.listedHint')}
+              checked={draft.isListed}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => set('isListed', e.target.checked)}
+              data-testid="dish-listed"
+            />
           </div>
 
-          <DishOptionsSection groups={draft.options} onChange={setOptions} price={draft.price} problems={built.problems} showErrors={attempted} onCopy={onCopyOptions ? startCopy : undefined} />
+          <DishOptionsSection groups={draft.options} onChange={setOptions} price={draft.price} problems={optionCodes} showErrors={attempted} reserved={draft.combo.length} onCopy={onCopyOptions ? startCopy : undefined} />
+
+          <DishComboSection
+            groups={draft.combo}
+            onChange={(combo) => set('combo', combo)}
+            menu={categories}
+            selfId={selfId}
+            usedBy={usedBy}
+            typedIds={typedIds}
+            typedCount={draft.options.length}
+            problems={comboCodes}
+            showErrors={attempted}
+            defaultCategoryId={draft.categoryId || defaultCategoryId}
+            autoTranslate={autoTranslate}
+            onCreateDish={onCreateDish}
+            onCopy={onCopyOptions ? startCopy : undefined}
+          />
 
           <DishTagsSection badges={draft.badges} onBadgesChange={(badges) => set('badges', badges)} isPopular={draft.isPopular} onPopularChange={(value) => set('isPopular', value)} />
 
@@ -432,9 +489,10 @@ export function DishEditorDialog({
           categories={categories}
           excludeId={item?.id ?? ''}
           hasSizes={sized}
+          links={linkedItemIds(allGroups)}
           onClose={() => setCopying(false)}
           onCopy={async (ids) => {
-            await onCopyOptions(built.groups, ids);
+            await onCopyOptions(allGroups, ids);
             setCopying(false);
           }}
         />

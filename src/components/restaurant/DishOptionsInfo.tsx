@@ -3,6 +3,7 @@
 import { EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale, type MessageKey } from '@/i18n';
 import { badgesToShow, groupIsRequired } from '@/lib/menu/options';
+import { canOrder, comboSummary, isIncludedGroup, partLabel, priceDependsOnChoice } from '@/lib/ordering/cart-lines';
 import { fromPrice } from '@/lib/ordering/price-basket';
 import type { DishBadge, MenuItem } from '@/lib/services/types';
 
@@ -30,7 +31,7 @@ export const isCustomisable = (item: Pick<MenuItem, 'options'>): boolean => opti
  */
 export function DishBadges({ item, variant = 'row' }: { item: MenuItem; variant?: 'row' | 'card' }) {
   const { t } = useLocale();
-  const shown = badgesToShow(item.badges ?? [], item.isPopular && item.isAvailable);
+  const shown = badgesToShow(item.badges ?? [], item.isPopular && canOrder(item));
   if (shown.length === 0) return null;
   return (
     <>
@@ -64,11 +65,11 @@ export function DishBadges({ item, variant = 'row' }: { item: MenuItem; variant?
   );
 }
 
-/** What a dish costs on a menu: "from ₹120" when a required choice (a size) decides the price, else the price itself. */
+/** What a dish costs on a menu: "from ₹120" when a required choice (a size) decides the price, else the price itself (a combo's fixed price stays fixed). */
 export function useDishPrice(item: MenuItem): { text: string; from: boolean } {
   const { t, currency } = useLocale();
-  const from = optionsOf(item).some(groupIsRequired);
-  return { from, text: from ? t('menu.options.from', { price: currency(fromPrice(item)) }) : currency(item.price) };
+  const from = priceDependsOnChoice({ options: optionsOf(item) });
+  return { from, text: from ? t('menu.options.from', { price: currency(fromPrice(item)) }) : currency(optionsOf(item).some(groupIsRequired) ? fromPrice(item) : item.price) };
 }
 
 /** The "Customisable" note next to the price of a dish that takes choices: an icon and a word. */
@@ -83,12 +84,39 @@ export function CustomisableHint() {
 }
 
 /**
+ * What a combo comes with, in one quiet line under its name: "Includes Chips, Roti x2 · Your choice: Burger, Drink". The dishes are the menu's own, in the guest's
+ * language; one that is sold out says so there. Draws nothing for a dish that is not a combo.
+ */
+export function ComboIncludes({ item, className }: { item: Pick<MenuItem, 'options'>; className?: string }) {
+  const { t, locale } = useLocale();
+  const summary = comboSummary({ options: optionsOf(item) });
+  if (!summary) return null;
+  const parts = summary.included.map((part) => {
+    const name = partLabel(resolveLocalizedText(part.name, locale), part.qty);
+    return part.available ? name : t('guestPortal.partSoldOut', { name });
+  });
+  const choose = summary.choose.map((group) => {
+    const name = resolveLocalizedText(group.name, locale);
+    return group.available ? name : t('guestPortal.partSoldOut', { name });
+  });
+  if (parts.length === 0 && choose.length === 0) return null;
+  return (
+    <p className={className ?? 'm-0 break-words text-m3-body-medium text-on-surface-variant'} data-testid="combo-includes">
+      {parts.length > 0 ? <span data-testid="combo-included">{t('guestPortal.comboIncludes', { items: parts.join(', ') })}</span> : null}
+      {parts.length > 0 && choose.length > 0 ? ' · ' : null}
+      {choose.length > 0 ? <span data-testid="combo-choose">{t('guestPortal.comboChoose', { groups: choose.join(', ') })}</span> : null}
+    </p>
+  );
+}
+
+/**
  * The sizes and extras of a dish as plain, read-only lines ("Size: Half ₹120 · Full ₹220"), for a menu that cannot be ordered from (the Free plan).
  * A required single group whose choices cost different amounts is a size: its choices show the dish's full price; every other choice shows what it adds.
  */
 export function OptionsSummary({ item, testId }: { item: MenuItem; testId: string }) {
   const { t, locale, currency } = useLocale();
-  const groups = optionsOf(item);
+  // The parts a combo always includes are in its "Includes" line already.
+  const groups = optionsOf(item).filter((group) => !isIncludedGroup(group));
   if (groups.length === 0) return null;
   const sizeGroup = groups.find((group) => group.kind === 'single' && groupIsRequired(group) && group.choices.some((choice) => choice.delta > 0));
   const dishName = resolveLocalizedText(item.name, locale);
@@ -100,7 +128,7 @@ export function OptionsSummary({ item, testId }: { item: MenuItem; testId: strin
           <span className="text-on-surface">{resolveLocalizedText(group.name, locale)}: </span>
           {group.choices
             .map((choice) => {
-              const name = resolveLocalizedText(choice.name, locale);
+              const name = partLabel(resolveLocalizedText(choice.name, locale), choice.qty);
               const price =
                 group === sizeGroup
                   ? currency(Math.round((item.price + choice.delta) * 100) / 100)

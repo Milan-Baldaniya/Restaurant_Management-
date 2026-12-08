@@ -97,6 +97,8 @@ const FIELD_KEY: Record<string, MessageKey> = {
   // Sizes, extras and tags: the words live with the menu editor's messages (adminCatalog), which this lane owns.
   options: 'adminCatalog.activity.fieldOptions',
   badges: 'adminCatalog.activity.fieldBadges',
+  // "Show on the menu": a dish kept off the guest menu that can still be a combo's part.
+  is_listed: 'adminCatalog.activity.fieldListed',
   translations: 'adminOrders.activity.fieldName.translations',
   code: 'adminOrders.activity.fieldName.code',
   title: 'adminOrders.activity.fieldName.title',
@@ -177,6 +179,10 @@ const flag = (v: unknown): boolean | null => (v === true ? true : v === false ? 
 
 const listLength = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
 
+/** True when a recorded list of option groups holds a linked dish (a combo's part): a choice with an `itemId`. Any other shape says no. */
+const hasLinkedDish = (value: unknown): boolean =>
+  Array.isArray(value) && value.some((group) => isRecord(group) && Array.isArray(group.choices) && group.choices.some((choice) => isRecord(choice) && typeof choice.itemId === 'string' && choice.itemId !== ''));
+
 /** The tags in a recorded value, as the words a guest sees ("Best seller and New"). A value that is not a list of known tags says nothing. */
 function tagNames(f: Facts, value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -206,7 +212,13 @@ function menuItem(f: Facts): string | null {
     case 'translations':
       return t(S('dishTranslations'), { actor: f.actor, label });
     // Sizes and extras and tags are lists: a sentence about what happened, never the raw JSON (that stays in the details).
+    case 'is_listed':
+      return flag(d.to) === true ? t('adminCatalog.activity.listedOn', { actor: f.actor, label }) : flag(d.to) === false ? t('adminCatalog.activity.listedOff', { actor: f.actor, label }) : null;
     case 'options': {
+      // A combo's parts are linked dishes: say it became a combo, stopped being one, or had its dishes changed (never the JSON of the groups).
+      const wasCombo = hasLinkedDish(d.from);
+      const isCombo = hasLinkedDish(d.to);
+      if (wasCombo || isCombo) return t(!wasCombo ? 'adminCatalog.activity.comboMade' : !isCombo ? 'adminCatalog.activity.comboUnmade' : 'adminCatalog.activity.comboChanged', { actor: f.actor, label });
       const before = listLength(d.from);
       const after = listLength(d.to);
       const key = after === 0 ? 'adminCatalog.activity.optionsRemoved' : before === 0 ? 'adminCatalog.activity.optionsAdded' : 'adminCatalog.activity.optionsChanged';

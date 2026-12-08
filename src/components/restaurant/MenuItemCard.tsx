@@ -3,9 +3,10 @@
 import Image from 'next/image';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import { badgesToShow } from '@/lib/menu/options';
+import { canOrder } from '@/lib/ordering/cart-lines';
 import type { Dietary, MenuItem } from '@/lib/services/types';
 import { DietaryMarker } from './DietaryMarker';
-import { CustomisableHint, DishBadges, isCustomisable, useDishPrice } from './DishOptionsInfo';
+import { ComboIncludes, CustomisableHint, DishBadges, isCustomisable, useDishPrice } from './DishOptionsInfo';
 import { DishMeta } from './DishMeta';
 import { AddButton, QuantityStepper } from './QuantityStepper';
 
@@ -21,6 +22,7 @@ const DIET_LABEL: Record<Dietary, 'menu.vegShort' | 'menu.nonVegShort' | 'menu.e
  *
  * A dish with options (sizes, extras) is never added at once: `onAdd` and the stepper's plus are expected to open the option sheet, so the card says
  * so (the buttons announce a dialog) and shows "Customisable", with "from ₹X" when a size decides the price. `quantity` is the total over all its lines.
+ * A combo says what it includes in one quiet line; a dish is "sold out" when it is, or when a part it cannot do without is (no Add button either way).
  */
 export function MenuItemCard({
   item,
@@ -40,7 +42,8 @@ export function MenuItemCard({
   const description = resolveLocalizedText(item.description, locale);
   const customisable = isCustomisable(item);
   const price = useDishPrice(item);
-  const hasBadges = badgesToShow(item.badges ?? [], item.isPopular && item.isAvailable).length > 0;
+  const soldOut = !canOrder(item);
+  const hasBadges = badgesToShow(item.badges ?? [], item.isPopular && !soldOut).length > 0;
 
   return (
     <article
@@ -73,6 +76,7 @@ export function MenuItemCard({
             contrast minimum, so it keeps full contrast instead. */}
         <h3 className="m-0 line-clamp-2 text-m3-title-medium">{name}</h3>
         {description ? <p className="m-0 line-clamp-2 text-m3-body-medium text-on-surface-variant">{description}</p> : null}
+        <ComboIncludes item={item} />
         <DishMeta item={item} />
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -80,9 +84,9 @@ export function MenuItemCard({
             <p className="m-0 font-mono text-m3-title-medium tabular-nums" data-testid="dish-price">
               {price.text}
             </p>
-            {customisable && item.isAvailable ? <CustomisableHint /> : null}
+            {customisable && !soldOut ? <CustomisableHint /> : null}
           </div>
-          {!item.isAvailable ? (
+          {soldOut ? (
             <span className="rounded-m3-sm bg-error-container px-3 py-2 text-m3-label-large text-on-error-container">{t('menu.soldOut')}</span>
           ) : quantity > 0 ? (
             <QuantityStepper name={name} quantity={quantity} onChange={onSetQuantity} plusOpensSheet={customisable} />

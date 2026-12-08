@@ -3,7 +3,7 @@
 //  - CRLF line ends and RFC 4180 quoting.
 //  - Free text that starts like a formula ("=", "+", "-", "@") is prefixed so a spreadsheet shows it instead of running it.
 import { resolveLocalizedText } from '@/i18n/types';
-import { optionsText } from '@/lib/menu/options-text';
+import { lineOptionsText } from '@/lib/ordering/cart-lines';
 import type { Order } from '@/lib/services/types';
 import { nameWithOptions } from './orders-model';
 
@@ -24,10 +24,11 @@ const money = (n: number) => n.toFixed(2);
 
 /**
  * "2 x Paneer Tikka (Large, Extra butter); 1 x Naan": plain ASCII separators, so it reads the same in every spreadsheet and language. The chosen
- * options (sizes, extras) follow the dish in brackets, in English like the name.
+ * options (sizes, extras, the parts of a combo) follow the dish in brackets, in English like the name; a part that comes in a number above one says so:
+ * "1 x Burger combo (Aloo burger, Chips, Roti x2)".
  */
 export function itemsCell(order: Order): string {
-  return order.lines.map((l) => `${l.quantity} x ${nameWithOptions(resolveLocalizedText(l.name, 'en'), optionsText(l.options, 'en'))}`).join('; ');
+  return order.lines.map((l) => `${l.quantity} x ${nameWithOptions(resolveLocalizedText(l.name, 'en'), lineOptionsText(l.options, 'en'))}`).join('; ');
 }
 
 export function csvRow(order: Order): string {

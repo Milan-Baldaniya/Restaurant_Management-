@@ -4,7 +4,7 @@
 // The database functions already return the app's own camelCase shape (docs/menu/CONTRACT.md, section 2). These helpers add what a screen must never have to
 // check for: a function that has not been upgraded yet (or a record from before options existed) simply has no `options` or `badges`, and that is read as none.
 import type { LocalizedText } from '@/i18n/types';
-import type { AppliedOffer, DishBadge, ItemOptionChoice, ItemOptionGroup, MenuCategory, MenuItem, Offer, OfferScope, Order, OrderLine } from '../types';
+import type { AppliedOffer, Dietary, DishBadge, ItemOptionChoice, ItemOptionGroup, MenuCategory, MenuItem, Offer, OfferScope, Order, OrderLine, OrderLineOption } from '../types';
 
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -12,9 +12,27 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 /** A choice as the database stores it: the flag is called `default` there and `isDefault` in the app. */
 type StoredChoice = Omit<ItemOptionChoice, 'isDefault'> & { default?: boolean | null };
 
+const DIETARY: readonly Dietary[] = ['veg', 'non_veg', 'egg'];
+
+/** A combo part's count: a whole number 1 to 10, and 1 for anything else (the database always sends it for a linked choice; a function that does not yet reads as 1). */
+const partCount = (value: unknown): number => (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 10 ? value : 1);
+
+/**
+ * A choice that stands for a dish (`itemId`) comes from `guest_menu` resolved: its `name` is the dish's live names, and it carries the dish's `imageUrl` and `dietary`
+ * (null when the dish is gone) and its `qty`. Those four are read only for a linked choice (a count means nothing without a dish); a typed choice is exactly as
+ * it was sent.
+ */
 function toChoice(stored: StoredChoice): ItemOptionChoice {
-  const { default: isDefault, ...choice } = stored;
-  return isDefault ? { ...choice, isDefault: true } : choice;
+  const { default: isDefault, itemId, qty, imageUrl, dietary, ...choice } = stored;
+  const typed: ItemOptionChoice = isDefault ? { ...choice, isDefault: true } : choice;
+  if (typeof itemId !== 'string' || itemId === '') return typed;
+  return {
+    ...typed,
+    itemId,
+    qty: partCount(qty),
+    imageUrl: typeof imageUrl === 'string' ? imageUrl : null,
+    dietary: DIETARY.includes(dietary as Dietary) ? (dietary as Dietary) : null,
+  };
 }
 
 function toGroup(group: Omit<ItemOptionGroup, 'choices'> & { choices?: StoredChoice[] | null }): ItemOptionGroup {
@@ -78,11 +96,18 @@ function toAppliedOffer(raw: unknown): AppliedOffer | null {
   return { code: raw.code, title: isObject(raw.title) ? (raw.title as LocalizedText) : {}, kind: raw.kind === 'buy_get' ? 'buy_get' : 'percent', auto: raw.auto === true };
 }
 
+/** A chosen option on an order line. A combo part carries the dish it stood for (`itemId`) and how many of it (`qty`, 1 when the function does not say); a typed one has neither. */
+function toLineOption(option: OrderLineOption): OrderLineOption {
+  if (!isObject(option)) return option;
+  const { itemId, qty, ...chosen } = option;
+  return typeof itemId === 'string' && itemId !== '' ? { ...chosen, itemId, qty: partCount(qty) } : chosen;
+}
+
 /** An order from `guest_orders`, `place_order` or `kitchen_snapshot`: every line has its `options` and its `menuItemId` (null once the dish is deleted), and `offer` is the applied offer or null. */
 export function toOrder(order: Order): Order {
   return {
     ...order,
-    lines: list<OrderLine>(order.lines).map((line) => ({ ...line, menuItemId: line.menuItemId ?? null, options: list(line.options) })),
+    lines: list<OrderLine>(order.lines).map((line) => ({ ...line, menuItemId: line.menuItemId ?? null, options: list<OrderLineOption>(line.options).map(toLineOption) })),
     offer: toAppliedOffer(order.offer),
   };
 }

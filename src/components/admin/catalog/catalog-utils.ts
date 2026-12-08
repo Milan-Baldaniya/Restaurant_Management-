@@ -30,6 +30,15 @@ export function localizedOf(texts: Texts): LocalizedText {
   return out;
 }
 
+/** "a, b and c" in the person's language (plain commas when the browser cannot say it). */
+export function joinNames(names: readonly string[], locale: Locale): string {
+  try {
+    return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
+}
+
 /** Digits with at most two decimals ("249", "249.5", "249.50"). Anything else is not an amount. */
 export function parseAmount(raw: string): number | null {
   const text = raw.trim();
@@ -150,6 +159,12 @@ const SAVE_ERRORS: [RegExp, MessageKey][] = [
   [/name-required|menu_items_name_length/i, 'adminCatalog.dish.nameRequired'],
   [/prep-invalid|menu_items_prep/i, 'adminCatalog.dish.prepInvalid'],
   [/spice-invalid|menu_items_spice/i, 'adminCatalog.dish.errSpice'],
+  // A combo's links (migration 20261211120000): the trigger's text starts with these names, and the demo throws the same names. They come before the generic
+  // options check so a refused link is explained as a link, and a bad count of a part (a check violation) falls to the options sentence below.
+  [/menu-link-self/i, 'adminCatalog.combo.errSelf'],
+  [/menu-link-missing/i, 'adminCatalog.combo.errMissing'],
+  [/menu-link-nested/i, 'adminCatalog.combo.errNested'],
+  [/menu-link-used/i, 'adminCatalog.combo.errUsed'],
   [/options-invalid|menu_items_options_valid/i, 'adminCatalog.dish.errOptions'],
   [/badges-invalid|menu_items_badges_valid/i, 'adminCatalog.dish.errBadges'],
   // Offers: the demo throws the codes, the live database names the check that failed (migration 20261210120000).

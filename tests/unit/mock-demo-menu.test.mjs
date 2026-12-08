@@ -7,6 +7,7 @@ import { registerAtAlias } from './helpers/at-alias.mjs';
 
 registerAtAlias();
 const { DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER } = await import('../../src/lib/services/mock/demo-data.ts');
+const { isCombo } = await import('../../src/lib/menu/links.ts');
 const { DISH_BADGES, MAX_BADGES, groupIsRequired, validateOptions } = await import('../../src/lib/menu/options.ts');
 const { cartLineFor, defaultChoiceIds, fromPrice, resolveOptions } = await import('../../src/lib/ordering/price-basket.ts');
 
@@ -32,10 +33,14 @@ const dish = (id) => dishes.find((d) => d.id === id);
 // What the end-to-end specs add to the cart with one tap on "Add".
 const QUICK_ADDED = ['paneer-tikka', 'butter-chicken', 'dal-makhani', 'butter-naan', 'sweet-lassi'];
 
-test('every dish keeps its id, name, base price, popular flag and availability; no dish was added or removed', () => {
-  assert.deepEqual(dishes.map((d) => d.id).sort(), Object.keys(BEFORE).sort());
-  assert.deepEqual(DEMO_MENU.map((category) => category.id), ['cat-starters', 'cat-mains', 'cat-breads', 'cat-desserts', 'cat-drinks']);
-  for (const d of dishes) {
+// The two dishes the combo feature added (docs/menu/combo-spec.md; tests/unit/mock-combos.test.mjs holds their own rules): the showcase combo and the papad only it uses.
+const COMBO_DISHES = ['lunch-combo', 'papad'];
+
+test('every dish keeps its id, name, base price, popular flag and availability; the only dishes added are the showcase combo and its papad', () => {
+  assert.deepEqual(dishes.map((d) => d.id).sort(), [...Object.keys(BEFORE), ...COMBO_DISHES].sort());
+  assert.deepEqual(DEMO_MENU.map((category) => category.id), ['cat-starters', 'cat-mains', 'cat-breads', 'cat-desserts', 'cat-drinks', 'cat-combos']);
+  assert.deepEqual(DEMO_MENU.slice(0, 5).map((category) => category.items.length), [5, 4, 2, 1, 2], 'the five original categories hold exactly their original dishes');
+  for (const d of dishes.filter((x) => !COMBO_DISHES.includes(x.id))) {
     const [name, price, popular, available] = BEFORE[d.id];
     assert.equal(d.name.en, name, d.id);
     assert.equal(d.price, price, d.id);
@@ -55,7 +60,8 @@ test('every dish has the new fields, and the dishes the tests quick-add have non
 });
 
 test('the showcase options pass the same validator the database mirrors, with ids unique within each dish', () => {
-  const withOptions = dishes.filter((d) => d.options.length > 0);
+  // The combo's links are checked by tests/unit/mock-combos.test.mjs (the validator wants uuids for dish ids, and the demo's are slugs).
+  const withOptions = dishes.filter((d) => d.options.length > 0 && !isCombo(d));
   assert.deepEqual(withOptions.map((d) => d.id).sort(), ['garlic-naan', 'paneer-butter-masala', 'veg-biryani']);
   for (const d of withOptions) {
     assert.deepEqual(validateOptions(d.options), [], d.id);
@@ -111,7 +117,7 @@ test('Paneer butter masala: two required "choose one" groups, a default rice, an
   assert.equal(cartLineFor(plate, ['naanbpbm', 'steampbm'], 2).itemId, 'paneer-butter-masala:naanbpbm.steampbm');
 });
 
-test('the tags on the demo dishes: best seller on two, one each of five other tags', () => {
+test('the tags on the demo dishes: best seller on two, one each of five other tags, and the combo tag on the showcase combo', () => {
   const tagged = Object.fromEntries(dishes.filter((d) => d.badges.length).map((d) => [d.id, d.badges]));
   assert.deepEqual(tagged, {
     'hara-bhara-kebab': ['chef_special'],
@@ -121,6 +127,7 @@ test('the tags on the demo dishes: best seller on two, one each of five other ta
     'veg-biryani': ['must_try'],
     'garlic-naan': ['new'],
     'gulab-jamun': ['todays_special'],
+    'lunch-combo': ['combo'],
   });
 });
 

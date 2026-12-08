@@ -1,6 +1,7 @@
 // Demo orders and waiter calls, stored in the shared demo database (see db.ts). Until the kitchen acts on an order the demo
 // walks it along on a timer by its age, so a guest can watch it move without a kitchen on the other end; once a kitchen
 // (the /kitchen screen, possibly in another tab) has touched it, its status is whatever the kitchen set.
+import { isLinked, optionsWithLinks, qtyOf } from '@/lib/menu/links';
 import { lineKey } from '@/lib/menu/options';
 import type { BasketLine } from '@/lib/ordering/offers';
 import { resolveOptions } from '@/lib/ordering/price-basket';
@@ -28,11 +29,14 @@ export type PricedLines = { ok: true; lines: OrderLine[] } | { ok: false; reason
  * cart says about names, prices or choices: only the dish id, the chosen choice ids and the quantity are read.
  *  - The same dish with the same chosen set is ONE line (quantities add); the same dish with another set is another line. Lines keep the order in which
  *    they first appeared.
- *  - A dish that is not on the menu, or is sold out: `unavailable`. A quantity (of the merged line) outside 1 to 99, or not a whole number: `rejected`.
- *  - Then `resolveOptions`: an unknown choice or too many in a group is `rejected` (tampering); a sold-out choice or an empty required group is
- *    `unavailable` (a cart the owner's edit has made stale). The first line that fails decides.
+ *  - A dish that is not on the menu, is sold out, or is kept off the menu (`isListed === false`: it can be a combo part, never ordered on its own): `unavailable`.
+ *    A quantity (of the merged line) outside 1 to 99, or not a whole number: `rejected`.
+ *  - Then `resolveOptions`, on the options with their combo links RESOLVED against the menu's own dishes (`optionsWithLinks`, the twin of the SQL
+ *    `app.options_with_links`): an unknown choice or too many in a group is `rejected` (tampering); a sold-out choice, a linked dish that is sold out or gone, or an
+ *    empty required group is `unavailable` (a cart the owner's edit has made stale). The first line that fails decides.
  * Each result line has `itemId = lineKey` (what the kitchen's checklist is keyed by), the dish's own name, dietary marker and photo, the unit price including
- * the options, and the snapshot of the chosen options.
+ * the options, and the snapshot of the chosen options. A chosen linked choice is snapshotted with the names the dish has NOW in every language (not the cached
+ * ones) and with `itemId` and `qty`, as the live function writes it; an order placed before the dish is renamed keeps the old name.
  */
 export function priceLines(menu: readonly MenuCategory[], lines: readonly OrderLine[]): PricedLines {
   if (lines.length > MAX_LINES) return { ok: false, reason: 'rejected' };
@@ -52,10 +56,12 @@ export function priceLines(menu: readonly MenuCategory[], lines: readonly OrderL
   const priced: OrderLine[] = [];
   for (const { dishId, choiceIds, quantity } of merged.values()) {
     const dish = dishes.get(dishId);
-    if (!dish || !dish.isAvailable) return { ok: false, reason: 'unavailable' };
+    if (!dish || !dish.isAvailable || dish.isListed === false) return { ok: false, reason: 'unavailable' };
     if (quantity < 1 || quantity > MAX_QUANTITY) return { ok: false, reason: 'rejected' };
-    const resolved = resolveOptions(dish, choiceIds);
+    const options = optionsWithLinks(dish.options ?? [], (id) => dishes.get(id));
+    const resolved = resolveOptions({ ...dish, options }, choiceIds);
     if (!resolved.ok) return resolved;
+    const parts = new Map(options.flatMap((group) => group.choices).filter(isLinked).map((choice) => [choice.id, choice] as const));
     priced.push({
       itemId: lineKey(dish.id, resolved.options.map((option) => option.choiceId)),
       menuItemId: dish.id,
@@ -64,7 +70,10 @@ export function priceLines(menu: readonly MenuCategory[], lines: readonly OrderL
       quantity,
       dietary: dish.dietary,
       imageUrl: dish.imageUrl,
-      options: resolved.options,
+      options: resolved.options.map((option) => {
+        const part = parts.get(option.choiceId);
+        return part ? { ...option, choiceName: { ...part.name }, itemId: part.itemId as string, qty: qtyOf(part) } : option;
+      }),
     });
   }
   return { ok: true, lines: priced };

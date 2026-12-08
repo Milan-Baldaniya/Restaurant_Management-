@@ -83,11 +83,13 @@ test('choiceFromDish copies the names (cut to 60 characters) and writes the link
   assert.ok(newOptionId().length === 8);
 });
 
-test('validateOptions: a link is a dish uuid, the count is 1 to 10, and a count needs a link', () => {
+test('validateOptions: a link is a dish id (a uuid live, a slug in the demo), the count is 1 to 10, and a count needs a link', () => {
   const wrap = (c) => validateOptions([group('grp000001', [c])]);
   assert.deepEqual(wrap(link('abcd0001', ALOO)), []);
   assert.deepEqual(wrap(link('abcd0001', ALOO, { qty: 10 })), []);
-  assert.deepEqual(wrap(link('abcd0001', 'not-a-uuid')), ['link-id']);
+  assert.deepEqual(wrap(link('abcd0001', 'not a dish!')), ['link-id']);
+  assert.deepEqual(wrap(link('abcd0001', 'dal-makhani')), [], 'the demo restaurant uses slugs as dish ids');
+  assert.deepEqual(wrap(link('abcd0001', '')), ['link-id']);
   assert.deepEqual(wrap(link('abcd0001', ALOO, { qty: 11 })), ['link-qty']);
   assert.deepEqual(wrap(link('abcd0001', ALOO, { qty: 0 })), ['link-qty']);
   assert.deepEqual(wrap(link('abcd0001', ALOO, { qty: 1.5 })), ['link-qty']);

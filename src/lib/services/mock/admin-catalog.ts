@@ -2,6 +2,7 @@
 // on its next load, and an offer saved here can be applied in a guest cart. Every write builds new objects instead of editing the
 // ones it read, so the seeded constants in demo-data.ts are never changed by an admin edit.
 import { LOCALES, type LocalizedText } from '@/i18n/types';
+import { combosUsing, isCombo, linkedItemIds } from '@/lib/menu/links';
 import { DISH_BADGES, MAX_BADGES, validateOptions } from '@/lib/menu/options';
 import { offerRuleFields } from '../offer-fields';
 import type { AdminService, DishBadge, ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuImportResult, MenuImportRow, MenuItem, Offer } from '../types';
@@ -33,9 +34,29 @@ function tidyOptions(groups: ItemOptionGroup[] | undefined): ItemOptionGroup[] {
   }));
 }
 
-/** What the database's `menu_items_options_valid` and `menu_items_badges_valid` checks say, with the live adapter's constraint-style codes. */
+/**
+ * What the database's `menu_items_options_valid` and `menu_items_badges_valid` checks say, with the live adapter's constraint-style codes. A linked choice names a dish by
+ * its id (`validateOptions` accepts the demo's readable ids as well as a live uuid); which dish it is, is the business of `checkLinks`.
+ */
 function checkOptions(options: ItemOptionGroup[]) {
   if (validateOptions(options).length > 0) throw new Error('options-invalid');
+}
+
+/**
+ * The `links_guard` trigger of the database, for one dish about to be written: a dish that other dishes link to cannot become a combo (`menu-link-used`), and every link must
+ * be a dish of this menu (`menu-link-missing`) that is not the dish itself (`menu-link-self`) and is not a combo (`menu-link-nested`), in that order. `menu` is the menu as it
+ * is BEFORE the write (a multi-row update checks each row against the menu as the statement found it).
+ */
+function checkLinks(menu: readonly MenuItem[], dishId: string, options: ItemOptionGroup[]) {
+  const linked = linkedItemIds(options);
+  if (linked.length === 0) return;
+  if (dishId && combosUsing(menu, dishId).length > 0) throw new Error('menu-link-used');
+  for (const id of linked) {
+    if (id === dishId) throw new Error('menu-link-self');
+    const dish = menu.find((other) => other.id === id);
+    if (!dish) throw new Error('menu-link-missing');
+    if (isCombo(dish)) throw new Error('menu-link-nested');
+  }
 }
 
 function tidyBadges(badges: DishBadge[] | undefined): DishBadge[] {
@@ -154,8 +175,9 @@ const importDescription = (raw: string | null) => {
 
 export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
   menu: {
+    // Every dish carries `isListed` (like the live adapter, whose column always has a value): a seeded dish that never said so is on the menu.
     async list() {
-      return [...readDb().menu].sort(bySortOrder);
+      return [...readDb().menu].sort(bySortOrder).map((c) => (c.items.some((i) => i.isListed === undefined) ? { ...c, items: c.items.map((i) => (i.isListed === undefined ? { ...i, isListed: true } : i)) } : c));
     },
 
     async saveCategory(_restaurant, category) {
@@ -209,10 +231,14 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
         const all = db.menu.flatMap((c) => c.items);
         const existing = item.id ? all.find((i) => i.id === item.id) : undefined;
         if (item.id && !existing) throw new Error(`The dish ${item.id} does not exist.`);
+        // What the database's trigger refuses: a link to itself, to a dish that is not there, to another combo, or a dish that other combos use turned into a combo.
+        checkLinks(all, existing ? existing.id : '', options);
 
         saved = {
           ...item,
           id: existing ? existing.id : newId('', name.en!, new Set(all.map((i) => i.id))),
+          // Only what the caller says: a caller that does not know the field keeps what the dish had, and a new dish is on the menu.
+          isListed: item.isListed ?? existing?.isListed ?? true,
           name,
           description: tidy(item.description),
           price: round2(item.price),
@@ -272,6 +298,11 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
       updateDb((db) => {
         const target = patch.categoryId === undefined ? undefined : db.menu.find((c) => c.id === patch.categoryId);
         if (patch.categoryId !== undefined && !target) throw new Error(`The category ${patch.categoryId} does not exist.`);
+        // Copying a combo's groups is one statement in the database: any dish its trigger refuses stops the whole copy, before anything is written.
+        if (options) {
+          const before = db.menu.flatMap((c) => c.items);
+          for (const dish of before) if (ids.has(dish.id)) checkLinks(before, dish.id, options);
+        }
         const change = (item: MenuItem): MenuItem => ({
           ...item,
           ...(patch.isAvailable !== undefined ? { isAvailable: patch.isAvailable } : {}),

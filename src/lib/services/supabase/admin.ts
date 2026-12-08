@@ -115,7 +115,8 @@ async function hostImage(restaurantId: string, url: string | null | undefined, f
 // `menu_items.options` is a JSON array of groups and `menu_items.badges` a text array (docs/menu/CONTRACT.md, section 2). The stored JSON
 // key for a pre-selected choice is `default`; the TypeScript field is `isDefault`. The database's own checks (`menu_items_options_valid`,
 // `menu_items_badges_valid`) are the rules, so nothing is re-validated here: a refusal comes back as the constraint's name and the
-// screen explains it. What is sent is always a well-formed array, never null or a string.
+// screen explains it. What is sent is always a well-formed array, never null or a string. A combo part keeps its `itemId` and `qty` through a read and a write
+// (a price edit sends the whole dish: a link dropped here would silently unmake a combo); the `links_guard` trigger answers `menu-link-*` for a bad link.
 
 /** A stored name as the screens hold it: only the languages the screens edit, English always present. */
 function readName(raw: unknown): LocalizedText {
@@ -144,6 +145,9 @@ function readOptions(raw: unknown): ItemOptionGroup[] {
         delta: Number(choice?.delta ?? 0),
         available: choice?.available !== false,
         ...(choice?.default === true ? { isDefault: true } : {}),
+        // A combo part (docs/menu/combo-spec.md): the link to a dish of the restaurant and how many of it. Read raw: `name` stays the cache, the editor looks the dish up for its live name.
+        ...(typeof choice?.itemId === 'string' && choice.itemId !== '' ? { itemId: choice.itemId } : {}),
+        ...(typeof choice?.itemId === 'string' && choice.itemId !== '' && Number.isInteger(choice?.qty) ? { qty: Number(choice.qty) } : {}),
       })),
     }),
   );
@@ -173,6 +177,9 @@ function writeOptions(groups: ItemOptionGroup[] | undefined): unknown[] {
       delta: choice.delta,
       available: choice.available,
       ...(choice.isDefault ? { default: true } : {}),
+      // The link and the count of a combo part, under the keys the database reads (`itemId`, `qty`); a count of 1 is simply not stored.
+      ...(typeof choice.itemId === 'string' && choice.itemId !== '' ? { itemId: choice.itemId } : {}),
+      ...(typeof choice.itemId === 'string' && choice.itemId !== '' && choice.qty !== undefined && choice.qty !== 1 ? { qty: choice.qty } : {}),
     })),
   }));
 }
@@ -182,7 +189,7 @@ const readBadges = (raw: unknown): DishBadge[] => (Array.isArray(raw) ? [...new 
 const writeBadges = (badges: DishBadge[] | undefined): DishBadge[] => (Array.isArray(badges) ? [...new Set(badges)] : []);
 
 // ── Menu ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const ITEM_COLUMNS = 'id, category_id, name, description, price, image_url, dietary, is_available, is_popular, spice_level, prep_minutes, sort_order, translations, options, badges';
+const ITEM_COLUMNS = 'id, category_id, name, description, price, image_url, dietary, is_available, is_listed, is_popular, spice_level, prep_minutes, sort_order, translations, options, badges';
 const CATEGORY_SELECT = `id, name, sort_order, translations, menu_items ( ${ITEM_COLUMNS} )`;
 
 function toItem(row: any, states?: Map<string, TranslationStates>): MenuItem {
@@ -197,6 +204,8 @@ function toItem(row: any, states?: Map<string, TranslationStates>): MenuItem {
     imageUrl: row.image_url ?? null,
     dietary: row.dietary ?? null,
     isAvailable: row.is_available !== false,
+    // The admin reads the table itself, so a dish kept off the guest menu is here too; only a false column says "not on the menu".
+    isListed: row.is_listed !== false,
     isPopular: row.is_popular === true,
     spiceLevel: row.spice_level ?? null,
     prepMinutes: row.prep_minutes ?? null,
@@ -280,6 +289,8 @@ const menu: AdminService['menu'] = {
       image_url: await hostImage(restaurant.id, item.imageUrl, 'dishes'),
       dietary: item.dietary ?? null,
       is_available: item.isAvailable,
+      // Only written when the caller says: a caller that does not know the field (an old screen) must not put a hidden dish back on the menu. A new row defaults to true in the database.
+      ...(item.isListed !== undefined ? { is_listed: item.isListed } : {}),
       is_popular: item.isPopular,
       spice_level: item.spiceLevel ?? null,
       prep_minutes: item.prepMinutes ?? null,

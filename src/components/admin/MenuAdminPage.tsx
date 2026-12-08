@@ -4,6 +4,7 @@ import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { EntButton, EntCheckbox, EntIcon, EntIconButton, EntSearch, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale, type LocalizedText } from '@/i18n';
+import { combosUsing, isLinked } from '@/lib/menu/links';
 import type { ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuItem } from '@/lib/services';
 import { FoodLoader } from '@/components/ui/FoodLoader';
 import { useStaff } from '@/components/staff/StaffProvider';
@@ -12,6 +13,7 @@ import { BulkBar, type BulkAction } from './catalog/BulkBar';
 import { CategoryEditorDialog } from './catalog/CategoryEditorDialog';
 import { CategoryManagerDialog } from './catalog/CategoryManagerDialog';
 import { ConfirmDialog } from './catalog/ConfirmDialog';
+import { DeleteBlockedDialog, type BlockedPart } from './catalog/DeleteBlockedDialog';
 import { DishEditorDialog } from './catalog/DishEditorDialog';
 import { DishList } from './catalog/DishList';
 import type { RowHandlers } from './catalog/DishRow';
@@ -75,6 +77,8 @@ function MenuAdmin() {
   const bulkDelete = useDialogTarget<string[]>();
   const categoryEditor = useDialogTarget<{ category: MenuCategory | null }>();
   const categoryDelete = useDialogTarget<MenuCategory>();
+  // What stops a delete: dishes that combos still use, said instead of the "Delete?" question (the rows stay).
+  const deleteBlocked = useDialogTarget<{ title: string; body: string; parts: BlockedPart[] }>();
   const importer = useDialogTarget<Record<string, never>>();
   const { show, snackbar } = useCatalogSnackbar(selected.size > 0);
 
@@ -153,6 +157,7 @@ function MenuAdmin() {
   const view = React.useMemo(() => buildView(categories ?? [], effective, index, nameOf, locale), [categories, effective, index, nameOf, locale]);
 
   const list = React.useMemo(() => categories ?? [], [categories]);
+  const everyDish = React.useMemo(() => list.flatMap((c) => c.items), [list]);
   const filtering = isFiltering(effective);
   const changed = isChanged(filters);
   // Arrows move a dish or a category within the plain menu; with a filter or a sort on, "up" would not mean one place up.
@@ -324,12 +329,21 @@ function MenuAdmin() {
     show(t(dish.id ? 'adminCatalog.menu.saved' : 'adminCatalog.menu.added', { name: nameOf(saved.name) }));
   };
 
+  // A dish made from inside the combo's dish picker: an ordinary solo dish, saved, the list refreshed, and handed back so the picker can pick it at once.
+  const createDishForCombo = async (dish: MenuItem): Promise<MenuItem> => {
+    const saved = await admin.menu.saveItem(restaurant, dish);
+    await reload();
+    show(t('adminCatalog.menu.added', { name: nameOf(saved.name) }));
+    return saved;
+  };
+
   // The sizes and extras of the dish being edited, copied to other dishes in one bulk change. Throws when the service refuses, so the picker can say so.
   const copyOptions = async (options: ItemOptionGroup[], dishIds: string[]) => {
     const patch: MenuBulkPatch = { options };
     await admin.menu.bulkUpdate(restaurant, dishIds, patch);
     await reload();
-    show(t('adminCatalog.copy.done', { dishes: dishesText(dishIds.length) }));
+    // Combo dishes travel with the sizes and extras: then it is not only sizes and extras that were copied.
+    show(t(options.some((group) => group.choices.some(isLinked)) ? 'adminCatalog.copy.doneAll' : 'adminCatalog.copy.done', { dishes: dishesText(dishIds.length) }));
   };
 
   const removeDish = async () => {
@@ -383,12 +397,25 @@ function MenuAdmin() {
     }
   };
 
+  // A dish that a combo uses is not deleted by the screens: the rows stay, and the owner is told which combos use it. Dishes deleted together with the combos that
+  // use them (a whole category, a selection) leave nothing dangling, so only the combos that would be left behind count.
+  const usedParts = (ids: ReadonlySet<string>): BlockedPart[] =>
+    everyDish.flatMap((dish) => {
+      if (!ids.has(dish.id)) return [];
+      const users = combosUsing(everyDish, dish.id).filter((combo) => !ids.has(combo.id));
+      return users.length > 0 ? [{ dish: nameOf(dish.name), combos: users.map((combo) => nameOf(combo.name)) }] : [];
+    });
+
   const askDeleteDish = (item: MenuItem) => {
     setDeleteFailed(false);
+    const parts = usedParts(new Set([item.id]));
+    if (parts.length > 0) return deleteBlocked.show({ title: t('adminCatalog.combo.blockedTitle', { name: nameOf(item.name) }), body: t('adminCatalog.combo.blockedBody'), parts });
     dishDelete.show(item);
   };
   const askDeleteCategory = (category: MenuCategory) => {
     setDeleteFailed(false);
+    const parts = usedParts(new Set(category.items.map((dish) => dish.id)));
+    if (parts.length > 0) return deleteBlocked.show({ title: t('adminCatalog.combo.blockedTitle', { name: nameOf(category.name) }), body: t('adminCatalog.combo.blockedBodyCategory'), parts });
     categoryDelete.show(category);
   };
 
@@ -398,6 +425,8 @@ function MenuAdmin() {
     if (ids.length === 0) return;
     if (action.kind === 'delete') {
       setDeleteFailed(false);
+      const parts = usedParts(new Set(ids));
+      if (parts.length > 0) return deleteBlocked.show({ title: t('adminCatalog.combo.blockedTitleMany'), body: t('adminCatalog.combo.blockedBody'), parts });
       return bulkDelete.show(ids);
     }
     const idSet = new Set(ids);
@@ -723,8 +752,13 @@ function MenuAdmin() {
           onDelete={() => dishEditor.target?.item && askDeleteDish(dishEditor.target.item)}
           onCreateCategory={createCategoryForDish}
           onCopyOptions={copyOptions}
+          onCreateDish={createDishForCombo}
           autoTranslate={translation.enabled}
         />
+      ) : null}
+
+      {deleteBlocked.target ? (
+        <DeleteBlockedDialog open={deleteBlocked.open} title={deleteBlocked.target.title} body={deleteBlocked.target.body} parts={deleteBlocked.target.parts} locale={locale} onClose={deleteBlocked.hide} />
       ) : null}
 
       {dishDelete.target ? (

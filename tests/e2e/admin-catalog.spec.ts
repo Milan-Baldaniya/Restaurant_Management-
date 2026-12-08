@@ -187,6 +187,14 @@ async function editDemoDb(page: Page, change: (db: any) => void | Promise<void>)
 
 test.describe.configure({ timeout: 90_000 });
 
+/**
+ * The demo menu the screens start from: the fourteen dishes it always had, the showcase combo (`lunch-combo`, in the sixth category `cat-combos`) and the papad that only
+ * the combo uses (`papad`, kept off the guest menu). The combo's parts: Papad, Dal makhani, Butter naan x2 (included), "Choose your starter" (Hara bhara kebab, or Paneer
+ * tikka for 40 more) and the optional Garlic naan (+40). No spec here deletes a dish the combo uses.
+ */
+const DEMO_DISHES = 16;
+const shownOf = (shown: number, total: number = DEMO_DISHES) => `${shown} of ${total} dishes`;
+
 // ── The CSV reader and writer on their own ─────────────────────────────────────────────────────────────────────────────────────
 test.describe('CSV', () => {
   test('reads quotes, embedded commas and line breaks, doubled quotes, a BOM, and every kind of line end', () => {
@@ -279,7 +287,7 @@ test.describe('Menu management', () => {
     await expect(page.getByTestId('dish-row-fish-tikka')).toContainText('Sold out');
     await expect(row.getByRole('switch', { name: 'Dal makhani available' })).toBeChecked();
     await expect(page.getByRole('switch', { name: 'Fish tikka available' })).not.toBeChecked();
-    await expect(count(page)).toHaveText('14 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES));
     // A dish with no photo has a place-holder, not a gap.
     await expect(page.getByTestId('no-photo-dal-makhani')).toBeVisible();
     // "Add dish" is in the toolbar that stays put while the list scrolls.
@@ -292,11 +300,11 @@ test.describe('Menu management', () => {
     await expect(page.getByTestId('dish-row-paneer-tikka')).toBeVisible();
     await expect(page.getByTestId('dish-row-paneer-butter-masala')).toBeVisible();
     await expect(page.getByTestId('dish-row-dal-makhani')).toHaveCount(0);
-    await expect(count(page)).toHaveText('2 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(2));
     await searchBox(page).fill('मखनी');
     await expect.poll(() => rowIds(page)).toEqual(['dal-makhani']);
     await searchBox(page).fill('પનીર');
-    await expect(count(page)).toHaveText('2 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(2));
     await searchBox(page).fill('lentils cream');
     await expect.poll(() => rowIds(page)).toEqual(['dal-makhani']);
     await searchBox(page).fill('zzzz');
@@ -313,7 +321,7 @@ test.describe('Menu management', () => {
 
     await chooseOption(page, 'filter-category', 'cat-breads');
     await expect.poll(() => rowIds(page)).toEqual(['butter-naan', 'garlic-naan']);
-    await expect(count(page)).toHaveText('2 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(2));
     await expect(page).toHaveURL(/[?&]cat=cat-breads/, { timeout: 15_000 });
     await chooseOption(page, 'filter-category', '');
 
@@ -321,18 +329,18 @@ test.describe('Menu management', () => {
     await page.getByTestId('filter-diet-egg').click();
     await expect.poll(() => rowIds(page)).toEqual(['egg-bhurji']);
     await page.getByTestId('filter-diet-veg').click();
-    await expect(count(page)).toHaveText('11 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(13));
     await page.getByTestId('filter-diet-veg').click();
     await page.getByTestId('filter-diet-egg').click();
     await page.getByTestId('filter-diet-non_veg').click();
-    await expect(count(page)).toHaveText('3 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(3));
     await expect(page.getByTestId('filter-diet-non_veg')).toHaveAttribute('aria-checked', 'true');
 
     // Availability, popular, and a sort, all together.
     await page.getByTestId('filter-avail').getByRole('button', { name: 'Available', exact: true }).click();
     await expect.poll(() => rowIds(page)).toEqual(['chicken-tikka', 'butter-chicken']);
     await page.getByTestId('filter-popular').click();
-    await expect(count(page)).toHaveText('2 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(2));
     await chooseOption(page, 'filter-sort', 'price-desc');
     await expect.poll(() => rowIds(page, 'cat-starters')).toEqual(['chicken-tikka']);
     await expect(page).toHaveURL(/diet=non_veg/, { timeout: 15_000 });
@@ -343,14 +351,14 @@ test.describe('Menu management', () => {
     // A reload keeps every filter, and so does a shared link.
     await page.reload();
     await expect(page.getByTestId('add-dish')).toBeVisible({ timeout: 30_000 });
-    await expect(count(page)).toHaveText('2 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(2));
     await openFilters(page);
     await expect(page.getByTestId('filter-popular')).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#filter-sort')).toHaveAttribute('data-value', 'price-desc');
 
     // Clearing goes back to the whole menu and a clean address.
     await page.getByTestId('clear-filters').click();
-    await expect(count(page)).toHaveText('14 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES));
     await expect(page).not.toHaveURL(/diet=|avail=|pop=|sort=/, { timeout: 15_000 });
     await expect(page.getByTestId('clear-filters')).toHaveCount(0);
 
@@ -383,7 +391,7 @@ test.describe('Menu management', () => {
   test('adds a category and a dish in three languages with a photo, and a guest sees it in their own language', async ({ page, context }, testInfo) => {
     await openAdmin(page, '/admin/menu');
     await addCategory(page, { en: 'Chaat', hi: 'चाट', gu: 'ચાટ' });
-    await expect(count(page)).toHaveText('14 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES));
 
     await page.getByTestId('add-dish').click();
     const dialog = page.getByRole('dialog', { name: 'Add dish' });
@@ -421,7 +429,7 @@ test.describe('Menu management', () => {
     // The facts that were entered show on the row, as words.
     await expect(row).toContainText('Hot');
     await expect(row).toContainText('12 min');
-    await expect(count(page)).toHaveText('15 of 15 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES + 1, DEMO_DISHES + 1));
 
     // The editor opens with what was saved.
     await row.getByTestId(/^edit-/).click();
@@ -542,7 +550,7 @@ test.describe('Menu management', () => {
     expect(mains).toHaveLength(5);
     expect(mains[0]).toBe('dal-makhani');
     expect(mains[4]).toMatch(/^dal-makhani-large-/);
-    await expect(count(page)).toHaveText('15 of 15 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES + 1, DEMO_DISHES + 1));
   });
 
   test('moves dishes and categories up and down, from the keyboard, and the guest menu follows', async ({ page, context }) => {
@@ -560,13 +568,13 @@ test.describe('Menu management', () => {
     await expect(page.getByTestId('announcer')).toHaveText('Butter naan is now number 2 in Breads');
 
     // Whole categories move the same way.
-    expect(await groupIds(page)).toEqual(['cat-starters', 'cat-mains', 'cat-breads', 'cat-desserts', 'cat-drinks']);
+    expect(await groupIds(page)).toEqual(['cat-starters', 'cat-mains', 'cat-breads', 'cat-desserts', 'cat-drinks', 'cat-combos']);
     await expect(page.getByTestId('group-up-cat-starters')).toBeDisabled();
-    await expect(page.getByTestId('group-down-cat-drinks')).toBeDisabled();
+    await expect(page.getByTestId('group-down-cat-combos')).toBeDisabled();
     await page.getByTestId('group-up-cat-drinks').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('snackbar')).toContainText('Drinks is now number 4');
-    await expect.poll(() => groupIds(page)).toEqual(['cat-starters', 'cat-mains', 'cat-breads', 'cat-drinks', 'cat-desserts']);
+    await expect.poll(() => groupIds(page)).toEqual(['cat-starters', 'cat-mains', 'cat-breads', 'cat-drinks', 'cat-desserts', 'cat-combos']);
     await expect(page.getByTestId('group-up-cat-drinks')).toBeFocused();
 
     // It is saved: the guest menu and a reload show the same order.
@@ -578,7 +586,7 @@ test.describe('Menu management', () => {
     await page.reload();
     await expect(page.getByTestId('add-dish')).toBeVisible({ timeout: 30_000 });
     expect(await rowIds(page, 'cat-breads')).toEqual(['garlic-naan', 'butter-naan']);
-    expect(await groupIds(page)).toEqual(['cat-starters', 'cat-mains', 'cat-breads', 'cat-drinks', 'cat-desserts']);
+    expect(await groupIds(page)).toEqual(['cat-starters', 'cat-mains', 'cat-breads', 'cat-drinks', 'cat-desserts', 'cat-combos']);
   });
 
   test('bulk actions: select, mark sold out and available, popular, move, and delete after a confirmation that counts', async ({ page, context }, testInfo) => {
@@ -604,7 +612,7 @@ test.describe('Menu management', () => {
     // "Select all in view" selects what the filter shows, including a dish in a closed section or beyond "show more", and only that.
     await openFilters(page);
     await page.getByTestId('filter-avail').getByRole('button', { name: 'Sold out', exact: true }).click();
-    await expect(count(page)).toHaveText('3 of 14 dishes');
+    await expect(count(page)).toHaveText(shownOf(3));
     await page.getByTestId('select-all-view').getByRole('checkbox').check();
     await expect(page.getByTestId('bulk-count')).toHaveText('3 selected');
     await page.getByTestId('bulk-available').click();
@@ -625,7 +633,7 @@ test.describe('Menu management', () => {
 
     // A selection that leaves the view leaves the selection.
     await page.getByTestId('select-all-view').getByRole('checkbox').check();
-    await expect(page.getByTestId('bulk-count')).toHaveText('14 selected');
+    await expect(page.getByTestId('bulk-count')).toHaveText(`${DEMO_DISHES} selected`);
     await page.getByTestId('filter-avail').getByRole('button', { name: 'Sold out', exact: true }).click();
     await expect(page.getByTestId('menu-no-results')).toBeVisible();
     await expect(page.getByTestId('bulk-bar')).toHaveCount(0);
@@ -656,7 +664,7 @@ test.describe('Menu management', () => {
     await expect(page.getByTestId('dish-row-masala-chaas')).toHaveCount(0);
     await expect(page.getByTestId('dish-row-sweet-lassi')).toHaveCount(0);
     await expect(page.getByTestId('bulk-bar')).toHaveCount(0);
-    await expect(count(page)).toHaveText('12 of 12 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES - 2, DEMO_DISHES - 2));
     await openGuestMenu(guest);
     await expect(guest.getByTestId('dish-masala-chaas')).toHaveCount(0);
   });
@@ -795,16 +803,16 @@ test.describe('Menu management', () => {
     await page.getByTestId('manage-categories').click();
     const manager = page.getByRole('dialog', { name: 'Categories' });
     const order = () => manager.getByTestId('category-list').locator('li p:first-child').allTextContents();
-    expect(await order()).toEqual(['Starters', 'Main course', 'Breads', 'Desserts', 'Drinks']);
+    expect(await order()).toEqual(['Starters', 'Main course', 'Breads', 'Desserts', 'Drinks', 'Combos']);
     await shot(page, 'categories', testInfo);
 
     await manager.getByRole('button', { name: 'Move Drinks up' }).click();
     await expect(page.getByTestId('snackbar')).toContainText('Drinks is now number 4');
-    expect(await order()).toEqual(['Starters', 'Main course', 'Breads', 'Drinks', 'Desserts']);
+    expect(await order()).toEqual(['Starters', 'Main course', 'Breads', 'Drinks', 'Desserts', 'Combos']);
     // Focus stays on the same arrow so the keyboard can keep moving it.
     await expect(manager.getByRole('button', { name: 'Move Drinks up' })).toBeFocused();
     await expect(manager.getByRole('button', { name: 'Move Starters up' })).toBeDisabled();
-    await expect(manager.getByRole('button', { name: 'Move Desserts down' })).toBeDisabled();
+    await expect(manager.getByRole('button', { name: 'Move Combos down' })).toBeDisabled();
 
     await manager.getByRole('button', { name: 'Rename Breads' }).click();
     const editor = page.getByRole('dialog', { name: 'Rename category' });
@@ -821,7 +829,7 @@ test.describe('Menu management', () => {
     await confirm.getByTestId('confirm-delete').click();
     await expect(page.getByTestId('snackbar')).toContainText('Category Desserts deleted');
     await expect(confirm).toHaveCount(0);
-    expect(await order()).toEqual(['Starters', 'Main course', 'Naan and roti', 'Drinks']);
+    expect(await order()).toEqual(['Starters', 'Main course', 'Naan and roti', 'Drinks', 'Combos']);
     await manager.getByTestId('category-manager-done').click();
     await expect(page.getByTestId('dish-row-gulab-jamun')).toHaveCount(0);
 
@@ -831,7 +839,7 @@ test.describe('Menu management', () => {
     await expect(guest.getByTestId('category-cat-desserts')).toHaveCount(0);
     // Each chip's text starts with its (decorative) check glyph when selected.
     const chips = (await guest.getByTestId('category-nav').getByRole('checkbox').allTextContents()).map((c) => c.replace(/^check/, ''));
-    expect(chips).toEqual(['Starters', 'Main course', 'Naan and roti', 'Drinks']);
+    expect(chips).toEqual(['Starters', 'Main course', 'Naan and roti', 'Drinks', 'Combos']);
   });
 
   test('a category needs an English name', async ({ page }) => {
@@ -1271,6 +1279,596 @@ test.describe('Sizes, extras and tags', () => {
   });
 });
 
+// ── Combos made of the menu's own dishes ──────────────────────────────────────────────────────────────────────────────────────────
+// docs/menu/combo-spec.md: a combo is a dish whose parts are LINKS to dishes already on the menu, picked from a list and never typed, so there is no "burger" and "barger".
+// What the owner picks and sets here is what a restaurant's menu_items row would hold: the demo database is that stored copy. The showcase combo the demo ships with
+// (`lunch-combo`, see DEMO_DISHES above) is what the specs that open an existing combo read; the specs that build one start from plain dishes.
+test.describe('Combos made of the menu\'s own dishes', () => {
+  /** The dish as stored in the demo database (the same record the guest menu reads). */
+  const stored = (page: Page, id: string) =>
+    page.evaluate((dishId) => {
+      const db = JSON.parse(window.localStorage.getItem('rm:v1:demo-db') ?? 'null');
+      return db.menu.flatMap((c: any) => c.items).find((i: any) => i.id === dishId) ?? null;
+    }, id);
+  const storedNamed = (page: Page, name: string) =>
+    page.evaluate((dishName) => {
+      const db = JSON.parse(window.localStorage.getItem('rm:v1:demo-db') ?? 'null');
+      return db.menu.flatMap((c: any) => c.items).find((i: any) => i.name.en === dishName) ?? null;
+    }, name);
+
+  async function startDish(page: Page, name: string, price: string) {
+    await page.getByTestId('add-dish').click();
+    const dialog = page.getByRole('dialog', { name: 'Add dish' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel('Dish name').fill(name);
+    await dialog.getByLabel('Price').fill(price);
+    return dialog;
+  }
+
+  /** Opens the dish picker with one of the three buttons, ticks these dishes and confirms. Returns nothing: the editor shows what was made. */
+  async function pickDishes(page: Page, button: string, title: string, ids: string[]) {
+    await page.getByRole('dialog', { name: /^(Add|Edit|Duplicate) dish$/ }).getByTestId(button).click();
+    const picker = page.getByRole('dialog', { name: title });
+    await expect(picker).toBeVisible();
+    for (const id of ids) await picker.getByTestId(`combo-pick-${id}`).getByRole('checkbox').check();
+    await picker.getByTestId('combo-pick-confirm').click();
+    await expect(picker).toHaveCount(0);
+  }
+
+  const editorOf = (page: Page) => page.getByRole('dialog', { name: /^(Add|Edit|Duplicate) dish$/ });
+
+  test('"Show on the menu" is kept, the row says when a dish is off the menu, and the guest menu leaves it out', async ({ page, context }) => {
+    await openAdmin(page, '/admin/menu');
+    // The papad that only the showcase combo uses is kept off the menu: the row says so, in words, and the combo row says what it is made of.
+    await expect(page.getByTestId('dish-row-papad')).toContainText('Not on the menu');
+    await expect(page.getByTestId('dish-row-papad').getByTestId('row-unlisted')).toBeVisible();
+    await expect(page.getByTestId('dish-row-dal-makhani').getByTestId('row-unlisted')).toHaveCount(0);
+    await expect(page.getByTestId('dish-row-lunch-combo').getByTestId('row-combo')).toContainText('Combo, 5 parts');
+    // A combo's dishes are parts, not options.
+    await expect(page.getByTestId('dish-row-lunch-combo').getByTestId('row-options')).toHaveCount(0);
+
+    await page.getByTestId('edit-papad').click();
+    const papad = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(papad.getByRole('switch', { name: 'Show on the menu' })).not.toBeChecked();
+    await expect(papad).toContainText('It can still be part of a combo.');
+    await papad.getByRole('switch', { name: 'Show on the menu' }).click();
+    await papad.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Papad saved');
+    await expect(page.getByTestId('dish-row-papad').getByTestId('row-unlisted')).toHaveCount(0);
+    expect((await stored(page, 'papad')).isListed).toBe(true);
+
+    // And the other way: Dal makhani off the menu is still a dish of the menu list, still part of the combo, and not on the guest menu.
+    await page.getByTestId('edit-dal-makhani').click();
+    const dal = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(dal.getByRole('switch', { name: 'Show on the menu' })).toBeChecked();
+    await dal.getByRole('switch', { name: 'Show on the menu' }).click();
+    await dal.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Dal makhani saved');
+    await expect(page.getByTestId('dish-row-dal-makhani')).toContainText('Not on the menu');
+    expect((await stored(page, 'dal-makhani')).isListed).toBe(false);
+    // A price edit sends the whole dish: it must not put the dish back on the menu.
+    await page.getByTestId('price-dal-makhani').click();
+    await page.getByTestId('price-input-dal-makhani').fill('250');
+    await page.getByTestId('price-input-dal-makhani').press('Enter');
+    await expect(page.getByTestId('price-dal-makhani')).toHaveText('₹250');
+    expect((await stored(page, 'dal-makhani')).isListed).toBe(false);
+
+    const guest = await context.newPage();
+    await openGuestMenu(guest);
+    await expect(guest.getByTestId('dish-dal-makhani')).toHaveCount(0);
+    await expect(guest.getByTestId('dish-paneer-tikka')).toBeVisible();
+  });
+
+  test('builds a combo from dishes on the menu: included with a count, a "choose one of" with a charge and a default, optional dishes; saved as links', async ({ page }, testInfo) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Naan meal', '199');
+    await expect(dialog.getByTestId('combo-empty')).toBeVisible();
+    await expect(dialog.getByTestId('combo-used-by')).toHaveCount(0);
+
+    // Included: the list is the menu's own dishes, grouped by category, each with its price and what to know about it.
+    await dialog.getByTestId('combo-add-included').click();
+    const picker = page.getByRole('dialog', { name: 'Pick the included dishes' });
+    await expect(picker).toBeVisible();
+    await expect(picker.getByTestId('combo-pick-butter-naan')).toContainText('₹60');
+    await expect(picker.getByTestId('combo-pick-butter-naan').locator('[data-dietary="veg"]')).toBeVisible();
+    await expect(picker.getByTestId('combo-pick-lunch-combo')).toHaveCount(0); // a combo cannot be a part of a combo
+    await expect(picker).toContainText('Combos cannot go inside other combos');
+    await expect(picker.getByTestId('combo-pick-papad')).toContainText('Not on the menu');
+    await expect(picker.getByTestId('combo-pick-fish-tikka')).toContainText('Sold out');
+    await expect(picker.getByTestId('combo-pick-veg-biryani')).toContainText('Its own sizes and extras are ignored in a combo');
+    await expect(picker.getByTestId('combo-pick-paneer-butter-masala')).toContainText('Its own sizes and extras are ignored in a combo');
+    await expect(picker.getByTestId('combo-pick-butter-naan')).not.toContainText('ignored');
+    await expect(picker.getByTestId('combo-pick-count')).toHaveText('No dishes picked yet');
+    await expect(picker.getByTestId('combo-pick-confirm')).toBeDisabled();
+    // A search narrows the list; a pick survives it.
+    await picker.getByLabel('Search dishes').fill('naan');
+    await expect(picker.getByTestId('combo-pick-garlic-naan')).toBeVisible();
+    await expect(picker.getByTestId('combo-pick-dal-makhani')).toHaveCount(0);
+    await picker.getByLabel('Search dishes').fill('zzzz');
+    await expect(picker.getByTestId('combo-pick-empty')).toHaveText('No matches');
+    await picker.getByLabel('Search dishes').fill('naan');
+    await picker.getByTestId('combo-pick-butter-naan').getByRole('checkbox').check();
+    await expect(picker.getByTestId('combo-pick-count')).toHaveText('1 picked');
+    await expect(picker.getByTestId('combo-pick-confirm')).toHaveText('Add 1 dish');
+    await shot(page, 'combo-picker', testInfo);
+    await picker.getByTestId('combo-pick-confirm').click();
+    await expect(picker).toHaveCount(0);
+
+    const included = dialog.getByTestId('combo-group-0');
+    await expect(included).toHaveAttribute('data-mode', 'included');
+    await expect(included.getByTestId('combo-name-0-0')).toHaveText('Butter naan');
+    await expect(included.getByLabel('How many')).toHaveValue('1');
+    await included.getByLabel('How many').fill('2');
+
+    // Choose one of: at least two dishes, the owner names the group, one dish costs more, one is pre-selected.
+    await dialog.getByTestId('combo-add-choose').click();
+    const choose = page.getByRole('dialog', { name: 'Pick the dishes to choose from' });
+    await choose.getByTestId('combo-pick-hara-bhara-kebab').getByRole('checkbox').check();
+    await expect(choose.getByTestId('combo-pick-confirm')).toBeDisabled();
+    await expect(choose).toContainText('Pick at least 2 dishes.');
+    await choose.getByTestId('combo-pick-paneer-tikka').getByRole('checkbox').check();
+    await choose.getByTestId('combo-pick-confirm').click();
+    const starter = dialog.getByTestId('combo-group-1');
+    await expect(starter).toHaveAttribute('data-mode', 'choose');
+    await starter.getByLabel('Group name').fill('Starter');
+    await expect(starter.getByTestId('combo-name-1-0')).toHaveText('Hara bhara kebab');
+    await expect(starter.getByTestId('combo-name-1-1')).toHaveText('Paneer tikka');
+    await starter.getByTestId('combo-choice-1-1').getByLabel('Extra charge').fill('40');
+    await starter.getByTestId('combo-choice-1-0').getByRole('checkbox', { name: 'Pre-selected' }).check();
+    await starter.getByTestId('combo-choice-1-1').getByRole('checkbox', { name: 'Pre-selected' }).check();
+    await expect(starter.getByTestId('combo-choice-1-0').getByRole('checkbox', { name: 'Pre-selected' })).not.toBeChecked();
+    await starter.getByTestId('combo-choice-1-0').getByRole('checkbox', { name: 'Pre-selected' }).check();
+
+    // Optional dishes: named "Add-ons" to begin with, renamed, with a dish removed and put back from the list.
+    await pickDishes(page, 'combo-add-optional', 'Pick the optional dishes', ['masala-chaas', 'sweet-lassi']);
+    const addons = dialog.getByTestId('combo-group-2');
+    await expect(addons).toHaveAttribute('data-mode', 'optional');
+    await expect(addons.getByLabel('Group name')).toHaveValue('Add-ons');
+    await expect(addons.getByTestId('combo-choices-2').getByRole('listitem')).toHaveCount(2);
+    await addons.getByTestId('combo-choice-remove-2-1').click();
+    await expect(addons.getByTestId('combo-choices-2').getByRole('listitem')).toHaveCount(1);
+    await addons.getByTestId('combo-add-dishes-2').click();
+    const more = page.getByRole('dialog', { name: 'Pick the optional dishes' });
+    await expect(more.getByTestId('combo-pick-masala-chaas')).toContainText('Already in the combo');
+    await expect(more.getByTestId('combo-pick-masala-chaas').getByRole('checkbox')).toBeDisabled();
+    await more.getByTestId('combo-pick-sweet-lassi').getByRole('checkbox').check();
+    await more.getByTestId('combo-pick-confirm').click();
+    await expect(addons.getByTestId('combo-name-2-1')).toHaveText('Sweet lassi');
+    await addons.getByTestId('combo-choice-2-1').getByLabel('Extra charge').fill('10');
+    await shot(page, 'combo-editor', testInfo);
+
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Naan meal added');
+    const saved = await storedNamed(page, 'Naan meal');
+    expect(saved.price).toBe(199);
+    const [g0, g1, g2] = saved.options;
+    // An included dish: required, single, pre-selected, with its count; named "Included".
+    expect([g0.kind, g0.min, g0.max, g0.choices.length, g0.choices[0].itemId, g0.choices[0].qty, g0.choices[0].isDefault, g0.choices[0].delta]).toEqual(['single', 1, 1, 1, 'butter-naan', 2, true, 0]);
+    expect(g0.name).toEqual({ en: 'Included', hi: 'शामिल', gu: 'સામેલ' });
+    // The choice's name is only a cache of the dish's own names, in all three languages.
+    expect(g0.choices[0].name).toEqual({ en: 'Butter naan', hi: 'बटर नान', gu: 'બટર નાન' });
+    // A "choose one of" group: a required single group, the charge on the dearer dish, one default, the owner's name.
+    expect([g1.name.en, g1.kind, g1.min, g1.max]).toEqual(['Starter', 'single', 1, 1]);
+    expect(g1.choices.map((c: any) => [c.itemId, c.delta, c.isDefault === true, 'qty' in c])).toEqual([['hara-bhara-kebab', 0, true, false], ['paneer-tikka', 40, false, false]]);
+    // Optional dishes: a multi group, any number.
+    expect([g2.kind, g2.min, g2.max]).toEqual(['multi', 0, 2]);
+    expect(g2.choices.map((c: any) => [c.itemId, c.delta])).toEqual([['masala-chaas', 0], ['sweet-lassi', 10]]);
+
+    // The row says what it is; the dishes are parts, not options.
+    const row = page.getByTestId(/^dish-row-/).filter({ hasText: 'Naan meal' });
+    await expect(row.getByTestId('row-combo')).toContainText('Combo, 3 parts');
+    await expect(row.getByTestId('row-options')).toHaveCount(0);
+
+    // Reopened, the same parts come back, shown by the dish's name.
+    await row.getByTestId(/^edit-/).click();
+    const edit = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(edit.getByTestId('combo-group-0').getByLabel('How many')).toHaveValue('2');
+    await expect(edit.getByTestId('combo-group-1').getByLabel('Group name')).toHaveValue('Starter');
+    await expect(edit.getByTestId('combo-group-1').getByTestId('combo-choice-1-1').getByLabel('Extra charge')).toHaveValue('40');
+    await expect(edit.getByTestId('combo-group-1').getByTestId('combo-choice-1-0').getByRole('checkbox', { name: 'Pre-selected' })).toBeChecked();
+    await expect(edit.getByTestId('combo-group-2').getByTestId('combo-name-2-1')).toHaveText('Sweet lassi');
+    await page.keyboard.press('Escape');
+    await expect(edit).toHaveCount(0);
+
+    // Rename a dish and every combo shows the new name at once; the combo's own copy of the name is refreshed the next time the combo is saved.
+    await page.getByTestId('edit-butter-naan').click();
+    const naan = page.getByRole('dialog', { name: 'Edit dish' });
+    await naan.getByLabel('Dish name').fill('Soft naan');
+    await naan.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Soft naan saved');
+    expect((await storedNamed(page, 'Naan meal')).options[0].choices[0].name.en).toBe('Butter naan');
+    await row.getByTestId(/^edit-/).click();
+    const again = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(again.getByTestId('combo-name-0-0')).toHaveText('Soft naan');
+    await again.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Naan meal saved');
+    expect((await storedNamed(page, 'Naan meal')).options[0].choices[0].name).toEqual({ en: 'Soft naan', hi: 'बटर नान', gu: 'બટર નાન' });
+  });
+
+  test('a dish that is not on the menu yet is created from the picker, picked at once, and can be kept off the menu', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Chips meal', '149');
+    await dialog.getByTestId('combo-add-included').click();
+    const picker = page.getByRole('dialog', { name: 'Pick the included dishes' });
+    await expect(picker.locator('[data-testid^="combo-pick-chips"]')).toHaveCount(0);
+    await picker.getByTestId('combo-create-dish').click();
+    const create = page.getByRole('dialog', { name: 'Create a new dish' });
+    await expect(create).toBeVisible();
+    await expect(create.getByRole('switch', { name: 'Show on the menu' })).toBeChecked();
+    // Nothing is saved until the dish is complete, and the first thing to fix has the keyboard.
+    await create.getByTestId('combo-new-save').click();
+    await expect(create.getByRole('alert')).toContainText('Fix the fields marked below');
+    await expect(create.getByLabel('Dish name')).toBeFocused();
+    await expect(create.getByLabel('Dish name')).toHaveAttribute('aria-invalid', 'true');
+    await create.getByLabel('Dish name').fill('Chips');
+    await create.getByTestId('combo-new-save').click();
+    await expect(create.getByLabel('Price')).toBeFocused();
+    await create.getByLabel('Price').fill('30');
+    await create.getByRole('button', { name: 'Veg', exact: true }).click();
+    await create.getByRole('switch', { name: 'Show on the menu' }).click();
+    await create.getByTestId('combo-new-save').click();
+
+    // The new dish is an ordinary dish on the menu list, off the guest menu, and it is picked in the picker.
+    await expect(page.getByTestId('snackbar')).toContainText('Chips added');
+    await expect(create).toHaveCount(0);
+    await expect(picker.getByTestId('combo-pick-count')).toHaveText('1 picked');
+    const chips = picker.locator('[data-testid^="combo-pick-chips"]');
+    await expect(chips).toHaveCount(1);
+    await expect(chips).toContainText('₹30');
+    await expect(chips).toContainText('Not on the menu');
+    await expect(chips.getByRole('checkbox')).toBeChecked();
+    await picker.getByTestId('combo-pick-confirm').click();
+    await expect(dialog.getByTestId('combo-group-0').getByTestId('combo-name-0-0')).toHaveText('Chips');
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Chips meal added');
+
+    const chipsDish = await storedNamed(page, 'Chips');
+    expect([chipsDish.price, chipsDish.dietary, chipsDish.isListed, chipsDish.options, chipsDish.categoryId, chipsDish.isAvailable]).toEqual([30, 'veg', false, [], 'cat-starters', true]);
+    const meal = await storedNamed(page, 'Chips meal');
+    expect(meal.options[0].choices[0].itemId).toBe(chipsDish.id);
+    await expect(page.getByTestId(`dish-row-${chipsDish.id}`).getByTestId('row-unlisted')).toBeVisible();
+  });
+
+  test('a dish that combos use cannot become a combo, and a combo cannot hold itself or another combo', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    // Dal makhani is part of the showcase combo: its editor says which combo, and offers no way to make it one.
+    await page.getByTestId('edit-dal-makhani').click();
+    const dal = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(dal.getByTestId('combo-used-by')).toContainText('This dish is part of Veg lunch combo, so it cannot be a combo itself');
+    await expect(dal.getByTestId('combo-add-included')).toHaveCount(0);
+    await expect(dal.getByTestId('combo-add-choose')).toHaveCount(0);
+    await expect(dal.getByTestId('combo-add-optional')).toHaveCount(0);
+    // It can still have sizes and extras of its own.
+    await expect(dal.getByTestId('opt-add-extras')).toBeEnabled();
+    await page.keyboard.press('Escape');
+
+    // The combo's own list leaves out itself and every combo.
+    await page.getByTestId('edit-lunch-combo').click();
+    const combo = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(combo.getByTestId('combo-used-by')).toHaveCount(0);
+    await combo.getByTestId('combo-add-included').click();
+    const picker = page.getByRole('dialog', { name: 'Pick the included dishes' });
+    await expect(picker.getByTestId('combo-pick-lunch-combo')).toHaveCount(0);
+    await expect(picker.getByTestId('combo-pick-garlic-naan')).toBeVisible();
+    // A dish already included in this combo is shown, ticked and switched off, so it cannot be added twice.
+    await expect(picker.getByTestId('combo-pick-papad')).toContainText('Already in the combo');
+    await expect(picker.getByTestId('combo-pick-papad').getByRole('checkbox')).toBeDisabled();
+    await expect(picker.getByTestId('combo-pick-masala-chaas').getByRole('checkbox')).toBeEnabled();
+  });
+
+  test('an existing combo opens as its parts, shown by each dish\'s live name in the owner\'s language, with what to know about each', async ({ page }) => {
+    await openAdmin(page, '/admin/menu', 'hi');
+    await page.getByTestId('edit-lunch-combo').click();
+    const combo = page.getByRole('dialog');
+    await expect(combo.getByTestId('combo-groups').locator('> li')).toHaveCount(5);
+    // The parts, in the order they were made; the names are the dishes' own, in Hindi.
+    for (const [index, mode] of ['included', 'included', 'included', 'choose', 'optional'].entries()) await expect(combo.getByTestId(`combo-group-${index}`)).toHaveAttribute('data-mode', mode);
+    await expect(combo.getByTestId('combo-name-0-0')).toHaveText('पापड़');
+    await expect(combo.getByTestId('combo-note-unlisted-0-0')).toBeVisible();
+    await expect(combo.getByTestId('combo-name-1-0')).toHaveText('दाल मखनी');
+    await expect(combo.getByTestId('combo-group-2').getByRole('textbox')).toHaveValue('2'); // two Butter naan
+    await expect(combo.getByTestId('combo-name-3-0')).toHaveText('हरा भरा कबाब');
+    await expect(combo.getByTestId('combo-name-3-1')).toHaveText('पनीर टिक्का');
+    await expect(combo.getByTestId('combo-choice-3-1').getByRole('textbox')).toHaveValue('40');
+    await expect(combo.getByTestId('combo-name-4-0')).toHaveText('लहसुन नान');
+    await page.keyboard.press('Escape');
+
+    // The owner changes the language: the same parts read in English.
+    await openAdmin(page, '/admin/menu', 'en');
+    await page.getByTestId('edit-lunch-combo').click();
+    const english = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(english.getByTestId('combo-name-1-0')).toHaveText('Dal makhani');
+    await expect(english.getByTestId('combo-group-3').getByLabel('Group name')).toHaveValue('Choose your starter');
+    await expect(english.getByTestId('combo-group-2').getByLabel('How many')).toHaveValue('2');
+
+    // A dish renamed elsewhere is renamed here.
+    await page.keyboard.press('Escape');
+    await editDemoDb(page, (db) => {
+      for (const c of db.menu) for (const i of c.items) if (i.id === 'dal-makhani') i.name = { ...i.name, en: 'Dal makhani deluxe' };
+    });
+    await page.reload();
+    await expect(page.getByTestId('dish-row-lunch-combo')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('edit-lunch-combo').click();
+    await expect(page.getByRole('dialog', { name: 'Edit dish' }).getByTestId('combo-name-1-0')).toHaveText('Dal makhani deluxe');
+  });
+
+  test('a dish that left the menu is shown as removed and stops the combo from being saved until it is taken out; then the group is filled again from the list', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    await editDemoDb(page, (db) => {
+      for (const c of db.menu) c.items = c.items.filter((i: any) => i.id !== 'hara-bhara-kebab');
+    });
+    await page.reload();
+    await expect(page.getByTestId('dish-row-lunch-combo')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('edit-lunch-combo').click();
+    const combo = page.getByRole('dialog', { name: 'Edit dish' });
+    // The choice is still there, and says plainly that its dish is gone.
+    await expect(combo.getByTestId('combo-note-gone-3-0')).toContainText('Removed from the menu');
+    await expect(combo.getByTestId('combo-choice-3-0')).toHaveAttribute('data-gone', 'true');
+    await combo.getByTestId('dish-save').click();
+    await expect(combo.getByTestId('combo-problems')).toContainText('A dish in the combo is no longer on your menu. Remove it from the combo.');
+    await expect(combo.getByTestId('combo-choice-3-0')).toContainText('This dish is no longer on your menu. Remove it from the combo to save.');
+    await expect(combo.getByTestId('combo-problems')).toBeFocused();
+    await expect(page.getByRole('dialog', { name: 'Edit dish' })).toBeVisible();
+
+    // Taken out, the group has one dish left, and a "choose one of" group needs two.
+    await combo.getByTestId('combo-choice-remove-3-0').click();
+    await expect(combo.getByTestId('combo-choice-3-0')).toContainText('Paneer tikka');
+    await combo.getByTestId('dish-save').click();
+    await expect(combo.getByTestId('combo-problems')).toContainText('A "choose one of" group needs at least 2 dishes.');
+    await combo.getByTestId('combo-add-dishes-3').click();
+    const picker = page.getByRole('dialog', { name: 'Pick the dishes to choose from' });
+    await expect(picker.getByTestId('combo-pick-hara-bhara-kebab')).toHaveCount(0);
+    await expect(picker.getByTestId('combo-pick-paneer-tikka')).toContainText('Already in the combo');
+    await picker.getByTestId('combo-pick-egg-bhurji').getByRole('checkbox').check();
+    // One more dish is enough here, because the group already has one.
+    await expect(picker.getByTestId('combo-pick-confirm')).toBeEnabled();
+    await picker.getByTestId('combo-pick-confirm').click();
+    await combo.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Veg lunch combo saved');
+    const saved = await stored(page, 'lunch-combo');
+    expect(saved.options[3].choices.map((c: any) => c.itemId)).toEqual(['paneer-tikka', 'egg-bhurji']);
+    // Everything else about the combo is as it was.
+    expect(saved.options.map((g: any) => g.choices.map((c: any) => [c.itemId, c.qty ?? 1, c.delta]))).toEqual([
+      [['papad', 1, 0]],
+      [['dal-makhani', 1, 0]],
+      [['butter-naan', 2, 0]],
+      [['paneer-tikka', 1, 40], ['egg-bhurji', 1, 0]],
+      [['garlic-naan', 1, 40]],
+    ]);
+  });
+
+  test('says each thing that is wrong with a combo in plain words, and puts the keyboard on the first box to fix', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Test combo', '100');
+    await pickDishes(page, 'combo-add-included', 'Pick the included dishes', ['butter-naan']);
+    await pickDishes(page, 'combo-add-choose', 'Pick the dishes to choose from', ['masala-chaas', 'sweet-lassi']);
+    const included = dialog.getByTestId('combo-group-0');
+    await included.getByLabel('How many').fill('0');
+    const choose = dialog.getByTestId('combo-group-1');
+    await choose.getByLabel('Group name').fill('');
+    await choose.getByTestId('combo-choice-1-0').getByLabel('Extra charge').fill('abc');
+    await dialog.getByTestId('dish-save').click();
+
+    const problems = dialog.getByTestId('combo-problems');
+    await expect(problems).toContainText('Every count must be a whole number from 1 to 10.');
+    await expect(problems).toContainText('Give every group a title in English, up to 60 characters.');
+    await expect(problems).toContainText('Every amount must be from 0 to 10,000, with up to 2 decimals.');
+    await expect(dialog.getByRole('alert').first()).toContainText('Fix the fields marked below');
+    await expect(included.getByLabel('How many')).toBeFocused();
+    await expect(included.getByLabel('How many')).toHaveAttribute('aria-invalid', 'true');
+    await expect(included.getByText('Enter a whole number from 1 to 10')).toBeVisible();
+    await expect(choose.getByLabel('Group name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(choose.getByText('Enter a group name in English')).toBeVisible();
+    await expect(choose.getByTestId('combo-choice-1-0').getByLabel('Extra charge')).toHaveAttribute('aria-invalid', 'true');
+
+    // What was typed stays; fixing each one clears its sentence, and then the dish saves.
+    await included.getByLabel('How many').fill('3');
+    await choose.getByLabel('Group name').fill('Drink');
+    await choose.getByTestId('combo-choice-1-0').getByLabel('Extra charge').fill('');
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Test combo added');
+    expect((await storedNamed(page, 'Test combo')).options[0].choices[0].qty).toBe(3);
+  });
+
+  test('duplicating a combo copies its dishes, and the copy is a combo of the same dishes', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    await page.getByTestId('more-lunch-combo').click();
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Duplicate dish' });
+    await expect(dialog.getByTestId('combo-groups').locator('> li')).toHaveCount(5);
+    await expect(dialog.getByTestId('combo-name-0-0')).toHaveText('Papad');
+    await dialog.getByLabel('Dish name').fill('Veg lunch combo two');
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Veg lunch combo two added');
+    const original = await stored(page, 'lunch-combo');
+    const copy = await storedNamed(page, 'Veg lunch combo two');
+    expect(copy.id).not.toBe(original.id);
+    expect(copy.options).toEqual(original.options);
+    await expect(page.getByTestId(`dish-row-${copy.id}`).getByTestId('row-combo')).toContainText('Combo, 5 parts');
+    // Two combos use the same dishes now: neither dish can be deleted from the menu, and the message names both combos.
+    await page.getByTestId('more-dal-makhani').click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog', { name: "You can't delete Dal makhani yet" })).toContainText('Veg lunch combo and Veg lunch combo two');
+  });
+
+  test('copying a combo to other dishes copies the links, says which dishes cannot get them, and the database refusals are sentences', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    // A second combo, made the same way, so there is a dish that "another combo uses".
+    const pack = await startDish(page, 'Lassi pack', '120');
+    await pickDishes(page, 'combo-add-included', 'Pick the included dishes', ['sweet-lassi']);
+    await pack.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Lassi pack added');
+
+    await page.getByTestId('edit-lunch-combo').click();
+    const combo = page.getByRole('dialog', { name: 'Edit dish' });
+    await combo.getByTestId('combo-copy').click();
+    const copy = page.getByRole('dialog', { name: 'Copy to other dishes' });
+    await expect(copy).toBeVisible();
+    await expect(copy.getByTestId('copy-combo-note')).toContainText('The combo dishes are copied too');
+    await expect(copy.getByTestId('copy-pick-lunch-combo')).toHaveCount(0);
+    // The combo's own dishes and a dish that another combo uses cannot become a combo; the others can.
+    await expect(copy.getByTestId('copy-blocked-dal-makhani')).toHaveText('One of the dishes in this combo');
+    await expect(copy.getByTestId('copy-pick-dal-makhani').getByRole('checkbox')).toBeDisabled();
+    await expect(copy.getByTestId('copy-blocked-sweet-lassi')).toHaveText('Part of another combo, so it cannot become a combo');
+    await expect(copy.getByTestId('copy-pick-sweet-lassi').getByRole('checkbox')).toBeDisabled();
+    await expect(copy.getByTestId('copy-pick-masala-chaas').getByRole('checkbox')).toBeEnabled();
+    await expect(copy.getByTestId('copy-confirm')).toBeDisabled();
+    await copy.getByTestId('copy-pick-masala-chaas').getByRole('checkbox').check();
+    await expect(copy.getByTestId('copy-confirm')).toContainText('Copy to 1 dish');
+    await copy.getByTestId('copy-confirm').click();
+    await expect(copy).toHaveCount(0);
+    await expect(page.getByTestId('snackbar')).toContainText('Copied to 1 dish');
+
+    const original = await stored(page, 'lunch-combo');
+    const chaas = await stored(page, 'masala-chaas');
+    expect(chaas.options).toEqual(original.options);
+    expect(chaas.price).toBe(50);
+    await expect(page.getByTestId('dish-row-masala-chaas').getByTestId('row-combo')).toContainText('Combo, 5 parts');
+    // Masala chaas now uses Dal makhani and the rest, and is a combo itself: it can no longer be chosen as a part.
+    await combo.getByTestId('combo-add-optional').click();
+    await expect(page.getByRole('dialog', { name: 'Pick the optional dishes' }).getByTestId('combo-pick-masala-chaas')).toHaveCount(0);
+  });
+
+  test('a refusal that only the data store makes is said in a sentence: a dish turned into a combo behind the editor\'s back', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    // The editor is open on Masala chaas, which nothing uses; meanwhile another tab makes a combo that uses it.
+    await page.getByTestId('edit-masala-chaas').click();
+    const dialog = page.getByRole('dialog', { name: 'Edit dish' });
+    await pickDishes(page, 'combo-add-included', 'Pick the included dishes', ['sweet-lassi']);
+    await editDemoDb(page, (db) => {
+      const combo = db.menu.flatMap((c: any) => c.items).find((i: any) => i.id === 'lunch-combo');
+      combo.options = [...combo.options, { id: 'gchaas001', name: { en: 'Masala chaas' }, kind: 'single', min: 1, max: 1, choices: [{ id: 'cchaas001', name: { en: 'Masala chaas' }, delta: 0, available: true, itemId: 'masala-chaas' }] }];
+    });
+    await dialog.getByTestId('dish-save').click();
+    // The database's own words, as a sentence, with what was typed kept.
+    await expect(dialog.getByRole('alert')).toContainText('This dish is part of another combo, so it cannot be a combo itself. Take it out of that combo first.');
+    await expect(dialog.getByTestId('combo-group-0').getByTestId('combo-name-0-0')).toHaveText('Sweet lassi');
+  });
+
+  test('the activity log says in a sentence that a dish went on or off the menu, and what happened to a combo\'s dishes', () => {
+    const base: DescribeBase = {
+      t: (key, vars) => `${key}${vars ? ` ${JSON.stringify(vars)}` : ''}`,
+      currency: (n) => `₹${n}`,
+      date: (iso) => iso,
+      list: (items) => items.join(' and '),
+    };
+    const entry = (changes: Record<string, unknown>) =>
+      ({ id: '1', at: '2026-12-01T10:00:00.000Z', actor: null, action: 'update', entity: 'menu_items', entityId: null, changes: { _label: 'Veg lunch combo', ...changes } }) as Parameters<typeof describeEntry>[0];
+    const say = (changes: Record<string, unknown>) => describeEntry(entry(changes), base, 'Asha');
+    const linked = { id: 'inclchips', name: { en: 'Included' }, kind: 'single', min: 1, max: 1, choices: [{ id: 'cchips001', name: { en: 'Chips' }, delta: 0, available: true, default: true, itemId: 'chips-1', qty: 2 }] };
+    const size = { id: 'size0001', name: { en: 'Size' }, kind: 'single', min: 1, max: 1, choices: [{ id: 'half0001', name: { en: 'Half' }, delta: 0, available: true }] };
+
+    expect(say({ is_listed: { from: true, to: false } }).text).toContain('adminCatalog.activity.listedOff');
+    expect(say({ is_listed: { from: false, to: true } }).text).toContain('adminCatalog.activity.listedOn');
+    expect(say({ options: { from: [], to: [linked] } }).text).toContain('adminCatalog.activity.comboMade');
+    expect(say({ options: { from: [size], to: [linked, size] } }).text).toContain('adminCatalog.activity.comboMade');
+    expect(say({ options: { from: [linked], to: [] } }).text).toContain('adminCatalog.activity.comboUnmade');
+    expect(say({ options: { from: [linked], to: [linked, { ...linked, id: 'inclmore' }] } }).text).toContain('adminCatalog.activity.comboChanged');
+    // A sentence about the dish, never the JSON of the groups; sizes alone read as before.
+    expect(say({ options: { from: [], to: [linked] } }).text).not.toContain('chips-1');
+    expect(say({ options: { from: [], to: [size] } }).text).toContain('adminCatalog.activity.optionsAdded');
+    const both = say({ is_listed: { from: true, to: false }, options: { from: [], to: [linked] } }).text;
+    expect(both).toContain('adminOrders.activity.s.dishFields');
+    expect(both).toContain('adminCatalog.activity.fieldListed');
+    expect(say({ options: { from: [{ choices: 'nope' }, null], to: [{ choices: [null, { itemId: 5 }] }] } }).text.length).toBeGreaterThan(0);
+  });
+});
+
+// The combo editor and every dialog it opens, in each language, at every width.
+test.describe('Combo editor layout and accessibility', () => {
+  for (const lang of LANGUAGES) {
+    test(`the combo editor, its picker and the new dish dialog hold up in ${lang}`, async ({ page }, testInfo) => {
+      test.setTimeout(150_000);
+      const errors = watchErrors(page);
+      await openAdmin(page, '/admin/menu', lang);
+      // The showcase combo's row: its marker, the papad kept off the menu.
+      await expect(page.getByTestId('dish-row-lunch-combo').getByTestId('row-combo')).toBeVisible();
+      await expectLayoutHolds(page, `menu with a combo ${lang}`);
+
+      await page.getByTestId('edit-lunch-combo').click();
+      await expect(page.getByTestId('combo-group-4')).toBeVisible();
+      await expectLayoutHolds(page, `combo editor ${lang}`);
+      await shot(page, `combo-editor-${lang}`, testInfo);
+      // The other languages of a group's name, open.
+      await page.getByTestId('combo-languages-3').click();
+      await expect(page.getByTestId('combo-languages-panel-3')).toBeVisible();
+      await expectLayoutHolds(page, `combo editor languages ${lang}`);
+
+      // The picker over it, with a dish ticked and the search typed, then the dialog that creates a dish with its checks showing.
+      await page.getByTestId('combo-add-dishes-3').click();
+      const picker = page.getByTestId('combo-picker');
+      await expect(picker).toBeVisible();
+      await picker.getByTestId('combo-pick-egg-bhurji').getByRole('checkbox').check();
+      await expectLayoutHolds(page, `combo picker ${lang}`);
+      await shot(page, `combo-picker-${lang}`, testInfo);
+      await picker.getByTestId('combo-create-dish').click();
+      const create = page.getByTestId('combo-new-dish');
+      await expect(create).toBeVisible();
+      await create.getByTestId('combo-new-save').click();
+      await expect(create.getByRole('alert')).toBeVisible();
+      await expectLayoutHolds(page, `new dish ${lang}`);
+      await shot(page, `combo-new-dish-${lang}`, testInfo);
+      await create.getByTestId('combo-new-languages-toggle').click();
+      await expectLayoutHolds(page, `new dish languages ${lang}`);
+      await page.keyboard.press('Escape');
+      await expect(create).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(picker).toHaveCount(0);
+
+      // The fixes a save asks for, with a problem showing in the combo part.
+      await page.getByTestId('combo-group-2').getByRole('textbox').fill('0');
+      await page.getByTestId('dish-save').click();
+      await expect(page.getByTestId('combo-problems')).toBeVisible();
+      await expectLayoutHolds(page, `combo problems ${lang}`);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      // The delete that is refused, and the copy dialog with a combo in it.
+      await page.getByTestId('more-hara-bhara-kebab').click();
+      await page.getByRole('menuitem').last().click();
+      await expect(page.getByTestId('delete-blocked')).toBeVisible();
+      await expectLayoutHolds(page, `delete blocked ${lang}`);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await page.getByTestId('edit-lunch-combo').click();
+      await page.getByTestId('combo-copy').click();
+      await expect(page.getByTestId('copy-combo-note')).toBeVisible();
+      await expectLayoutHolds(page, `copy combo ${lang}`);
+      await shot(page, `combo-copy-${lang}`, testInfo);
+      expect(errors).toEqual([]);
+    });
+
+    test(`no serious accessibility violations in the combo editor and its dialogs in ${lang} (light and dark)`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const appearance of ['light', 'dark'] as const) {
+        await setTheme(page, { appearance });
+        await openAdmin(page, '/admin/menu', lang);
+        await waitForMode(page, appearance);
+        expect(await seriousViolations(page), `menu with a combo ${lang} ${appearance}`).toEqual([]);
+        await page.getByTestId('edit-lunch-combo').click();
+        await expect(page.getByTestId('combo-group-4')).toBeVisible();
+        await settle(page);
+        expect(await seriousViolations(page), `combo editor ${lang} ${appearance}`).toEqual([]);
+        await page.getByTestId('combo-add-dishes-3').click();
+        await expect(page.getByTestId('combo-picker')).toBeVisible();
+        await page.getByTestId('combo-pick-egg-bhurji').getByRole('checkbox').check();
+        await settle(page);
+        expect(await seriousViolations(page), `combo picker ${lang} ${appearance}`).toEqual([]);
+        await page.getByTestId('combo-create-dish').click();
+        await page.getByTestId('combo-new-save').click();
+        await expect(page.getByTestId('combo-new-dish').getByRole('alert')).toBeVisible();
+        await settle(page);
+        expect(await seriousViolations(page), `new dish ${lang} ${appearance}`).toEqual([]);
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      }
+    });
+  }
+});
+
 // ── Import and export ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 test.describe('Import and export', () => {
   test('exports the whole menu as a CSV with a BOM, and the template is a CSV too', async ({ page }) => {
@@ -1284,12 +1882,12 @@ test.describe('Import and export', () => {
     const text = bytes.toString('utf8').replace(/^﻿/, '');
     const records = parseCsv(text).records;
     expect(records[0]).toEqual(['category', 'name', 'description', 'price', 'dietary', 'available', 'popular', 'name_hi', 'name_gu', 'description_hi', 'description_gu']);
-    expect(records).toHaveLength(15);
+    expect(records).toHaveLength(DEMO_DISHES + 1); // the header and every dish
     const fish = records.find((r) => r[1] === 'Fish tikka')!;
     expect(fish.slice(0, 7)).toEqual(['Starters', 'Fish tikka', 'River fish with ajwain and lemon, finished in the tandoor.', '380', 'non-veg', 'no', 'no']);
     expect(fish[7]).toBe('फिश टिक्का');
     expect(fish[8]).toBe('ફિશ ટીક્કા');
-    await expect(page.getByTestId('snackbar')).toContainText('14 dishes downloaded');
+    await expect(page.getByTestId('snackbar')).toContainText(`${DEMO_DISHES} dishes downloaded`);
 
     await page.getByTestId('import-csv').click();
     const dialog = page.getByRole('dialog', { name: 'Import dishes from CSV' });
@@ -1370,7 +1968,7 @@ test.describe('Import and export', () => {
     await expect(added.nth(1)).toContainText('Sev puri');
     await expect(added.nth(1)).toContainText('Popular');
     await expect(added.nth(1)).toContainText('Veg');
-    await expect(count(page)).toHaveText('16 of 16 dishes');
+    await expect(count(page)).toHaveText(shownOf(DEMO_DISHES + 2, DEMO_DISHES + 2));
 
     // The guest sees the new category and dishes.
     const guest = await context.newPage();
@@ -1407,7 +2005,7 @@ test.describe('Import and export', () => {
     await expect(result.getByTestId('import-skipped')).toHaveText('1');
     await expect(result.getByTestId('import-error-row')).toHaveAttribute('data-row', '1101');
     await dialog.getByTestId('import-close').click();
-    await expect(count(page)).toHaveText('1,213 of 1,213 dishes');
+    await expect(count(page)).toHaveText('1,215 of 1,215 dishes');
 
     // With this many dishes only the first category is open, and it has not drawn the whole menu.
     await expect(page.getByTestId('group-toggle-cat-starters')).toHaveAttribute('aria-expanded', 'true');
@@ -1426,13 +2024,13 @@ test.describe('Import and export', () => {
     // Search reaches dishes that are not drawn, and opens the section they are in; the page answers fast.
     const started = Date.now();
     await searchBox(page).fill('dish 0599');
-    await expect(count(page)).toHaveText('1 of 1,213 dishes');
+    await expect(count(page)).toHaveText('1 of 1,215 dishes');
     expect(Date.now() - started).toBeLessThan(3000);
     await expect(page.getByTestId(/^dish-row-/)).toHaveCount(1);
     await expect(page.getByTestId(/^dish-row-/)).toContainText('Dish 0599');
     // A word that is in every dish draws a page of each section, not the lot.
     await searchBox(page).fill('description');
-    await expect(count(page)).toHaveText('1,199 of 1,213 dishes');
+    await expect(count(page)).toHaveText('1,199 of 1,215 dishes');
     expect((await rowIds(page)).length).toBeLessThanOrEqual(100);
     // Select-all reaches every dish in the view, drawn or not.
     await page.getByTestId('select-all-view').getByRole('checkbox').check();
@@ -2109,7 +2707,7 @@ test.describe('Layout and accessibility', () => {
       await page.getByTestId('category-save').click();
       await expectLayoutHolds(page, `category editor ${lang}`);
       await page.keyboard.press('Escape');
-      await page.getByTestId('category-delete-cat-starters').click();
+      await page.getByTestId('category-delete-cat-desserts').click();
       await expect(page.getByRole('alertdialog')).toBeVisible();
       await expectLayoutHolds(page, `delete category ${lang}`);
       await page.keyboard.press('Escape');

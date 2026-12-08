@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
-import { optionsText } from '@/lib/menu/options-text';
+import { lineOptionsText } from '@/lib/ordering/cart-lines';
 import type { Order } from '@/lib/services/types';
 import { StatusChip } from '@/components/admin/venue/StatusChip';
 import { itemsSummary } from './orders-model';
@@ -21,7 +21,7 @@ const OrderNumber = ({ number }: { number: string }) => <span className="font-mo
 
 function Items({ order, max }: { order: Order; max: number }) {
   const { t, locale } = useLocale();
-  const { shown, more } = itemsSummary(order, (l) => resolveLocalizedText(l.name, locale), max, (l) => optionsText(l.options, locale));
+  const { shown, more } = itemsSummary(order, (l) => resolveLocalizedText(l.name, locale), max, (l) => lineOptionsText(l.options, locale));
   return (
     <span className="line-clamp-3 break-words">
       {shown}

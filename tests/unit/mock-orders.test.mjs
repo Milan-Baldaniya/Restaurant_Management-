@@ -35,6 +35,7 @@ const { adminOrders } = await import('../../src/lib/services/mock/admin-orders.t
 const { cartLineFor } = await import('../../src/lib/ordering/price-basket.ts');
 const { computeTotals } = await import('../../src/lib/pricing.ts');
 const { validateOptions } = await import('../../src/lib/menu/options.ts');
+const { isCombo } = await import('../../src/lib/menu/links.ts');
 
 const KEY = 'rm:v1:demo-db';
 beforeEach(() => store.clear());
@@ -274,9 +275,9 @@ test('a fresh browser gets the stamped database with the showcase menu, and its 
   assert.equal(db.version, DB_VERSION);
   assert.equal(stored().version, DB_VERSION);
   const dishes = db.menu.flatMap((category) => category.items);
-  assert.equal(dishes.length, 14);
-  assert.deepEqual(dishes.filter((d) => d.options.length).map((d) => d.id).sort(), ['garlic-naan', 'paneer-butter-masala', 'veg-biryani']);
-  for (const d of dishes) assert.deepEqual(validateOptions(d.options), [], d.id);
+  assert.equal(dishes.length, 16, 'the 14 dishes it always had, the showcase combo and the papad only it uses (tests/unit/mock-combos.test.mjs)');
+  assert.deepEqual(dishes.filter((d) => d.options.length).map((d) => d.id).sort(), ['garlic-naan', 'lunch-combo', 'paneer-butter-masala', 'veg-biryani']);
+  for (const d of dishes.filter((x) => !isCombo(x))) assert.deepEqual(validateOptions(d.options), [], d.id);
   assert.equal(db.orders.length, 41);
   for (const entry of db.orders) for (const line of entry.order.lines) assert.deepEqual([line.menuItemId, line.options], [line.itemId, []]);
   assert.deepEqual(db.offers.map((o) => [o.code, o.kind, o.autoApply]), [['WELCOME10', 'percent', false], ['KEBAB1GET1', 'buy_get', true]], 'the typed offer and the automatic showcase offer');
@@ -301,6 +302,7 @@ test('the database holds its own copy of the seed: a change made through it neve
 function legacyBlob() {
   const fresh = JSON.parse(JSON.stringify(readDb()));
   delete fresh.version;
+  fresh.menu = fresh.menu.filter((category) => category.id !== 'cat-combos'); // a browser that old had no "Combos" category
   for (const category of fresh.menu) for (const dish of category.items) (delete dish.options, delete dish.badges);
   for (const entry of fresh.orders) for (const line of entry.order.lines) (delete line.options, delete line.menuItemId);
   fresh.offers = fresh.offers.filter((o) => o.code === 'WELCOME10').map((o) => (delete o.kind, delete o.autoApply, delete o.createdAt, o));
@@ -395,7 +397,7 @@ test('a database newer than this code (a later version) is not stamped back down
   assert.equal(JSON.parse(store.get(KEY)).version, 99);
   store.set(KEY, '{ not json');
   assert.equal(readDb().version, DB_VERSION);
-  assert.equal(readDb().menu.length, 5);
+  assert.equal(readDb().menu.length, 6);
 });
 
 // ── Offers: the server's choice of offer, in the demo (docs/menu/offer-rules-spec.md, Part 2) ────────────────────────────────────

@@ -126,20 +126,21 @@ test('the prep checklist counts lines: one dish with two sets of choices is two 
   assert.deepEqual(prepProgress(live), { done: 1, total: 2 });
 });
 
-test('the history\'s top dishes count Half and Full of a dish as one dish', () => {
+test('the history\'s top dishes count Half and Full of a dish as one dish (by the dish id, not the name)', () => {
   const now = new Date(2026, 11, 8, 15, 0).getTime();
   const served = (id, lines) => order(lines, { id, number: id, status: 'completed', closedAt: new Date(2026, 11, 8, 14, 0).toISOString(), acceptedAt: new Date(2026, 11, 8, 13, 5).toISOString() });
   const history = [
-    served('o1', [line('row-1', 'Dal makhani', 1, [option('size', 'half0001', { en: 'Half' })]), line('row-2', 'Naan', 2, [])]),
-    served('o2', [line('row-3', 'Dal makhani', 2, [option('size', 'full0001', { en: 'Full' })])]),
-    served('o3', [line('row-4', 'dal MAKHANI ', 1, [])]),
+    served('o1', [line('row-1', 'Dal makhani', 1, [option('size', 'half0001', { en: 'Half' })], { menuItemId: 'dal' }), line('row-2', 'Naan', 2, [])]),
+    served('o2', [line('row-3', 'Dal makhani', 2, [option('size', 'full0001', { en: 'Full' })], { menuItemId: 'dal' })]),
+    // the same dish (same id) with the name typed another way is still that dish; combo-spec.md section 5
+    served('o3', [line('row-4', 'dal MAKHANI ', 1, [], { menuItemId: 'dal' })]),
     // an order that was cancelled is not sold
-    { ...served('o4', [line('row-5', 'Dal makhani', 9, [])]), status: 'cancelled' },
+    { ...served('o4', [line('row-5', 'Dal makhani', 9, [], { menuItemId: 'dal' })]), status: 'cancelled' },
   ];
   const { top, count } = todayFigures(history, now);
   assert.equal(count, 3);
   assert.deepEqual(top.map((t) => [t.name.en.trim().toLowerCase(), t.quantity]), [['dal makhani', 4], ['naan', 2]]);
-  // mock-style line keys (dish id and choice ids): still one dish per name
-  const keyed = [served('o5', [line('dish-dal:full0001', 'Dal makhani', 1, [option('size', 'full0001', { en: 'Full' })]), line('dish-dal:half0001', 'Dal makhani', 1, [option('size', 'half0001', { en: 'Half' })])])];
+  // mock-style line keys (dish id and choice ids): still one dish
+  const keyed = [served('o5', [line('dish-dal:full0001', 'Dal makhani', 1, [option('size', 'full0001', { en: 'Full' })], { menuItemId: 'dal' }), line('dish-dal:half0001', 'Dal makhani', 1, [option('size', 'half0001', { en: 'Half' })], { menuItemId: 'dal' })])];
   assert.deepEqual(todayFigures(keyed, now).top.map((t) => t.quantity), [2]);
 });

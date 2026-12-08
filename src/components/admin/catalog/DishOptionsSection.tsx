@@ -44,6 +44,7 @@ export function DishOptionsSection({
   price,
   problems,
   showErrors,
+  reserved = 0,
   onCopy,
 }: {
   groups: GroupDraft[];
@@ -54,6 +55,8 @@ export function DishOptionsSection({
   problems: readonly string[];
   /** Shown only after the owner has tried to save. */
   showErrors: boolean;
+  /** How many of the dish's groups the combo already holds: they share the limit of groups with these. */
+  reserved?: number;
   /** Opens the "copy to other dishes" picker. Absent when copying is not available. */
   onCopy?: () => void;
 }) {
@@ -62,7 +65,7 @@ export function DishOptionsSection({
   const [focusAt, setFocusAt] = React.useState<{ index: number } | null>(null);
   const taken = React.useMemo(() => takenIds(groups), [groups]);
   const hasSizes = groups.some((group) => group.mode === 'size');
-  const full = groups.length >= OPTION_LIMITS.groups;
+  const full = groups.length + reserved >= OPTION_LIMITS.groups;
 
   // A card that was just added gets the keyboard, on its title.
   React.useEffect(() => {
@@ -106,7 +109,7 @@ export function DishOptionsSection({
         <EntButton variant="tonal" icon="add" disabled={full} onClick={() => add('choose')} sx={WRAP_BUTTON} data-testid="opt-add-choose">
           {t('adminCatalog.options.addChooseOne')}
         </EntButton>
-        <EntButton variant="outlined" icon="restaurant" disabled={groups.length + 2 > OPTION_LIMITS.groups} onClick={addThali} sx={WRAP_BUTTON} data-testid="opt-thali">
+        <EntButton variant="outlined" icon="restaurant" disabled={groups.length + reserved + 2 > OPTION_LIMITS.groups} onClick={addThali} sx={WRAP_BUTTON} data-testid="opt-thali">
           {t('adminCatalog.options.thali')}
         </EntButton>
       </div>

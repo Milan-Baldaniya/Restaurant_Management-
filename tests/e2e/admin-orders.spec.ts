@@ -12,7 +12,7 @@ import { signInAs, type DemoRole } from './helpers/staff';
 import { describeEntry, rawText, type DescribeBase } from '../../src/components/admin/orders/activity-sentences';
 import { csvCell } from '../../src/components/admin/orders/csv';
 import { chooseOption } from './helpers/select';
-import { OPTION_LINES, optionsOf } from './helpers/order-options';
+import { COMBO_LINES, OPTION_LINES, optionsOf, partsOf } from './helpers/order-options';
 
 const DB_KEY = 'rm:v1:demo-db';
 
@@ -620,8 +620,8 @@ test.describe('Export CSV', () => {
 // OPTION_LINES (tests/e2e/helpers/order-options.ts): Dal makhani Full + Extra butter x2, Dal makhani Half, a Veg thali with six choices, a Butter naan.
 const OPTION_ORDER = '1101';
 
-/** Adds a served order with option lines to the demo database, then opens the order list on just that order. */
-async function openOptionOrder(page: Page, lang: Lang = 'en') {
+/** Adds a served order with option lines (OPTION_LINES, or the lines given: COMBO_LINES) to the demo database, then opens the order list on just that order. */
+async function openOptionOrder(page: Page, lang: Lang = 'en', lines: readonly { price: number; quantity: number; options: readonly object[] }[] = OPTION_LINES, number = OPTION_ORDER) {
   await openOrders(page, '?range=30d');
   await page.evaluate(
     ({ key, number, lines }) => {
@@ -648,9 +648,9 @@ async function openOptionOrder(page: Page, lang: Lang = 'en') {
       db.orders.push(base);
       window.localStorage.setItem(key, JSON.stringify(db));
     },
-    { key: DB_KEY, number: OPTION_ORDER, lines: OPTION_LINES },
+    { key: DB_KEY, number, lines },
   );
-  await page.goto(`/admin/orders?range=30d&q=${OPTION_ORDER}&lang=${lang}`);
+  await page.goto(`/admin/orders?range=30d&q=${number}&lang=${lang}`);
   await expect(page.getByTestId('orders-summary')).toContainText(/\d/, { timeout: 60_000 });
   await expect(rowsOf(page)).toHaveCount(1);
   await settle(page);
@@ -727,6 +727,96 @@ test.describe('Order lines with options', () => {
         const box = (await element.boundingBox())!;
         expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
         expect(await element.evaluate((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1), 'the options are not cut short').toBe(false);
+      }
+      expect(await serious(page)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+// ── Combos made of the menu's own dishes ─────────────────────────────────────────────────────────────────────────────
+// A combo's order line lists its parts as options that carry the dish (`itemId`) and a count above one (`qty`; docs/menu/combo-spec.md, section 4). The
+// lines are COMBO_LINES (tests/e2e/helpers/order-options.ts), put into the demo database like the option lines above, so these tests depend on neither the
+// guest screens nor a combo on the demo menu: Burger combo x2 (Chips, Corner burger, Coke), a Family thali combo with six parts (Roti x2 and Shrikhand x2
+// among them) and a plain Butter naan. The combo's price stays on the combo: nothing is split across the parts.
+const COMBO_ORDER = '1105';
+
+test.describe('Combos', () => {
+  test('the list, the open order and the receipt show the parts of a combo under it, a count above one after the part', async ({ page }) => {
+    await openOptionOrder(page, 'en', COMBO_LINES, COMBO_ORDER);
+    // The list shortens the order to its first two lines, each with its parts in brackets.
+    await expect(rowsOf(page).first()).toContainText(`2 × Burger combo (${partsOf(0)}), Family thali combo (${partsOf(1)})`);
+    await expect(rowsOf(page).first()).toContainText('Roti x2');
+    await expect(rowsOf(page).first()).toContainText('+1 more');
+
+    await page.getByTestId(`open-order-${COMBO_ORDER}`).click();
+    const dialog = page.getByRole('dialog', { name: `Order #${COMBO_ORDER}` });
+    await expect(dialog).toBeVisible();
+    const lines = dialog.getByTestId('order-lines').getByTestId('order-line');
+    await expect(lines).toHaveCount(COMBO_LINES.length);
+    for (const [i, line] of COMBO_LINES.entries()) {
+      const row = lines.nth(i);
+      await expect(row).toContainText(line.name.en);
+      // The combo's own price and quantity, as for any dish; the parts have no price of their own.
+      await expect(row).toContainText(`${line.quantity} × ${inr(line.price)}`);
+      await expect(row).toContainText(inr(line.price * line.quantity));
+      const parts = row.getByTestId('line-options');
+      if (line.options.length === 0) {
+        await expect(parts).toHaveCount(0);
+        continue;
+      }
+      await expect(parts).toHaveText(partsOf(i));
+      // Stacked: the combo's name, then its parts, then "quantity × price".
+      const tops = await row.locator('.flex-col > span').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      expect(tops).toHaveLength(3);
+      expect(tops[0]).toBeLessThan(tops[1]);
+      expect(tops[1]).toBeLessThan(tops[2]);
+    }
+    await expect(lines.nth(1).getByTestId('line-options')).toHaveText('Roti x2, Paneer butter masala, Dal tadka, Jeera rice, Masala papad, Shrikhand x2');
+
+    // On paper the receipt lists the same parts, in plain black.
+    await page.emulateMedia({ media: 'print' });
+    const receipt = page.getByTestId('receipt-print');
+    await expect(receipt).toBeVisible();
+    const printed = receipt.getByTestId('line-options');
+    await expect(printed).toHaveCount(2);
+    await expect(printed.nth(0)).toHaveText(partsOf(0));
+    await expect(printed.nth(1)).toHaveText(partsOf(1));
+    for (const element of await printed.all()) expect(await element.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(0, 0, 0)');
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  test('the CSV lists the parts of a combo in brackets after it in the Items column', async ({ page }) => {
+    await openOptionOrder(page, 'en', COMBO_LINES, COMBO_ORDER);
+    const file = await readDownload(page, () => page.getByTestId('orders-export').click());
+    const rows = parseCsv(file.text.replace(/^﻿/, ''));
+    expect(rows).toHaveLength(2);
+    expect(rows[1][0]).toBe(COMBO_ORDER);
+    expect(rows[1][7]).toBe(`2 x Burger combo (${partsOf(0)}); 1 x Family thali combo (${partsOf(1)}); 3 x Butter naan`);
+    expect(rows[1][7]).toContain('Roti x2');
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`a long list of parts wraps and nothing overflows at 360px in ${lang}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.setViewportSize({ width: 360, height: 780 });
+      await openOptionOrder(page, lang, COMBO_LINES, COMBO_ORDER);
+      await expectNoHorizontalOverflow(page);
+      await expect(rowsOf(page).first()).toContainText('(' + partsOf(1, lang) + ')');
+
+      await page.getByTestId(`open-order-${COMBO_ORDER}`).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByTestId('order-detail')).toBeVisible();
+      await dialogSettled(page);
+      await expectNoHorizontalOverflow(page);
+
+      const list = dialog.getByTestId('order-lines');
+      await expect(list.getByTestId('line-options').nth(1)).toHaveText(partsOf(1, lang));
+      const frame = (await list.boundingBox())!;
+      for (const element of await list.getByTestId('line-options').all()) {
+        const box = (await element.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+        expect(await element.evaluate((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1), 'the parts are not cut short').toBe(false);
       }
       expect(await serious(page)).toEqual([]);
       expect(errors).toEqual([]);

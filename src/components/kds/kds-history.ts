@@ -1,12 +1,20 @@
 // What the History view computes and exports: today's figures, the top dishes, and the CSV. Pure functions over the
 // closed orders the service hands over.
 import type { LocalizedText } from '@/i18n';
+import { dishUnitsOfLine } from '@/lib/menu/links';
 import type { Order } from '@/lib/services/types';
 
 export interface TopDish {
-  itemId: string;
+  /** What the dish is counted under (unique in the list): `dish:<dish id>`, or `name:<English name, lower case>` for a legacy line that carries no dish id. */
+  key: string;
+  /** The dish; null for a legacy line that was counted by its name. */
+  dishId: string | null;
+  /** The newest name the dish had on a served order (a renamed dish shows its new name; a typed name can no longer split it). */
   name: LocalizedText;
+  /** Units of the dish: sold alone plus the units inside combos (line quantity x the part's count). A combo also counts as itself. */
   quantity: number;
+  /** Of `quantity`, the units that were inside combos. */
+  inCombos: number;
 }
 
 export interface TodayFigures {
@@ -42,25 +50,42 @@ export function todayFigures(history: Order[], now: number, topCount = 5): Today
   }
   const peak = Array.from(perHour.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
 
-  // A dish is its name: on a live restaurant every order line has its own id, so grouping by id would list each line separately. The chosen
-  // options are not part of the key either: a Half and a Full of the same dish, or one with and one without extra cheese, count as one dish.
+  // A dish is its id (`menuItemId`), never the name somebody typed: "Burger" and "Barger" are two dishes only when two dishes exist. A line's own id is
+  // not the dish (on a live restaurant every order line has its own row id), and the chosen options are not part of the key: a Half and a Full of the
+  // same dish count as one. A line with no dish id (stored before ids were kept, or its dish was deleted) is counted by its English name. The units of
+  // a combo's parts count with the dish they stand for (`dishUnitsOfLine`), so a burger sold alone and inside combos is one entry.
   const dishes = new Map<string, TopDish>();
-  const keyOf = (line: Order['lines'][number]) => (line.name.en ?? Object.values(line.name)[0] ?? line.itemId).trim().toLowerCase();
+  const namedAt = new Map<string, number>();
   for (const o of served) {
+    const at = new Date(o.closedAt ?? o.createdAt).getTime();
     for (const line of o.lines) {
-      const key = keyOf(line);
-      const known = dishes.get(key);
-      if (known) known.quantity += line.quantity;
-      else dishes.set(key, { itemId: line.itemId, name: line.name, quantity: line.quantity });
+      dishUnitsOfLine(line).forEach((entry, index) => {
+        const key = entry.dishId ? `dish:${entry.dishId}` : `name:${(entry.name.en ?? Object.values(entry.name)[0] ?? line.itemId).trim().toLowerCase()}`;
+        const inside = index > 0 ? entry.units : 0;
+        const known = dishes.get(key);
+        if (!known) {
+          dishes.set(key, { key, dishId: entry.dishId || null, name: entry.name, quantity: entry.units, inCombos: inside });
+          namedAt.set(key, at);
+          return;
+        }
+        known.quantity += entry.units;
+        known.inCombos += inside;
+        // The newest served order names the dish (a later line of the same order wins a tie).
+        if (at >= (namedAt.get(key) ?? 0)) {
+          known.name = entry.name;
+          namedAt.set(key, at);
+        }
+      });
     }
   }
 
+  const byPopularity = (a: TopDish, b: TopDish) => b.quantity - a.quantity || (a.name.en ?? '').localeCompare(b.name.en ?? '') || a.key.localeCompare(b.key);
   return {
     count: served.length,
     revenue: Math.round(served.reduce((sum, o) => sum + o.totals.total, 0) * 100) / 100,
     averagePrepMinutes: preps.length ? Math.round(preps.reduce((a, b) => a + b, 0) / preps.length) : null,
     peakHour: peak ? peak[0] : null,
-    top: Array.from(dishes.values()).sort((a, b) => b.quantity - a.quantity || (a.name.en ?? '').localeCompare(b.name.en ?? '')).slice(0, topCount),
+    top: Array.from(dishes.values()).sort(byPopularity).slice(0, topCount),
   };
 }
 

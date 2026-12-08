@@ -500,6 +500,217 @@ test.describe('Dishes with options', () => {
   }
 });
 
+// A combo is a dish made of the menu's own dishes (docs/menu/combo-spec.md). The demo menu has one (src/lib/services/mock/demo-data.ts), `lunch-combo`, "Veg lunch
+// combo" at ₹399, in the Combos category:
+//   included   papad (a dish kept off the menu, so it exists only in the combo), dal makhani, butter naan x2      groups gpapad01, gdal0001, gnaan001; choices cpapad01, cdal0001, cnaan001
+//   choose one hara bhara kebab, or paneer tikka +₹40 ("Choose your starter")                                      group gstart001; choices ckebab01, ctikka01
+//   optional   garlic naan +₹40 ("Add to your combo")                                                              group gadd00001; choice cgarlic01
+// The guest sees the dishes' own names and marks, in the guest's language; a part that is sold out is disabled and says so.
+const COMBO = 'lunch-combo';
+const COMBO_LINE = (starter: string) => `line-${COMBO}:${['cdal0001', starter, 'cnaan001', 'cpapad01'].sort().join('.')}`;
+
+/** What the owner's sold-out switch does to dishes that sit inside a combo: marks them in the demo database, then loads the menu again. */
+async function markSoldOut(page: Page, dishIds: string[]) {
+  await page.evaluate((ids) => {
+    const key = 'rm:v1:demo-db';
+    const db = JSON.parse(window.localStorage.getItem(key)!);
+    for (const category of db.menu) for (const item of category.items) if (ids.includes(item.id)) item.isAvailable = false;
+    window.localStorage.setItem(key, JSON.stringify(db));
+  }, dishIds);
+  await page.reload();
+  await expect(dish(page, COMBO)).toBeVisible();
+  await settle(page);
+}
+
+test.describe('Combos made of the menu\'s own dishes', () => {
+  test('the row says what the combo includes and what the guest chooses, in one quiet line; no other dish has that line; the dish only the combo uses is not on the menu', async ({ page }) => {
+    await openMenu(page);
+    const row = dish(page, COMBO);
+    await expect(row.getByTestId('combo-included')).toHaveText('Includes Papad, Dal makhani, Butter naan x2');
+    await expect(row.getByTestId('combo-choose')).toHaveText('Your choice: Choose your starter');
+    await expect(row.getByTestId('badge-combo')).toHaveText('Combo');
+    // The paneer starter costs more, so the price depends on the choice; the included dishes and the optional one do not decide it.
+    await expect(row.getByTestId('dish-price')).toHaveText('from ₹399');
+    await expect(row.getByTestId('customisable')).toBeVisible();
+    await expect(dish(page, 'dal-makhani').getByTestId('combo-includes')).toHaveCount(0);
+    await expect(dish(page, 'veg-biryani').getByTestId('combo-includes')).toHaveCount(0);
+    await expect(dish(page, 'papad')).toHaveCount(0);
+    // A dish with typed options only (no linked dish) keeps its "from" price and has no combo line.
+    await expect(dish(page, 'veg-biryani').getByTestId('dish-price')).toHaveText('from ₹250');
+  });
+
+  test('the sheet shows the included dishes as lines, not radio buttons; the choose-one group is radio buttons with the dishes\' names and marks; Add waits for the starter', async ({ page }) => {
+    await openMenu(page);
+    await dish(page, COMBO).getByTestId('add').click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheet(page)).toContainText('Customise Veg lunch combo');
+
+    // Included: three lines under one heading, already chosen, with nothing to press, the count after the name.
+    await expect(page.getByTestId('option-included')).toContainText('Included');
+    await expect(page.getByTestId('option-included-cpapad01')).toContainText('Papad');
+    await expect(page.getByTestId('option-included-cdal0001')).toContainText('Dal makhani');
+    await expect(page.getByTestId('option-included-cnaan001')).toContainText('Butter naan x2');
+    await expect(page.getByTestId('option-group-gdal0001')).toHaveAttribute('data-included', 'true');
+    await expect(page.getByTestId('option-group-gdal0001').locator('input')).toHaveCount(0);
+    await expect(page.getByTestId('option-included').getByTestId('option-sold-out')).toHaveCount(0);
+
+    // Choose one: the dishes of the menu, each with its mark and its extra charge.
+    const starter = page.getByTestId('option-group-gstart001');
+    await expect(starter).toContainText('Choose your starter');
+    await expect(starter).toContainText('Required');
+    await expect(starter).toContainText('Choose 1');
+    await expect(choice(page, 'ckebab01')).toContainText('Hara bhara kebab');
+    await expect(choice(page, 'ctikka01')).toContainText('Paneer tikka');
+    await expect(choice(page, 'ckebab01').locator('[data-dietary="veg"]')).toBeVisible();
+    await expect(page.getByTestId('option-price-ctikka01')).toHaveText('+₹40');
+    await expect(page.getByTestId('option-group-gadd00001')).toContainText('Optional');
+    await expect(choice(page, 'cgarlic01')).toContainText('Garlic naan');
+
+    // The included dishes are chosen for the guest; the starter is not, so Add waits for it and says which group.
+    await expect(sheetAdd(page)).toBeDisabled();
+    await expect(page.getByTestId('option-missing')).toContainText('Choose your starter');
+    await choice(page, 'ckebab01').click();
+    await expect(picked(page, 'ckebab01')).toBeChecked();
+    await expect(sheetAdd(page)).toBeEnabled();
+    await expect(sheetAdd(page)).toContainText('₹399');
+    await choice(page, 'ctikka01').click();
+    await expect(picked(page, 'ckebab01')).not.toBeChecked();
+    await expect(sheetAdd(page)).toContainText('₹439');
+    await choice(page, 'cgarlic01').click();
+    await expect(sheetAdd(page)).toContainText('₹479');
+    await choice(page, 'cgarlic01').click();
+    await expect(sheetAdd(page)).toContainText('₹439');
+
+    await sheetAdd(page).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(dish(page, COMBO).getByTestId('quantity')).toHaveText('1');
+  });
+
+  test('the cart keeps one line per choice set, writes the included count after the dish, and the combo\'s parts are not units for an offer on those dishes', async ({ page }) => {
+    await openMenu(page);
+    await addWithOptions(page, COMBO, ['ckebab01']);
+    await addWithOptions(page, COMBO, ['ctikka01'], 'increase');
+    await expect(dish(page, COMBO).getByTestId('quantity')).toHaveText('2');
+    await openCart(page);
+
+    const kebabLine = page.getByTestId(COMBO_LINE('ckebab01'));
+    const tikkaLine = page.getByTestId(COMBO_LINE('ctikka01'));
+    await expect(page.getByTestId('cart-lines').locator('li')).toHaveCount(2);
+    await expect(kebabLine.getByTestId('line-options')).toHaveText('Papad, Dal makhani, Butter naan x2, Hara bhara kebab');
+    await expect(tikkaLine.getByTestId('line-options')).toHaveText('Papad, Dal makhani, Butter naan x2, Paneer tikka');
+    await expect(kebabLine).toContainText('₹399');
+    await expect(tikkaLine).toContainText('₹439');
+    await expect(page.getByTestId('subtotal')).toHaveText('₹838');
+    // The kebab inside the combo is not a kebab "bought": the demo's buy 1 get 1 free on the Hara bhara kebab gives nothing here.
+    await expect(page.getByTestId('offer-applied')).toHaveCount(0);
+    await expect(page.getByTestId('offer-nudge')).toHaveCount(0);
+    await expect(page.getByTestId('discount')).toHaveCount(0);
+    await expect(page.getByTestId('total')).toHaveText('₹879.90'); // 838 + 5% GST
+
+    // More of the same parts is the same line (the count of a part is not part of the line).
+    await kebabLine.getByTestId('increase').click();
+    await expect(kebabLine.getByTestId('quantity')).toHaveText('2');
+    await expect(page.getByTestId('cart-lines').locator('li')).toHaveCount(2);
+    await expect(page.getByTestId('discount')).toHaveCount(0);
+  });
+
+  test('an order for a combo: the slip and the receipt list its parts with the count, and the price is the combo\'s own plus the extras', async ({ page }) => {
+    await openMenu(page);
+    await addWithOptions(page, COMBO, ['ckebab01', 'cgarlic01']); // 399 + 40
+    await openCart(page);
+    await expect(page.getByTestId('subtotal')).toHaveText('₹439');
+    await expect(page.getByTestId('total')).toHaveText('₹460.95');
+    await placeOrder(page);
+
+    const slip = page.getByTestId('order-slip');
+    await expect(slip).toContainText('Veg lunch combo');
+    await expect(slip.getByTestId('line-options')).toHaveText('Papad, Dal makhani, Butter naan x2, Hara bhara kebab, Garlic naan');
+    await expect(slip.getByTestId('total')).toHaveText('₹460.95');
+    await page.getByTestId('view-receipt').click();
+    await expect(page.getByTestId('receipt').getByTestId('line-options')).toContainText('Butter naan x2');
+    await page.keyboard.press('Escape');
+  });
+
+  test('a sold-out dish inside the combo: a starter that is gone is disabled and marked while the other can still be chosen', async ({ page }) => {
+    await openMenu(page);
+    await markSoldOut(page, ['hara-bhara-kebab']);
+    await expect(dish(page, 'hara-bhara-kebab')).toContainText('Sold out');
+    // The combo can still be ordered: the paneer starter is there.
+    await expect(dish(page, COMBO).getByTestId('add')).toBeVisible();
+    await dish(page, COMBO).getByTestId('add').click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(choice(page, 'ckebab01')).toContainText('Sold out');
+    await expect(choice(page, 'ckebab01')).toHaveAttribute('data-available', 'false');
+    await expect(picked(page, 'ckebab01')).toBeDisabled();
+    await expect(choice(page, 'ctikka01')).not.toContainText('Sold out');
+    await choice(page, 'ctikka01').click();
+    await expect(sheetAdd(page)).toContainText('₹439');
+    await sheetAdd(page).click();
+    await expect(dish(page, COMBO).getByTestId('quantity')).toHaveText('1');
+  });
+
+  test('a sold-out included dish makes the combo sold out: no Add, the line says which dish, and a combo already in the cart is taken off with a message', async ({ page }) => {
+    await openMenu(page);
+    await addWithOptions(page, COMBO, ['ckebab01']);
+    await expect(dish(page, COMBO).getByTestId('quantity')).toHaveText('1');
+    // The papad is only in the combo (it is not on the menu), and it runs out.
+    await markSoldOut(page, ['papad']);
+    const row = dish(page, COMBO);
+    await expect(row).toContainText('Sold out');
+    await expect(row.getByTestId('combo-included')).toContainText('Papad (sold out)');
+    await expect(row.getByTestId('add')).toHaveCount(0);
+    await expect(row.getByTestId('increase')).toHaveCount(0);
+    await expect(dish(page, 'dal-makhani').getByTestId('add')).toBeVisible();
+
+    // The guest's cart still held it: the cart page checks the lines against the menu, takes it off and says so.
+    await page.locator('[data-testid="sticky-cart"], [data-testid="panel-checkout"]').filter({ visible: true }).first().click();
+    await page.waitForURL('**/r/demo/cart');
+    await expect(page.getByTestId('cart-changed')).toContainText('Veg lunch combo');
+    await expect(page.getByTestId('cart-changed')).toContainText('Not available right now');
+    await expect(page.getByTestId('cart-empty')).toBeVisible();
+  });
+
+  test('on a menu nobody can order from, the combo lists what it includes and the choices as plain text, with no Add', async ({ page }) => {
+    await page.goto('/r/demo-menu?table=5');
+    await expect(dish(page, COMBO)).toBeVisible({ timeout: 30_000 });
+    await expect(dish(page, COMBO).getByTestId('combo-included')).toHaveText('Includes Papad, Dal makhani, Butter naan x2');
+    const options = page.getByTestId(`dish-options-${COMBO}`);
+    await expect(options).toContainText('Choose your starter: Hara bhara kebab ₹399 · Paneer tikka ₹439');
+    await expect(options).toContainText('Add to your combo: Garlic naan +₹40');
+    // The included dishes are in the "Includes" line, not listed twice.
+    await expect(options).not.toContainText('Papad');
+    await expect(dish(page, COMBO).getByTestId('add')).toHaveCount(0);
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`the combo's row and its sheet hold up in ${lang}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await openMenu(page, `?table=5&lang=${lang}`);
+      await expect(dish(page, COMBO).getByTestId('combo-included')).toContainText('x2');
+      await expectNoHorizontalOverflow(page);
+      expect(await smallTouchTargets(page), `menu ${lang}`).toEqual([]);
+
+      await dish(page, COMBO).getByTestId('add').click();
+      await expect(sheet(page)).toBeVisible();
+      await expect(sheet(page)).toHaveAccessibleName(/.+/);
+      await expect(page.getByTestId('option-included')).toBeVisible();
+      await settle(page);
+      await expectNoHorizontalOverflow(page);
+      expect(await smallTouchTargets(page), `combo sheet ${lang}`).toEqual([]);
+      expect(await seriousViolations(page), `combo sheet ${lang}`).toEqual([]);
+      const spill = await sheet(page).evaluate((paper) => {
+        const box = paper.getBoundingClientRect();
+        return Array.from(paper.querySelectorAll<HTMLElement>('*')).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1);
+        }).length;
+      });
+      expect(spill, 'elements sticking out of the sheet').toBe(0);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test.describe('A cart saved before options existed, and a menu that changed under the cart', () => {
   /** What an older version of the app saved: lines without `options` and `menuItemId`. */
   const legacyCart = (lines: { itemId: string; name: string; price: number; quantity: number }[]) =>

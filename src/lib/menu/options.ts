@@ -6,7 +6,8 @@ import type { DishBadge, ItemOptionGroup } from '../services/types';
 
 export const OPTION_LIMITS = { groups: 8, choicesPerGroup: 24, nameLength: 60, maxDelta: 10000, bytes: 16 * 1024 } as const;
 export const OPTION_ID = /^[a-z0-9]{4,12}$/;
-export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** A dish id as a link target: a uuid on a live restaurant (the database validator is stricter and accepts only a uuid), a short slug in the demo restaurant. */
+export const DISH_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 /** How many of a linked dish one choice can include. */
 export const LINK_QTY_MAX = 10;
 
@@ -59,7 +60,7 @@ export function validateOptions(groups: readonly ItemOptionGroup[]): string[] {
       if (!Number.isFinite(paise) || choice.delta < 0 || choice.delta > OPTION_LIMITS.maxDelta || Math.abs(paise - Math.round(paise)) > 1e-6) problems.add('delta');
       if (typeof choice.available !== 'boolean') problems.add('available');
       // A combo part: the link is a dish id, the count 1 to 10, and a count means nothing without a link (mirrors the SQL validator).
-      if (choice.itemId !== undefined && (typeof choice.itemId !== 'string' || !UUID.test(choice.itemId))) problems.add('link-id');
+      if (choice.itemId !== undefined && (typeof choice.itemId !== 'string' || !DISH_ID.test(choice.itemId))) problems.add('link-id');
       if (choice.qty !== undefined && (choice.itemId === undefined || !Number.isInteger(choice.qty) || choice.qty < 1 || choice.qty > LINK_QTY_MAX)) problems.add('link-qty');
     }
   }

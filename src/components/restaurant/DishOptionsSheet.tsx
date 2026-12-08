@@ -1,12 +1,14 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { EntBottomSheet, EntButton, EntCheckbox, EntIcon, EntIconButton, EntRadio, useWindowSizeClass, type EntBottomSheetProps } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import { groupIsRequired } from '@/lib/menu/options';
-import { clearGroup, missingGroups, pickChoice, startingChoices } from '@/lib/ordering/cart-lines';
+import { blockedBy, canOrder, clearGroup, isIncludedGroup, missingGroups, partLabel, pickChoice, startingChoices } from '@/lib/ordering/cart-lines';
 import { resolveOptions } from '@/lib/ordering/price-basket';
 import type { ItemOptionChoice, ItemOptionGroup, MenuItem } from '@/lib/services/types';
+import { DietaryMarker } from './DietaryMarker';
 
 // EntBottomSheet forwards `sx` and `slotProps` to MUI's SwipeableDrawer, but its type declaration leaves them out.
 type SheetProps = EntBottomSheetProps & { sx?: any; slotProps?: Record<string, any> };
@@ -25,9 +27,37 @@ function groupHint(group: ItemOptionGroup, t: Translate, number: (n: number) => 
   return t('menu.options.chooseBetween', { min: number(group.min), max: number(group.max) });
 }
 
+/**
+ * What a linked choice shows besides its name: the dish's small picture (when the menu has one) and its veg / non-veg mark, so a guest picking the burger of a
+ * combo sees the dish they know. A typed choice (a size, an extra) has neither. The picture is decoration; the dish's name is the label.
+ */
+function PartLook({ choice, soldOut }: { choice: Pick<ItemOptionChoice, 'imageUrl' | 'dietary'>; soldOut: boolean }) {
+  return (
+    <>
+      {choice.imageUrl ? (
+        <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-m3-sm bg-surface-container-high" data-testid="option-part-photo">
+          <Image src={choice.imageUrl} alt="" fill unoptimized sizes="40px" className={`object-cover ${soldOut ? 'grayscale' : ''}`} />
+        </span>
+      ) : null}
+      {choice.dietary ? <DietaryMarker type={choice.dietary} size={18} /> : null}
+    </>
+  );
+}
+
+function SoldOutMark() {
+  const { t } = useLocale();
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 text-m3-label-large text-on-surface-variant" data-testid="option-sold-out">
+      <EntIcon name="block" size={16} />
+      {t('menu.soldOut')}
+    </span>
+  );
+}
+
 function ChoiceRow({ group, choice, checked, atLimit, onPick }: { group: ItemOptionGroup; choice: ItemOptionChoice; checked: boolean; atLimit: boolean; onPick: () => void }) {
   const { t, locale, currency } = useLocale();
-  const name = resolveLocalizedText(choice.name, locale);
+  // A dish of the menu inside a combo carries its count ("Roti x2"); a typed choice has none.
+  const name = partLabel(resolveLocalizedText(choice.name, locale), choice.qty);
   const disabled = !choice.available || (group.kind === 'multi' && !checked && atLimit);
   return (
     <label
@@ -41,19 +71,57 @@ function ChoiceRow({ group, choice, checked, atLimit, onPick }: { group: ItemOpt
       ) : (
         <EntCheckbox checked={checked} disabled={disabled} name={group.id} value={choice.id} onChange={onPick} />
       )}
+      <PartLook choice={choice} soldOut={!choice.available} />
       <span className={`min-w-0 flex-1 break-words text-m3-body-large ${disabled ? 'text-on-surface-variant' : 'text-on-surface'}`}>{name}</span>
-      {!choice.available ? (
-        <span className="inline-flex shrink-0 items-center gap-1 text-m3-label-large text-on-surface-variant">
-          <EntIcon name="block" size={16} />
-          {t('menu.soldOut')}
-        </span>
-      ) : null}
+      {!choice.available ? <SoldOutMark /> : null}
       {choice.delta > 0 ? (
         <span className="shrink-0 font-mono text-m3-body-large tabular-nums text-on-surface-variant" data-testid={`option-price-${choice.id}`}>
           {t('menu.options.choicePrice', { price: currency(choice.delta) })}
         </span>
       ) : null}
     </label>
+  );
+}
+
+/**
+ * The dishes a combo always comes with, as lines with a tick instead of radio buttons the guest would have to understand: they are chosen already and cannot be
+ * taken off. A part that is sold out says so (and the combo cannot be added then: see the note in the footer).
+ */
+function IncludedBlock({ groups }: { groups: ItemOptionGroup[] }) {
+  const { t, locale, currency } = useLocale();
+  const headingId = React.useId();
+  return (
+    <section data-testid="option-included" aria-labelledby={headingId} className="flex flex-col gap-1">
+      <h3 id={headingId} className="m-0 min-w-0 break-words text-m3-title-medium">
+        {t('guestPortal.includedTitle')}
+      </h3>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {groups.map((group) => {
+          const part = group.choices[0]!;
+          return (
+            <li key={group.id} data-testid={`option-group-${group.id}`} data-included="true" data-required="true" className="flex min-h-12 items-center gap-2">
+              <span
+                data-testid={`option-included-${part.id}`}
+                data-available={part.available ? 'true' : 'false'}
+                className="flex min-w-0 flex-1 items-center gap-2"
+              >
+                <EntIcon name="check" size={20} className="shrink-0 text-on-surface-variant" />
+                <PartLook choice={part} soldOut={!part.available} />
+                <span className={`min-w-0 flex-1 break-words text-m3-body-large ${part.available ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                  {partLabel(resolveLocalizedText(part.name, locale), part.qty)}
+                </span>
+                {!part.available ? <SoldOutMark /> : null}
+                {part.delta > 0 ? (
+                  <span className="shrink-0 font-mono text-m3-body-large tabular-nums text-on-surface-variant" data-testid={`option-price-${part.id}`}>
+                    {t('menu.options.choicePrice', { price: currency(part.delta) })}
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -126,6 +194,10 @@ function SheetBody({
   const name = resolveLocalizedText(item.name, locale);
   const resolved = resolveOptions(item, selected);
   const missing = missingGroups(item, selected);
+  // A combo whose included part (or every choice of a required group) is sold out cannot be completed: say what, instead of "Still to choose".
+  const blocked = canOrder(item) ? [] : blockedBy(item);
+  const included = item.options.filter(isIncludedGroup);
+  const asked = item.options.filter((group) => !isIncludedGroup(group));
 
   const change = (next: string[]) => {
     setSelected(next);
@@ -142,13 +214,18 @@ function SheetBody({
       </header>
 
       <div className="flex flex-col gap-4 pb-4">
-        {item.options.map((group) => (
+        {included.length > 0 ? <IncludedBlock groups={included} /> : null}
+        {asked.map((group) => (
           <GroupSection key={group.id} group={group} selected={selected} onChange={change} />
         ))}
       </div>
 
       <footer className="sticky bottom-0 z-sticky mt-auto flex flex-col gap-2 border-t border-outline-variant bg-surface-container-low pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-        {!resolved.ok && missing.length > 0 ? (
+        {blocked.length > 0 ? (
+          <p className="m-0 break-words text-m3-body-medium text-on-surface-variant" aria-live="polite" data-testid="option-blocked">
+            {t('guestPortal.blockedNote', { names: blocked.map((name) => resolveLocalizedText(name, locale)).join(', ') })}
+          </p>
+        ) : !resolved.ok && missing.length > 0 ? (
           <p className="m-0 text-m3-body-medium text-on-surface-variant" aria-live="polite" data-testid="option-missing">
             {t('guestPortal.stillToChoose', { groups: missing.map((group) => resolveLocalizedText(group.name, locale)).join(', ') })}
           </p>
@@ -156,7 +233,7 @@ function SheetBody({
         <EntButton
           size="medium"
           fullWidth
-          disabled={!resolved.ok}
+          disabled={!resolved.ok || blocked.length > 0}
           onClick={() => onAdd(item, selected)}
           data-testid="option-add"
           sx={{ height: 'auto', minHeight: px56, whiteSpace: 'normal', textAlign: 'center' }}
@@ -174,6 +251,10 @@ function SheetBody({
  * a checkbox per choice in a multi group, the "+₹20" of each choice, sold-out choices disabled and marked, the dish's defaults already chosen, and the
  * live total in the button, which stays disabled until every required group has its choice. What the guest picked is kept when the sheet is closed
  * by mistake (Escape, the scrim, the close button) and comes back when it is opened again for the same dish; it is cleared once the dish is added.
+ *
+ * A combo (docs/menu/combo-spec.md) is the same sheet over choices that stand for dishes of the menu: the dishes it always comes with are lines under an
+ * "Included" heading (chosen already, nothing to press, the count after the name), the dishes to choose from are radio buttons or checkboxes with each dish's
+ * name, small picture and veg mark, and a dish that is sold out is disabled and says so.
  *
  * `onAdd` returns whether the dish went into the order; the sheet leaves closing itself to the caller then.
  */

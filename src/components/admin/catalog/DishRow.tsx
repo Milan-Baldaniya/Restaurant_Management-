@@ -7,7 +7,7 @@ import { resolveLocalizedText, useLocale } from '@/i18n';
 import type { Dietary, MenuItem } from '@/lib/services';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
 import { PriceCell } from './PriceCell';
-import { choiceCount } from '@/lib/menu/option-draft';
+import { comboParts, typedChoiceCount } from '@/lib/menu/combo-draft';
 import { BADGE_KEY, px44 } from './catalog-utils';
 
 /** Everything a row can ask for. One stable object, so a row only redraws when its own dish or selection changes. */
@@ -63,7 +63,9 @@ function Meta({ item }: { item: MenuItem }) {
   const spice = item.spiceLevel;
   // A dish saved before sizes and tags existed may not carry the fields.
   const badges = item.badges ?? [];
-  const optionCount = choiceCount(item.options ?? []);
+  // A combo's dishes are its parts, not options: the count here is only the sizes, extras and choices the guest picks from.
+  const optionCount = typedChoiceCount(item.options ?? []);
+  const parts = comboParts(item.options ?? []);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-m3-label-medium text-on-surface-variant">
       {item.dietary ? (
@@ -83,6 +85,18 @@ function Meta({ item }: { item: MenuItem }) {
           {t(BADGE_KEY[badge])}
         </span>
       ))}
+      {parts > 0 ? (
+        <span className="inline-flex items-center gap-1" data-testid="row-combo">
+          <EntIcon name="takeout_dining" size={16} />
+          {parts === 1 ? t('adminCatalog.row.comboOne') : t('adminCatalog.row.comboMany', { count: number(parts) })}
+        </span>
+      ) : null}
+      {item.isListed === false ? (
+        <span className="inline-flex items-center gap-1" data-testid="row-unlisted">
+          <EntIcon name="visibility_off" size={16} />
+          {t('adminCatalog.row.notListed')}
+        </span>
+      ) : null}
       {optionCount > 0 ? (
         <span className="inline-flex items-center gap-1" data-testid="row-options">
           <EntIcon name="tune" size={16} />

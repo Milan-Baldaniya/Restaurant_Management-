@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntIcon, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
-import { optionsText } from '@/lib/menu/options-text';
+import { lineOptionsText } from '@/lib/ordering/cart-lines';
 import type { Order } from '@/lib/services/types';
 import { nameWithOptions } from '@/components/admin/orders/orders-model';
 import { STATUS_TONE, tableLabelOf } from '@/components/restaurant/OrderSlip';
@@ -67,8 +67,9 @@ export function KdsHistoryAnalytics({ history, shown, query, onOpen }: Props) {
   const total = shown.length;
   const label = total === 0 ? (query.trim() ? t('kds.history.noMatch') : t('kds.history.none')) : t('kds.history.showing', { from: number(start + 1), to: number(start + rows.length), total: number(total) });
 
-  // "Burger (Large, Extra cheese) ×2": the chosen options follow the dish, so two lines of one dish are told apart.
-  const lineName = (l: Order['lines'][number]) => nameWithOptions(resolveLocalizedText(l.name, locale), optionsText(l.options, locale));
+  // "Burger (Large, Extra cheese) ×2": the chosen options follow the dish, so two lines of one dish are told apart. A combo's parts are its options:
+  // "Burger combo (Aloo burger, Chips, Roti x2) ×1".
+  const lineName = (l: Order['lines'][number]) => nameWithOptions(resolveLocalizedText(l.name, locale), lineOptionsText(l.options, locale));
   const items = (order: Order) => order.lines.map((l) => `${lineName(l)} ×${number(l.quantity)}`).join(', ');
 
   // "11 am – 12 pm": the whole hour needs no minutes.
@@ -117,12 +118,18 @@ export function KdsHistoryAnalytics({ history, shown, query, onOpen }: Props) {
         {figures.top.length > 0 ? (
           <ol className="m-0 flex list-none flex-col gap-3 p-0">
             {figures.top.map((dish, index) => (
-              <li key={dish.itemId} className="flex flex-col gap-1" data-testid="top-dish">
+              <li key={dish.key} className="flex flex-col gap-1" data-testid="top-dish">
                 <div className="flex items-baseline gap-3">
                   <span className="w-6 font-mono text-m3-body-large tabular-nums text-on-surface-variant">{number(index + 1)}</span>
                   <span className="min-w-0 flex-1 break-words text-m3-body-large">{resolveLocalizedText(dish.name, locale)}</span>
                   <span className="text-m3-body-large tabular-nums">{t('kds.history.sold', { n: number(dish.quantity) })}</span>
                 </div>
+                {/* A dish counts the units inside combos too, so this says how many of the total they were (nothing is said for a dish never in a combo). */}
+                {dish.inCombos > 0 ? (
+                  <p className="m-0 ml-9 break-words text-m3-body-small text-on-surface-variant" data-testid="top-dish-combos">
+                    {t('kds.history.inCombos', { n: number(dish.inCombos) })}
+                  </p>
+                ) : null}
                 <div aria-hidden="true" className="ml-9 h-1 rounded-m3-full bg-surface-container-highest">
                   <div className="h-1 rounded-m3-full bg-on-surface-variant" style={{ width: `${Math.max(4, Math.round((dish.quantity / topMax) * 100))}%` }} />
                 </div>

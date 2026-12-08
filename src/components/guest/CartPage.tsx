@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { EntButton, EntIcon, EntSegmentedButtons, EntTextField } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
-import { optionsText } from '@/lib/menu/options-text';
-import type { RemovedLine } from '@/lib/ordering/cart-lines';
+import { lineOptionsText, type RemovedLine } from '@/lib/ordering/cart-lines';
 import { formatMobile, isValidMobile, normaliseMobile, readGuest, rememberOrder, saveGuest } from '@/lib/guest-session';
 import { pickNudge } from '@/lib/ordering/offer-text';
 import { getServices, type MenuCategory, type Offer, type PaymentMethod, type PlaceOrderResult } from '@/lib/services';
@@ -43,7 +42,7 @@ function RemovedNotice({ removed, onDismiss }: { removed: RemovedLine[]; onDismi
       <h2 className="m-0 text-m3-title-small font-medium">{t('guestPortal.cartUpdatedTitle')}</h2>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-m3-body-medium">
         {removed.map(({ line, reason }) => {
-          const choices = optionsText(line.options, locale);
+          const choices = lineOptionsText(line.options, locale);
           return (
             <li key={line.itemId} data-testid={`cart-changed-${line.itemId}`} className="break-words">
               <span className="font-medium">

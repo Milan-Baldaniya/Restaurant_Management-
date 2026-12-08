@@ -1,11 +1,15 @@
 // Deterministic demo restaurant served for the slug "demo". Same data on every run, so a page can be reviewed (and
-// tested) without a database. Thirteen dishes cover every state a card must handle: all three FSSAI markers, a popular
-// pick, a sold-out dish, and all three languages. Four of them also show the options feature: a required Half/Full size
+// tested) without a database. Fourteen dishes cover every state a card must handle: all three FSSAI markers, a popular
+// pick, a sold-out dish, and all three languages. Three of them also show the options feature: a required Half/Full size
 // (Veg biryani), optional extras (Garlic naan), a plate with two required "choose one" groups (Paneer butter masala, one
 // choice sold out) and tags (best seller, chef special, must try, new, thali, today's special). Dish ids, names and base
 // prices are what the end-to-end tests read, so they never change; the dishes the tests add to the cart with one tap
 // (Paneer tikka, Dal makhani, Butter chicken, Butter naan, Sweet lassi) have no options, because a dish with options
 // opens its sheet instead.
+// A sixth category, "Combos", shows the combo feature (docs/menu/combo-spec.md): one combo made of the menu's own dishes and the solo dish that exists
+// only to sit inside it (a papad, kept off the guest menu). No end-to-end spec deletes a dish the combo uses, and the seeded order history never picks the
+// combo or the papad (db.ts).
+import { cachedName, choiceFromDish } from '@/lib/menu/links';
 import type { ItemOptionGroup, MenuCategory, MenuItem, Offer, RestaurantInfo, TableRef } from '../types';
 
 export const DEMO_SLUG = 'demo';
@@ -130,7 +134,8 @@ const PLATE_CHOICES: ItemOptionGroup[] = [
   },
 ];
 
-export const DEMO_MENU: MenuCategory[] = [
+/** The five categories the demo always had, in the order they were seeded. */
+const CORE_MENU: MenuCategory[] = [
   {
     id: 'cat-starters',
     name: { en: 'Starters', hi: 'स्टार्टर्स', gu: 'સ્ટાર્ટર્સ' },
@@ -347,6 +352,96 @@ export const DEMO_MENU: MenuCategory[] = [
   },
 ];
 
+// ── The showcase combo (docs/menu/combo-spec.md) ──────────────────────────────────────────────────────────────────────────────
+// A combo is an ordinary dish whose option groups LINK dishes already on the menu (`choice.itemId`), so a dish renamed or sold out is renamed or sold out in the
+// combo too. The existing end-to-end specs delete Masala chaas, Sweet lassi and Gulab jamun (the screens refuse to delete a dish a combo uses), so no drink and no
+// dessert is a part; the parts they only order, edit or mark sold out are untouched by it. Ordering the parts alone is exactly as before, and an offer on a dish
+// never counts it inside the combo. The ids of the dishes, groups and choices below are what the end-to-end specs of the combo read: they never change.
+
+export const DEMO_COMBO_CATEGORY_ID = 'cat-combos';
+/** The solo dish that exists only to sit inside the combo: not on the guest menu (`isListed: false`), so it cannot be ordered alone. */
+export const DEMO_PAPAD_ID = 'papad';
+export const DEMO_COMBO_ID = 'lunch-combo';
+
+const coreDish = (id: string): MenuItem => {
+  const found = CORE_MENU.flatMap((category) => category.items).find((dish) => dish.id === id);
+  if (!found) throw new Error(`the demo menu has no dish ${id}`);
+  return found;
+};
+
+const PAPAD: MenuItem = item(DEMO_COMBO_CATEGORY_ID, {
+  id: DEMO_PAPAD_ID,
+  name: { en: 'Papad', hi: 'पापड़', gu: 'પાપડ' },
+  description: {
+    en: 'Roasted papad with a pinch of masala.',
+    hi: 'थोड़े मसाले के साथ भुना पापड़।',
+    gu: 'થોડા મસાલા સાથે શેકેલો પાપડ.',
+  },
+  price: 20,
+  dietary: 'veg',
+  isListed: false,
+});
+
+/** A required group with one linked dish, pre-selected: an "Included" part of the combo. `qty` is how many of the dish it includes. */
+const includedPart = (groupId: string, choiceId: string, dish: MenuItem, qty = 1): ItemOptionGroup => ({
+  id: groupId,
+  name: cachedName(dish.name),
+  kind: 'single',
+  min: 1,
+  max: 1,
+  choices: [choiceFromDish(dish, choiceId, { qty, isDefault: true })],
+});
+
+const COMBO_OPTIONS: ItemOptionGroup[] = [
+  includedPart('gpapad01', 'cpapad01', PAPAD),
+  includedPart('gdal0001', 'cdal0001', coreDish('dal-makhani')),
+  // Two of the dish: what `qty` is for.
+  includedPart('gnaan001', 'cnaan001', coreDish('butter-naan'), 2),
+  // Choose one of two dishes; the paneer one costs more. No default, so the guest has to choose.
+  {
+    id: 'gstart001',
+    name: { en: 'Choose your starter', hi: 'अपना स्टार्टर चुनें', gu: 'તમારું સ્ટાર્ટર પસંદ કરો' },
+    kind: 'single',
+    min: 1,
+    max: 1,
+    choices: [choiceFromDish(coreDish('hara-bhara-kebab'), 'ckebab01'), choiceFromDish(coreDish('paneer-tikka'), 'ctikka01', { delta: 40 })],
+  },
+  // An optional dish that is also on the menu on its own.
+  {
+    id: 'gadd00001',
+    name: { en: 'Add to your combo', hi: 'कॉम्बो में जोड़ें', gu: 'કૉમ્બોમાં ઉમેરો' },
+    kind: 'multi',
+    min: 0,
+    max: 1,
+    choices: [choiceFromDish(coreDish('garlic-naan'), 'cgarlic01', { delta: 40 })],
+  },
+];
+
+const COMBO: MenuItem = item(DEMO_COMBO_CATEGORY_ID, {
+  id: DEMO_COMBO_ID,
+  name: { en: 'Veg lunch combo', hi: 'वेज लंच कॉम्बो', gu: 'વેજ લંચ કૉમ્બો' },
+  description: {
+    en: 'A full plate for one, with a starter of your choice.',
+    hi: 'एक व्यक्ति के लिए पूरी थाली, आपकी पसंद के स्टार्टर के साथ।',
+    gu: 'એક વ્યક્તિ માટે પૂરી થાળી, તમારી પસંદના સ્ટાર્ટર સાથે.',
+  },
+  price: 399,
+  dietary: 'veg',
+  spiceLevel: 1,
+  prepMinutes: 20,
+  options: COMBO_OPTIONS,
+  badges: ['combo'],
+});
+
+/** The sixth category: the combo, then the dish only it uses. A browser saved before version 4 gets exactly this once (db.ts). */
+export const DEMO_COMBO_CATEGORY: MenuCategory = {
+  id: DEMO_COMBO_CATEGORY_ID,
+  name: { en: 'Combos', hi: 'कॉम्बो', gu: 'કૉમ્બો' },
+  sortOrder: 6,
+  items: [COMBO, PAPAD],
+};
+
+export const DEMO_MENU: MenuCategory[] = [...CORE_MENU, DEMO_COMBO_CATEGORY];
 
 /**
  * The demo's own offer a guest has to type: 10% off from ₹300, at most ₹100. Dated first, so it is the older of the two offers.

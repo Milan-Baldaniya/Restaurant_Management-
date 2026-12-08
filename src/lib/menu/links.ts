@@ -3,7 +3,7 @@
 // The rules are docs/menu/combo-spec.md; the SQL side is migration 20261211120000 (`app.options_with_links`, the `links_guard` trigger, `app.resolve_options`).
 import type { LocalizedText } from '../../i18n';
 import type { ItemOptionChoice, ItemOptionGroup, MenuItem, OrderLine } from '../services/types';
-import { OPTION_LIMITS } from './options';
+import { OPTION_LIMITS } from './options.ts';
 
 type WithOptions = Pick<MenuItem, 'options'>;
 

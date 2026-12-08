@@ -112,10 +112,15 @@ function buildInvoice(order: Order, settings: RestaurantSettings, buyer: Buyer |
   };
 }
 
-/** The dish's English name, then what was chosen: "Veg biryani (Full)", "Garlic naan (Extra butter, Extra cheese)", exactly as the database writes it. */
+/**
+ * The dish's English name, then what was chosen: "Veg biryani (Full)", "Garlic naan (Extra butter, Extra cheese)", exactly as the database writes it. A combo's
+ * part with a count above 1 keeps its count ("Thali (Dal tadka, Roti x2)", migration 20261211130000); a count of 1, or none, adds nothing.
+ */
 function invoiceLineName(line: Order['lines'][number]): string {
   const name = line.name.en ?? Object.values(line.name)[0] ?? '';
-  const chosen = (line.options ?? []).map((option) => option.choiceName.en).filter((text): text is string => Boolean(text));
+  const chosen = (line.options ?? [])
+    .filter((option) => Boolean(option.choiceName?.en))
+    .map((option) => (option.qty !== undefined && option.qty > 1 ? `${option.choiceName.en} x${option.qty}` : (option.choiceName.en as string)));
   return chosen.length ? `${name} (${chosen.join(', ')})` : name;
 }
 

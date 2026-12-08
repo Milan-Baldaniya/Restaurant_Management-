@@ -4,7 +4,12 @@
 //
 // A line's identity is `itemId`: the dish id for a dish without options (so a cart saved before options existed keeps working), and
 // `${dishId}:${choice ids}` with options (`lineKey`). Two different choice sets of one dish are two lines; the same set merges.
-import type { Dietary, ItemOptionGroup, MenuItem, OrderLine, OrderLineOption } from '../services/types';
+// A combo is an ordinary dish whose choices link to other dishes of the menu (docs/menu/combo-spec.md): its line key is built the same way (a count is not
+// part of it), and the option snapshot of its line carries the link (`itemId`, `qty`) so the cart writes "Roti x2" like the receipt and the kitchen do.
+import type { Dietary, ItemOptionChoice, ItemOptionGroup, MenuItem, OrderLine, OrderLineOption } from '../services/types';
+import { resolveLocalizedText, type Locale, type LocalizedText } from '../../i18n/types.ts';
+import { isCombo, isLinked, isOrderable, qtyOf } from '../menu/links.ts';
+import { optionsText, partLabel } from '../menu/options-text.ts';
 import { cartLineFor, defaultChoiceIds } from './price-basket.ts';
 
 /** The server accepts 1 to 99 of a line (`order_items_quantity_range`); more would be refused when the order is placed. */
@@ -63,11 +68,41 @@ export function hydrateLines(raw: unknown): OrderLine[] {
 }
 
 /**
+ * Whether a guest can order the dish at all: it is on sale and every required group still has enough choices on sale (`isOrderable`). A stub or an older
+ * response may leave `options` out, which counts as none.
+ */
+export const canOrder = (item: Pick<MenuItem, 'isAvailable'> & Partial<Pick<MenuItem, 'options'>>): boolean => isOrderable({ isAvailable: item.isAvailable, options: item.options ?? [] });
+
+/**
+ * The line with `itemId` and `qty` added to every option that is a linked part of the dish (a combo's chips, its burger): the same two fields the server stores
+ * on the order line, so the cart, the slip and the receipt write the count the same way. A typed choice is left as it is. The server needs none of this to
+ * price or place the order (it knows the parts); `price-basket.ts` stays the one place that prices.
+ */
+function withLinks(line: OrderLine, item: Pick<MenuItem, 'options'>): OrderLine {
+  const linked = new Map<string, ItemOptionChoice>();
+  for (const group of item.options) for (const choice of group.choices) if (isLinked(choice)) linked.set(choice.id, choice);
+  if (linked.size === 0) return line;
+  return {
+    ...line,
+    options: line.options.map((option) => {
+      const choice = linked.get(option.choiceId);
+      return choice ? { ...option, itemId: choice.itemId as string, qty: qtyOf(choice) } : option;
+    }),
+  };
+}
+
+/** The line of `quantity` of `item` with these choices (`cartLineFor`), its linked parts carrying their dish and count; null when the choices do not resolve. */
+function lineFor(item: MenuItem, choiceIds: readonly string[], quantity: number): OrderLine | null {
+  const line = cartLineFor(item, choiceIds, quantity);
+  return line ? withLinks(line, item) : null;
+}
+
+/**
  * The lines after adding `quantity` of `item` with these choices: a new line, or the existing line of the same dish and the same choices with its
  * quantity raised. `null` when the choices do not resolve (a required group left empty, a sold-out choice, an unknown id): nothing is added.
  */
 export function addLine(lines: readonly OrderLine[], item: MenuItem, choiceIds: readonly string[] = [], quantity = 1): OrderLine[] | null {
-  const fresh = cartLineFor(item, choiceIds, clampQuantity(quantity) || 1);
+  const fresh = lineFor(item, choiceIds, clampQuantity(quantity) || 1);
   if (!fresh) return null;
   const existing = lines.find((l) => l.itemId === fresh.itemId);
   if (!existing) return [...lines, fresh];
@@ -129,11 +164,12 @@ export function reResolveLines(lines: readonly OrderLine[], menuItems: readonly 
       removed.push({ line, reason: 'gone' });
       continue;
     }
-    if (!item.isAvailable) {
+    // Sold out, or a required group left with no choice on sale (a combo whose only chips are gone): nothing the guest chose can still be served.
+    if (!canOrder(item)) {
       removed.push({ line, reason: 'unavailable' });
       continue;
     }
-    const fresh = cartLineFor(item, line.options.map((option) => option.choiceId), line.quantity);
+    const fresh = lineFor(item, line.options.map((option) => option.choiceId), line.quantity);
     if (!fresh) {
       removed.push({ line, reason: 'changed' });
       continue;
@@ -176,9 +212,82 @@ export function missingGroups(item: Pick<MenuItem, 'options'>, selected: readonl
   return item.options.filter((group) => selected.filter((id) => groupOf(group, id)).length < group.min);
 }
 
-/** The choices to start the sheet with: the draft the guest left when they closed it, kept only where it still fits the dish; else the dish's defaults. */
+/**
+ * The choices to start the sheet with: the draft the guest left when they closed it, kept only where it still fits the dish; else the dish's defaults. The
+ * parts a combo includes are always chosen (the guest has no say in them), whether or not the owner marked them as defaults.
+ */
 export function startingChoices(item: Pick<MenuItem, 'options'>, draft: readonly string[] | undefined): string[] {
-  if (!draft) return defaultChoiceIds(item);
+  const included = includedChoiceIds(item);
+  if (!draft) return [...new Set([...defaultChoiceIds(item), ...included])];
   const available = new Set(item.options.flatMap((group) => group.choices.filter((choice) => choice.available).map((choice) => choice.id)));
-  return draft.filter((id) => available.has(id));
+  return [...new Set([...draft.filter((id) => available.has(id)), ...included])];
 }
+
+// ── Combos in the guest's menu and sheet ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The text of a count above one after a part's name: "Roti x2" (the same on the cart, the slip, the receipt and the kitchen). */
+export { partLabel };
+
+/**
+ * A group the guest has no say in: required, single, with one linked dish ("Included": a combo's chips). The sheet draws it as a line, not as a radio button,
+ * and chooses it for the guest. A typed group with a single choice stays a radio button as before.
+ */
+export const isIncludedGroup = (group: ItemOptionGroup): boolean =>
+  group.kind === 'single' && group.min === 1 && group.max === 1 && group.choices.length === 1 && isLinked(group.choices[0]!);
+
+/** The ids of the parts a combo includes, those still on sale (a sold-out one can not be chosen, so the combo can not be ordered: see `canOrder`). */
+export const includedChoiceIds = (item: Pick<MenuItem, 'options'>): string[] =>
+  item.options.filter(isIncludedGroup).flatMap((group) => group.choices.filter((choice) => choice.available).map((choice) => choice.id));
+
+/**
+ * True when a required group has choices on sale that cost different amounts (a size, the burger of a combo with a premium one): only then does what the guest
+ * pays depend on what they pick, and the menu says "from ₹120". A required group whose choices all cost the same (a combo's included dishes and its plain
+ * choose-one groups) leaves the price fixed.
+ */
+export const priceDependsOnChoice = (item: Pick<MenuItem, 'options'>): boolean =>
+  (item.options ?? []).some((group) => {
+    if (group.min < 1) return false;
+    const deltas = group.choices.filter((choice) => choice.available).map((choice) => choice.delta);
+    return deltas.length > 1 && Math.min(...deltas) !== Math.max(...deltas);
+  });
+
+export interface ComboSummary {
+  /** The dishes every guest gets: name, count and whether the dish is on sale. */
+  included: { choiceId: string; name: LocalizedText; qty: number; available: boolean }[];
+  /** The groups the guest chooses in ("Burger", "Drink"): every other required group, with whether enough of its choices are on sale. */
+  choose: { name: LocalizedText; available: boolean }[];
+}
+
+/** What a combo includes and what a guest chooses in it, for the one quiet line under its name; null for a dish that is not a combo. */
+export function comboSummary(item: Pick<MenuItem, 'options'>): ComboSummary | null {
+  const options = item.options ?? [];
+  if (!isCombo({ options })) return null;
+  return {
+    included: options.filter(isIncludedGroup).map((group) => {
+      const part = group.choices[0]!;
+      return { choiceId: part.id, name: part.name, qty: qtyOf(part), available: part.available };
+    }),
+    choose: options
+      .filter((group) => !isIncludedGroup(group) && group.min >= 1)
+      .map((group) => ({ name: group.name, available: group.choices.filter((choice) => choice.available).length >= group.min })),
+  };
+}
+
+/**
+ * What stops a dish being ordered, in the guest's words: for every required group with fewer choices on sale than it needs, the sold-out dish of an included
+ * part, or the group's name when the guest was to choose one of several. Empty when nothing blocks (`canOrder` is true, or the dish itself is sold out).
+ */
+export function blockedBy(item: Pick<MenuItem, 'options'>): LocalizedText[] {
+  const names: LocalizedText[] = [];
+  for (const group of item.options ?? []) {
+    if (group.choices.filter((choice) => choice.available).length >= group.min) continue;
+    names.push(isIncludedGroup(group) ? group.choices[0]!.name : group.name);
+  }
+  return names;
+}
+
+/**
+ * The chosen options of an order line as plain text in one language ("Large, Extra butter"), a linked part with a count above one followed by it ("Aloo burger,
+ * Chips, Roti x2"). For the places that write the options into a sentence (a stepper's label, the notice on the cart); `LineOptions` draws the same text.
+ */
+export const lineOptionsText = optionsText;

@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { EntButton, EntChip, EntSearch, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import { readGuest, type GuestEntry } from '@/lib/guest-session';
+import { canOrder } from '@/lib/ordering/cart-lines';
 import { guestDetailsRequired, type Dietary, type MenuItem } from '@/lib/services';
 import { useCart, useCartPricing } from '@/store/cart.store';
 import { CallWaiterControl } from '@/components/restaurant/CallWaiterControl';
@@ -105,7 +106,8 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
     />
   );
 
-  // A dish in the list: the same row as the menu-only page, with what a guest can do with it at the end of the price line.
+  // A dish in the list: the same row as the menu-only page, with what a guest can do with it at the end of the price line. A dish that is sold out, or that
+  // cannot be completed because a part it needs is (a combo whose only chips are gone), has nothing to press.
   const row = (item: MenuItem) => {
     const name = resolveLocalizedText(item.name, locale);
     const quantity = cart.quantityOf(item.id);
@@ -113,7 +115,7 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
       <MenuDishRow
         item={item}
         action={
-          !item.isAvailable ? null : quantity > 0 ? (
+          !canOrder(item) ? null : quantity > 0 ? (
             <QuantityStepper name={name} quantity={quantity} onChange={(q) => changeDish(item, q)} plusOpensSheet={isCustomisable(item)} />
           ) : (
             <AddButton name={name} onAdd={() => addDish(item)} opensSheet={isCustomisable(item)} />

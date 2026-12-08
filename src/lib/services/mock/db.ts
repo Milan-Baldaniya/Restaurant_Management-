@@ -2,9 +2,10 @@
 // write this one record (localStorage, so it is shared across tabs of the same browser): a dish edited in admin shows in the
 // guest menu, an order placed on a phone tab appears on the kitchen tab, and a waiter call reaches the kitchen banner.
 // `subscribeDb` fires for changes made in this tab and, through the browser's `storage` event, in other tabs.
+import { isCombo, linkedItemIds } from '@/lib/menu/links';
 import { computeTotals } from '@/lib/pricing';
 import type { AdminTable, MenuCategory, MenuItem, Offer, Order, OrderLine, OrderStatus, RestaurantSettings, StaffMember, WaiterCall } from '../types';
-import { DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
+import { DEMO_COMBO_CATEGORY, DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
 import { UNDATED } from './offers';
 
 export interface StoredOrder {
@@ -17,10 +18,11 @@ export interface StoredOrder {
 
 /**
  * The shape of the stored database. A blob without a stamp (1) was saved before dishes had options and tags; 2 has `options` and `badges` on every dish
- * and `options` on every order line; 3 has the offer fields (`kind`, `autoApply`, `createdAt`) on every offer and the demo's automatic showcase offer.
+ * and `options` on every order line; 3 has the offer fields (`kind`, `autoApply`, `createdAt`) on every offer and the demo's automatic showcase offer; 4 has the
+ * "Combos" category with the showcase combo and the unlisted papad it uses (docs/menu/combo-spec.md).
  * A returning browser is upgraded in place on its next read (the upgrade function below): nothing it holds is thrown away.
  */
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export interface DemoDb {
   /** `DB_VERSION` when it was saved. Missing (read as 1) in a database saved before the stamp existed. */
@@ -54,7 +56,9 @@ function lcg(seed: number) {
 
 function buildSeedOrders(now: number): StoredOrder[] {
   const rand = lcg(42);
-  const items = DEMO_MENU.flatMap((c) => c.items).filter((i) => i.isAvailable);
+  // The history is the restaurant's own dishes sold one at a time: never a combo and never a dish kept off the menu. The pick list, and so every number the generator
+  // draws from it, is exactly what it was before the combo existed (tests/unit/mock-combos.test.mjs holds the seeded orders to it).
+  const items = DEMO_MENU.flatMap((c) => c.items).filter((i) => i.isAvailable && i.isListed !== false && !isCombo(i));
   const make = (number: number, createdAt: number, status: OrderStatus, tableNumber: number): StoredOrder => {
     const count = 1 + Math.floor(rand() * 3);
     const lines: OrderLine[] = [];
@@ -162,6 +166,24 @@ function upgradeDish(dish: MenuItem, seed: MenuItem | undefined): MenuItem {
   };
 }
 
+/**
+ * The showcase combo, added to a menu that does not have it. Only what is missing is added (a dish with the combo's or the papad's id is the visitor's and stays as
+ * it is), in the "Combos" category (made at the end when the visitor's menu has none). A visitor who has since deleted one of the dishes the combo is made of gets
+ * no combo: it would open with a part that is gone, which is never free but is never useful either, and `Reset demo data` brings the whole showcase back.
+ */
+function withShowcaseCombo(menu: MenuCategory[]): MenuCategory[] {
+  const have = new Set(menu.flatMap((category) => category.items.map((dish) => dish.id)));
+  const missing = DEMO_COMBO_CATEGORY.items.filter((dish) => !have.has(dish.id));
+  if (missing.length === 0) return menu;
+  const own = new Set(DEMO_COMBO_CATEGORY.items.map((dish) => dish.id));
+  const parts = DEMO_COMBO_CATEGORY.items.flatMap((dish) => linkedItemIds(dish.options)).filter((id) => !own.has(id));
+  if (!parts.every((id) => have.has(id))) return menu;
+  const category = menu.find((c) => c.id === DEMO_COMBO_CATEGORY.id);
+  if (category) return menu.map((c) => (c === category ? { ...c, items: [...c.items, ...copy(missing)] } : c));
+  const sortOrder = menu.reduce((highest, c) => Math.max(highest, c.sortOrder), 0) + 1;
+  return [...menu, { ...copy(DEMO_COMBO_CATEGORY), sortOrder, items: copy(missing) }];
+}
+
 /** An order line saved before options existed: no choices, and the dish it was for is the line's own id (a cart line was the dish id then). */
 function upgradeLine(line: OrderLine): OrderLine {
   return {
@@ -187,15 +209,17 @@ function upgradeOffer(offer: Offer): Offer {
  *  - a database saved before version 2 also gets the demo's own option showcase on the seed dishes that have no options of their own yet
  *    (same ids, same prices: only `options` and `badges` are added). A dish the visitor has edited to carry options or tags is left as it is;
  *  - every offer gets its offer fields, always (see `upgradeOffer`), and a database saved before version 3 also gets the demo's automatic showcase offer,
- *    once, unless an offer with its code is there already. The visitor's own offers (and a WELCOME10 they deleted) are left as they are.
+ *    once, unless an offer with its code is there already. The visitor's own offers (and a WELCOME10 they deleted) are left as they are;
+ *  - a database saved before version 4 also gets the "Combos" category with the showcase combo and its unlisted papad, once (see `withShowcaseCombo`).
  */
 function upgrade(stored: DemoDb): DemoDb {
   const version = typeof stored.version === 'number' ? stored.version : 1;
   const seedDishes = version < 2 ? new Map(DEMO_MENU.flatMap((category) => category.items).map((dish): [string, MenuItem] => [dish.id, dish])) : null;
-  const menu = (stored.menu ?? []).map((category) => ({
+  const upgraded = (stored.menu ?? []).map((category) => ({
     ...category,
     items: (category.items ?? []).map((dish) => upgradeDish(dish, seedDishes?.get(dish.id))),
   }));
+  const menu = version < 4 ? withShowcaseCombo(upgraded) : upgraded;
   const orders = (stored.orders ?? []).map((entry) => (Array.isArray(entry.order?.lines) ? { ...entry, order: { ...entry.order, lines: entry.order.lines.map(upgradeLine) } } : entry));
   const offers = (stored.offers ?? []).map(upgradeOffer);
   if (version < 3 && !offers.some((offer) => offer.code === DEMO_SHOWCASE_OFFER.code)) offers.push(copy(DEMO_SHOWCASE_OFFER));

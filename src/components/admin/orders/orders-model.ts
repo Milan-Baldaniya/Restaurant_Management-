@@ -133,7 +133,7 @@ export function nameWithOptions(name: string, options: string): string {
 
 /**
  * A short line for an order's dishes: "2 × Paneer tikka (Large, Extra butter), Butter naan" and how many more there were. `optionsOf` gives
- * the chosen options of a line as text (`optionsText` in src/lib/menu/options-text.ts); without it the options are left out.
+ * the chosen options of a line as text (`lineOptionsText` in src/lib/ordering/cart-lines.ts: "Large, Extra butter", a combo part with a count above one as "Roti x2"); without it the options are left out.
  */
 export function itemsSummary(
   order: Order,

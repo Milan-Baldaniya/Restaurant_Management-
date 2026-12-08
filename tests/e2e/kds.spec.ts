@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { LANGUAGES, expectNoHorizontalOverflow, seriousViolations, settle, setTheme, smallTouchTargets, waitForMode, watchErrors } from './helpers/app';
-import { HISTORY_LINES, OPTION_LINES, optionsOf } from './helpers/order-options';
+import { COMBO_LINES, HISTORY_LINES, OPTION_LINES, TOP_ALONE, TOP_COMBO, TOP_TYPO, optionsOf, partsOf } from './helpers/order-options';
 import { signInAs, signInOnce } from './helpers/staff';
 import { buildCsv, csvCell } from '../../src/components/kds/kds-history';
 
@@ -380,8 +380,10 @@ test.describe('Order details', () => {
 // depend on the guest screens. Lines: Dal makhani Full + Extra butter x2, Dal makhani Half, a Veg thali with six choices, a plain Butter naan.
 const DB_KEY = 'rm:v1:demo-db';
 
-/** Replaces the lines of one seeded order with OPTION_LINES and tells the kitchen screen (the database announces changes the same way). */
-async function seedOptionLines(page: Page, number = COOKING) {
+type SeedLine = { price: number; quantity: number; options: readonly object[] };
+
+/** Replaces the lines of one seeded order with OPTION_LINES (or the lines given) and tells the kitchen screen (the database announces changes the same way). */
+async function seedOptionLines(page: Page, number = COOKING, lines: readonly SeedLine[] = OPTION_LINES) {
   await page.evaluate(
     ({ key, number, lines }) => {
       const db = JSON.parse(window.localStorage.getItem(key)!);
@@ -392,9 +394,38 @@ async function seedOptionLines(page: Page, number = COOKING) {
       window.localStorage.setItem(key, JSON.stringify(db));
       window.dispatchEvent(new Event('rm:demo-db-changed'));
     },
-    { key: DB_KEY, number, lines: OPTION_LINES },
+    { key: DB_KEY, number, lines },
   );
-  await expect(ticket(page, number).getByTestId('line-options')).toHaveCount(3);
+  await expect(ticket(page, number).getByTestId('line-options')).toHaveCount(lines.filter((l) => l.options.length > 0).length);
+}
+
+/** Adds served orders to the demo database, each closed `closedMinutesAgo` minutes ago (so the smallest number is the newest), and tells the kitchen screen. */
+async function seedServedOrders(page: Page, orders: { number: string; closedMinutesAgo: number; lines: readonly object[] }[]) {
+  await page.evaluate(
+    ({ key, orders }) => {
+      const db = JSON.parse(window.localStorage.getItem(key)!);
+      const template = db.orders.find((s: { order: { status: string } }) => s.order.status === 'completed');
+      const now = Date.now();
+      for (const spec of orders) {
+        const base = JSON.parse(JSON.stringify(template));
+        base.key = `seed-served-${spec.number}`;
+        Object.assign(base.order, {
+          id: `demo-seed-${spec.number}`,
+          number: spec.number,
+          status: 'completed',
+          createdAt: new Date(now - (spec.closedMinutesAgo + 10) * 60_000).toISOString(),
+          acceptedAt: new Date(now - (spec.closedMinutesAgo + 9) * 60_000).toISOString(),
+          closedAt: new Date(now - spec.closedMinutesAgo * 60_000).toISOString(),
+          lines: spec.lines,
+          prepChecked: [],
+        });
+        db.orders.push(base);
+      }
+      window.localStorage.setItem(key, JSON.stringify(db));
+      window.dispatchEvent(new Event('rm:demo-db-changed'));
+    },
+    { key: DB_KEY, orders },
+  );
 }
 
 const fontSize = (loc: Locator) => loc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -656,6 +687,147 @@ test.describe('Order lines with options', () => {
     await settle(page);
     expect(await seriousViolations(page), 'details').toEqual([]);
   });
+});
+
+// ── Combos made of the menu's own dishes ─────────────────────────────────────────────────────────────────────────────
+// A combo is an ordinary dish whose parts are other dishes of the menu; its order line lists them as options that carry the dish (`itemId`) and a count
+// (`qty`, above one only; docs/menu/combo-spec.md, section 4). The lines are COMBO_LINES (tests/e2e/helpers/order-options.ts), put straight into the demo
+// database like the option lines above, so they depend on neither the guest screens nor a combo on the demo menu: Burger combo x2 (Chips, Corner burger,
+// Coke), a Family thali combo with six parts (Roti x2 and Shrikhand x2 among them) and a plain Butter naan.
+test.describe('Combos', () => {
+  test('a ticket lists the parts of a combo under it, a count above one after the part, and the checklist and the printed ticket say the same', async ({ page }, testInfo) => {
+    await openKds(page);
+    await seedOptionLines(page, COOKING, COMBO_LINES);
+    const card = ticket(page, COOKING);
+    const rows = card.locator('ul li');
+    await expect(rows).toHaveCount(COMBO_LINES.length);
+    await expect(card.getByTestId('kds-progress')).toContainText('0/3 checked');
+
+    await expect(rows.nth(0)).toContainText('Burger combo');
+    await expect(rows.nth(0).getByTestId('line-options')).toHaveText('Chips, Corner burger, Coke');
+    await expect(rows.nth(1).getByTestId('line-options')).toHaveText('Roti x2, Paneer butter masala, Dal tadka, Jeera rice, Masala papad, Shrikhand x2');
+    await expect(rows.nth(1).getByTestId('line-options')).toHaveText(partsOf(1));
+    await expect(rows.nth(2).getByTestId('line-options')).toHaveCount(0);
+    // The parts sit under the combo's name, and a long list wraps inside the ticket.
+    const name = (await rows.nth(1).locator('div > span').first().boundingBox())!;
+    const under = (await rows.nth(1).getByTestId('line-options').boundingBox())!;
+    expect(under.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    await expectContained(card, card.getByTestId('line-options'));
+    await expectNoHorizontalOverflow(page);
+    await shot(page, 'kds-board-combo', testInfo);
+
+    // The checklist is one row per line, never one per part.
+    await card.getByTestId('kds-details').click();
+    const boxes = sheet(page).getByTestId('prep-checklist').getByRole('checkbox');
+    await expect(boxes).toHaveCount(COMBO_LINES.length);
+    await expect(boxes.nth(0)).toHaveAccessibleName(/Burger combo[\s\S]*Chips, Corner burger, Coke/);
+    await expect(sheet(page).getByTestId('prep-checklist').getByTestId('line-options').nth(1)).toHaveText(partsOf(1));
+    await boxes.nth(0).check();
+    await expect(boxes.nth(0)).toBeChecked();
+    await expect(boxes.nth(1)).not.toBeChecked();
+    await expect(sheet(page).getByTestId('kds-sheet-progress')).toHaveText('1/3 checked');
+
+    // On paper the parts are a second line under the combo, as large as the quantity.
+    const paper = page.getByTestId('print-ticket');
+    await page.emulateMedia({ media: 'print' });
+    await expect(paper).toBeVisible();
+    const lines = paper.locator('.print-kt-lines li');
+    await expect(lines).toHaveCount(COMBO_LINES.length);
+    await expect(lines.nth(0).getByTestId('line-options')).toHaveText(partsOf(0));
+    await expect(lines.nth(1).getByTestId('line-options')).toHaveText(partsOf(1));
+    const sizes = await lines.nth(1).evaluate((li) => ({
+      qty: parseFloat(getComputedStyle(li.querySelector('.print-kt-qty')!).fontSize),
+      parts: parseFloat(getComputedStyle(li.querySelector('[data-testid="line-options"]')!).fontSize),
+      clipped: (() => {
+        const el = li.querySelector('[data-testid="line-options"]')!;
+        return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+      })(),
+    }));
+    expect(sizes.parts).toBeGreaterThanOrEqual(sizes.qty);
+    expect(sizes.clipped, 'the parts are not cut short').toBe(false);
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  test('search finds a ticket by one of the parts of its combo, alone or with the combo, in either language', async ({ page }) => {
+    await openKds(page);
+    await seedOptionLines(page, COOKING, COMBO_LINES);
+    const tickets = page.getByTestId('kds-ticket');
+    for (const query of ['chips', 'burger combo chips', 'corner burger', 'shrikhand', 'family thali combo']) {
+      await searchBox(page).fill(query);
+      await expect(tickets, query).toHaveCount(1);
+      await expect(tickets).toHaveAttribute('data-number', COOKING);
+    }
+    // A part belongs to its own combo only, and a dish that is in no combo matches nothing.
+    await searchBox(page).fill('butter naan chips');
+    await expect(page.getByTestId('kds-no-match')).toBeVisible();
+    await searchBox(page).fill('pepsi');
+    await expect(page.getByTestId('kds-no-match')).toBeVisible();
+
+    await page.goto('/kitchen?lang=hi');
+    await expect(page.getByTestId('kds-board')).toBeVisible();
+    await searchBox(page).fill(COMBO_LINES[1].options[5].choiceName.hi);
+    await expect(tickets).toHaveCount(1);
+    await expect(tickets).toHaveAttribute('data-number', COOKING);
+  });
+
+  test('History counts a dish by its id: alone, inside combos and under a typo are one entry, and the combo lists its parts', async ({ page }) => {
+    await openKds(page);
+    // Oldest first: 3 Corner burgers typed "Corner barger" (the same dish id), 4 alone, then 12 Burger combos with two Corner burgers each (the newest).
+    await seedServedOrders(page, [
+      { number: '1102', closedMinutesAgo: 3, lines: [TOP_TYPO] },
+      { number: '1103', closedMinutesAgo: 2, lines: [TOP_ALONE] },
+      { number: '1104', closedMinutesAgo: 1, lines: [TOP_COMBO] },
+    ]);
+    await openHistory(page);
+
+    // 4 alone + 12 x 2 inside combos + 3 typed another way = 31 of one dish; the newest name shown; the combo counts as itself.
+    const top = page.getByTestId('top-dish');
+    await expect(top.first()).toContainText('Corner burger');
+    await expect(top.first()).toContainText('31 sold');
+    await expect(top.first().getByTestId('top-dish-combos')).toHaveText('24 of them inside combos');
+    await expect(top.filter({ hasText: 'Corner burger' }), 'one dish, however it was typed or sold').toHaveCount(1);
+    await expect(top.filter({ hasText: 'barger' })).toHaveCount(0);
+    const combo = top.filter({ hasText: 'Burger combo' });
+    await expect(combo).toHaveCount(1);
+    await expect(combo).toContainText('12 sold');
+    await expect(combo.getByTestId('top-dish-combos'), 'nothing is said for a dish that was never inside a combo').toHaveCount(0);
+
+    // The closed order lists its parts after the combo, and so does the CSV.
+    const row = page.getByTestId('history-row').first();
+    await expect(row).toContainText('#1104');
+    await expect(row).toContainText('Burger combo (Chips, Corner burger x2, Coke) ×12');
+    await searchBox(page).fill('1104');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('history-csv').click()]);
+    const csv = readFileSync((await download.path())!).toString('utf8').replace(/^﻿/, '').split('\r\n').filter(Boolean);
+    expect(csv).toHaveLength(2);
+    expect(csv[1]).toContain('"Burger combo (Chips, Corner burger x2, Coke) ×12"');
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`a long list of parts wraps inside the ticket and the sheet at 360px in ${lang}`, async ({ page }) => {
+      test.setTimeout(60_000);
+      const errors = watchErrors(page);
+      await page.setViewportSize({ width: 360, height: 780 });
+      await openKds(page, `?lang=${lang}`);
+      await seedOptionLines(page, COOKING, COMBO_LINES);
+      const card = ticket(page, COOKING);
+      await expect(card.getByTestId('line-options').nth(1)).toHaveText(partsOf(1, lang));
+      await settle(page);
+      await expectNoHorizontalOverflow(page);
+      await expectContained(card, card.getByTestId('line-options'));
+      expect(await smallTouchTargets(page), `board ${lang}`).toEqual([]);
+
+      await card.getByTestId('kds-details').click();
+      await expect(sheet(page)).toBeVisible();
+      await settle(page);
+      const checklist = sheet(page).getByTestId('prep-checklist');
+      await expect(checklist.getByTestId('line-options').nth(1)).toHaveText(partsOf(1, lang));
+      await expectNoHorizontalOverflow(page);
+      await expectContained(checklist, checklist.getByTestId('line-options'));
+      expect(await smallTouchTargets(page), `details ${lang}`).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 test.describe('Live updates', () => {

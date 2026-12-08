@@ -43,9 +43,20 @@ Migrations (all applied to the live project, all backward compatible with old or
 
 The kitchen ticket and the order detail list each line's choices under the dish; the discount row is named with the offer's title for an automatic offer ("Discount (Buy 1 Get 1, automatic)") and with the code for a typed one. The invoice keeps the discount on its own line and `subtotal - discount + tax = total` to the paisa.
 
+## Combos made of the menu's own dishes
+
+A combo is **an ordinary dish whose option choices link existing dishes** of the menu, so nothing about its contents is typed (no "burger" / "barger", no double counts). The rules are `docs/menu/combo-spec.md`; the lane contract is `docs/menu/CONTRACT-D.md`.
+
+- **Data.** A choice may carry `itemId` (a dish of the same restaurant) and `qty` (1 to 10). Its `name` is only a cache; the dish is the truth, so a renamed dish (in all three languages), a sold-out dish and the dish's picture follow into every combo. `menu_items.is_listed` ("Show on the menu") keeps a solo item off the guest menu and not orderable alone while it is still a combo part (the chips that exist only inside combos). Migration `20261211120000_menu_combos.sql` (validator, `app.options_with_links`, the `links_guard` trigger, `resolve_options`, `guest_menu`, a one-condition patch of `place_order`), and `20261211130000_invoice_combo_counts.sql` (an invoice line writes "Roti x2").
+- **Rules the database enforces.** A link is a dish of the same restaurant, not the dish itself, not itself a combo (no nesting), and a dish that other combos use cannot become a combo. A dish deleted behind the editor's back leaves its choice unavailable, never free; a required group with no dish on sale makes the combo unavailable. A linked dish's own options (sizes) are ignored: one plain serving.
+- **Owner side** (dish editor, section "Combo items"): "Add included dishes" (every guest gets them, with a count), "Add a 'choose one of' group" (burger: Aloo / Veg / Cheese +20; drink: Coke / Sprite), "Add optional dishes"; dishes are picked from a searchable list of the menu; **"Create a new dish"** inside the picker adds a simple solo dish first and picks it at once. The "Show on the menu" switch is in the dish editor. The screens refuse to delete a dish, or a category, that a combo uses, and name the combos.
+- **Guest side.** The option sheet draws included dishes as lines ("Included: Chips", "Roti x2"), choose-one groups as radios with the dishes' names, and a sold-out part disabled; a combo whose required part is sold out shows as sold out. The cart, slip, receipt, kitchen ticket, order list, CSV and invoice write the same text (`src/lib/menu/options-text.ts`).
+- **Counting.** The kitchen history's top dishes counts by dish **id** (it used to group by the typed English name, which is exactly how a typo split one dish in two): units of a dish = sold alone + inside combos (`line quantity x part count`), a combo also counts as itself, revenue stays on the combo.
+- **Prices and offers** are untouched: a combo's bill is its own price plus the deltas of the chosen choices; an offer sees the combo line only, so a buy-1-get-1 on a burger does not count the burger inside a combo.
+- **Not built:** stock quantities per dish, a "sum of parts" price or saving claim, nested combos, unlimited/refill tracking (an "unlimited" plate is a dish whose description says so; the staff refill it), a group that depends on another group's answer, an exact "choose exactly N" box (two "Choose one" groups do it).
+
 ## Limits (said plainly)
 
 - GST: no restaurant-specific ruling on buy-one-get-one was found. The treatment (tax on the price paid, discount shown on the invoice, `CBIC Circular 92/11/2019`, `CGST s.15(3)(a)`) is **not confirmed by a CA**.
-- Combo as a bundle of other dishes is not built: a thali or combo is one dish with required groups.
 - Hindi and Gujarati wording was written, not reviewed by a native speaker.
 - Nothing here was checked by a real owner, diner, cook or CA, on a real printer or a real phone.

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { canOrder } from '@/lib/ordering/cart-lines';
 import { getServices, type Dietary, type MenuCategory, type MenuItem, type Offer } from '@/lib/services';
 
 export type MenuLoad = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; categories: MenuCategory[]; offers: Offer[] };
@@ -53,7 +54,7 @@ export function useMenuBrowse(slug: string, restaurantId: string | undefined, st
   }, [categories, search, diets, locale]);
 
   const filtering = search.trim() !== '' || diets.size > 0;
-  const popular = React.useMemo(() => categories.flatMap((c) => c.items).filter((i) => i.isPopular && i.isAvailable), [categories]);
+  const popular = React.useMemo(() => categories.flatMap((c) => c.items).filter((i) => i.isPopular && canOrder(i)), [categories]);
   const dishCount = React.useMemo(() => categories.reduce((n, c) => n + c.items.length, 0), [categories]);
 
   // The category bar highlights whatever section is under it as the page scrolls.
