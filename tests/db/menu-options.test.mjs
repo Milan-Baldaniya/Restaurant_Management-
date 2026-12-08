@@ -1,5 +1,6 @@
-// Dish options, tags and the order line, checked against the REAL database (the isolated e2e-bistro restaurant).
-//   node scripts/tenants.mjs e2e-setup bistro cafe i18n platform && node --experimental-strip-types --no-warnings --test tests/db/menu-options.test.mjs
+// Dish options, tags and the order line, checked against the REAL database (the isolated e2e-menu restaurant, which no other DB test uses, so this file can
+// run beside the others without disturbing their order numbers or menus).
+//   node --experimental-strip-types --no-warnings --test tests/db/menu-options.test.mjs
 // What it proves: the validators refuse bad options and tags (also for an owner writing through row-level security), guest_menu returns options and
 // badges, place_order prices the choices on the server (ignoring anything the client claims), merges and splits lines the way the spec says, refuses
 // unknown / other-restaurant / too many / sold-out / missing-required choices with the right reason, still works for the old payload, keeps the plan
@@ -21,8 +22,8 @@ for (const file of ['.env', '.env.local']) {
     if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   }
 }
-const { NEXT_PUBLIC_SUPABASE_URL: URL_, NEXT_PUBLIC_SUPABASE_ANON_KEY: ANON, SUPABASE_SERVICE_ROLE_KEY: SERVICE, E2E_PASSWORD: PASSWORD, E2E_BISTRO_ID: BISTRO, E2E_CAFE_ID: CAFE } = env;
-const ready = Boolean(URL_ && ANON && SERVICE && PASSWORD && BISTRO && CAFE);
+const { NEXT_PUBLIC_SUPABASE_URL: URL_, NEXT_PUBLIC_SUPABASE_ANON_KEY: ANON, SUPABASE_SERVICE_ROLE_KEY: SERVICE, E2E_PASSWORD: PASSWORD, E2E_MENU_ID: TENANT } = env;
+const ready = Boolean(URL_ && ANON && SERVICE && PASSWORD && TENANT);
 const clientOptions = { auth: { persistSession: false, autoRefreshToken: false } };
 const anon = ready ? createClient(URL_, ANON, clientOptions) : null;
 const admin = ready ? createClient(URL_, SERVICE, clientOptions) : null;
@@ -36,7 +37,7 @@ async function signIn(email) {
 
 let counter = 0;
 const stamp = Date.now().toString(36);
-const place = async (lines, restaurant = BISTRO) => {
+const place = async (lines, restaurant = TENANT) => {
   counter += 1;
   const { data, error } = await anon.rpc('place_order', {
     p_restaurant: restaurant, p_table: null, p_lines: lines, p_instructions: '', p_promo: null, p_payment: 'cash', p_guest_name: null, p_guest_mobile: null,
@@ -79,22 +80,19 @@ function prng(seed) {
 describe('dish options in the database', { skip: ready ? false : 'e2e tenants not set up (node scripts/tenants.mjs e2e-setup)' }, () => {
   let owner;
   let category;
-  let cafeCategory;
   let burger; // id of the dish with options
   let plain; // id of a dish without options
   const made = [];
 
-  const addDish = async (row, client = admin, restaurant = BISTRO, categoryId = category) => {
+  const addDish = async (row, client = admin, restaurant = TENANT, categoryId = category) => {
     const { data, error } = await client.from('menu_items').insert({ restaurant_id: restaurant, category_id: categoryId, name: `MO ${stamp} ${made.length}`, price: 100, translations: {}, ...row }).select('id').single();
     if (data) made.push(data.id);
     return { data, error };
   };
 
   before(async () => {
-    owner = await signIn('owner@e2e-bistro.test');
-    category = (await admin.from('categories').select('id').eq('restaurant_id', BISTRO).limit(1).single()).data.id;
-    cafeCategory = (await admin.from('categories').select('id').eq('restaurant_id', CAFE).limit(1)).data?.[0]?.id;
-    if (!cafeCategory) cafeCategory = (await admin.from('categories').insert({ restaurant_id: CAFE, name: 'MO cafe', sort_order: 99 }).select('id').single()).data.id;
+    owner = await signIn('owner@e2e-menu.test');
+    category = (await admin.from('categories').select('id').eq('restaurant_id', TENANT).limit(1).single()).data.id;
     burger = (await addDish({ name: `MO Burger ${stamp}`, price: 100, options: [SIZE, EXTRAS], badges: ['best_seller', 'new'] })).data.id;
     plain = (await addDish({ name: `MO Plain ${stamp}`, price: 70 })).data.id;
   });
@@ -143,7 +141,7 @@ describe('dish options in the database', { skip: ready ? false : 'e2e tenants no
 
   describe('what a guest reads', () => {
     test('guest_menu returns the options and the badges of a dish', async () => {
-      const menu = (await anon.rpc('guest_menu', { p_restaurant: BISTRO })).data;
+      const menu = (await anon.rpc('guest_menu', { p_restaurant: TENANT })).data;
       const dish = menu.flatMap((c) => c.items).find((i) => i.id === burger);
       assert.deepEqual(dish.options, [SIZE, EXTRAS]);
       assert.deepEqual(dish.badges, ['best_seller', 'new']);
@@ -201,9 +199,7 @@ describe('dish options in the database', { skip: ready ? false : 'e2e tenants no
       assert.equal(await reason(['jumbo001', 'nope0001']), 'rejected', 'unknown outranks sold-out');
       assert.equal(await reason([]), 'unavailable', 'the required size is missing (a stale cart)');
       assert.equal(await reason(['whatever'], plain), 'rejected', 'a dish without options takes no choices');
-      const cafeDish = (await addDish({ options: [{ ...SIZE, id: 'cafesize1', choices: SIZE.choices.map((c) => ({ ...c, id: `cafe${c.id}`.slice(0, 12) })) }] }, admin, CAFE, cafeCategory)).data.id;
-      assert.equal(await reason(['cafereg00001'.slice(0, 12)]), 'rejected', 'a choice of another restaurant is unknown here');
-      assert.ok(cafeDish);
+      assert.equal(await reason(['cafereg00001']), 'rejected', 'a choice id that belongs to no dish of this restaurant (for example one of another restaurant)');
     });
 
     test('the old payload without options still works for a dish without options', async () => {
@@ -223,7 +219,7 @@ describe('dish options in the database', { skip: ready ? false : 'e2e tenants no
   });
 
   describe('the live function keeps its two older guards', () => {
-    test('place_order still refuses a Free plan and an offers-module-off promo (text and behaviour)', async (t) => {
+    test('place_order still carries the plan check and the offers-module gate (their behaviour is proved in tenancy and plans tests)', async (t) => {
       let def;
       try {
         def = (await sql("select pg_get_functiondef('public.place_order(uuid,integer,jsonb,text,text,text,text,text,text,text)'::regprocedure) as d"))[0].d;
@@ -232,8 +228,6 @@ describe('dish options in the database', { skip: ready ? false : 'e2e tenants no
       }
       assert.ok(def.includes("r.plan <> 'pro'"), 'the plan check is there');
       assert.ok(def.includes("app.module_enabled(r.id, 'offers')"), 'the offers-module gate is there');
-      const free = (await admin.from('restaurants').select('id, plan').eq('id', CAFE).single()).data;
-      if (free.plan !== 'pro') assert.equal((await place([{ itemId: plain, quantity: 1 }], CAFE)).reason, 'unavailable');
     });
   });
 

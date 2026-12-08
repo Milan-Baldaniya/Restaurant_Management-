@@ -175,14 +175,29 @@ export type SignInResult = { ok: true; session: StaffSession } | { ok: false; re
 export type OrderStatus = 'pending' | 'accepted' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 export type PaymentMethod = 'cash' | 'upi';
 
-/** A promo the restaurant runs. Percent off the subtotal, optionally with a minimum order and a cap. */
+/** Which dishes a buy-X-get-Y offer counts. */
+export type OfferScope = { type: 'all' } | { type: 'category'; categoryId: string } | { type: 'items'; itemIds: string[] };
+
+/** A promo the restaurant runs. Percent off the subtotal, or buy X get Y (the cheapest Y of every X + Y eligible units are free, scaled by `percentOff`), optionally with a minimum order and a cap. Rules: docs/menu/offer-rules-spec.md Part 2. */
 export interface Offer {
   code: string;
   title: LocalizedText;
   description: LocalizedText;
+  /** For `buy_get`: the share of the free units' price that is taken off (100 = free). */
   percentOff: number;
   minSubtotal: number;
   maxDiscount: number | null;
+  /** `percent` when absent. */
+  kind?: 'percent' | 'buy_get';
+  /** `buy_get` only: buy `buyQty`, get `getQty`. */
+  buyQty?: number | null;
+  getQty?: number | null;
+  /** `buy_get` only; the whole basket when absent. */
+  scope?: OfferScope;
+  /** Applies without a code (the best discount of the automatic offers and the typed code wins). */
+  autoApply?: boolean;
+  /** ISO time the offer was made: the tie-break between equal discounts (older wins). */
+  createdAt?: string;
   /** Admin only. A switched-off offer is not shown to guests and cannot be applied. Absent means on. */
   isActive?: boolean;
   /** Admin only. ISO times between which the offer runs; `null` or absent means no limit on that side. */
@@ -216,6 +231,15 @@ export interface OrderLine {
   options: OrderLineOption[];
 }
 
+/** The offer an order got, kept on the order so a receipt can say what it was even if the owner edits or deletes the offer later. */
+export interface AppliedOffer {
+  code: string;
+  title: LocalizedText;
+  kind: 'percent' | 'buy_get';
+  /** True when it applied without the guest typing its code. */
+  auto: boolean;
+}
+
 export interface OrderTotals {
   subtotal: number;
   discount: number;
@@ -238,6 +262,8 @@ export interface Order {
   /** Notes for the kitchen. Empty when none, or when the restaurant's backend cannot store them yet. */
   instructions: string;
   promoCode: string | null;
+  /** Which offer was applied (a snapshot): its code, title, kind, and whether it applied automatically. Null when none. */
+  offer?: AppliedOffer | null;
   /** ISO time the kitchen accepted it, when it did. */
   acceptedAt?: string | null;
   /** ISO time it was served or cancelled. */

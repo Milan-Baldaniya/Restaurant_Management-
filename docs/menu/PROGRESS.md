@@ -1,6 +1,6 @@
 # Menu upgrade: progress (single source of truth)
 
-Last updated: 2026-12-08, after the contract freeze and the first independent evidence. A new session or a context compaction resumes from THIS file, not from memory: read `ORIGINAL-REQUEST.md`, `TASK-PROMPT.md`, this file, then `CONTRACT.md` and `offer-rules-spec.md`, check `git log -1` against the stamp below, and continue with the first open row of the board.
+Last updated: 2026-12-08 (evening), phase B database + lanes L2, L4, L5 done, phase C database done, phase B editor lane (L3) and phase C lanes C2, C4 running. A new session or a context compaction resumes from THIS file, not from memory: read `ORIGINAL-REQUEST.md`, `TASK-PROMPT.md`, this file, then `CONTRACT.md` and `offer-rules-spec.md`, check `git log -1` against the stamp below, and continue with the first open row of the board.
 
 Stamp: last commit when this file was written: see `git log -1` (update after every commit). Plan file (owner-approved): `C:\Users\MILAN\.claude\plans\first-analysisi-the-full-imperative-kettle.md`.
 
@@ -21,16 +21,19 @@ Deliver exactly four things, in this order of work: **B** owner menu-creation (a
 | 1.1 | `offer-rules-spec.md` (options + offers, truth-table cases) | lead | done (clarified after the oracle's ambiguity list) |
 | 1.2 | `tests/oracle/truth-table.json` (15 option rows + 28 order rows, hand-computed) | lead | done |
 | 1.3 | Blind oracle `tests/oracle/offer-oracle.mjs` | agent (spec only) | done: agrees with all 43 truth rows (`tests/unit/oracle-truth.test.mjs`) |
-| 1.4 | Dish list rebalanced against Swiggy 2025 (`image-library-dishes.md`) | agent | see section 6 |
+| 1.4 | Dish list rebalanced against Swiggy 2025 (`image-library-dishes.md`: 8 added, 8 removed; most removals rest on "no data found", stated in the file) | agent | done |
 | 2.1 | Types frozen (`types.ts`), `src/lib/menu/options.ts`, `options-text.ts`, `src/lib/ordering/price-basket.ts`, `LineOptions.tsx`, shared messages (en/hi/gu) | lead | done; `price-basket` equals the oracle on 5,000 random cases (`tests/unit/price-basket.test.mjs`) |
 | 2.2 | `CONTRACT.md` (lane contract) | lead | done |
-| 3.1 | L1 DB: migration `20261209120000_menu_options_badges.sql`, `tests/db/menu-options.test.mjs`, widened integrity fuzz | lead | next |
-| 3.2 | L2 data layer | agent | open |
-| 3.3 | L3 owner editor | agent | open |
-| 3.4 | L4 guest cart and option sheet | agent | open |
-| 3.5 | L5 kitchen/orders/invoice display | agent | open |
+| 3.1 | L1 DB: migration `20261209120000_menu_options_badges.sql` (applied), `tests/db/menu-options.test.mjs` (13 of 13, incl. SQL = oracle on 300 random choice sets) | lead | done |
+| 3.2 | L2 data layer (mock + live guest adapter, demo showcase) | agent | done (tsc, eslint, 36 new unit tests; nothing run in a browser) |
+| 3.3 | L3 owner editor | agent | running |
+| 3.4 | L4 guest cart and option sheet | agent | done (tsc, eslint, 16 unit tests; e2e written, NOT run) |
+| 3.5 | L5 kitchen/orders/invoice display | agent | done (tsc, eslint, 7 unit tests; e2e written, NOT run) |
 | 3.6 | Integration: tsc, eslint, build, targeted e2e, DB tests | lead | open |
-| 4 | Phase C offers (migration `20261210120000_offers_auto_buy_get.sql`, engine, editor, guest chips) | lead + lanes | open |
+| 4.1 | C DB: migrations `20261210120000_offers_auto_buy_get.sql` + `20261210130000_offers_buy_get_check_fix.sql` (applied), `tests/db/offers-auto.test.mjs` (28 truth rows through the real place_order, 1,800 random baskets = blind oracle, concurrency, module off) | lead | done |
+| 4.2 | C engine `src/lib/ordering/offers.ts` + `tests/unit/offers.test.mjs` (28 truth rows, 6,000 random = oracle, metamorphic) | lead | done |
+| 4.3 | C2 offers data layer; C4 guest offers UI (`CONTRACT-C.md`) | agents | running |
+| 4.4 | C3 owner offer editor (after L3), applied offer in the back office | agent / lead | open |
 | 5 | Phase A: Direction (wait for the owner), `?menu=v2`, library pipeline | lead + lanes | open |
 | 6 | Docs (`docs/08`, `docs/11-menu-options-offers.md`, `docs/12-food-image-library.md`), completion report | lead | open |
 
@@ -48,6 +51,9 @@ Deliver exactly four things, in this order of work: **B** owner menu-creation (a
 - **M-10** Lanes share one working tree with disjoint file sets; agents never build, run Playwright, apply migrations or commit; the lead does. (Worktree isolation was rejected: each worktree would need its own node_modules and .env.)
 - **M-11** Free plan: badges, library pictures and read-only option lists show; choosing options and ordering are Pro (as ordering already is).
 - **M-12** Image library files are copied into the restaurant's own storage folder when an owner picks one (no shared bucket, no new storage policy).
+- **M-13** (phase C) `offers` gain `kind`, `buy_qty`, `get_qty`, `scope_kind` + `scope_category_id` / `scope_item_ids` (a dangling id matches nothing: the offer is worth 0, never "everything"), `auto_apply`; `orders.offer_snapshot` keeps the applied offer for receipts; an automatic offer has a code like any other offer (an internal name; the guest never sees or types it). The client sends only the code the guest TYPED; the server chooses among typed and automatic offers.
+- **M-14** The client engine (`offers.ts`) is handed only offers that are live (`guest_offers` already filters inactive, out-of-window, used-up offers and the module switch); redemptions are the server's business.
+- **M-15** A property I first assumed ("adding any dish never lowers a buy-get discount") is false by the spec itself (the cheapest units are the free ones: a cheaper added unit becomes the free one, as in Shopify and Oracle Commerce); the metamorphic tests say what really holds (out-of-scope items change nothing, a dearer eligible unit never lowers it, line order and quantity splitting change nothing).
 
 ## 5. Modified files (kept current)
 
@@ -57,12 +63,16 @@ Docs: `docs/menu/{ORIGINAL-REQUEST,TASK-PROMPT,RESTART-PROMPT,PROGRESS,CONTRACT,
 
 - The first plan file was written to a mistyped path, so the owner's approval dialog showed the old website plan; fixed (backup `website-v2-plan-2026-12-05.md`), and the owner approved the corrected plan on 2026-12-08.
 - The blind oracle's ambiguity list found three real gaps in the spec (check order, typed offer assumptions, empty basket); the spec was clarified and the oracle updated.
+- `tests/db/offers-auto.test.mjs` found a real bug in my own migration: a CHECK passes when its condition is NULL, so a buy_get offer without `buy_qty` / `get_qty` was accepted. Fixed in `20261210130000_offers_buy_get_check_fix.sql` (and in the first file, for fresh databases).
+- My first DB test polluted the shared e2e tenants (a category in the empty cafe, orders in the bistro) and made two unrelated tenancy tests fail when the files ran in parallel; the options test now uses its own tenant (e2e-menu) and the offers test another (e2e-orders), neither used by any other DB test.
+- The live API drops connections under heavy parallel test load (`fetch failed`, RPC data null): runs 1 and 3 of the full DB suite showed that in the integrity and leads tests; run 2 (and the serial run) passed. The new DB tests retry a dropped connection with the SAME idempotency key (a retry can never make a second order).
+- L2 (phase B) wrote the word `upgrade` in backticks in a comment: the icon scanner treats quoted lowercase words as icon names; reworded.
 
 ## 7. Tests and verification results
 
-- `tests/unit/oracle-truth.test.mjs`: 3 of 3 pass (oracle vs the hand-computed table: 15 option rows, 28 order rows).
-- `tests/unit/menu-options.test.mjs`: 6 of 6 pass. `tests/unit/price-basket.test.mjs`: 4 of 4 pass (5,000 random dishes and choice sets: TypeScript equals the blind oracle).
-- Not yet run: DB tests for the new function, the widened integrity fuzz, e2e, Lighthouse, axe, OpenCV (their steps are open).
+- Unit (node): `oracle-truth` 3/3 (oracle = hand-computed table: 15 option rows, 28 order rows), `menu-options` 6/6, `price-basket` 4/4 (5,000 random dishes: TypeScript = oracle), `offers` 4/4 (28 truth rows, 6,000 random baskets with random offers = oracle, metamorphic); lane tests: `cart-lines` 16, `mock-orders`/`mock-demo-menu`/`guest-mappers` 36, `kds-orders-options` 7; whole `tests/unit` was 207/207 after L5.
+- DB (live project): `menu-options` 13/13 (validators, guest_menu, pricing, merging, refusal reasons, old payload, malformed payload, both old guards in the function text, SQL = oracle on 300 random choice sets); `offers-auto` 7/7 (28 truth rows through the real place_order, 1,800 random baskets = oracle, a limited automatic offer redeemed exactly 3 times of 10 simultaneous orders, snapshot, guest_offers, module off, constraints). Full suite after phase B: 133/133 (run 2). The existing 1,800-basket integrity fuzz passed against the phase B functions.
+- Not yet run: the integrity fuzz after phase C (it may need the typed-zero-discount rule: see section 6 when done), the full suite after phase C, tsc/eslint/build of the whole tree (L3 and C lanes still editing), every Playwright spec, Lighthouse, axe, OpenCV.
 
 ## 8. NOT verified so far
 
