@@ -34,7 +34,7 @@ Deliver exactly four things, in this order of work: **B** owner menu-creation (a
 | 4.2 | C engine `src/lib/ordering/offers.ts` + `tests/unit/offers.test.mjs` (28 truth rows, 6,000 random = oracle, metamorphic) | lead | done |
 | 4.3 | C2 offers data layer; C4 guest offers UI (`CONTRACT-C.md`) | agents | done (tsc, eslint, unit; e2e written, run in 3.6) |
 | 4.4 | C3 owner offer editor (done with L3), applied offer in the back office (`OrderDetail` `discountLabel`, kitchen ticket, invoice) | agent / lead | done (e2e run in 3.6) |
-| 5 | Phase A: Direction (wait for the owner), `?menu=v2`, library pipeline | lead + lanes | open |
+| 5 | Phase A: Direction (wait for the owner), `?menu=v2`, library pipeline | lead + lanes | Direction written 2026-12-08 (`DIRECTION-A.md`: audit, five lines, three decisions to confirm); WAITING for the owner's answer, no UI work started. Phases B and C are pushed (`03c7c72`, deployed to www.restonu.in, smoke-checked in a real browser: menus of patel-fastfood and raju load, 0 console errors, 0 bad responses, no horizontal overflow) |
 | 6 | Docs (`docs/08`, `docs/11-menu-options-offers.md`, `docs/12-food-image-library.md`), completion report | lead | open |
 
 ## 4. Decisions
