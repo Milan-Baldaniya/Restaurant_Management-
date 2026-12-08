@@ -55,13 +55,53 @@ export interface TranslationStatus {
   failed: number;
 }
 
+/** A tag on a dish. "Popular" is the separate `isPopular` flag and stays that way. At most 3 per dish (docs/menu/PROGRESS.md, decisions). */
+export type DishBadge = 'best_seller' | 'chef_special' | 'new' | 'must_try' | 'todays_special' | 'combo' | 'thali';
+
+/** One thing a guest can pick on a dish: a size, an extra. `delta` rupees are added to the dish's price. */
+export interface ItemOptionChoice {
+  /** 4 to 12 characters of a-z0-9, unique across all groups and choices of the dish. */
+  id: string;
+  name: LocalizedText;
+  /** Rupees to add, 0 to 10000, at most 2 decimals. */
+  delta: number;
+  /** False: sold out (shown, not selectable). */
+  available: boolean;
+  /** Pre-selected when the sheet opens. */
+  isDefault?: boolean;
+}
+
+/** A group of choices on a dish ("Size", "Extras", "Choose your sabzi"). A group is required exactly when `min >= 1`. */
+export interface ItemOptionGroup {
+  id: string;
+  name: LocalizedText;
+  /** `single`: at most one choice (`max` is 1). `multi`: `min` to `max` choices. */
+  kind: 'single' | 'multi';
+  min: number;
+  max: number;
+  choices: ItemOptionChoice[];
+}
+
+/** What was chosen on an order line, a snapshot of the names and prices at order time. */
+export interface OrderLineOption {
+  groupId: string;
+  groupName: LocalizedText;
+  choiceId: string;
+  choiceName: LocalizedText;
+  delta: number;
+}
+
 export interface MenuItem {
   id: string;
   categoryId: string;
   name: LocalizedText;
   description: LocalizedText;
-  /** Rupees (or the restaurant's currency units), tax excluded. */
+  /** Rupees (or the restaurant's currency units), tax excluded. For a dish with sizes this is the cheapest size. */
   price: number;
+  /** Add-ons, sizes and "choose one" groups. Empty when the dish has none. */
+  options: ItemOptionGroup[];
+  /** Tags such as Best seller. Empty when none. */
+  badges: DishBadge[];
   imageUrl: string | null;
   dietary: Dietary | null;
   isAvailable: boolean;
@@ -157,12 +197,23 @@ export interface Offer {
 
 /** One dish in a cart or an order, snapshotted so the name and price shown never change under the guest. */
 export interface OrderLine {
+  /**
+   * The line's identity. In a cart: the dish id for a dish without options, `${dishId}:${sorted choice ids joined by "."}` with options
+   * (`lineKey` in src/lib/menu/options.ts). On a placed order from the live server: the `order_items` row id.
+   */
   itemId: string;
+  /** The dish this line is for (null once the dish has been deleted). The cart always sets it. */
+  menuItemId?: string | null;
+  /** The dish's category, for category-scoped offers. Set in the cart; not stored on orders. */
+  categoryId?: string;
   name: LocalizedText;
+  /** The price of ONE unit, including the chosen options. */
   price: number;
   quantity: number;
   dietary: Dietary | null;
   imageUrl: string | null;
+  /** The chosen sizes and extras (a snapshot). Empty for a dish without options. */
+  options: OrderLineOption[];
 }
 
 export interface OrderTotals {

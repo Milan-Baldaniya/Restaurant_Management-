@@ -1,0 +1,108 @@
+{
+  "about": "Hand-computed expected results of docs/menu/offer-rules-spec.md (integer paise). Written from the spec, not from any code. The SQL, the TypeScript and the blind oracle must all reproduce every row. The blind oracle's author must NOT read this file.",
+  "items": {
+    "ITEM_A": {
+      "pricePaise": 10000,
+      "isAvailable": true,
+      "options": [
+        {
+          "id": "size01", "kind": "single", "min": 1, "max": 1,
+          "choices": [
+            { "id": "small01", "deltaPaise": 0, "available": true },
+            { "id": "large01", "deltaPaise": 3000, "available": true },
+            { "id": "jumbo01", "deltaPaise": 6000, "available": false }
+          ]
+        },
+        {
+          "id": "xtra01", "kind": "multi", "min": 0, "max": 2,
+          "choices": [
+            { "id": "butter1", "deltaPaise": 1000, "available": true },
+            { "id": "cheese1", "deltaPaise": 2000, "available": true },
+            { "id": "chutne1", "deltaPaise": 500, "available": true }
+          ]
+        }
+      ]
+    },
+    "ITEM_SOLDOUT": { "pricePaise": 10000, "isAvailable": false, "options": [] },
+    "ITEM_B": {
+      "pricePaise": 5000,
+      "isAvailable": true,
+      "options": [
+        {
+          "id": "side01", "kind": "multi", "min": 2, "max": 3,
+          "choices": [
+            { "id": "side1a", "deltaPaise": 100, "available": true },
+            { "id": "side2b", "deltaPaise": 200, "available": true },
+            { "id": "side3c", "deltaPaise": 300, "available": true }
+          ]
+        }
+      ]
+    },
+    "ITEM_PLAIN": { "pricePaise": 7000, "isAvailable": true, "options": [] }
+  },
+  "lineCases": [
+    { "name": "L1 a required size and nothing else", "item": "ITEM_A", "choices": ["large01"], "expect": { "ok": true, "unitPaise": 13000, "options": [{ "groupId": "size01", "choiceId": "large01", "deltaPaise": 3000 }] } },
+    { "name": "L2 required group missing is unavailable (stale cart)", "item": "ITEM_A", "choices": [], "expect": { "ok": false, "reason": "unavailable" } },
+    { "name": "L3 two choices in a single group is rejected", "item": "ITEM_A", "choices": ["small01", "large01"], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "L4 unknown choice id is rejected even with a required group missing", "item": "ITEM_A", "choices": ["nope0001"], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "L5 a sold-out choice is unavailable", "item": "ITEM_A", "choices": ["jumbo01"], "expect": { "ok": false, "reason": "unavailable" } },
+    { "name": "L6 more than max in a multi group is rejected", "item": "ITEM_A", "choices": ["small01", "butter1", "cheese1", "chutne1"], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "L7 size and two extras", "item": "ITEM_A", "choices": ["small01", "butter1", "cheese1"], "expect": { "ok": true, "unitPaise": 13000, "options": [{ "groupId": "size01", "choiceId": "small01", "deltaPaise": 0 }, { "groupId": "xtra01", "choiceId": "butter1", "deltaPaise": 1000 }, { "groupId": "xtra01", "choiceId": "cheese1", "deltaPaise": 2000 }] } },
+    { "name": "L7b input order does not matter, snapshot follows the menu order", "item": "ITEM_A", "choices": ["cheese1", "small01", "butter1"], "expect": { "ok": true, "unitPaise": 13000, "options": [{ "groupId": "size01", "choiceId": "small01", "deltaPaise": 0 }, { "groupId": "xtra01", "choiceId": "butter1", "deltaPaise": 1000 }, { "groupId": "xtra01", "choiceId": "cheese1", "deltaPaise": 2000 }] } },
+    { "name": "L8 a duplicated choice collapses to one", "item": "ITEM_A", "choices": ["large01", "large01"], "expect": { "ok": true, "unitPaise": 13000, "options": [{ "groupId": "size01", "choiceId": "large01", "deltaPaise": 3000 }] } },
+    { "name": "L9 a sold-out dish is unavailable", "item": "ITEM_SOLDOUT", "choices": [], "expect": { "ok": false, "reason": "unavailable" } },
+    { "name": "L10 below the minimum of a multi group is unavailable", "item": "ITEM_B", "choices": ["side1a"], "expect": { "ok": false, "reason": "unavailable" } },
+    { "name": "L10b minimum met", "item": "ITEM_B", "choices": ["side1a", "side2b"], "expect": { "ok": true, "unitPaise": 5300, "options": [{ "groupId": "side01", "choiceId": "side1a", "deltaPaise": 100 }, { "groupId": "side01", "choiceId": "side2b", "deltaPaise": 200 }] } },
+    { "name": "L11 a dish without options and no choices", "item": "ITEM_PLAIN", "choices": [], "expect": { "ok": true, "unitPaise": 7000, "options": [] } },
+    { "name": "L11b a dish without options and a stray choice id is rejected", "item": "ITEM_PLAIN", "choices": ["whatever"], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "L12 unknown wins over sold-out (rule 2 before rule 3)", "item": "ITEM_A", "choices": ["jumbo01", "nope0001"], "expect": { "ok": false, "reason": "rejected" } }
+  ],
+  "offers": {
+    "PCT10": { "id": "PCT10", "code": "PCT10", "kind": "percent", "percentOffBps": 1000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-01-01T00:00:00Z", "redemptionsLeft": null },
+    "PCT10_EXHAUSTED": { "id": "PCT10_EXHAUSTED", "code": "PCTX", "kind": "percent", "percentOffBps": 1000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-01-01T00:00:00Z", "redemptionsLeft": 0 },
+    "PCT50CAP30": { "id": "PCT50CAP30", "code": "HALF30", "kind": "percent", "percentOffBps": 5000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": 3000, "createdAt": "2026-01-01T00:00:00Z", "redemptionsLeft": null },
+    "MIN100": { "id": "MIN100", "code": "MIN100", "kind": "percent", "percentOffBps": 1000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 10000, "maxDiscountPaise": null, "createdAt": "2026-01-01T00:00:00Z", "redemptionsLeft": null },
+    "PCT125": { "id": "PCT125", "code": "PCT125", "kind": "percent", "percentOffBps": 1250, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-01-01T00:00:00Z", "redemptionsLeft": null },
+    "HALF": { "id": "HALF", "code": "HALF", "kind": "percent", "percentOffBps": 5000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-01-01T00:00:00Z", "redemptionsLeft": null },
+    "TIE_A": { "id": "TIE_A", "code": "AAAA", "kind": "percent", "percentOffBps": 1000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-03-01T00:00:00Z", "redemptionsLeft": null },
+    "TIE_Z": { "id": "TIE_Z", "code": "ZZZZ", "kind": "percent", "percentOffBps": 1000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-03-01T00:00:00Z", "redemptionsLeft": null },
+    "BOGO_ALL": { "id": "BOGO_ALL", "code": "BOGO1", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null },
+    "BOGO_ALL_EXHAUSTED": { "id": "BOGO_ALL_EXHAUSTED", "code": "BOGOX", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": 0 },
+    "BOGO_CAP30": { "id": "BOGO_CAP30", "code": "BOGOCAP", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": 3000, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null },
+    "B2G1_ALL": { "id": "B2G1_ALL", "code": "B2G1", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 2, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null },
+    "BUY1GET2": { "id": "BUY1GET2", "code": "B1G2", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 1, "getQty": 2, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null },
+    "BOGO_CATA": { "id": "BOGO_CATA", "code": "BOGOCA", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 1, "getQty": 1, "scope": { "type": "category", "categoryId": "cA" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null },
+    "BOGO_ITEM_X": { "id": "BOGO_ITEM_X", "code": "BOGOIX", "kind": "buy_get", "percentOffBps": 10000, "buyQty": 1, "getQty": 1, "scope": { "type": "items", "itemIds": ["x"] }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null },
+    "BG_HALF": { "id": "BG_HALF", "code": "BGHALF", "kind": "buy_get", "percentOffBps": 5000, "buyQty": 1, "getQty": 1, "scope": { "type": "all" }, "minSubtotalPaise": 0, "maxDiscountPaise": null, "createdAt": "2026-02-01T00:00:00Z", "redemptionsLeft": null }
+  },
+  "orderCases": [
+    { "name": "R01 percent off one dish with tax", "lines": [["a", "cA", 10000, 1]], "taxBps": 500, "typed": "PCT10", "auto": [], "expect": { "ok": true, "subtotalPaise": 10000, "discountPaise": 1000, "taxPaise": 450, "totalPaise": 9450, "offerId": "PCT10" } },
+    { "name": "R02 buy one get one, same dish twice", "lines": [["a", "cA", 10000, 2]], "taxBps": 500, "typed": "BOGO_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 10000, "taxPaise": 500, "totalPaise": 10500, "offerId": "BOGO_ALL" } },
+    { "name": "R03 the cheaper of two different dishes is free", "lines": [["a", "cA", 12000, 1], ["b", "cA", 8000, 1]], "taxBps": 0, "typed": "BOGO_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 8000, "taxPaise": 0, "totalPaise": 12000, "offerId": "BOGO_ALL" } },
+    { "name": "R04 the Square case: buy 2 get 1 frees the 4.00 unit, not the 5.00 one", "lines": [["a", "cA", 500, 1], ["b", "cA", 400, 1], ["c", "cA", 600, 1]], "taxBps": 0, "typed": "B2G1_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 1500, "discountPaise": 400, "taxPaise": 0, "totalPaise": 1100, "offerId": "B2G1_ALL" } },
+    { "name": "R05 five units of buy 2 get 1 frees one", "lines": [["a", "cA", 10000, 5]], "taxBps": 500, "typed": "B2G1_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 50000, "discountPaise": 10000, "taxPaise": 2000, "totalPaise": 42000, "offerId": "B2G1_ALL" } },
+    { "name": "R06 six units of buy 2 get 1 frees two", "lines": [["a", "cA", 10000, 6]], "taxBps": 0, "typed": "B2G1_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 60000, "discountPaise": 20000, "taxPaise": 0, "totalPaise": 40000, "offerId": "B2G1_ALL" } },
+    { "name": "R07 category scope ignores other categories", "lines": [["burger", "cA", 15000, 2], ["cola", "cB", 4000, 1]], "taxBps": 0, "typed": "BOGO_CATA", "auto": [], "expect": { "ok": true, "subtotalPaise": 34000, "discountPaise": 15000, "taxPaise": 0, "totalPaise": 19000, "offerId": "BOGO_CATA" } },
+    { "name": "R08 items scope with too few eligible units: a typed code is rejected", "lines": [["x", "cA", 10000, 1], ["y", "cA", 10000, 3]], "taxBps": 0, "typed": "BOGO_ITEM_X", "auto": [], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "R09 the same basket with the offer automatic: no discount, no offer, order goes through", "lines": [["x", "cA", 10000, 1], ["y", "cA", 10000, 3]], "taxBps": 0, "typed": null, "auto": ["BOGO_ITEM_X"], "expect": { "ok": true, "subtotalPaise": 40000, "discountPaise": 0, "taxPaise": 0, "totalPaise": 40000, "offerId": null } },
+    { "name": "R10 max_discount caps a percent offer", "lines": [["a", "cA", 20000, 1]], "taxBps": 500, "typed": "PCT50CAP30", "auto": [], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 3000, "taxPaise": 850, "totalPaise": 17850, "offerId": "PCT50CAP30" } },
+    { "name": "R11 below min_subtotal a typed code is rejected", "lines": [["a", "cA", 9900, 1]], "taxBps": 0, "typed": "MIN100", "auto": [], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "R12 options change the unit price: the plain burger (not a cheese one) is the free unit", "lines": [["burger", "cA", 12000, 2], ["burger", "cA", 10000, 1]], "taxBps": 0, "typed": "BOGO_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 34000, "discountPaise": 10000, "taxPaise": 0, "totalPaise": 24000, "offerId": "BOGO_ALL" } },
+    { "name": "R13 a free unit loses its add-ons too", "lines": [["burger", "cA", 12000, 2]], "taxBps": 0, "typed": "BOGO_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 24000, "discountPaise": 12000, "taxPaise": 0, "totalPaise": 12000, "offerId": "BOGO_ALL" } },
+    { "name": "R14 buy one get one at half price", "lines": [["a", "cA", 10000, 2]], "taxBps": 500, "typed": "BG_HALF", "auto": [], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 5000, "taxPaise": 750, "totalPaise": 15750, "offerId": "BG_HALF" } },
+    { "name": "R15 rounding: 12.5 percent of 33.33 is 4.17, tax rounds half up", "lines": [["a", "cA", 3333, 1]], "taxBps": 500, "typed": "PCT125", "auto": [], "expect": { "ok": true, "subtotalPaise": 3333, "discountPaise": 417, "taxPaise": 146, "totalPaise": 3062, "offerId": "PCT125" } },
+    { "name": "R16 the bigger discount wins automatically (BOGO over 10 percent)", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": null, "auto": ["PCT10", "BOGO_ALL"], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 10000, "taxPaise": 0, "totalPaise": 10000, "offerId": "BOGO_ALL" } },
+    { "name": "R17 with one unit only the percent offer applies", "lines": [["a", "cA", 10000, 1]], "taxBps": 0, "typed": null, "auto": ["PCT10", "BOGO_ALL"], "expect": { "ok": true, "subtotalPaise": 10000, "discountPaise": 1000, "taxPaise": 0, "totalPaise": 9000, "offerId": "PCT10" } },
+    { "name": "R18 a tie goes to the older offer", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": null, "auto": ["HALF", "BOGO_ALL"], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 10000, "taxPaise": 0, "totalPaise": 10000, "offerId": "HALF" } },
+    { "name": "R19 a tie goes to the typed code before the older offer", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": "BOGO_ALL", "auto": ["HALF"], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 10000, "taxPaise": 0, "totalPaise": 10000, "offerId": "BOGO_ALL" } },
+    { "name": "R20 a typed code that loses to a better automatic offer is not used and not rejected", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": "PCT10", "auto": ["BOGO_ALL"], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 10000, "taxPaise": 0, "totalPaise": 10000, "offerId": "BOGO_ALL" } },
+    { "name": "R21 a tie of equal age goes to the smaller code", "lines": [["a", "cA", 10000, 1]], "taxBps": 0, "typed": null, "auto": ["TIE_Z", "TIE_A"], "expect": { "ok": true, "subtotalPaise": 10000, "discountPaise": 1000, "taxPaise": 0, "totalPaise": 9000, "offerId": "TIE_A" } },
+    { "name": "R22 an offer with no redemptions left is skipped", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": null, "auto": ["BOGO_ALL_EXHAUSTED", "PCT10"], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 2000, "taxPaise": 0, "totalPaise": 18000, "offerId": "PCT10" } },
+    { "name": "R23 a typed code with no redemptions left is rejected", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": "BOGO_ALL_EXHAUSTED", "auto": [], "expect": { "ok": false, "reason": "rejected" } },
+    { "name": "R24 no offers at all, tax only", "lines": [["a", "cA", 10000, 1]], "taxBps": 1800, "typed": null, "auto": [], "expect": { "ok": true, "subtotalPaise": 10000, "discountPaise": 0, "taxPaise": 1800, "totalPaise": 11800, "offerId": null } },
+    { "name": "R25 splitting a quantity over two lines changes nothing", "lines": [["a", "cA", 10000, 1], ["a", "cA", 10000, 1]], "taxBps": 0, "typed": "BOGO_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 10000, "taxPaise": 0, "totalPaise": 10000, "offerId": "BOGO_ALL" } },
+    { "name": "R26 buy one get one with a cap", "lines": [["a", "cA", 10000, 2]], "taxBps": 0, "typed": "BOGO_CAP30", "auto": [], "expect": { "ok": true, "subtotalPaise": 20000, "discountPaise": 3000, "taxPaise": 0, "totalPaise": 17000, "offerId": "BOGO_CAP30" } },
+    { "name": "R27 buy 2 get 1 over mixed dishes frees the two cheapest of six", "lines": [["a", "cA", 1000, 1], ["b", "cA", 2000, 2], ["c", "cB", 3000, 3]], "taxBps": 500, "typed": "B2G1_ALL", "auto": [], "expect": { "ok": true, "subtotalPaise": 14000, "discountPaise": 3000, "taxPaise": 550, "totalPaise": 11550, "offerId": "B2G1_ALL" } },
+    { "name": "R28 buy 1 get 2 frees the four cheapest of six", "lines": [["a", "cA", 5000, 3], ["b", "cA", 3000, 3]], "taxBps": 0, "typed": "BUY1GET2", "auto": [], "expect": { "ok": true, "subtotalPaise": 24000, "discountPaise": 14000, "taxPaise": 0, "totalPaise": 10000, "offerId": "BUY1GET2" } }
+  ]
+}

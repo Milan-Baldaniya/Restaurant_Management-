@@ -6,7 +6,7 @@ The dish list (key, names in English, Hindi and Gujarati, the line to paste) is 
 
 ## 1. How to generate (Gemini / Flow images, or ChatGPT Images)
 
-1. **Lock the style with one dish first.** Make only **Masala Dosa** (row 55). Redo it until you like it. This one picture decides the look of all 120.
+1. **Lock the style with one dish first.** Make only **Masala Dosa** (row 54). Redo it until you like it. This one picture decides the look of all 120.
 2. **Use it as a style reference for every other dish.** Attach the approved Masala Dosa picture to the prompt and add this line at the end: *"Match the camera angle, the lighting, the background and the proportion of the vessel to the frame of the attached image exactly. Only the dish and the vessel change."*
 3. **One dish = one prompt = one image.** Do not ask for a grid of 12 dishes in one picture. Do 15-20 in a sitting; start a fresh chat after about 20 so the style does not drift (attach the Masala Dosa picture again).
 4. **Save each picture as `<key>.png`** (the key column of the dish table, for example `masala_dosa.png`, `paneer_tikka.png`) in a folder `library-source/` (git-ignored). Do not rename, crop or edit the pictures; the processing script does that.
