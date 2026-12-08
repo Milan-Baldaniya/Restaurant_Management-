@@ -2,9 +2,11 @@
 
 import { EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { appliedOfferOf } from '@/lib/ordering/cart-pricing';
 import type { Order, OrderStatus } from '@/lib/services/types';
 import { DietaryMarker } from './DietaryMarker';
 import { STATUS_ICON } from './OrderStatusStepper';
+import { LineOptions } from './LineOptions';
 import { PriceBreakdown } from './PriceBreakdown';
 import { TicketShell, TicketTear } from './TicketShell';
 
@@ -52,7 +54,10 @@ export function OrderSlip({ order, withTotals = true }: { order: Order; withTota
         {order.lines.map((line) => (
           <li key={line.itemId} className="flex items-start gap-3">
             <span className="mt-0.5 flex h-6 w-6 items-center justify-center">{line.dietary ? <DietaryMarker type={line.dietary} /> : null}</span>
-            <span className="min-w-0 flex-1 text-m3-title-medium">{resolveLocalizedText(line.name, locale)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-m3-title-medium">{resolveLocalizedText(line.name, locale)}</span>
+              <LineOptions options={line.options} />
+            </span>
             <span className="font-mono text-m3-title-medium tabular-nums text-on-surface-variant">×{number(line.quantity)}</span>
             <span className="w-20 text-right font-mono text-m3-title-medium tabular-nums">{currency(line.price * line.quantity)}</span>
           </li>
@@ -71,7 +76,7 @@ export function OrderSlip({ order, withTotals = true }: { order: Order; withTota
 
       {withTotals ? (
         <TicketTear>
-          <PriceBreakdown totals={order.totals} />
+          <PriceBreakdown totals={order.totals} offer={appliedOfferOf(order)} placed />
         </TicketTear>
       ) : null}
     </TicketShell>

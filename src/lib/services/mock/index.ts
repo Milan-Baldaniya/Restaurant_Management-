@@ -3,6 +3,7 @@ import { DEMO_MENU_SLUG, DEMO_SLUG, demoTable, isDemoSlug } from './demo-data';
 import { readDb } from './db';
 import { mockAdmin } from './admin';
 import { mockKitchen } from './kitchen';
+import { guestOffers } from './offers';
 import { mockOrders, mockWaiter } from './orders';
 import { getDemoRestaurant } from './restaurant';
 
@@ -27,19 +28,13 @@ const menu: MenuService = {
     if (token ? token !== known.qrToken : db.settings.requireTableToken) return { status: 'invalid-table', restaurant };
     return { status: 'ok', restaurant, table: demoTable(known.number) };
   },
-  // Only available dishes' offers that are switched on are shown to a guest; the back office sees all of them.
   async getMenu() {
     return readDb().menu;
   },
+  // What `guest_offers` sends: only offers that are switched on, inside their window and not used up (the back office sees all of them), each with its kind,
+  // buy and get counts, scope, `autoApply` and creation time, and none of the owner-only fields.
   async getOffers() {
-    const now = Date.now();
-    return readDb().offers.filter(
-      (o) =>
-        o.isActive !== false &&
-        (!o.startsAt || Date.parse(o.startsAt) <= now) &&
-        (!o.endsAt || Date.parse(o.endsAt) > now) &&
-        (o.maxRedemptions == null || (o.redeemedCount ?? 0) < o.maxRedemptions),
-    );
+    return guestOffers(readDb().offers);
   },
 };
 

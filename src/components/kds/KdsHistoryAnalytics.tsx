@@ -3,7 +3,9 @@
 import * as React from 'react';
 import { EntButton, EntIcon, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { optionsText } from '@/lib/menu/options-text';
 import type { Order } from '@/lib/services/types';
+import { nameWithOptions } from '@/components/admin/orders/orders-model';
 import { STATUS_TONE, tableLabelOf } from '@/components/restaurant/OrderSlip';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { buildCsv, csvTimestamp, downloadCsv, todayFigures } from './kds-history';
@@ -65,7 +67,9 @@ export function KdsHistoryAnalytics({ history, shown, query, onOpen }: Props) {
   const total = shown.length;
   const label = total === 0 ? (query.trim() ? t('kds.history.noMatch') : t('kds.history.none')) : t('kds.history.showing', { from: number(start + 1), to: number(start + rows.length), total: number(total) });
 
-  const items = (order: Order) => order.lines.map((l) => `${resolveLocalizedText(l.name, locale)} ×${number(l.quantity)}`).join(', ');
+  // "Burger (Large, Extra cheese) ×2": the chosen options follow the dish, so two lines of one dish are told apart.
+  const lineName = (l: Order['lines'][number]) => nameWithOptions(resolveLocalizedText(l.name, locale), optionsText(l.options, locale));
+  const items = (order: Order) => order.lines.map((l) => `${lineName(l)} ×${number(l.quantity)}`).join(', ');
 
   // "11 am – 12 pm": the whole hour needs no minutes.
   const hourLabel = (hour: number) => time(new Date(2000, 0, 1, hour)).replace(':00', '');
@@ -79,7 +83,7 @@ export function KdsHistoryAnalytics({ history, shown, query, onOpen }: Props) {
       csvTimestamp(o.createdAt),
       csvTimestamp(o.closedAt),
       t(`kds.status.${o.status}`),
-      o.lines.map((l) => `${resolveLocalizedText(l.name, locale)} ×${l.quantity}`).join('; '),
+      o.lines.map((l) => `${lineName(l)} ×${l.quantity}`).join('; '),
       o.totals.total.toFixed(2),
     ]);
     downloadCsv(`kitchen-orders-${csvTimestamp(new Date().toISOString()).slice(0, 10)}.csv`, buildCsv(header, body));
@@ -177,7 +181,7 @@ export function KdsHistoryAnalytics({ history, shown, query, onOpen }: Props) {
                     <ClosedStatus status={order.status} />
                   </td>
                   <td className="px-3 py-3">
-                    <span className="line-clamp-2 break-words">{items(order)}</span>
+                    <span className="line-clamp-3 break-words">{items(order)}</span>
                   </td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums">{currency(order.totals.total)}</td>
                   <td className="px-3 py-1 text-right">
@@ -201,7 +205,7 @@ export function KdsHistoryAnalytics({ history, shown, query, onOpen }: Props) {
                   </p>
                   <ClosedStatus status={order.status} />
                 </div>
-                <p className="m-0 line-clamp-2 break-words text-m3-body-medium text-on-surface-variant">{items(order)}</p>
+                <p className="m-0 line-clamp-3 break-words text-m3-body-medium text-on-surface-variant">{items(order)}</p>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-m3-body-medium text-on-surface-variant">
                   <span className="tabular-nums">
                     {date(order.createdAt)} · {time(order.createdAt)}

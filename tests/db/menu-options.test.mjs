@@ -39,12 +39,17 @@ let counter = 0;
 const stamp = Date.now().toString(36);
 const place = async (lines, restaurant = TENANT) => {
   counter += 1;
-  const { data, error } = await anon.rpc('place_order', {
+  const args = {
     p_restaurant: restaurant, p_table: null, p_lines: lines, p_instructions: '', p_promo: null, p_payment: 'cash', p_guest_name: null, p_guest_mobile: null,
     p_idempotency: `mo-${stamp}-${counter}`.padEnd(16, 'x'), p_guest_key: `mo-guest-${stamp}-${counter}`.padEnd(32, 'x'),
-  });
-  assert.equal(error, null, error?.message);
-  return data;
+  };
+  // A call cut off by a dropped connection or the `anon` role's 3 s statement timeout is sent again with the SAME idempotency key (it was rolled back whole).
+  for (let attempt = 1; ; attempt += 1) {
+    const { data, error } = await anon.rpc('place_order', args);
+    if (error && attempt < 4 && /fetch failed|ECONNRESET|socket|statement timeout/i.test(`${error.message} ${error.details}`)) continue;
+    assert.equal(error, null, error?.message);
+    return data;
+  }
 };
 
 // ---- A dish with a required size group (one sold-out choice) and an extras group -------------------------------------------------------------------------
@@ -98,6 +103,8 @@ describe('dish options in the database', { skip: ready ? false : 'e2e tenants no
   });
 
   after(async () => {
+    // The orders this file placed (about 600 per run) go with the dishes, so the e2e-menu restaurant is left as it was found.
+    await admin.from('orders').delete().eq('restaurant_id', TENANT).like('guest_key', `mo-guest-${stamp}-%`);
     if (made.length) await admin.from('menu_items').delete().in('id', made);
   });
 

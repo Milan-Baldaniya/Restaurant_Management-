@@ -1,7 +1,12 @@
 // Deterministic demo restaurant served for the slug "demo". Same data on every run, so a page can be reviewed (and
 // tested) without a database. Thirteen dishes cover every state a card must handle: all three FSSAI markers, a popular
-// pick, a sold-out dish, and all three languages.
-import type { MenuCategory, MenuItem, Offer, RestaurantInfo, TableRef } from '../types';
+// pick, a sold-out dish, and all three languages. Four of them also show the options feature: a required Half/Full size
+// (Veg biryani), optional extras (Garlic naan), a plate with two required "choose one" groups (Paneer butter masala, one
+// choice sold out) and tags (best seller, chef special, must try, new, thali, today's special). Dish ids, names and base
+// prices are what the end-to-end tests read, so they never change; the dishes the tests add to the cart with one tap
+// (Paneer tikka, Dal makhani, Butter chicken, Butter naan, Sweet lassi) have no options, because a dish with options
+// opens its sheet instead.
+import type { ItemOptionGroup, MenuCategory, MenuItem, Offer, RestaurantInfo, TableRef } from '../types';
 
 export const DEMO_SLUG = 'demo';
 /** The same demo kitchen on the Free plan: a menu and nothing else. Shares the demo's dishes and offers (one demo database). */
@@ -45,16 +50,85 @@ export const demoTable = (number: number): TableRef => ({
   isParcel: number === 0,
 });
 
-type Seed = Omit<MenuItem, 'categoryId' | 'imageUrl' | 'isAvailable' | 'isPopular'> &
-  Partial<Pick<MenuItem, 'isAvailable' | 'isPopular'>>;
+type Seed = Omit<MenuItem, 'categoryId' | 'imageUrl' | 'isAvailable' | 'isPopular' | 'options' | 'badges'> &
+  Partial<Pick<MenuItem, 'isAvailable' | 'isPopular' | 'options' | 'badges'>>;
 
 const item = (categoryId: string, s: Seed): MenuItem => ({
   categoryId,
   imageUrl: null,
   isAvailable: true,
   isPopular: false,
+  options: [],
+  badges: [],
   ...s,
 });
+
+// ── The options the demo shows ───────────────────────────────────────────────────────────────────────────────────────────
+// Ids are 4 to 12 characters of a-z0-9 and unique within a dish (`validateOptions`, tests/unit/mock-demo-menu.test.mjs). Rupees are added to the
+// dish's own price, which stays what it always was: for Veg biryani that price is now the Half.
+
+const choice = (id: string, en: string, hi: string, gu: string, delta: number, rest: { available?: boolean; isDefault?: boolean } = {}) => ({
+  id,
+  name: { en, hi, gu },
+  delta,
+  available: rest.available ?? true,
+  ...(rest.isDefault ? { isDefault: true } : {}),
+});
+
+/** Half 250 (the dish's price), Full 430. Required, with no default, so the guest has to choose. */
+const BIRYANI_SIZE: ItemOptionGroup[] = [
+  {
+    id: 'sizebiry',
+    name: { en: 'Size', hi: 'साइज़', gu: 'સાઇઝ' },
+    kind: 'single',
+    min: 1,
+    max: 1,
+    choices: [choice('halfbiry', 'Half', 'हाफ', 'હાફ', 0), choice('fullbiry', 'Full', 'फुल', 'ફુલ', 180)],
+  },
+];
+
+/** Optional extras: any of the two, none needed. */
+const NAAN_EXTRAS: ItemOptionGroup[] = [
+  {
+    id: 'extrnaan',
+    name: { en: 'Extras', hi: 'एक्स्ट्रा', gu: 'એક્સ્ટ્રા' },
+    kind: 'multi',
+    min: 0,
+    max: 2,
+    choices: [
+      choice('butrnaan', 'Extra butter', 'एक्स्ट्रा मक्खन', 'એક્સ્ટ્રા માખણ', 10),
+      choice('chesnaan', 'Extra cheese', 'एक्स्ट्रा चीज़', 'એક્સ્ટ્રા ચીઝ', 30),
+    ],
+  },
+];
+
+/** A plate with two required "choose one" groups. No bread is pre-selected (Add waits for one), steamed rice is; one rice is sold out. */
+const PLATE_CHOICES: ItemOptionGroup[] = [
+  {
+    id: 'breadpbm',
+    name: { en: 'Choose your bread', hi: 'अपनी रोटी चुनें', gu: 'તમારી રોટલી પસંદ કરો' },
+    kind: 'single',
+    min: 1,
+    max: 1,
+    choices: [
+      choice('rotipbm0', 'Plain roti', 'सादी रोटी', 'સાદી રોટલી', 0),
+      choice('naanbpbm', 'Butter naan', 'बटर नान', 'બટર નાન', 20),
+      choice('naangpbm', 'Garlic naan', 'लहसुन नान', 'લસણ નાન', 30),
+    ],
+  },
+  {
+    id: 'ricepbm0',
+    name: { en: 'Choose your rice', hi: 'अपना चावल चुनें', gu: 'તમારા ચોખા પસંદ કરો' },
+    kind: 'single',
+    min: 1,
+    max: 1,
+    choices: [
+      choice('steampbm', 'Steamed rice', 'सादा चावल', 'સાદા ચોખા', 0, { isDefault: true }),
+      choice('jeerapbm', 'Jeera rice', 'जीरा राइस', 'જીરા રાઇસ', 20),
+      choice('pulaopbm', 'Veg pulao', 'वेज पुलाव', 'વેજ પુલાવ', 40, { available: false }),
+    ],
+  },
+];
 
 export const DEMO_MENU: MenuCategory[] = [
   {
@@ -86,6 +160,7 @@ export const DEMO_MENU: MenuCategory[] = [
         price: 220,
         dietary: 'veg',
         spiceLevel: 0, prepMinutes: 12,
+        badges: ['chef_special'],
       }),
       item('cat-starters', {
         id: 'chicken-tikka',
@@ -143,6 +218,7 @@ export const DEMO_MENU: MenuCategory[] = [
         dietary: 'veg',
         spiceLevel: 0, prepMinutes: 15,
         isPopular: true,
+        badges: ['best_seller'],
       }),
       item('cat-mains', {
         id: 'paneer-butter-masala',
@@ -155,6 +231,8 @@ export const DEMO_MENU: MenuCategory[] = [
         price: 290,
         dietary: 'veg',
         spiceLevel: 1, prepMinutes: 18,
+        options: PLATE_CHOICES,
+        badges: ['thali'],
       }),
       item('cat-mains', {
         id: 'butter-chicken',
@@ -168,6 +246,7 @@ export const DEMO_MENU: MenuCategory[] = [
         dietary: 'non_veg',
         spiceLevel: 2, prepMinutes: 20,
         isPopular: true,
+        badges: ['best_seller'],
       }),
       item('cat-mains', {
         id: 'veg-biryani',
@@ -180,6 +259,8 @@ export const DEMO_MENU: MenuCategory[] = [
         price: 250,
         dietary: 'veg',
         spiceLevel: 1, prepMinutes: 25,
+        options: BIRYANI_SIZE,
+        badges: ['must_try'],
       }),
     ],
   },
@@ -210,6 +291,8 @@ export const DEMO_MENU: MenuCategory[] = [
         },
         price: 70,
         dietary: 'veg',
+        options: NAAN_EXTRAS,
+        badges: ['new'],
       }),
     ],
   },
@@ -229,6 +312,7 @@ export const DEMO_MENU: MenuCategory[] = [
         price: 90,
         dietary: 'veg',
         prepMinutes: 5,
+        badges: ['todays_special'],
       }),
     ],
   },
@@ -264,17 +348,47 @@ export const DEMO_MENU: MenuCategory[] = [
 ];
 
 
-export const DEMO_OFFERS: Offer[] = [
-  {
-    code: 'WELCOME10',
-    title: { en: '10% off your order', hi: 'आपके ऑर्डर पर 10% छूट', gu: 'તમારા ઓર્ડર પર 10% છૂટ' },
-    description: {
-      en: 'On orders of ₹300 or more, up to ₹100 off.',
-      hi: '₹300 या उससे ज़्यादा के ऑर्डर पर, ₹100 तक की छूट।',
-      gu: '₹300 કે તેથી વધુના ઓર્ડર પર, ₹100 સુધીની છૂટ.',
-    },
-    percentOff: 10,
-    minSubtotal: 300,
-    maxDiscount: 100,
+/**
+ * The demo's own offer a guest has to type: 10% off from ₹300, at most ₹100. Dated first, so it is the older of the two offers.
+ */
+const WELCOME10: Offer = {
+  code: 'WELCOME10',
+  title: { en: '10% off your order', hi: 'आपके ऑर्डर पर 10% छूट', gu: 'તમારા ઓર્ડર પર 10% છૂટ' },
+  description: {
+    en: 'On orders of ₹300 or more, up to ₹100 off.',
+    hi: '₹300 या उससे ज़्यादा के ऑर्डर पर, ₹100 तक की छूट।',
+    gu: '₹300 કે તેથી વધુના ઓર્ડર પર, ₹100 સુધીની છૂટ.',
   },
-];
+  percentOff: 10,
+  minSubtotal: 300,
+  maxDiscount: 100,
+  kind: 'percent',
+  autoApply: false,
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
+
+/**
+ * The demo's automatic offer: buy 1 get 1 free on the Hara bhara kebab, applied without a code. It is scoped to one dish on purpose, and one no end-to-end spec
+ * puts in a cart, so it changes the total of no order those specs place: an order that holds fewer than two Hara bhara kebab gets nothing from it, whatever else it
+ * holds (tests/unit/mock-orders.test.mjs). A returning browser gets it once, from the version 3 upgrade in db.ts.
+ */
+export const DEMO_SHOWCASE_OFFER: Offer = {
+  code: 'KEBAB1GET1',
+  title: { en: 'Buy 1 get 1 free on Hara bhara kebab', hi: 'हरा भरा कबाब पर 1 खरीदें, 1 मुफ़्त पाएँ', gu: 'હરા ભરા કબાબ પર 1 ખરીદો, 1 મફત મેળવો' },
+  description: {
+    en: 'Add 2 Hara bhara kebab to your order and the second one is free.',
+    hi: 'अपने ऑर्डर में 2 हरा भरा कबाब जोड़ें, दूसरा मुफ़्त।',
+    gu: 'તમારા ઓર્ડરમાં 2 હરા ભરા કબાબ ઉમેરો, બીજું મફત.',
+  },
+  percentOff: 100,
+  minSubtotal: 0,
+  maxDiscount: null,
+  kind: 'buy_get',
+  buyQty: 1,
+  getQty: 1,
+  scope: { type: 'items', itemIds: ['hara-bhara-kebab'] },
+  autoApply: true,
+  createdAt: '2026-12-02T00:00:00.000Z',
+};
+
+export const DEMO_OFFERS: Offer[] = [WELCOME10, DEMO_SHOWCASE_OFFER];

@@ -1,10 +1,13 @@
 // Demo orders and waiter calls, stored in the shared demo database (see db.ts). Until the kitchen acts on an order the demo
 // walks it along on a timer by its age, so a guest can watch it move without a kitchen on the other end; once a kitchen
 // (the /kitchen screen, possibly in another tab) has touched it, its status is whatever the kitchen set.
-import { computeTotals } from '@/lib/pricing';
-import type { KnownOrder, Order, OrderStatus, OrdersService, PlaceOrderInput, PlaceOrderResult, WaiterService } from '../types';
+import { lineKey } from '@/lib/menu/options';
+import type { BasketLine } from '@/lib/ordering/offers';
+import { resolveOptions } from '@/lib/ordering/price-basket';
+import type { KnownOrder, MenuCategory, Order, OrderLine, OrderStatus, OrderTotals, OrdersService, PlaceOrderInput, PlaceOrderResult, WaiterService } from '../types';
 import { DEMO_SLUG, demoTable } from './demo-data';
 import { SEED_LAST_NUMBER, readDb, subscribeDb, updateDb, type StoredOrder } from './db';
+import { appliedOffer, countRedemption, priceWithOffers } from './offers';
 
 /** Seconds since the order was placed at which an unattended order moves on. It then stays "ready". */
 const STAGES: [number, OrderStatus][] = [
@@ -13,6 +16,65 @@ const STAGES: [number, OrderStatus][] = [
   [40, 'preparing'],
 ];
 const WAITER_COOLDOWN_MS = 45_000;
+/** The live function's limits (`place_order`): at most 60 lines, at most 32 chosen options on one of them, 1 to 99 of the same dish and choices. */
+const MAX_LINES = 60;
+const MAX_CHOICES_PER_LINE = 32;
+const MAX_QUANTITY = 99;
+
+export type PricedLines = { ok: true; lines: OrderLine[] } | { ok: false; reason: 'unavailable' | 'rejected' };
+
+/**
+ * Prices a cart from the demo menu the way the live function `place_order` does (docs/menu/offer-rules-spec.md, Part 1), and never trusts what the
+ * cart says about names, prices or choices: only the dish id, the chosen choice ids and the quantity are read.
+ *  - The same dish with the same chosen set is ONE line (quantities add); the same dish with another set is another line. Lines keep the order in which
+ *    they first appeared.
+ *  - A dish that is not on the menu, or is sold out: `unavailable`. A quantity (of the merged line) outside 1 to 99, or not a whole number: `rejected`.
+ *  - Then `resolveOptions`: an unknown choice or too many in a group is `rejected` (tampering); a sold-out choice or an empty required group is
+ *    `unavailable` (a cart the owner's edit has made stale). The first line that fails decides.
+ * Each result line has `itemId = lineKey` (what the kitchen's checklist is keyed by), the dish's own name, dietary marker and photo, the unit price including
+ * the options, and the snapshot of the chosen options.
+ */
+export function priceLines(menu: readonly MenuCategory[], lines: readonly OrderLine[]): PricedLines {
+  if (lines.length > MAX_LINES) return { ok: false, reason: 'rejected' };
+  const dishes = new Map(menu.flatMap((category) => category.items).map((dish) => [dish.id, dish] as const));
+
+  const merged = new Map<string, { dishId: string; choiceIds: string[]; quantity: number }>();
+  for (const line of lines) {
+    const choiceIds = [...new Set((line.options ?? []).map((option) => option.choiceId))].sort();
+    if (!Number.isInteger(line.quantity) || choiceIds.length > MAX_CHOICES_PER_LINE) return { ok: false, reason: 'rejected' };
+    const dishId = line.menuItemId ?? line.itemId;
+    const key = JSON.stringify([dishId, choiceIds]);
+    const seen = merged.get(key);
+    if (seen) seen.quantity += line.quantity;
+    else merged.set(key, { dishId, choiceIds, quantity: line.quantity });
+  }
+
+  const priced: OrderLine[] = [];
+  for (const { dishId, choiceIds, quantity } of merged.values()) {
+    const dish = dishes.get(dishId);
+    if (!dish || !dish.isAvailable) return { ok: false, reason: 'unavailable' };
+    if (quantity < 1 || quantity > MAX_QUANTITY) return { ok: false, reason: 'rejected' };
+    const resolved = resolveOptions(dish, choiceIds);
+    if (!resolved.ok) return resolved;
+    priced.push({
+      itemId: lineKey(dish.id, resolved.options.map((option) => option.choiceId)),
+      menuItemId: dish.id,
+      name: dish.name,
+      price: resolved.unit,
+      quantity,
+      dietary: dish.dietary,
+      imageUrl: dish.imageUrl,
+      options: resolved.options,
+    });
+  }
+  return { ok: true, lines: priced };
+}
+
+/** The priced lines as the offer rules read them: the same lines plus the category of each dish (a category offer counts by it; it is not stored on the order). */
+export function basketOf(menu: readonly MenuCategory[], lines: readonly OrderLine[]): BasketLine[] {
+  const category = new Map(menu.flatMap((c) => c.items).map((dish) => [dish.id, dish.categoryId] as const));
+  return lines.map((line) => ({ itemId: line.itemId, menuItemId: line.menuItemId, categoryId: category.get(line.menuItemId ?? line.itemId), price: line.price, quantity: line.quantity }));
+}
 
 export function orderNow(stored: StoredOrder, now = Date.now()): Order {
   if (stored.kitchenManaged) return stored.order;
@@ -32,7 +94,18 @@ export const mockOrders: OrdersService = {
       if (!tableRow || !tableRow.isActive) return { ok: false, reason: 'rejected' };
     }
 
-    const totals = computeTotals(input.lines, input.restaurant.taxRateBps, input.offer);
+    // Re-priced from the menu: what the cart showed is never what is charged.
+    const priced = priceLines(dbSnapshot.menu, input.lines);
+    if (!priced.ok) return { ok: false, reason: priced.reason };
+    const lines = priced.lines;
+
+    // The offer is chosen here, as `place_order` chooses it (docs/menu/offer-rules-spec.md, Part 2): the automatic offers that are live plus the code the guest
+    // typed, which is looked up in the STORED offers (the copy the cart carries is never trusted). One offer applies, the largest discount; a typed code that is
+    // not applicable refuses the whole order; one that merely loses to a better automatic offer is not used. The totals are the cart's own `priceBasket`.
+    const outcome = priceWithOffers(dbSnapshot.offers, basketOf(dbSnapshot.menu, lines), input.restaurant.taxRateBps, input.offer?.code);
+    if (!outcome.ok) return { ok: false, reason: 'rejected' };
+    const { pricing, winner } = outcome;
+    const totals: OrderTotals = { subtotal: pricing.subtotal, discount: pricing.discount, tax: pricing.tax, total: pricing.total, taxRateBps: pricing.taxRateBps };
     let placed!: Order;
     updateDb((db) => {
       const highest = db.orders.reduce((max, s) => Math.max(max, Number(s.order.number) || 0), SEED_LAST_NUMBER);
@@ -42,17 +115,21 @@ export const mockOrders: OrdersService = {
         status: 'pending',
         createdAt: new Date().toISOString(),
         table: input.table,
-        lines: input.lines,
+        lines,
         totals,
         paymentMethod: input.paymentMethod,
         instructions: input.instructions.trim(),
-        promoCode: input.offer && totals.discount > 0 ? input.offer.code : null,
+        // The winner's code even when it applied by itself, as the live order keeps it; `offer` says whether the guest typed it.
+        promoCode: winner ? winner.code : null,
+        offer: winner ? appliedOffer(winner, pricing.auto) : null,
         acceptedAt: null,
         closedAt: null,
         onHold: false,
         prepChecked: [],
       };
       db.orders.push({ order: placed, key: input.idempotencyKey, kitchenManaged: false });
+      // Only the winner is counted as redeemed, in the same write as the order.
+      if (winner) db.offers = countRedemption(db.offers, winner.code);
     });
     return { ok: true, order: placed };
   },

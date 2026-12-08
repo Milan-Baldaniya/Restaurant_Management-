@@ -106,7 +106,9 @@ export function KdsHeader({ restaurant, canOpenAdmin, view, onView, query, onQue
   );
 
   const search = (
-    <div className="min-w-0 flex-1 m3-medium:max-w-md" data-testid="kds-search">
+    // From the medium size the search shares a wrapping row with the filter chips: it needs a width of its own, or in Hindi and Gujarati (longer chip labels)
+    // a 768 px tablet squeezes it to nothing and the cook cannot search.
+    <div className="min-w-0 flex-1 m3-medium:min-w-64 m3-medium:max-w-md" data-testid="kds-search">
       <EntSearch label={t('kds.header.search')} value={query} onChange={(e: any) => onQuery(e.target.value)} onClear={() => onQuery('')} width="100%" />
     </div>
   );

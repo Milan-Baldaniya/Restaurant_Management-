@@ -3,7 +3,9 @@
 //  - CRLF line ends and RFC 4180 quoting.
 //  - Free text that starts like a formula ("=", "+", "-", "@") is prefixed so a spreadsheet shows it instead of running it.
 import { resolveLocalizedText } from '@/i18n/types';
+import { optionsText } from '@/lib/menu/options-text';
 import type { Order } from '@/lib/services/types';
+import { nameWithOptions } from './orders-model';
 
 export const CSV_COLUMNS = ['Order number', 'Placed at', 'Table', 'Status', 'Payment', 'Guest name', 'Guest mobile', 'Items', 'Subtotal', 'Discount', 'GST', 'Total', 'Promo code', 'Instructions'] as const;
 
@@ -20,9 +22,12 @@ export function csvCell(value: string | number | null | undefined): string {
 
 const money = (n: number) => n.toFixed(2);
 
-/** "2 x Paneer Tikka; 1 x Naan": plain ASCII separators, so it reads the same in every spreadsheet and language. */
+/**
+ * "2 x Paneer Tikka (Large, Extra butter); 1 x Naan": plain ASCII separators, so it reads the same in every spreadsheet and language. The chosen
+ * options (sizes, extras) follow the dish in brackets, in English like the name.
+ */
 export function itemsCell(order: Order): string {
-  return order.lines.map((l) => `${l.quantity} x ${resolveLocalizedText(l.name, 'en')}`).join('; ');
+  return order.lines.map((l) => `${l.quantity} x ${nameWithOptions(resolveLocalizedText(l.name, 'en'), optionsText(l.options, 'en'))}`).join('; ');
 }
 
 export function csvRow(order: Order): string {

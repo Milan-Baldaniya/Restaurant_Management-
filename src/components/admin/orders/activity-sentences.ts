@@ -4,7 +4,8 @@
 // dish, offer, table or person it was about). Nothing here may throw on a shape it has not seen: an odd entry reads as a generic
 // sentence, never as a broken page.
 import type { MessageKey } from '@/i18n';
-import type { AuditEntry } from '@/lib/services/types';
+import type { AuditEntry, DishBadge } from '@/lib/services/types';
+import { BADGE_KEY } from '../../../lib/menu/badge-keys';
 
 export type Area = 'menu' | 'offers' | 'tables' | 'team' | 'settings';
 export const AREAS: Area[] = ['menu', 'offers', 'tables', 'team', 'settings'];
@@ -93,6 +94,9 @@ const FIELD_KEY: Record<string, MessageKey> = {
   image_url: 'adminOrders.activity.fieldName.photo',
   spice_level: 'adminOrders.activity.fieldName.spice',
   prep_minutes: 'adminOrders.activity.fieldName.prep',
+  // Sizes, extras and tags: the words live with the menu editor's messages (adminCatalog), which this lane owns.
+  options: 'adminCatalog.activity.fieldOptions',
+  badges: 'adminCatalog.activity.fieldBadges',
   translations: 'adminOrders.activity.fieldName.translations',
   code: 'adminOrders.activity.fieldName.code',
   title: 'adminOrders.activity.fieldName.title',
@@ -103,6 +107,14 @@ const FIELD_KEY: Record<string, MessageKey> = {
   starts_at: 'adminOrders.activity.fieldName.startDate',
   ends_at: 'adminOrders.activity.fieldName.endDate',
   max_redemptions: 'adminOrders.activity.fieldName.usageLimit',
+  // The rule of an offer: percent or buy X get Y, the counts, what it counts, and whether it applies by itself (the words live with the offer editor's messages).
+  kind: 'adminCatalog.activity.fieldOfferType',
+  buy_qty: 'adminCatalog.activity.fieldBuyQty',
+  get_qty: 'adminCatalog.activity.fieldGetQty',
+  scope_kind: 'adminCatalog.activity.fieldScope',
+  scope_category_id: 'adminCatalog.activity.fieldScope',
+  scope_item_ids: 'adminCatalog.activity.fieldScope',
+  auto_apply: 'adminCatalog.activity.fieldAuto',
   slug: 'adminOrders.activity.fieldName.link',
   logo_url: 'adminOrders.activity.fieldName.logo',
   brand_seed: 'adminOrders.activity.fieldName.colour',
@@ -144,7 +156,8 @@ interface Facts {
 const text = (value: unknown): string => (typeof value === 'string' && value.trim() ? value.trim() : '');
 
 function fieldsList(f: Facts): string {
-  const names = f.cols.map((c) => (FIELD_KEY[c] ? f.base.t(FIELD_KEY[c]) : c.replace(/_/g, ' ')));
+  // Several columns can share one name (the three that say what an offer counts), and a name is said once.
+  const names = [...new Set(f.cols.map((c) => (FIELD_KEY[c] ? f.base.t(FIELD_KEY[c]) : c.replace(/_/g, ' '))))];
   return f.base.list(names);
 }
 
@@ -161,6 +174,14 @@ const money = (base: DescribeBase, v: unknown) => (typeof v === 'number' && Numb
 const percent = (v: unknown) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? `${Number(v)}%` : String(v ?? ''));
 const gstPercent = (v: unknown) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? `${Number(v) / 100}%` : String(v ?? ''));
 const flag = (v: unknown): boolean | null => (v === true ? true : v === false ? false : null);
+
+const listLength = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
+
+/** The tags in a recorded value, as the words a guest sees ("Best seller and New"). A value that is not a list of known tags says nothing. */
+function tagNames(f: Facts, value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((badge): badge is DishBadge => typeof badge === 'string' && badge in BADGE_KEY).map((badge) => f.base.t(BADGE_KEY[badge]));
+}
 
 function menuItem(f: Facts): string | null {
   const { t } = f.base;
@@ -184,6 +205,17 @@ function menuItem(f: Facts): string | null {
       return t(S('dishMoved'), { actor: f.actor, label });
     case 'translations':
       return t(S('dishTranslations'), { actor: f.actor, label });
+    // Sizes and extras and tags are lists: a sentence about what happened, never the raw JSON (that stays in the details).
+    case 'options': {
+      const before = listLength(d.from);
+      const after = listLength(d.to);
+      const key = after === 0 ? 'adminCatalog.activity.optionsRemoved' : before === 0 ? 'adminCatalog.activity.optionsAdded' : 'adminCatalog.activity.optionsChanged';
+      return t(key, { actor: f.actor, label });
+    }
+    case 'badges': {
+      const names = tagNames(f, d.to);
+      return names.length > 0 ? t('adminCatalog.activity.tagsSet', { actor: f.actor, label, tags: f.base.list(names) }) : t('adminCatalog.activity.tagsCleared', { actor: f.actor, label });
+    }
     default:
       return t(S('dishFields'), { actor: f.actor, label, fields: fieldsList(f) });
   }
@@ -203,6 +235,10 @@ function category(f: Facts): string | null {
   return t(S('categoryFields'), { actor: f.actor, label, fields: fieldsList(f) });
 }
 
+/** The columns that say what an offer counts, and the counts of a buy X get Y offer. They change together, so one sentence covers all of them. */
+const OFFER_SCOPE_COLS = new Set(['scope_kind', 'scope_category_id', 'scope_item_ids']);
+const OFFER_COUNT_COLS = new Set(['buy_qty', 'get_qty']);
+
 function offer(f: Facts): string | null {
   const { t } = f.base;
   const label = humanName(f, 'adminOrders.activity.thing.record');
@@ -215,7 +251,15 @@ function offer(f: Facts): string | null {
     if (col === 'is_active' && flag(d.to) !== null) return t(flag(d.to) ? S('offerOn') : S('offerOff'), { actor: f.actor, label });
     if (col === 'percent_off') return t(S('offerPercent'), { actor: f.actor, label, from: percent(d.from), to: percent(d.to) });
     if (col === 'translations') return t(S('offerTranslations'), { actor: f.actor, label });
+    if (col === 'auto_apply' && flag(d.to) !== null) return t(flag(d.to) ? 'adminCatalog.activity.offerAutoOn' : 'adminCatalog.activity.offerAutoOff', { actor: f.actor, label });
   }
+  // The kind of the offer changed (with the counts and what it counts that go with it): one sentence about the new kind, never a list of columns.
+  const kind = f.diff.kind?.to;
+  if (f.cols.includes('kind') && (kind === 'buy_get' || kind === 'percent') && f.cols.every((c) => c === 'kind' || c === 'percent_off' || OFFER_COUNT_COLS.has(c) || OFFER_SCOPE_COLS.has(c))) {
+    return t(kind === 'buy_get' ? 'adminCatalog.activity.offerBecameBuyGet' : 'adminCatalog.activity.offerBecamePercent', { actor: f.actor, label });
+  }
+  if (f.cols.length > 0 && f.cols.every((c) => OFFER_SCOPE_COLS.has(c))) return t('adminCatalog.activity.offerScope', { actor: f.actor, label });
+  if (f.cols.length > 0 && f.cols.every((c) => OFFER_COUNT_COLS.has(c))) return t('adminCatalog.activity.offerQuantities', { actor: f.actor, label });
   return t(S('offerFields'), { actor: f.actor, label, fields: fieldsList(f) });
 }
 

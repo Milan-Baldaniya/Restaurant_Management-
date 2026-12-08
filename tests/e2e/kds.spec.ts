@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { LANGUAGES, expectNoHorizontalOverflow, seriousViolations, settle, setTheme, smallTouchTargets, waitForMode, watchErrors } from './helpers/app';
+import { HISTORY_LINES, OPTION_LINES, optionsOf } from './helpers/order-options';
 import { signInAs, signInOnce } from './helpers/staff';
 import { buildCsv, csvCell } from '../../src/components/kds/kds-history';
 
@@ -370,6 +371,290 @@ test.describe('Order details', () => {
     await expect(paper).toContainText('Spice Route Kitchen');
     await page.keyboard.press('Escape');
     await expect(paper).toHaveCount(0);
+  });
+});
+
+// ── Order lines with options ─────────────────────────────────────────────────────────────────────────────────────────
+// A dish with sizes and extras reaches the kitchen as an order line that carries what the guest chose (OrderLine.options). These tests
+// put such lines straight into the demo database (the record the guest portal writes) on the seeded "preparing" ticket, so they do not
+// depend on the guest screens. Lines: Dal makhani Full + Extra butter x2, Dal makhani Half, a Veg thali with six choices, a plain Butter naan.
+const DB_KEY = 'rm:v1:demo-db';
+
+/** Replaces the lines of one seeded order with OPTION_LINES and tells the kitchen screen (the database announces changes the same way). */
+async function seedOptionLines(page: Page, number = COOKING) {
+  await page.evaluate(
+    ({ key, number, lines }) => {
+      const db = JSON.parse(window.localStorage.getItem(key)!);
+      const stored = db.orders.find((s: { order: { number: string } }) => s.order.number === number);
+      const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+      stored.order.lines = lines;
+      stored.order.totals = { ...stored.order.totals, subtotal, discount: 0, tax: subtotal * 0.05, total: subtotal * 1.05 };
+      window.localStorage.setItem(key, JSON.stringify(db));
+      window.dispatchEvent(new Event('rm:demo-db-changed'));
+    },
+    { key: DB_KEY, number, lines: OPTION_LINES },
+  );
+  await expect(ticket(page, number).getByTestId('line-options')).toHaveCount(3);
+}
+
+const fontSize = (loc: Locator) => loc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+
+/** Every "inner" lies inside "outer" and shows all of its text: nothing is cut off at the side or at the bottom. */
+async function expectContained(outer: Locator, inner: Locator) {
+  const frame = (await outer.boundingBox())!;
+  for (const element of await inner.all()) {
+    const box = (await element.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(frame.x - 0.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+    const clipped = await element.evaluate((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 || getComputedStyle(el).textOverflow === 'ellipsis');
+    expect(clipped, 'the options are not cut short').toBe(false);
+  }
+}
+
+test.describe('Order lines with options', () => {
+  test('a ticket shows the options under each dish, and one dish with two sets of choices is two rows', async ({ page }, testInfo) => {
+    await openKds(page);
+    await seedOptionLines(page);
+    const card = ticket(page, COOKING);
+    const rows = card.locator('ul li');
+    await expect(rows).toHaveCount(OPTION_LINES.length);
+    await expect(card.getByTestId('kds-progress')).toContainText('0/4 checked');
+
+    for (const [i, line] of OPTION_LINES.entries()) {
+      const row = rows.nth(i);
+      await expect(row).toContainText(line.name.en);
+      if (line.options.length === 0) {
+        await expect(row.getByTestId('line-options')).toHaveCount(0);
+        continue;
+      }
+      const options = row.getByTestId('line-options');
+      await expect(options).toHaveText(optionsOf(i));
+      // A second line under the dish name, on the same left edge, and as large as the quantity next to it.
+      const name = (await row.locator('div > span').first().boundingBox())!;
+      const under = (await options.boundingBox())!;
+      expect(under.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+      expect(Math.abs(under.x - name.x)).toBeLessThanOrEqual(1);
+      expect(await fontSize(options)).toBeGreaterThanOrEqual(await fontSize(row.locator(':scope > span').last()));
+    }
+    // The two Dal makhani rows are told apart by what was chosen.
+    await expect(rows.nth(0)).toContainText('Full, Extra butter');
+    await expect(rows.nth(1)).toContainText('Half');
+    await expect(rows.nth(1)).not.toContainText('Full');
+
+    // The long list wraps inside the ticket instead of running past it or being cut.
+    await expectContained(card, card.getByTestId('line-options'));
+    await expectNoHorizontalOverflow(page);
+    await shot(page, 'kds-board-options', testInfo);
+  });
+
+  test('the checklist has a row for every line: two sets of choices of one dish tick off separately and the ticks survive a reload', async ({ page }) => {
+    await openKds(page);
+    await seedOptionLines(page);
+    await ticket(page, COOKING).getByTestId('kds-details').click();
+
+    const list = sheet(page).getByTestId('prep-checklist');
+    const boxes = list.getByRole('checkbox');
+    await expect(boxes).toHaveCount(OPTION_LINES.length);
+    await expect(list.getByTestId('line-options')).toHaveCount(3);
+    await expect(list.getByTestId('line-options').nth(0)).toHaveText('Full, Extra butter');
+    await expect(list.getByTestId('line-options').nth(1)).toHaveText('Half');
+    // The options are part of each row's name, so two rows of one dish are not read out the same way.
+    await expect(boxes.nth(0)).toHaveAccessibleName(/Dal makhani[\s\S]*Full, Extra butter/);
+    await expect(boxes.nth(1)).toHaveAccessibleName(/Dal makhani[\s\S]*Half/);
+    await expect(boxes.nth(1)).not.toHaveAccessibleName(/Full/);
+
+    await boxes.nth(1).check();
+    await expect(boxes.nth(1)).toBeChecked();
+    await expect(boxes.nth(0)).not.toBeChecked();
+    await expect(sheet(page).getByTestId('kds-sheet-progress')).toHaveText('1/4 checked');
+    await page.keyboard.press('Escape');
+    await expect(ticket(page, COOKING).getByTestId('kds-progress')).toContainText('1/4 checked');
+
+    await page.reload();
+    await expect(page.getByTestId('kds-board')).toBeVisible();
+    await ticket(page, COOKING).getByTestId('kds-details').click();
+    const again = sheet(page).getByTestId('prep-checklist').getByRole('checkbox');
+    await expect(again.nth(1)).toBeChecked();
+    await expect(again.nth(0)).not.toBeChecked();
+    await expect(again.nth(2)).not.toBeChecked();
+  });
+
+  test('the printed ticket has the options as a second line under the dish, as large as the quantity, and never cut short', async ({ page }) => {
+    await openKds(page);
+    await seedOptionLines(page);
+    await ticket(page, COOKING).getByTestId('kds-details').click();
+    const paper = page.getByTestId('print-ticket');
+    await expect(paper).toBeHidden();
+
+    // On paper the ticket is the only thing on the page.
+    await page.emulateMedia({ media: 'print' });
+    await expect(paper).toBeVisible();
+    const lines = paper.locator('.print-kt-lines li');
+    await expect(lines).toHaveCount(OPTION_LINES.length);
+    for (const [i, line] of OPTION_LINES.entries()) {
+      await expect(lines.nth(i)).toContainText(line.name.en);
+      if (line.options.length > 0) await expect(lines.nth(i).getByTestId('line-options')).toHaveText(optionsOf(i));
+      else await expect(lines.nth(i).getByTestId('line-options')).toHaveCount(0);
+    }
+
+    const measured = await paper.evaluate((root) => {
+      const frame = root.getBoundingClientRect();
+      return {
+        width: frame.width,
+        rows: Array.from(root.querySelectorAll('.print-kt-lines li')).map((li) => {
+          const qty = li.querySelector('.print-kt-qty')!.getBoundingClientRect();
+          const qtyStyle = getComputedStyle(li.querySelector('.print-kt-qty')!);
+          const options = li.querySelector('[data-testid="line-options"]');
+          if (!options) return null;
+          const box = options.getBoundingClientRect();
+          const style = getComputedStyle(options);
+          return {
+            qtySize: parseFloat(qtyStyle.fontSize),
+            size: parseFloat(style.fontSize),
+            weight: Number(style.fontWeight),
+            display: style.display,
+            below: box.top - qty.top,
+            fromQuantity: box.left - qty.right,
+            inside: box.right <= frame.right + 0.5,
+            clipped: options.scrollWidth > options.clientWidth + 1 || options.scrollHeight > options.clientHeight + 1 || style.textOverflow === 'ellipsis' || style.overflow !== 'visible',
+          };
+        }),
+      };
+    });
+    // An 80 mm roll: the slip is never wider.
+    expect(measured.width).toBeLessThanOrEqual((80 * 96) / 25.4 + 1);
+    const withOptions = measured.rows.filter((r): r is NonNullable<typeof r> => r !== null);
+    expect(withOptions).toHaveLength(3);
+    for (const row of withOptions) {
+      expect(row.size, 'as large as the quantity').toBeGreaterThanOrEqual(row.qtySize);
+      expect(row.weight, 'bold, so it reads at a glance').toBeGreaterThanOrEqual(600);
+      expect(row.display).toBe('block');
+      expect(row.below, 'a second line, below the dish').toBeGreaterThan(15);
+      expect(row.fromQuantity, 'in the dish column, not under the quantity').toBeGreaterThanOrEqual(0);
+      expect(row.inside).toBe(true);
+      expect(row.clipped).toBe(false);
+    }
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  test('search finds a ticket by an option the guest chose, alone or with the dish', async ({ page }) => {
+    await openKds(page);
+    await seedOptionLines(page);
+    const tickets = page.getByTestId('kds-ticket');
+
+    // "Paneer butter masala" is also a dish on the demo menu (a seeded ticket may hold it), so the thali's choices are searched by names no dish has.
+    for (const query of ['extra butter', 'dal makhani half', 'extra papad', 'less spicy']) {
+      await searchBox(page).fill(query);
+      await expect(tickets, query).toHaveCount(1);
+      await expect(tickets).toHaveAttribute('data-number', COOKING);
+    }
+    // An option belongs to its own dish only, and a made-up one matches nothing.
+    await searchBox(page).fill('butter naan half');
+    await expect(page.getByTestId('kds-no-match')).toBeVisible();
+    await searchBox(page).fill('jumbo size');
+    await expect(page.getByTestId('kds-no-match')).toBeVisible();
+
+    // In Hindi the Hindi option names find it too.
+    await page.goto('/kitchen?lang=hi');
+    await expect(page.getByTestId('kds-board')).toBeVisible();
+    await searchBox(page).fill(optionsOf(1, 'hi'));
+    await expect(tickets).toHaveCount(1);
+    await expect(tickets).toHaveAttribute('data-number', COOKING);
+  });
+
+  test('History tells the options with each dish, counts Half and Full as one top dish, and exports them', async ({ page }) => {
+    await openKds(page);
+    // A served order of 30 Full (with extra butter) and 20 Half of one dish, the newest closed order of the day.
+    await page.evaluate(
+      ({ key, lines }) => {
+        const db = JSON.parse(window.localStorage.getItem(key)!);
+        const base = JSON.parse(JSON.stringify(db.orders.find((s: { order: { status: string } }) => s.order.status === 'completed')));
+        const now = Date.now();
+        base.key = 'seed-options-1100';
+        Object.assign(base.order, {
+          id: 'demo-seed-1100',
+          number: '1100',
+          status: 'completed',
+          createdAt: new Date(now - 10 * 60_000).toISOString(),
+          acceptedAt: new Date(now - 9 * 60_000).toISOString(),
+          closedAt: new Date(now - 1000).toISOString(),
+          lines,
+          prepChecked: [],
+        });
+        db.orders.push(base);
+        window.localStorage.setItem(key, JSON.stringify(db));
+        window.dispatchEvent(new Event('rm:demo-db-changed'));
+      },
+      { key: DB_KEY, lines: HISTORY_LINES },
+    );
+    await openHistory(page);
+
+    const top = page.getByTestId('top-dish');
+    await expect(top.first()).toContainText('Corner special');
+    await expect(top.first()).toContainText('50 sold');
+    await expect(top.filter({ hasText: 'Corner special' }), 'one dish, not one per size').toHaveCount(1);
+
+    const row = page.getByTestId('history-row').first();
+    await expect(row).toContainText('#1100');
+    await expect(row).toContainText('Corner special (Full, Extra butter) ×30, Corner special (Half) ×20');
+
+    await searchBox(page).fill('1100');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('history-csv').click()]);
+    const csv = readFileSync((await download.path())!).toString('utf8').replace(/^\uFEFF/, '').split('\r\n').filter(Boolean);
+    expect(csv).toHaveLength(2);
+    expect(csv[1]).toContain('"Corner special (Full, Extra butter) ×30; Corner special (Half) ×20"');
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`long option lists wrap inside the ticket and the sheet at 360px in ${lang}`, async ({ page }) => {
+      test.setTimeout(60_000);
+      const errors = watchErrors(page);
+      await page.setViewportSize({ width: 360, height: 780 });
+      await openKds(page, `?lang=${lang}`);
+      await seedOptionLines(page);
+      const card = ticket(page, COOKING);
+      await expect(card.getByTestId('line-options').nth(2)).toHaveText(optionsOf(2, lang));
+      await settle(page);
+      await expectNoHorizontalOverflow(page);
+      await expectContained(card, card.getByTestId('line-options'));
+      expect(await smallTouchTargets(page), `board ${lang}`).toEqual([]);
+
+      await card.getByTestId('kds-details').click();
+      await expect(sheet(page)).toBeVisible();
+      await settle(page);
+      const checklist = sheet(page).getByTestId('prep-checklist');
+      await expect(checklist.getByTestId('line-options').nth(2)).toHaveText(optionsOf(2, lang));
+      await expectNoHorizontalOverflow(page);
+      await expectContained(checklist, checklist.getByTestId('line-options'));
+      expect(await smallTouchTargets(page), `details ${lang}`).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Found by the search test above: at 768 px in Hindi and Gujarati the longer filter chips squeezed the search box to 0 px.
+  for (const lang of LANGUAGES) {
+    test(`the search box keeps a usable width next to the filter chips in ${lang}`, async ({ page }) => {
+      await openKds(page, `?lang=${lang}`);
+      const box = await searchBox(page).boundingBox();
+      expect(box, 'the search input is on screen').not.toBeNull();
+      expect(box!.width, 'wide enough to type a dish in').toBeGreaterThanOrEqual(160);
+    });
+  }
+
+  test('no serious accessibility violations with options on the board and in the sheet (Hindi, dark)', async ({ page }) => {
+    test.setTimeout(75_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setTheme(page, { appearance: 'dark' });
+    await openKds(page, '?lang=hi');
+    await waitForMode(page, 'dark');
+    await seedOptionLines(page);
+    await settle(page);
+    expect(await seriousViolations(page), 'board').toEqual([]);
+
+    await ticket(page, COOKING).getByTestId('kds-details').click();
+    await expect(sheet(page)).toBeVisible();
+    await settle(page);
+    expect(await seriousViolations(page), 'details').toEqual([]);
   });
 });
 

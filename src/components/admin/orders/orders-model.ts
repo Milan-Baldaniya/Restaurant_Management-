@@ -126,8 +126,24 @@ export function toServiceFilters(f: UrlFilters, zone: string, now = Date.now()):
 /** A change in any filter (or the zone the days are read in) starts a new search from the newest order. */
 export const searchKey = (f: UrlFilters, zone: string) => JSON.stringify({ ...f, zone });
 
-/** A short number for an order line list: "2 × Paneer tikka, Butter naan" and how many more there were. */
-export function itemsSummary(order: Order, nameOf: (line: Order['lines'][number]) => string, max = 2): { shown: string; more: number } {
-  const named = order.lines.map((l) => (l.quantity > 1 ? `${l.quantity} × ${nameOf(l)}` : nameOf(l)));
+/** "Burger (Large, Extra cheese)": a dish name with its chosen options in brackets; just the name when nothing was chosen. */
+export function nameWithOptions(name: string, options: string): string {
+  return options ? `${name} (${options})` : name;
+}
+
+/**
+ * A short line for an order's dishes: "2 × Paneer tikka (Large, Extra butter), Butter naan" and how many more there were. `optionsOf` gives
+ * the chosen options of a line as text (`optionsText` in src/lib/menu/options-text.ts); without it the options are left out.
+ */
+export function itemsSummary(
+  order: Order,
+  nameOf: (line: Order['lines'][number]) => string,
+  max = 2,
+  optionsOf?: (line: Order['lines'][number]) => string,
+): { shown: string; more: number } {
+  const named = order.lines.map((l) => {
+    const name = nameWithOptions(nameOf(l), optionsOf?.(l) ?? '');
+    return l.quantity > 1 ? `${l.quantity} × ${name}` : name;
+  });
   return { shown: named.slice(0, max).join(', '), more: Math.max(0, named.length - max) };
 }

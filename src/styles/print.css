@@ -146,14 +146,35 @@
     font-size: 15pt;
   }
 
+  /* One line of the order: the quantity in its own column, then the dish and, under it, the options the guest chose. A cook reads the
+     options at a glance, so they are as large as the quantity (15pt), bold, and wrap in full: nothing is cut short, however long the list. */
   .print-kt-lines li {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
     margin: 0 0 2mm;
+    break-inside: avoid;
   }
 
   .print-kt-qty {
-    display: inline-block;
+    flex: none;
     min-width: 12mm;
     font-weight: 700;
+  }
+
+  .print-kt-dish {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .print-kt-opts {
+    display: block;
+    margin: 1mm 0 0;
+    font-size: 15pt;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
   .print-kt-note {

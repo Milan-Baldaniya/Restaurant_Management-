@@ -5,10 +5,11 @@ import { EntButton, EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import type { Order } from '@/lib/services/types';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
+import { LineOptions } from '@/components/restaurant/LineOptions';
 import { tableLabelOf } from '@/components/restaurant/OrderSlip';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { TicketShell, TicketTear } from '@/components/restaurant/TicketShell';
-import { AGE_STYLE, NEXT_STEP, ageTone, formatClock } from './kds-utils';
+import { AGE_STYLE, NEXT_STEP, ageTone, formatClock, prepProgress } from './kds-utils';
 import { useNow } from './useNow';
 
 const px = (steps: number) => (theme: any) => theme.spacing(steps);
@@ -71,8 +72,7 @@ export function KdsTicketCard({ order, busy, onAdvance, onOpen }: Props) {
   const status = t(`kds.status.${order.status}`);
   const next = NEXT_STEP[order.status];
 
-  const checked = order.prepChecked ?? [];
-  const done = order.lines.filter((l) => checked.includes(l.itemId)).length;
+  const { done, total } = prepProgress(order);
   const context = { table, number: order.number };
 
   return (
@@ -111,7 +111,11 @@ export function KdsTicketCard({ order, busy, onAdvance, onOpen }: Props) {
         {order.lines.map((line) => (
           <li key={line.itemId} className="flex items-start gap-3">
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">{line.dietary ? <DietaryMarker type={line.dietary} /> : null}</span>
-            <span className="min-w-0 flex-1 break-words text-m3-title-medium">{resolveLocalizedText(line.name, locale)}</span>
+            {/* The chosen options sit under the dish name and wrap in full: a cook must be able to read every one of them. */}
+            <div className="min-w-0 flex-1">
+              <span className="block break-words text-m3-title-medium">{resolveLocalizedText(line.name, locale)}</span>
+              <LineOptions options={line.options} className="block break-words text-m3-body-large text-on-surface" />
+            </div>
             <span className="font-mono text-m3-title-medium font-medium tabular-nums">×{number(line.quantity)}</span>
           </li>
         ))}
@@ -119,7 +123,7 @@ export function KdsTicketCard({ order, busy, onAdvance, onOpen }: Props) {
 
       <p className="m-0 flex items-center gap-1 px-4 pb-3 text-m3-label-large text-on-surface-variant" data-testid="kds-progress">
         <EntIcon name="checklist" size={20} />
-        {t('kds.ticket.checked', { done: number(done), total: number(order.lines.length) })}
+        {t('kds.ticket.checked', { done: number(done), total: number(total) })}
       </p>
 
       {order.instructions ? (

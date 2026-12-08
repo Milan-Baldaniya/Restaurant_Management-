@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { parseTableParam } from '../mock';
 import { liveAdmin } from './admin';
+import { keepWhatTheGuestSaw, toGuestMenu, toGuestOffers, toOrder, toPlaceOrderLines, toPlaceOrderPromo } from './guest-mappers';
 import { liveKitchen } from './kitchen';
 import { callRpc } from './rpc';
 
@@ -24,8 +25,10 @@ const menu: MenuService = {
     return callRpc<EntryResult>('guest_entry', { p_slug: slug, p_table: parsed === 'none' ? null : parsed, p_token: token || null });
   },
 
-  getMenu: (restaurantId): Promise<MenuCategory[]> => callRpc('guest_menu', { p_restaurant: restaurantId }),
-  getOffers: (restaurantId): Promise<Offer[]> => callRpc('guest_offers', { p_restaurant: restaurantId }),
+  // Every dish arrives with its options (a stored `default` becomes `isDefault`) and its badges; see guest-mappers.ts.
+  getMenu: async (restaurantId): Promise<MenuCategory[]> => toGuestMenu(await callRpc<unknown>('guest_menu', { p_restaurant: restaurantId })),
+  // Only the offers that are live now (switched on, inside their window, not used up), each with its kind, buy and get counts, scope, `autoApply` and creation time.
+  getOffers: async (restaurantId): Promise<Offer[]> => toGuestOffers(await callRpc<unknown>('guest_offers', { p_restaurant: restaurantId })),
 };
 
 // ── Orders ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -37,7 +40,8 @@ const isOpen = (o: Order) => o.status !== 'completed' && o.status !== 'cancelled
 
 async function fetchOrders(restaurant: RestaurantInfo, known: KnownOrder[]): Promise<Order[]> {
   if (known.length === 0) return [];
-  return callRpc<Order[]>('guest_orders', { p_restaurant: restaurant.id, p_guest_key: getGuestKey(), p_ids: known.map((k) => k.id) });
+  const rows = await callRpc<Order[]>('guest_orders', { p_restaurant: restaurant.id, p_guest_key: getGuestKey(), p_ids: known.map((k) => k.id) });
+  return rows.map(toOrder);
 }
 
 const orders: OrdersService = {
@@ -47,10 +51,11 @@ const orders: OrdersService = {
       const result = await callRpc<{ ok: true; order: Order } | { ok: false; reason: 'empty' | 'unavailable' | 'rejected' }>('place_order', {
         p_restaurant: input.restaurant.id,
         p_table: input.table?.number ?? null,
-        // Only the dish and the count are sent. The server looks the price up itself and ignores anything else.
-        p_lines: input.lines.map((l) => ({ itemId: l.itemId, quantity: l.quantity })),
+        // Only the DISH id (not the cart's line key), the count and the chosen choice ids are sent. The server looks every price up itself and ignores anything else.
+        p_lines: toPlaceOrderLines(input.lines),
         p_instructions: input.instructions,
-        p_promo: input.offer?.code ?? null,
+        // The code the guest TYPED, or null. The automatic offers are chosen by the server; the cart never sends one, and a typed code that is not applicable refuses the order.
+        p_promo: toPlaceOrderPromo(input.offer),
         p_payment: input.paymentMethod,
         p_guest_name: input.guest?.name ?? null,
         p_guest_mobile: input.guest?.mobile ?? null,
@@ -58,12 +63,8 @@ const orders: OrdersService = {
         p_guest_key: getGuestKey(),
       });
       if (!result.ok) return { ok: false, reason: result.reason };
-      // The server's order is the truth (its totals, its number); keep only the images and dietary markers the guest saw if it has none.
-      const lines = result.order.lines.map((line) => {
-        const sent = input.lines.find((l) => l.name.en === line.name.en);
-        return { ...line, imageUrl: line.imageUrl ?? sent?.imageUrl ?? null, dietary: line.dietary ?? sent?.dietary ?? null };
-      });
-      return { ok: true, order: { ...result.order, lines } };
+      // The server's order is the truth (its totals, its number, its line prices); keep only the images and dietary markers the guest saw if it has none.
+      return { ok: true, order: keepWhatTheGuestSaw(result.order, input.lines) };
     } catch {
       return { ok: false, reason: 'network' };
     }

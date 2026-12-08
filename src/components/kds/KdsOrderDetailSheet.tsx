@@ -6,10 +6,11 @@ import { EntButton, EntCheckbox, EntDialog, EntIcon } from '@/design-system/ent'
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import type { Order } from '@/lib/services/types';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
+import { LineOptions } from '@/components/restaurant/LineOptions';
 import { tableLabelOf } from '@/components/restaurant/OrderSlip';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
-import { AGE_STYLE, NEXT_STEP, ageTone, formatClock, isClosed } from './kds-utils';
+import { AGE_STYLE, NEXT_STEP, ageTone, formatClock, isClosed, prepProgress } from './kds-utils';
 import { HoldBadge, InstructionsBlock, StatusPill } from './KdsTicketCard';
 import { useNow } from './useNow';
 
@@ -51,7 +52,12 @@ function PrintTicket({ order, restaurantName }: { order: Order; restaurantName: 
       <ul className="print-kt-lines">
         {order.lines.map((line) => (
           <li key={line.itemId}>
-            <span className="print-kt-qty">{number(line.quantity)}×</span> {resolveLocalizedText(line.name, locale)}
+            <span className="print-kt-qty">{number(line.quantity)}×</span>
+            <span className="print-kt-dish">
+              {resolveLocalizedText(line.name, locale)}
+              {/* The chosen options are a second line under the dish, as large as the quantity and never cut short. */}
+              <LineOptions options={line.options} className="print-kt-opts" />
+            </span>
           </li>
         ))}
       </ul>
@@ -96,7 +102,7 @@ export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAd
   const next = NEXT_STEP[shown.status];
   const table = tableLabelOf(t, shown);
   const checked = shown.prepChecked ?? [];
-  const done = shown.lines.filter((l) => checked.includes(l.itemId)).length;
+  const { done, total } = prepProgress(shown);
   const age = AGE_STYLE[ageTone(shown.createdAt, now)];
 
   const sameDay = (iso: string) => new Date(iso).toDateString() === new Date(now).toDateString();
@@ -158,7 +164,7 @@ export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAd
                 {t('kds.sheet.checklist')}
               </h3>
               <p className="m-0 text-m3-label-large text-on-surface-variant" data-testid="kds-sheet-progress">
-                {t('kds.ticket.checked', { done: number(done), total: number(shown.lines.length) })}
+                {t('kds.ticket.checked', { done: number(done), total: number(total) })}
               </p>
             </div>
             <ul className="m-0 flex list-none flex-col p-0" data-testid="prep-checklist">
@@ -166,11 +172,13 @@ export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAd
                 const on = checked.includes(line.itemId);
                 return (
                   <li key={line.itemId}>
-                    <label className="flex min-h-12 cursor-pointer items-center gap-2">
+                    <label className="flex min-h-12 cursor-pointer items-center gap-2 py-1">
                       <EntCheckbox checked={on} disabled={closed} onChange={() => onToggle(shown, line.itemId)} />
                       {line.dietary ? <DietaryMarker type={line.dietary} /> : null}
-                      <span className={`min-w-0 flex-1 break-words text-m3-title-medium ${on ? 'text-on-surface-variant line-through' : ''}`}>
-                        {resolveLocalizedText(line.name, locale)}
+                      {/* The options are inside the label: two rows of the same dish with different choices read differently to a screen reader too. */}
+                      <span className={`min-w-0 flex-1 ${on ? 'text-on-surface-variant line-through' : ''}`}>
+                        <span className="block break-words text-m3-title-medium">{resolveLocalizedText(line.name, locale)}</span>
+                        <LineOptions options={line.options} className="block break-words text-m3-body-large" />
                       </span>
                       <span className="font-mono text-m3-title-medium font-medium tabular-nums">×{number(line.quantity)}</span>
                     </label>

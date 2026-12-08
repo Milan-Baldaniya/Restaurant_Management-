@@ -3,8 +3,9 @@
 // guest menu, an order placed on a phone tab appears on the kitchen tab, and a waiter call reaches the kitchen banner.
 // `subscribeDb` fires for changes made in this tab and, through the browser's `storage` event, in other tabs.
 import { computeTotals } from '@/lib/pricing';
-import type { AdminTable, MenuCategory, Offer, Order, OrderLine, OrderStatus, RestaurantSettings, StaffMember, WaiterCall } from '../types';
-import { DEMO_MENU, DEMO_OFFERS, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
+import type { AdminTable, MenuCategory, MenuItem, Offer, Order, OrderLine, OrderStatus, RestaurantSettings, StaffMember, WaiterCall } from '../types';
+import { DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
+import { UNDATED } from './offers';
 
 export interface StoredOrder {
   order: Order;
@@ -14,7 +15,16 @@ export interface StoredOrder {
   kitchenManaged: boolean;
 }
 
+/**
+ * The shape of the stored database. A blob without a stamp (1) was saved before dishes had options and tags; 2 has `options` and `badges` on every dish
+ * and `options` on every order line; 3 has the offer fields (`kind`, `autoApply`, `createdAt`) on every offer and the demo's automatic showcase offer.
+ * A returning browser is upgraded in place on its next read (the upgrade function below): nothing it holds is thrown away.
+ */
+export const DB_VERSION = 3;
+
 export interface DemoDb {
+  /** `DB_VERSION` when it was saved. Missing (read as 1) in a database saved before the stamp existed. */
+  version: number;
   settings: RestaurantSettings;
   menu: MenuCategory[];
   offers: Offer[];
@@ -51,7 +61,7 @@ function buildSeedOrders(now: number): StoredOrder[] {
     for (let k = 0; k < count; k++) {
       const item = items[Math.floor(rand() * items.length)];
       if (lines.some((l) => l.itemId === item.id)) continue;
-      lines.push({ itemId: item.id, name: item.name, price: item.price, quantity: 1 + Math.floor(rand() * 2), dietary: item.dietary, imageUrl: null });
+      lines.push({ itemId: item.id, menuItemId: item.id, name: item.name, price: item.price, quantity: 1 + Math.floor(rand() * 2), dietary: item.dietary, imageUrl: null, options: [] });
     }
     const totals = computeTotals(lines, 500);
     const closed = status === 'completed' || status === 'cancelled';
@@ -119,12 +129,16 @@ function seedSettings(): DemoDb['settings'] {
   };
 }
 
+/** A copy that shares nothing with the seed constants, so a change made through the database can never alter the seed itself. */
+const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
 function defaults(): DemoDb {
   const now = Date.now();
   return {
+    version: DB_VERSION,
     settings: seedSettings(),
-    menu: DEMO_MENU,
-    offers: DEMO_OFFERS,
+    menu: copy(DEMO_MENU),
+    offers: copy(DEMO_OFFERS),
     tables: Array.from({ length: DEMO_TABLE_COUNT + 1 }, (_, n) => ({ number: n, isActive: true, qrToken: `d${n}x7`, qrRotatedAt: iso(now - 30 * 86_400_000) })),
     staff: [
       { id: 'staff-1', name: 'Asha Mehta', email: 'owner@demo.test', mobile: null, loginId: 'owner@demo.test', role: 'owner', isActive: true },
@@ -135,6 +149,57 @@ function defaults(): DemoDb {
     orders: buildSeedOrders(now),
     waiterCalls: [],
   };
+}
+
+/** A dish saved before options existed has none; it gets what the seed shows for it (only when it is a seed dish and has nothing of its own). */
+function upgradeDish(dish: MenuItem, seed: MenuItem | undefined): MenuItem {
+  const ownOptions = Array.isArray(dish.options) && dish.options.length > 0;
+  const ownBadges = Array.isArray(dish.badges) && dish.badges.length > 0;
+  return {
+    ...dish,
+    options: ownOptions ? dish.options : seed ? copy(seed.options) : [],
+    badges: ownBadges ? dish.badges : seed ? [...seed.badges] : [],
+  };
+}
+
+/** An order line saved before options existed: no choices, and the dish it was for is the line's own id (a cart line was the dish id then). */
+function upgradeLine(line: OrderLine): OrderLine {
+  return {
+    ...line,
+    menuItemId: line.menuItemId === undefined ? line.itemId : line.menuItemId,
+    options: Array.isArray(line.options) ? line.options : [],
+  };
+}
+
+/**
+ * An offer saved before offers could apply by themselves or be buy-X-get-Y: a percent offer that applies only when typed, made when the seed offer with its
+ * code was (one the visitor made is dated before every seed offer, as it existed first). A field the record already has is never changed.
+ */
+function upgradeOffer(offer: Offer): Offer {
+  const seed = DEMO_OFFERS.find((o) => o.code === offer.code);
+  return { ...offer, kind: offer.kind ?? 'percent', autoApply: offer.autoApply ?? false, createdAt: offer.createdAt ?? seed?.createdAt ?? UNDATED };
+}
+
+/**
+ * Brings a stored database up to `DB_VERSION` without losing anything the visitor did (orders, staff, settings, menu edits, offers, tables):
+ *  - every dish gets `options` and `badges`, and every order line gets `options` and `menuItemId` (`[]`/the dish id), always, so a record that lacks them
+ *    (an older save, or one a test wrote by hand) never reaches a screen as `undefined`;
+ *  - a database saved before version 2 also gets the demo's own option showcase on the seed dishes that have no options of their own yet
+ *    (same ids, same prices: only `options` and `badges` are added). A dish the visitor has edited to carry options or tags is left as it is;
+ *  - every offer gets its offer fields, always (see `upgradeOffer`), and a database saved before version 3 also gets the demo's automatic showcase offer,
+ *    once, unless an offer with its code is there already. The visitor's own offers (and a WELCOME10 they deleted) are left as they are.
+ */
+function upgrade(stored: DemoDb): DemoDb {
+  const version = typeof stored.version === 'number' ? stored.version : 1;
+  const seedDishes = version < 2 ? new Map(DEMO_MENU.flatMap((category) => category.items).map((dish): [string, MenuItem] => [dish.id, dish])) : null;
+  const menu = (stored.menu ?? []).map((category) => ({
+    ...category,
+    items: (category.items ?? []).map((dish) => upgradeDish(dish, seedDishes?.get(dish.id))),
+  }));
+  const orders = (stored.orders ?? []).map((entry) => (Array.isArray(entry.order?.lines) ? { ...entry, order: { ...entry.order, lines: entry.order.lines.map(upgradeLine) } } : entry));
+  const offers = (stored.offers ?? []).map(upgradeOffer);
+  if (version < 3 && !offers.some((offer) => offer.code === DEMO_SHOWCASE_OFFER.code)) offers.push(copy(DEMO_SHOWCASE_OFFER));
+  return { ...stored, version: Math.max(version, DB_VERSION), menu, orders, offers };
 }
 
 export function readDb(): DemoDb {
@@ -149,7 +214,15 @@ export function readDb(): DemoDb {
         mobile: member.mobile ?? null,
         loginId: member.loginId ?? member.email ?? member.mobile ?? '',
       }));
-      return { ...stored, settings: { ...seedSettings(), ...stored.settings }, staff };
+      let db: DemoDb = { ...stored, settings: { ...seedSettings(), ...stored.settings }, staff };
+      try {
+        db = upgrade(db);
+      } catch {
+        /* a record in a shape nobody expected: keep the visitor's data as it is rather than start over */
+      }
+      // Saved once, quietly (the other tabs hear it through the browser's `storage` event and read the upgraded copy themselves).
+      if (stored.version !== db.version) save(db);
+      return db;
     }
   } catch {
     /* fall through to a fresh database */
@@ -159,13 +232,17 @@ export function readDb(): DemoDb {
   return fresh;
 }
 
-export function writeDb(db: DemoDb) {
+function save(db: DemoDb) {
   const trimmed = { ...db, orders: db.orders.slice(-MAX_ORDERS) };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(trimmed));
   } catch {
     /* blocked or full storage: the demo keeps working for this page view only */
   }
+}
+
+export function writeDb(db: DemoDb) {
+  save(db);
   window.dispatchEvent(new Event(EVENT));
 }
 

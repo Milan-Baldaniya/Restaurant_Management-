@@ -4,8 +4,10 @@ import * as React from 'react';
 import Image from 'next/image';
 import { EntButton, EntDialog, EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { badgesToShow } from '@/lib/menu/options';
 import type { Dietary, MenuItem } from '@/lib/services/types';
 import { DietaryMarker } from './DietaryMarker';
+import { CustomisableHint, DishBadges, isCustomisable, OptionsSummary, useDishPrice } from './DishOptionsInfo';
 import { DishMeta } from './DishMeta';
 
 const DIET_LABEL: Record<Dietary, 'menu.vegShort' | 'menu.nonVegShort' | 'menu.eggShort'> = {
@@ -21,7 +23,11 @@ const DIET_LABEL: Record<Dietary, 'menu.vegShort' | 'menu.nonVegShort' | 'menu.e
  * carrying a grey placeholder that would say nothing. A photo is a button: it opens the dish large, with its description and price.
  *
  * `action` is what a guest can do with the dish where one can order (an Add button or a quantity stepper), at the right end of the price
- * line. The dietary marker, the "popular" and "sold out" notes are each a shape or icon plus a word, never colour alone.
+ * line. The dietary marker, the tags ("popular", "best seller"...) and the "sold out" note are each a shape or icon plus a word, never colour alone.
+ *
+ * A dish with sizes or extras shows "from ₹120" when a size decides the price, and where it can be ordered a "Customisable" note (its Add button
+ * opens the sheet where the guest chooses). `showOptions` is for a menu that cannot be ordered from (the Free plan): the sizes and extras are
+ * listed, read-only, in the row and in the photo dialog.
  */
 export function MenuDishRow({
   item,
@@ -30,6 +36,7 @@ export function MenuDishRow({
   photoOpens = true,
   compact = false,
   nameAsHeading = true,
+  showOptions = false,
 }: {
   item: MenuItem;
   testIdPrefix?: string;
@@ -40,13 +47,18 @@ export function MenuDishRow({
   compact?: boolean;
   /** False sets the dish's name as plain text, not an h3: for the demo phone, which sits in a page with an outline of its own (the row is still named by its article). */
   nameAsHeading?: boolean;
+  /** Lists the dish's sizes and extras as plain text: for a menu nobody can order from. */
+  showOptions?: boolean;
 }) {
-  const { t, locale, currency } = useLocale();
+  const { t, locale } = useLocale();
   const Name = nameAsHeading ? 'h3' : 'p';
   const [photoOpen, setPhotoOpen] = React.useState(false);
   const name = resolveLocalizedText(item.name, locale);
   const description = resolveLocalizedText(item.description, locale);
   const popular = item.isPopular && item.isAvailable;
+  const hasBadges = badgesToShow(item.badges ?? [], popular).length > 0;
+  const price = useDishPrice(item);
+  const customisable = isCustomisable(item);
 
   const marker = item.dietary ? (
     <span className="inline-flex items-center gap-1">
@@ -58,15 +70,10 @@ export function MenuDishRow({
   return (
     <article data-testid={`${testIdPrefix}-${item.id}`} aria-label={name} className={`flex items-start gap-4 px-4 py-4 ${compact ? '' : 'm3-medium:px-6'}`}>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        {item.dietary || popular ? (
+        {item.dietary || hasBadges ? (
           <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1">
             {marker}
-            {popular ? (
-              <span className="inline-flex items-center gap-1 rounded-m3-sm bg-secondary-container px-2 py-0.5 text-m3-label-large text-on-secondary-container">
-                <EntIcon name="star" size={16} fill={1} />
-                {t('menu.popular')}
-              </span>
-            ) : null}
+            <DishBadges item={item} />
           </div>
         ) : null}
 
@@ -75,11 +82,16 @@ export function MenuDishRow({
           {description ? <p className="m-0 line-clamp-3 text-m3-body-medium text-on-surface-variant">{description}</p> : null}
         </div>
 
+        {showOptions && customisable ? <OptionsSummary item={item} testId={`${testIdPrefix}-options-${item.id}`} /> : null}
+
         <DishMeta item={item} />
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="m-0 font-mono text-m3-title-medium tabular-nums">{currency(item.price)}</p>
+            <p className="m-0 font-mono text-m3-title-medium tabular-nums" data-testid="dish-price">
+              {price.text}
+            </p>
+            {action && customisable && item.isAvailable ? <CustomisableHint /> : null}
             {/* A sold-out dish keeps its full contrast: the note says it, in an icon and a word, and its photo loses its colour. */}
             {!item.isAvailable ? (
               <span className="inline-flex items-center gap-1 rounded-m3-sm bg-surface-container-highest px-2 py-0.5 text-m3-label-large text-on-surface">
@@ -128,9 +140,10 @@ export function MenuDishRow({
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 {marker}
-                <p className="m-0 font-mono text-m3-title-medium tabular-nums text-on-surface">{currency(item.price)}</p>
+                <p className="m-0 font-mono text-m3-title-medium tabular-nums text-on-surface">{price.text}</p>
               </div>
               {description ? <p className="m-0 text-m3-body-large text-on-surface">{description}</p> : null}
+              {showOptions && customisable ? <OptionsSummary item={item} testId={`${testIdPrefix}-photo-options-${item.id}`} /> : null}
             </div>
           </EntDialog>
         </>

@@ -2,7 +2,9 @@
 
 import { EntButton, EntDialog } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { appliedOfferOf } from '@/lib/ordering/cart-pricing';
 import type { Order, RestaurantInfo } from '@/lib/services/types';
+import { LineOptions } from './LineOptions';
 import { tableLabelOf } from './OrderSlip';
 import { PriceBreakdown } from './PriceBreakdown';
 
@@ -46,17 +48,17 @@ export function ReceiptDialog({ open, onClose, order, restaurant }: { open: bool
             <li key={line.itemId} className="flex items-baseline gap-3 text-m3-body-large">
               <span className="min-w-0 flex-1">
                 {resolveLocalizedText(line.name, locale)} <span className="font-mono tabular-nums text-on-surface-variant">×{number(line.quantity)}</span>
+                <LineOptions options={line.options} />
               </span>
               <span className="font-mono tabular-nums">{currency(line.price * line.quantity)}</span>
             </li>
           ))}
         </ul>
 
-        <PriceBreakdown totals={order.totals} />
+        <PriceBreakdown totals={order.totals} offer={appliedOfferOf(order)} placed />
 
         <p className="m-0 text-m3-body-medium text-on-surface-variant">
           {t('order.payment')}: {order.paymentMethod === 'upi' ? t('cart.upi') : t('cart.cash')}
-          {order.promoCode ? ` · ${order.promoCode}` : ''}
         </p>
       </div>
     </EntDialog>

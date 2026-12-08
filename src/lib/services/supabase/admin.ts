@@ -4,12 +4,15 @@
 // short stable code ("last-owner", "gst-invalid") that the screens turn into the person's language.
 import { BRAND_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
 import { LOCALES, type LocalizedText } from '@/i18n/types';
+import { DISH_BADGES } from '@/lib/menu/options';
 import { supabase } from '@/lib/supabase/client';
 import type {
-  AdminOverview, AdminService, AdminTable, AuditEntry, Invoice, InvoicePage, MenuCategory, MenuImportResult, MenuItem, Offer, OrderFilters, OrderPage, RestaurantInfo,
-  RestaurantSettings, StaffCredentials, StaffInvite, StaffMember, TranslationStates, TranslationStatus,
+  AdminOverview, AdminService, AdminTable, AuditEntry, DishBadge, Invoice, InvoicePage, ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuImportResult, MenuItem, Offer, OrderFilters, OrderPage,
+  RestaurantInfo, RestaurantSettings, StaffCredentials, StaffInvite, StaffMember, TranslationStates, TranslationStatus,
 } from '../types';
 import { aggregateStates, type StateRow } from '@/lib/translate/states';
+import { offerRuleFields, offerRuleFieldsOfRow, ruleColumns } from '../offer-fields';
+import { toOrder } from './guest-mappers';
 import { callRpc, ServiceError, unwrap } from './rpc';
 import { RESTAURANT_COLUMNS, toSettings, type RestaurantRow } from './restaurant';
 
@@ -108,8 +111,78 @@ async function hostImage(restaurantId: string, url: string | null | undefined, f
   return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 
+// ── Sizes, extras and tags ────────────────────────────────────────────────────────────────────────────────────────────
+// `menu_items.options` is a JSON array of groups and `menu_items.badges` a text array (docs/menu/CONTRACT.md, section 2). The stored JSON
+// key for a pre-selected choice is `default`; the TypeScript field is `isDefault`. The database's own checks (`menu_items_options_valid`,
+// `menu_items_badges_valid`) are the rules, so nothing is re-validated here: a refusal comes back as the constraint's name and the
+// screen explains it. What is sent is always a well-formed array, never null or a string.
+
+/** A stored name as the screens hold it: only the languages the screens edit, English always present. */
+function readName(raw: unknown): LocalizedText {
+  const out: LocalizedText = { en: '' };
+  if (raw && typeof raw === 'object') {
+    for (const locale of LOCALES) {
+      const value = (raw as Record<string, unknown>)[locale];
+      if (typeof value === 'string' && (locale === 'en' || value.trim())) out[locale] = value;
+    }
+  }
+  return out;
+}
+
+function readOptions(raw: unknown): ItemOptionGroup[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(
+    (group: any): ItemOptionGroup => ({
+      id: String(group?.id ?? ''),
+      name: readName(group?.name),
+      kind: group?.kind === 'multi' ? 'multi' : 'single',
+      min: Number(group?.min ?? 0),
+      max: Number(group?.max ?? 1),
+      choices: (Array.isArray(group?.choices) ? group.choices : []).map((choice: any) => ({
+        id: String(choice?.id ?? ''),
+        name: readName(choice?.name),
+        delta: Number(choice?.delta ?? 0),
+        available: choice?.available !== false,
+        ...(choice?.default === true ? { isDefault: true } : {}),
+      })),
+    }),
+  );
+}
+
+/** Names with the languages the screens edit, trimmed and with the empty ones left out (English stays, even when empty, so the database says no). */
+function writeName(name: LocalizedText | undefined): LocalizedText {
+  const out: LocalizedText = { en: (name?.en ?? '').trim() };
+  for (const locale of TRANSLATED) {
+    const value = name?.[locale]?.trim();
+    if (value) out[locale] = value;
+  }
+  return out;
+}
+
+function writeOptions(groups: ItemOptionGroup[] | undefined): unknown[] {
+  if (!Array.isArray(groups)) return [];
+  return groups.map((group) => ({
+    id: group.id,
+    name: writeName(group.name),
+    kind: group.kind,
+    min: group.min,
+    max: group.max,
+    choices: (group.choices ?? []).map((choice) => ({
+      id: choice.id,
+      name: writeName(choice.name),
+      delta: choice.delta,
+      available: choice.available,
+      ...(choice.isDefault ? { default: true } : {}),
+    })),
+  }));
+}
+
+/** The tags a dish may carry, in the order they were chosen, once each. A value this app does not know is dropped on read. */
+const readBadges = (raw: unknown): DishBadge[] => (Array.isArray(raw) ? [...new Set(raw.filter((value): value is DishBadge => (DISH_BADGES as readonly unknown[]).includes(value)))] : []);
+const writeBadges = (badges: DishBadge[] | undefined): DishBadge[] => (Array.isArray(badges) ? [...new Set(badges)] : []);
+
 // ── Menu ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const ITEM_COLUMNS = 'id, category_id, name, description, price, image_url, dietary, is_available, is_popular, spice_level, prep_minutes, sort_order, translations';
+const ITEM_COLUMNS = 'id, category_id, name, description, price, image_url, dietary, is_available, is_popular, spice_level, prep_minutes, sort_order, translations, options, badges';
 const CATEGORY_SELECT = `id, name, sort_order, translations, menu_items ( ${ITEM_COLUMNS} )`;
 
 function toItem(row: any, states?: Map<string, TranslationStates>): MenuItem {
@@ -119,6 +192,8 @@ function toItem(row: any, states?: Map<string, TranslationStates>): MenuItem {
     name: readLocalized(row.name, row.translations, 'name'),
     description: readLocalized(row.description, row.translations, 'description'),
     price: Number(row.price),
+    options: readOptions(row.options),
+    badges: readBadges(row.badges),
     imageUrl: row.image_url ?? null,
     dietary: row.dietary ?? null,
     isAvailable: row.is_available !== false,
@@ -208,6 +283,9 @@ const menu: AdminService['menu'] = {
       is_popular: item.isPopular,
       spice_level: item.spiceLevel ?? null,
       prep_minutes: item.prepMinutes ?? null,
+      // Always arrays: a caller that has no options (an import row, an old screen) sends `[]`, never null.
+      options: writeOptions(item.options),
+      badges: writeBadges(item.badges),
     };
     const fields = { name: item.name, description: item.description };
 
@@ -241,12 +319,15 @@ const menu: AdminService['menu'] = {
     await callRpc('items_reorder', { p_restaurant: restaurant.id, p_category: categoryId, p_ids: itemIds });
   },
 
-  async bulkUpdate(restaurant, itemIds, patch) {
+  // `patch` may carry options and badges too: copying sizes and extras to many dishes is one update, like every other bulk change.
+  async bulkUpdate(restaurant, itemIds, patch: MenuBulkPatch) {
     if (itemIds.length === 0) return;
     const values: Record<string, unknown> = {};
     if (patch.isAvailable !== undefined) values.is_available = patch.isAvailable;
     if (patch.isPopular !== undefined) values.is_popular = patch.isPopular;
     if (patch.categoryId !== undefined) values.category_id = patch.categoryId;
+    if (patch.options !== undefined) values.options = writeOptions(patch.options);
+    if (patch.badges !== undefined) values.badges = writeBadges(patch.badges);
     if (Object.keys(values).length === 0) return;
     unwrap(await supabase.from('menu_items').update(values).in('id', itemIds).eq('restaurant_id', restaurant.id));
   },
@@ -267,6 +348,7 @@ const menu: AdminService['menu'] = {
 const OFFER_CODE = /^[A-Z0-9]{4,16}$/;
 
 function toOffer(row: any, states?: Map<string, TranslationStates>): Offer {
+  const rule = offerRuleFieldsOfRow(row);
   return {
     translationState: states?.get(`offer:${row.id}`),
     code: row.code,
@@ -275,6 +357,13 @@ function toOffer(row: any, states?: Map<string, TranslationStates>): Offer {
     percentOff: Number(row.percent_off),
     minSubtotal: Number(row.min_subtotal),
     maxDiscount: row.max_discount === null ? null : Number(row.max_discount),
+    // Percent or buy X get Y, what it counts and whether it applies by itself (the columns of migration 20261210120000); `created_at` is the database's alone.
+    kind: rule.kind,
+    buyQty: rule.buyQty,
+    getQty: rule.getQty,
+    scope: rule.scope,
+    autoApply: rule.autoApply,
+    ...(typeof row.created_at === 'string' ? { createdAt: row.created_at } : {}),
     isActive: row.is_active,
     startsAt: row.starts_at,
     endsAt: row.ends_at,
@@ -305,10 +394,16 @@ const offers: AdminService['offers'] = {
     if (offer.maxDiscount !== null && !(offer.maxDiscount > 0)) throw new Error('The maximum discount must be above zero, or left out.');
 
     const previous = previousCode === undefined ? undefined : previousCode.trim().toUpperCase();
-    const existing =
+    // The saved row, for what the caller leaves out: the languages the screens do not edit, and the rule fields (a caller that does not know them keeps them).
+    const stored =
       previous === undefined
         ? null
-        : ((await supabase.from('offers').select('translations').eq('restaurant_id', restaurant.id).eq('code', previous).maybeSingle()).data as { translations: Translations } | null)?.translations ?? null;
+        : ((await supabase.from('offers').select('translations, kind, buy_qty, get_qty, scope_kind, scope_category_id, scope_item_ids, auto_apply').eq('restaurant_id', restaurant.id).eq('code', previous).maybeSingle()).data as
+            | ({ translations: Translations | null } & Record<string, unknown>)
+            | null);
+    const existing = stored?.translations ?? null;
+    // Refused here, in a short code, before the database's own checks (`offers_kind`, `offers_buy_get_qty`, `offers_scope`) would refuse the same thing.
+    const rule = offerRuleFields(offer, stored ? offerRuleFieldsOfRow(stored) : null);
 
     const values = {
       code,
@@ -318,6 +413,7 @@ const offers: AdminService['offers'] = {
       percent_off: offer.percentOff,
       min_subtotal: offer.minSubtotal,
       max_discount: offer.maxDiscount,
+      ...ruleColumns(rule),
       ...(offer.isActive !== undefined ? { is_active: offer.isActive } : {}),
       ...(offer.startsAt !== undefined ? { starts_at: offer.startsAt } : {}),
       ...(offer.endsAt !== undefined ? { ends_at: offer.endsAt } : {}),
@@ -433,9 +529,14 @@ const settings: AdminService['settings'] = {
 };
 
 // ── Orders and activity ───────────────────────────────────────────────────────────────────────────────────────────────
+/**
+ * `admin_orders` and `admin_overview` build every order with `app.order_json`: each line carries its chosen `options` and its `menuItemId` (null once the dish is
+ * deleted) and the order carries `offer`, the snapshot of the offer it got (null when none). `toOrder` (the guest side's mapper) makes sure a screen never meets
+ * those as `undefined`, whatever an older function version sent.
+ */
 const orders: AdminService['orders'] = {
-  search: (restaurant, filters: OrderFilters) =>
-    callRpc<OrderPage>('admin_orders', {
+  search: async (restaurant, filters: OrderFilters) => {
+    const page = await callRpc<OrderPage>('admin_orders', {
       p_restaurant: restaurant.id,
       p_filters: {
         status: filters.status,
@@ -447,7 +548,9 @@ const orders: AdminService['orders'] = {
         limit: filters.limit,
         before: filters.before ?? undefined,
       },
-    }),
+    });
+    return { ...page, orders: (Array.isArray(page.orders) ? page.orders : []).map(toOrder) };
+  },
 };
 
 const invoices: AdminService['invoices'] = {
@@ -486,7 +589,10 @@ const modules: AdminService['modules'] = {
 export const liveAdmin: AdminService = {
   invoices,
   modules,
-  overview: (restaurant): Promise<AdminOverview> => callRpc('admin_overview', { p_restaurant: restaurant.id }),
+  overview: async (restaurant): Promise<AdminOverview> => {
+    const overview = await callRpc<AdminOverview>('admin_overview', { p_restaurant: restaurant.id });
+    return { ...overview, recent: (Array.isArray(overview.recent) ? overview.recent : []).map(toOrder) };
+  },
   menu,
   offers,
   translation,

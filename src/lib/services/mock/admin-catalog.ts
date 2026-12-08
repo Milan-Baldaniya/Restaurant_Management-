@@ -2,8 +2,11 @@
 // on its next load, and an offer saved here can be applied in a guest cart. Every write builds new objects instead of editing the
 // ones it read, so the seeded constants in demo-data.ts are never changed by an admin edit.
 import { LOCALES, type LocalizedText } from '@/i18n/types';
-import type { AdminService, MenuCategory, MenuImportResult, MenuImportRow, MenuItem, Offer } from '../types';
+import { DISH_BADGES, MAX_BADGES, validateOptions } from '@/lib/menu/options';
+import { offerRuleFields } from '../offer-fields';
+import type { AdminService, DishBadge, ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuImportResult, MenuImportRow, MenuItem, Offer } from '../types';
 import { readDb, updateDb } from './db';
+import { UNDATED } from './offers';
 
 const OFFER_CODE = /^[A-Z0-9]{4,16}$/;
 
@@ -18,6 +21,27 @@ function tidy(text: LocalizedText): LocalizedText {
     if (value) out[locale] = value;
   }
   return out;
+}
+
+/** The sizes and extras as the database would store them: names trimmed and without empty languages, `isDefault` only when it is true. */
+function tidyOptions(groups: ItemOptionGroup[] | undefined): ItemOptionGroup[] {
+  if (!Array.isArray(groups)) return [];
+  return groups.map((group) => ({
+    ...group,
+    name: tidy(group.name ?? {}),
+    choices: (group.choices ?? []).map(({ isDefault, ...choice }) => ({ ...choice, name: tidy(choice.name ?? {}), ...(isDefault ? { isDefault: true } : {}) })),
+  }));
+}
+
+/** What the database's `menu_items_options_valid` and `menu_items_badges_valid` checks say, with the live adapter's constraint-style codes. */
+function checkOptions(options: ItemOptionGroup[]) {
+  if (validateOptions(options).length > 0) throw new Error('options-invalid');
+}
+
+function tidyBadges(badges: DishBadge[] | undefined): DishBadge[] {
+  const unique = Array.isArray(badges) ? [...new Set(badges)] : [];
+  if (unique.length > MAX_BADGES || unique.some((badge) => !DISH_BADGES.includes(badge))) throw new Error('badges-invalid');
+  return unique;
 }
 
 function slugOf(name: string): string {
@@ -39,6 +63,28 @@ function numbered(categories: MenuCategory[]): MenuCategory[] {
 }
 
 const normaliseOfferCode = (code: string) => code.trim().toUpperCase();
+
+/**
+ * An offer as the live adapter lists it: every field always present (a stored percent offer has no buy and get counts, a scope or a creation time of its own, and
+ * a seed offer has no switch, window or count of use), so a screen reads both adapters the same way. The stored record itself is not changed.
+ */
+export function asAdminOffer(offer: Offer): Offer {
+  const buyGet = offer.kind === 'buy_get';
+  return {
+    ...offer,
+    kind: buyGet ? 'buy_get' : 'percent',
+    buyQty: buyGet ? (offer.buyQty ?? null) : null,
+    getQty: buyGet ? (offer.getQty ?? null) : null,
+    scope: buyGet ? (offer.scope ?? { type: 'all' }) : { type: 'all' },
+    autoApply: offer.autoApply === true,
+    createdAt: offer.createdAt ?? UNDATED,
+    isActive: offer.isActive !== false,
+    startsAt: offer.startsAt ?? null,
+    endsAt: offer.endsAt ?? null,
+    maxRedemptions: offer.maxRedemptions ?? null,
+    redeemedCount: offer.redeemedCount ?? 0,
+  };
+}
 
 /** An ISO time as the database stores it, or null for none. A string that is not a time is refused like any bad field. */
 function instantOf(value: string | null | undefined): string | null {
@@ -153,6 +199,9 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
       if (spice !== null && ![0, 1, 2, 3].includes(spice)) throw new Error('spice-invalid');
       const prep = item.prepMinutes ?? null;
       if (prep !== null && !(Number.isInteger(prep) && prep >= 1 && prep <= 240)) throw new Error('prep-invalid');
+      const options = tidyOptions(item.options);
+      checkOptions(options);
+      const badges = tidyBadges(item.badges);
       let saved!: MenuItem;
       updateDb((db) => {
         const category = db.menu.find((c) => c.id === item.categoryId);
@@ -171,6 +220,8 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
           dietary: item.dietary ?? null,
           spiceLevel: spice,
           prepMinutes: prep,
+          options,
+          badges,
         };
         const stays = existing?.categoryId === saved.categoryId;
         db.menu = db.menu.map((c) => {
@@ -211,9 +262,13 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
     },
 
     // A dish moved to another category goes to the end of it, in the order the dishes had on the menu.
-    async bulkUpdate(_restaurant, itemIds, patch) {
+    // `patch` may carry options and badges too (copying sizes and extras to many dishes is one change, like the others).
+    async bulkUpdate(_restaurant, itemIds, patch: MenuBulkPatch) {
       if (itemIds.length === 0) return;
       const ids = new Set(itemIds);
+      const options = patch.options === undefined ? undefined : tidyOptions(patch.options);
+      if (options) checkOptions(options);
+      const badges = patch.badges === undefined ? undefined : tidyBadges(patch.badges);
       updateDb((db) => {
         const target = patch.categoryId === undefined ? undefined : db.menu.find((c) => c.id === patch.categoryId);
         if (patch.categoryId !== undefined && !target) throw new Error(`The category ${patch.categoryId} does not exist.`);
@@ -222,6 +277,8 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
           ...(patch.isAvailable !== undefined ? { isAvailable: patch.isAvailable } : {}),
           ...(patch.isPopular !== undefined ? { isPopular: patch.isPopular } : {}),
           ...(patch.categoryId !== undefined ? { categoryId: patch.categoryId } : {}),
+          ...(options ? { options } : {}),
+          ...(badges ? { badges } : {}),
         });
         const ordered = [...db.menu].sort(bySortOrder);
         const moved = patch.categoryId === undefined ? [] : ordered.flatMap((c) => c.items.filter((i) => ids.has(i.id) && c.id !== patch.categoryId)).map(change);
@@ -295,6 +352,8 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
                 isPopular: popular ?? false,
                 spiceLevel: null,
                 prepMinutes: null,
+                options: [],
+                badges: [],
               };
               result.created += 1;
             } else {
@@ -323,7 +382,7 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
 
   offers: {
     async list() {
-      return readDb().offers;
+      return readDb().offers.map(asAdminOffer);
     },
 
     async save(_restaurant, offer, previousCode) {
@@ -348,8 +407,11 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
         if (db.offers.some((o) => o.code === code && o.code !== previous)) throw new Error(`The code ${code} is already used by another offer.`);
         const index = previous === undefined ? -1 : db.offers.findIndex((o) => o.code === previous);
         const before = index >= 0 ? db.offers[index] : undefined;
+        // The rule fields (kind, buy and get counts, what it counts, automatic or not) are checked like the database's own checks do (offer-fields.ts).
+        const rule = offerRuleFields(offer, before ?? null);
         // A field the caller leaves out (undefined) keeps what the offer had, like the database column; null clears it. How often an offer
-        // has been used is the system's to count: whatever the form held, the count is the stored one.
+        // has been used is the system's to count: whatever the form held, the count is the stored one. The same goes for when the offer was
+        // made: it is set once, when the offer is created, and no edit changes it (it decides which of two equal offers is the older).
         const saved: Offer = {
           code,
           title,
@@ -357,21 +419,23 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
           percentOff: offer.percentOff,
           minSubtotal: round2(offer.minSubtotal),
           maxDiscount: offer.maxDiscount === null ? null : round2(offer.maxDiscount),
+          ...rule,
           isActive: offer.isActive ?? before?.isActive ?? true,
           startsAt: offer.startsAt === undefined ? (before?.startsAt ?? null) : startsAt,
           endsAt: offer.endsAt === undefined ? (before?.endsAt ?? null) : endsAt,
           maxRedemptions: offer.maxRedemptions === undefined ? (before?.maxRedemptions ?? null) : offer.maxRedemptions,
           redeemedCount: before?.redeemedCount ?? 0,
+          createdAt: before ? before.createdAt : new Date().toISOString(),
         };
         db.offers = index >= 0 ? db.offers.map((o, i) => (i === index ? saved : o)) : [...db.offers, saved];
-      }).offers;
+      }).offers.map(asAdminOffer);
     },
 
     async delete(_restaurant, code) {
       const target = normaliseOfferCode(code);
       return updateDb((db) => {
         db.offers = db.offers.filter((o) => o.code !== target);
-      }).offers;
+      }).offers.map(asAdminOffer);
     },
   },
 };

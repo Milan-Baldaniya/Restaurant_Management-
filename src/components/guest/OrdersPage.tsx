@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { EntButton, EntIcon, EntTabs } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import { readOrders } from '@/lib/guest-session';
+import { optionsText } from '@/lib/menu/options-text';
 import { getServices, type Order } from '@/lib/services';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { STATUS_TONE, tableLabelOf } from '@/components/restaurant/OrderSlip';
@@ -19,7 +20,13 @@ const isActive = (o: Order) => o.status !== 'completed' && o.status !== 'cancell
 
 function OrderRow({ order, slug }: { order: Order; slug: string }) {
   const { t, locale, time, currency } = useLocale();
-  const summary = order.lines.map((l) => `${resolveLocalizedText(l.name, locale)} ×${l.quantity}`).join(', ');
+  // "Burger (Large, Extra cheese) ×2": the choices are part of what was ordered.
+  const summary = order.lines
+    .map((l) => {
+      const choices = optionsText(l.options, locale);
+      return `${resolveLocalizedText(l.name, locale)}${choices ? ` (${choices})` : ''} ×${l.quantity}`;
+    })
+    .join(', ');
   return (
     <li>
       <Link

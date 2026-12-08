@@ -4,7 +4,7 @@ import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { EntButton, EntCheckbox, EntIcon, EntIconButton, EntSearch, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale, type LocalizedText } from '@/i18n';
-import type { MenuCategory, MenuItem } from '@/lib/services';
+import type { ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuItem } from '@/lib/services';
 import { FoodLoader } from '@/components/ui/FoodLoader';
 import { useStaff } from '@/components/staff/StaffProvider';
 import { AdminPage } from './AdminPage';
@@ -322,6 +322,14 @@ function MenuAdmin() {
     await reload();
     dishEditor.hide();
     show(t(dish.id ? 'adminCatalog.menu.saved' : 'adminCatalog.menu.added', { name: nameOf(saved.name) }));
+  };
+
+  // The sizes and extras of the dish being edited, copied to other dishes in one bulk change. Throws when the service refuses, so the picker can say so.
+  const copyOptions = async (options: ItemOptionGroup[], dishIds: string[]) => {
+    const patch: MenuBulkPatch = { options };
+    await admin.menu.bulkUpdate(restaurant, dishIds, patch);
+    await reload();
+    show(t('adminCatalog.copy.done', { dishes: dishesText(dishIds.length) }));
   };
 
   const removeDish = async () => {
@@ -714,6 +722,7 @@ function MenuAdmin() {
           onSave={saveDish}
           onDelete={() => dishEditor.target?.item && askDeleteDish(dishEditor.target.item)}
           onCreateCategory={createCategoryForDish}
+          onCopyOptions={copyOptions}
           autoTranslate={translation.enabled}
         />
       ) : null}

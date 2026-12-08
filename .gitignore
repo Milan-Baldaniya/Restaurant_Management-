@@ -66,3 +66,6 @@ docs/website/references/_*/
 # WebM, frames and manifest.json) IS committed, so it is listed here as not ignored in case a broader rule is ever added above.
 /scratch-art/
 !/public/site/art/
+
+# food image library (docs/12-food-image-library.md): the full-size source pictures from the image tools stay on the owner PC; the small WebP files in public/food-library/ ARE committed
+/library-source/

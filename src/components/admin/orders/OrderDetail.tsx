@@ -3,9 +3,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { EntButton, EntDialog, EntIcon, EntIconButton, useWindowSizeClass, type EntDialogProps } from '@/design-system/ent';
-import { resolveLocalizedText, useLocale } from '@/i18n';
+import { resolveLocalizedText, useLocale, type Locale } from '@/i18n';
 import type { Order, RestaurantInfo } from '@/lib/services/types';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
+import { LineOptions } from '@/components/restaurant/LineOptions';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { StatusChip } from '@/components/admin/venue/StatusChip';
 import { OrderInvoiceAction } from '@/components/admin/invoices/OrderInvoiceAction';
@@ -84,9 +85,17 @@ function Timeline({ order, fmt }: { order: Order; fmt: ZoneFormat }) {
   );
 }
 
+type Translate = ReturnType<typeof useLocale>['t'];
+
+/** What the discount row is called: the offer's own title for an automatic offer (the guest never typed a code), the code for a typed one, else just "Discount". */
+function discountLabel(order: Order, t: Translate, locale: Locale): string {
+  if (order.offer?.auto) return t('adminOrders.orders.detail.discountAuto', { title: resolveLocalizedText(order.offer.title, locale) });
+  return order.promoCode ? t('adminOrders.orders.detail.discountWith', { code: order.promoCode }) : t('cart.discount');
+}
+
 /** Subtotal, discount (with the code), GST at its rate and total. Figures are tabular and the discount is a word as well as a minus. */
 function Totals({ order }: { order: Order }) {
-  const { t, currency, number } = useLocale();
+  const { t, locale, currency, number } = useLocale();
   const { totals } = order;
   const row = 'flex items-baseline justify-between gap-4';
   return (
@@ -97,7 +106,7 @@ function Totals({ order }: { order: Order }) {
       </div>
       {totals.discount > 0 ? (
         <div className={row}>
-          <dt className="text-m3-body-large text-on-surface-variant">{order.promoCode ? t('adminOrders.orders.detail.discountWith', { code: order.promoCode }) : t('cart.discount')}</dt>
+          <dt className="text-m3-body-large text-on-surface-variant">{discountLabel(order, t, locale)}</dt>
           <dd className="m-0 font-mono text-m3-body-large tabular-nums text-success" data-testid="detail-discount">−{currency(totals.discount)}</dd>
         </div>
       ) : null}
@@ -126,6 +135,7 @@ function Lines({ order }: { order: Order }) {
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">{line.dietary ? <DietaryMarker type={line.dietary} /> : null}</span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="break-words text-m3-body-large">{resolveLocalizedText(line.name, locale)}</span>
+              <LineOptions options={line.options} className="block break-words text-m3-body-medium text-on-surface-variant" />
               <span className="font-mono text-m3-body-small tabular-nums text-on-surface-variant">
                 {number(line.quantity)} × {currency(line.price)}
               </span>
@@ -139,7 +149,7 @@ function Lines({ order }: { order: Order }) {
 }
 
 function Facts({ order }: { order: Order }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const guest = order.guest;
   const none = <span className="text-on-surface-variant">—</span>;
   const rows: { key: string; label: string; value: React.ReactNode }[] = [
@@ -157,7 +167,8 @@ function Facts({ order }: { order: Order }) {
       ),
     },
   ];
-  if (order.promoCode) rows.push({ key: 'promo', label: t('adminOrders.orders.detail.promo'), value: <span className="font-mono">{order.promoCode}</span> });
+  if (order.offer?.auto) rows.push({ key: 'promo', label: t('adminOrders.orders.detail.offer'), value: <span>{resolveLocalizedText(order.offer.title, locale)}</span> });
+  else if (order.promoCode) rows.push({ key: 'promo', label: t('adminOrders.orders.detail.promo'), value: <span className="font-mono">{order.promoCode}</span> });
 
   return (
     <section aria-labelledby="order-facts" className="flex flex-col gap-3">
@@ -205,6 +216,8 @@ function PrintReceipt({ order, restaurant, fmt }: { order: Order; restaurant: Re
           <li key={`${line.itemId}-${i}`} className="flex items-baseline gap-3 text-m3-body-large">
             <span className="min-w-0 flex-1">
               {resolveLocalizedText(line.name, locale)} <span className="font-mono tabular-nums">×{number(line.quantity)}</span>
+              {/* No colour class: the receipt carries none of its own, so it prints black on white in every theme. */}
+              <LineOptions options={line.options} className="block break-words text-m3-body-medium" />
             </span>
             <span className="font-mono tabular-nums">{currency(line.price * line.quantity)}</span>
           </li>
@@ -217,7 +230,7 @@ function PrintReceipt({ order, restaurant, fmt }: { order: Order; restaurant: Re
         </div>
         {order.totals.discount > 0 ? (
           <div className="flex justify-between gap-4">
-            <dt>{order.promoCode ? t('adminOrders.orders.detail.discountWith', { code: order.promoCode }) : t('cart.discount')}</dt>
+            <dt>{discountLabel(order, t, locale)}</dt>
             <dd className="m-0 font-mono tabular-nums">−{currency(order.totals.discount)}</dd>
           </div>
         ) : null}

@@ -2,7 +2,9 @@
 
 import { EntIcon, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale, type Locale } from '@/i18n';
+import { optionsText } from '@/lib/menu/options-text';
 import type { Order } from '@/lib/services/types';
+import { nameWithOptions } from '../orders/orders-model';
 import { StatusChip } from './StatusChip';
 
 const INTL_TAG: Record<Locale, string> = { en: 'en-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn', gu: 'gu-IN-u-nu-latn' };
@@ -31,7 +33,8 @@ export function RecentOrders({ orders, todayKey, timeZone }: { orders: Order[]; 
     return today ? t('adminVenue.overview.todayAt', { time: clock(at) }) : `${day(at)}, ${clock(at)}`;
   };
   const items = (o: Order) => {
-    const named = o.lines.map((l) => `${resolveLocalizedText(l.name, locale)}${l.quantity > 1 ? ` × ${number(l.quantity)}` : ''}`);
+    // "Burger (Large, Extra cheese) × 2": the chosen options follow the dish.
+    const named = o.lines.map((l) => `${nameWithOptions(resolveLocalizedText(l.name, locale), optionsText(l.options, locale))}${l.quantity > 1 ? ` × ${number(l.quantity)}` : ''}`);
     return named.length > 2 ? `${named.slice(0, 2).join(', ')} ${t('adminVenue.overview.moreItems', { n: named.length - 2 })}` : named.join(', ');
   };
 

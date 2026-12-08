@@ -133,6 +133,7 @@ export function InvoiceSheet({ invoice, fmt, currency, print = false }: { invoic
             </tr>
           </thead>
           <tbody>
+            {/* A line's name already carries the options the guest chose ("Burger (Large, Extra cheese)"), on the live server and in the demo; they are not added again here. */}
             {invoice.lines.map((line, i) => (
               <tr key={`${line.name}-${i}`} className="border-b border-outline-variant align-top last:border-b-0" data-testid={tid('invoice-line')}>
                 <td className="py-2 pe-2">

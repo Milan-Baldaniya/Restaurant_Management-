@@ -7,7 +7,8 @@ import { resolveLocalizedText, useLocale } from '@/i18n';
 import type { Dietary, MenuItem } from '@/lib/services';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
 import { PriceCell } from './PriceCell';
-import { px44 } from './catalog-utils';
+import { choiceCount } from '@/lib/menu/option-draft';
+import { BADGE_KEY, px44 } from './catalog-utils';
 
 /** Everything a row can ask for. One stable object, so a row only redraws when its own dish or selection changes. */
 export interface RowHandlers {
@@ -60,6 +61,9 @@ function Thumb({ item, size }: { item: MenuItem; size: string }) {
 function Meta({ item }: { item: MenuItem }) {
   const { t, number } = useLocale();
   const spice = item.spiceLevel;
+  // A dish saved before sizes and tags existed may not carry the fields.
+  const badges = item.badges ?? [];
+  const optionCount = choiceCount(item.options ?? []);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-m3-label-medium text-on-surface-variant">
       {item.dietary ? (
@@ -72,6 +76,17 @@ function Meta({ item }: { item: MenuItem }) {
         <span className="inline-flex items-center gap-1 rounded-m3-sm bg-tertiary-container px-2 py-0.5 text-on-tertiary-container">
           <EntIcon name="star" size={16} fill={1} />
           {t('adminCatalog.menu.popular')}
+        </span>
+      ) : null}
+      {badges.map((badge) => (
+        <span key={badge} className="inline-flex items-center rounded-m3-sm bg-secondary-container px-2 py-0.5 text-on-secondary-container" data-testid={`row-badge-${badge}`}>
+          {t(BADGE_KEY[badge])}
+        </span>
+      ))}
+      {optionCount > 0 ? (
+        <span className="inline-flex items-center gap-1" data-testid="row-options">
+          <EntIcon name="tune" size={16} />
+          {optionCount === 1 ? t('adminCatalog.row.optionsOne') : t('adminCatalog.row.optionsMany', { count: number(optionCount) })}
         </span>
       ) : null}
       {spice !== null && spice !== undefined ? (

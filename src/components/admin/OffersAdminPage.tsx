@@ -3,15 +3,17 @@
 import * as React from 'react';
 import { EntButton, EntIcon, EntSwitch } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
-import type { Offer } from '@/lib/services';
+import type { MenuCategory, Offer } from '@/lib/services';
 import { FoodLoader } from '@/components/ui/FoodLoader';
 import { useStaff } from '@/components/staff/StaffProvider';
 import { AdminPage } from './AdminPage';
 import { ConfirmDialog } from './catalog/ConfirmDialog';
 import { OfferEditorDialog } from './catalog/OfferEditorDialog';
 import { OfferStatusChip } from './catalog/OfferStatusChip';
+import { OfferTags } from './catalog/OfferTags';
 import { TranslationHint } from './catalog/LanguageTabs';
 import { anyPendingTranslation, offerStatus, px44, saveErrorKey, withFreshOfferWords, worstOpenState } from './catalog/catalog-utils';
+import { offerSummary } from './catalog/offer-form';
 import { useCatalogSnackbar } from './catalog/useCatalogSnackbar';
 import { useDialogTarget } from './catalog/useDialogTarget';
 import { useTranslationPolling, useTranslationStatus } from './catalog/useTranslationStatus';
@@ -28,6 +30,9 @@ export function OffersAdminPage() {
   const [deleteFailed, setDeleteFailed] = React.useState(false);
   // What "now" is for the status chips. Re-read when the list changes, and every minute, so an offer that expires while the page is open says so.
   const [now, setNow] = React.useState(() => Date.now());
+  // The menu, for the editor's category and dish pickers and for naming what each offer counts. Null until it is read (or when it could not be).
+  const [menu, setMenu] = React.useState<MenuCategory[] | null>(null);
+  const [menuFailed, setMenuFailed] = React.useState(false);
   const editor = useDialogTarget<{ offer: Offer | null }>();
   const removal = useDialogTarget<Offer>();
   const { show, snackbar } = useCatalogSnackbar();
@@ -46,6 +51,20 @@ export function OffersAdminPage() {
   React.useEffect(() => {
     void load();
   }, [load]);
+
+  const loadMenu = React.useCallback(async () => {
+    if (!admin || !restaurant) return;
+    try {
+      setMenu(await admin.menu.list(restaurant));
+      setMenuFailed(false);
+    } catch {
+      setMenuFailed(true);
+    }
+  }, [admin, restaurant]);
+
+  React.useEffect(() => {
+    void loadMenu();
+  }, [loadMenu]);
 
   // While a title or description is waiting to be translated the list is read again every few seconds (two minutes at the most). Those
   // reads are silent and take only the words, so they never undo a switch the owner has just flipped.
@@ -101,12 +120,14 @@ export function OffersAdminPage() {
     }
   };
 
-  const summary = (o: Offer) =>
-    [
-      t('adminCatalog.offers.summaryPercent', { percent: o.percentOff }),
-      o.minSubtotal > 0 ? t('adminCatalog.offers.summaryMin', { amount: currency(o.minSubtotal) }) : t('adminCatalog.offers.summaryNoMin'),
-      o.maxDiscount === null ? t('adminCatalog.offers.summaryNoCap') : t('adminCatalog.offers.summaryCap', { amount: currency(o.maxDiscount) }),
-    ].join(' · ');
+  // The offer's kind in one line ("10% off · min ₹300 · up to ₹100", "Buy 1 get 1 free"): offer-form.ts.
+  const summary = (o: Offer) => offerSummary(o, t, currency);
+
+  // The editor is opened with the menu as it is now: dishes added since the page loaded are there to pick.
+  const openEditor = (offer: Offer | null) => {
+    editor.show({ offer });
+    void loadMenu();
+  };
 
   const when = (iso: string) => `${date(iso)}, ${time(iso)}`;
   const schedule = (o: Offer) =>
@@ -130,7 +151,7 @@ export function OffersAdminPage() {
     <AdminPage
       description={t('adminCatalog.offers.description')}
       actions={
-        <EntButton icon="add" onClick={() => editor.show({ offer: null })} sx={{ minHeight: px44 }} data-testid="add-offer">
+        <EntButton icon="add" onClick={() => openEditor(null)} sx={{ minHeight: px44 }} data-testid="add-offer">
           {t('adminCatalog.offers.add')}
         </EntButton>
       }
@@ -175,6 +196,7 @@ export function OffersAdminPage() {
                   <p className="m-0 text-m3-label-large text-on-surface-variant" data-testid="offer-summary">
                     {summary(o)}
                   </p>
+                  <OfferTags offer={o} menu={menu} />
                   <p className="m-0 text-m3-body-medium">{resolveLocalizedText(o.description, locale)}</p>
                   <TranslationHint state={worstOpenState(o.translationState)} testId={`offer-translation-${o.code}`} />
                   <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-m3-body-small text-on-surface-variant">
@@ -190,7 +212,7 @@ export function OffersAdminPage() {
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <EntSwitch checked={o.isActive !== false} aria-label={t('adminCatalog.offers.activeSwitch', { code: o.code })} onChange={(e: React.ChangeEvent<HTMLInputElement>) => void setActive(o, e.target.checked)} />
-                  <EntButton variant="tonal" icon="edit" aria-label={t('adminCatalog.offers.editLabel', { code: o.code })} onClick={() => editor.show({ offer: o })} sx={{ minHeight: px44 }} data-testid={`edit-offer-${o.code}`}>
+                  <EntButton variant="tonal" icon="edit" aria-label={t('adminCatalog.offers.editLabel', { code: o.code })} onClick={() => openEditor(o)} sx={{ minHeight: px44 }} data-testid={`edit-offer-${o.code}`}>
                     {t('adminCatalog.offers.edit')}
                   </EntButton>
                   <EntButton
@@ -222,6 +244,8 @@ export function OffersAdminPage() {
           onClose={editor.hide}
           onSave={save}
           autoTranslate={translation.enabled}
+          menu={menu}
+          menuFailed={menuFailed}
         />
       ) : null}
 

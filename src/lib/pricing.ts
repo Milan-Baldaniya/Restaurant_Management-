@@ -4,6 +4,13 @@ import type { Offer, OrderTotals } from '@/lib/services/types';
 // what the database does (`round(numeric, 2)` in the `place_order` function). Floating point cannot hold 275.025 exactly, so
 // `Math.round(275.025 * 100)` gives 27502 where the database, with exact decimals, gives 27503: a guest would see one total in
 // the cart and be billed a paisa more. tests/db/integrity.test.mjs checks 1,800 random baskets against the live database.
+//
+// A line's `price` is the price of ONE unit INCLUDING the sizes and extras the guest chose (src/lib/ordering/price-basket.ts, `resolveOptions`; the
+// database does the same in `app.resolve_options`), so everything below is unchanged by options: the subtotal is the sum of `price x quantity`.
+//
+// This file prices ONE percent-off offer on a whole basket and nothing else: the seed orders of the demo database and tests/db/integrity.test.mjs
+// (the live database against percent offers) use it. An order that can carry a buy-X-get-Y or an automatic offer (the cart, the demo's order placement)
+// is priced by `priceBasket` in src/lib/ordering/offers.ts, which applies the whole of docs/menu/offer-rules-spec.md, Part 2.
 
 const toPaise = (rupees: number) => Math.round(rupees * 100);
 const toRupees = (paise: number) => paise / 100;

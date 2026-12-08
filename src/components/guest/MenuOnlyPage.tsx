@@ -9,6 +9,7 @@ import type { GuestEntry } from '@/lib/guest-session';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { MenuDishRow } from '@/components/restaurant/MenuDishRow';
 import { MenuSection } from '@/components/restaurant/MenuSection';
+import { OfferChips } from '@/components/restaurant/OfferChips';
 import { RestaurantMark } from '@/components/restaurant/RestaurantBrand';
 import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
 import { FoodLoader } from '@/components/ui/FoodLoader';
@@ -74,19 +75,7 @@ export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
         {offers.length > 0 ? (
           <section aria-labelledby="offers-title" className="pt-6 m3-medium:pt-8">
             <h2 id="offers-title" className="m-0 mb-3 text-m3-title-medium">{t('guestPortal.offersTitle')}</h2>
-            <ul className="no-scrollbar relative m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0" data-testid="offers">
-              {offers.map((o) => (
-                <li key={o.code} className="min-w-0 shrink-0 basis-72 flex-1 snap-start">
-                  <div className="flex h-full items-start gap-3 rounded-m3-lg border border-outline-variant bg-surface-container-low p-4">
-                    <EntIcon name="local_offer" size={24} color="var(--md-sys-color-primary)" className="mt-0.5" />
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <p className="m-0 text-m3-title-small">{resolveLocalizedText(o.title, locale)}</p>
-                      <p className="m-0 text-m3-body-medium text-on-surface-variant">{resolveLocalizedText(o.description, locale)}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <OfferChips offers={offers} categories={browse.categories} tone="outlined" />
           </section>
         ) : null}
 
@@ -174,7 +163,8 @@ export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
             <ul className="m-0 grid list-none grid-cols-1 p-0 m3-expanded:grid-cols-2 m3-expanded:[&>li:nth-child(odd)]:border-e m3-expanded:[&>li:nth-child(odd)]:border-outline-variant">
               {c.items.map((item) => (
                 <li key={item.id} className="min-w-0 border-t border-outline-variant">
-                  <MenuDishRow item={item} />
+                  {/* Nobody orders from this page, so a dish's sizes and extras are listed as plain text, with their prices. */}
+                  <MenuDishRow item={item} showOptions />
                 </li>
               ))}
             </ul>

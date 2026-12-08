@@ -91,6 +91,15 @@ export interface OrderLineOption {
   delta: number;
 }
 
+/** What `menu.bulkUpdate` changes on many dishes at once. Copying sizes and extras to other dishes sends `options` (replacing the target dishes' options). */
+export interface MenuBulkPatch {
+  isAvailable?: boolean;
+  isPopular?: boolean;
+  categoryId?: string;
+  options?: ItemOptionGroup[];
+  badges?: DishBadge[];
+}
+
 export interface MenuItem {
   id: string;
   categoryId: string;
@@ -596,7 +605,7 @@ export interface AdminService {
     /** Sets the order of the dishes within one category to exactly `itemIds`. */
     reorderItems(restaurant: RestaurantInfo, categoryId: string, itemIds: string[]): Promise<void>;
     /** Changes the same fields on many dishes at once (switch off, mark popular, move to another category). */
-    bulkUpdate(restaurant: RestaurantInfo, itemIds: string[], patch: { isAvailable?: boolean; isPopular?: boolean; categoryId?: string }): Promise<void>;
+    bulkUpdate(restaurant: RestaurantInfo, itemIds: string[], patch: MenuBulkPatch): Promise<void>;
     bulkDelete(restaurant: RestaurantInfo, itemIds: string[]): Promise<void>;
     /** Creates or updates dishes from spreadsheet rows (up to 500); bad rows are reported and never block good ones. */
     importRows(restaurant: RestaurantInfo, rows: MenuImportRow[]): Promise<MenuImportResult>;

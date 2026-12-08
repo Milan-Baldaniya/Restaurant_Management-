@@ -8,7 +8,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { LANGUAGES, expectNoHorizontalOverflow, settle, setTheme, smallTouchTargets, waitForMode, watchErrors, type Lang } from './helpers/app';
 import { signInAs } from './helpers/staff';
 import { menuToCsv, parseCsv, readImport, templateCsv, toCsv } from '../../src/components/admin/catalog/csv';
+import { describeEntry, type DescribeBase } from '../../src/components/admin/orders/activity-sentences';
 import { chooseOption } from './helpers/select';
+
+// The words of a chip without its icon: the icon is an aria-hidden glyph name in the text ("menu_book"), which `toHaveText` would count.
+const words = (chip: Locator) => chip.evaluate((el) => Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim());
 
 // Dialogs fade in, so a screenshot waits for the transition to finish.
 const shot = async (page: Page, name: string, testInfo: TestInfo) => {
@@ -110,6 +114,41 @@ async function expectLayoutHolds(page: Page, label: string) {
   expect(small, `controls under 44px: ${label}`).toEqual([]);
 }
 
+/**
+ * In the open offer form (after a save that found problems): buy X get Y, "other discount" for the dishes they get, the dish list, and automatic on, so the
+ * longest the offer editor gets is on screen. The buttons are reached by position, so it holds in every language.
+ */
+async function openLongestOfferEditor(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await dialog.getByTestId('offer-kind').locator('button').nth(1).click();
+  await dialog.getByTestId('offer-free-mode').locator('button').nth(2).click();
+  await dialog.getByTestId('offer-scope-choice').locator('button').nth(2).click();
+  await dialog.getByRole('switch').first().click();
+  await dialog.locator('#offer-buy').fill('0');
+  await dialog.getByTestId('offer-save').click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(dialog.locator('#offer-items-search')).toBeVisible();
+  await settle(page);
+}
+
+/**
+ * In the open dish form: one card of every kind (sizes, extras, "choose one"), the thali template, the other languages shown on the first
+ * card, a quick pick, three tags, and a save that finds problems, so the longest the sizes and extras part gets is on screen.
+ */
+async function openEveryOptionCard(page: Page) {
+  await page.getByTestId('opt-add-sizes').click();
+  await page.getByTestId('opt-add-extras').click();
+  await page.getByTestId('opt-add-choose').click();
+  await page.getByTestId('opt-thali').click();
+  await expect(page.getByTestId('opt-group-4')).toBeVisible();
+  await page.getByTestId('opt-languages-0').click();
+  await page.getByTestId('opt-preset-0-half').click();
+  await page.getByTestId('opt-set-2-drink').click();
+  for (const badge of ['best_seller', 'chef_special', 'must_try']) await page.getByTestId(`tag-${badge}`).click();
+  await page.getByTestId('dish-save').click();
+  await expect(page.getByTestId('opt-problems')).toBeVisible();
+}
+
 async function chooseDiet(dialog: Locator, name: 'None' | 'Veg' | 'Non-veg' | 'Egg') {
   await dialog.getByRole('button', { name, exact: true }).click();
 }
@@ -199,8 +238,8 @@ test.describe('CSV', () => {
         sortOrder: 1,
         name: { en: 'Starters', hi: 'स्टार्टर्स' },
         items: [
-          { id: 'i1', categoryId: 'c1', name: { en: 'Paneer tikka', hi: 'पनीर टिक्का', gu: 'પનીર ટીક્કા' }, description: { en: 'Grilled, "smoky"', hi: 'ग्रिल्ड' }, price: 260.5, imageUrl: null, dietary: 'veg' as const, isAvailable: true, isPopular: true },
-          { id: 'i2', categoryId: 'c1', name: { en: '=SUM(1,2)' }, description: {}, price: 10, imageUrl: null, dietary: null, isAvailable: false, isPopular: false },
+          { id: 'i1', categoryId: 'c1', name: { en: 'Paneer tikka', hi: 'पनीर टिक्का', gu: 'પનીર ટીક્કા' }, description: { en: 'Grilled, "smoky"', hi: 'ग्रिल्ड' }, price: 260.5, options: [], badges: [], imageUrl: null, dietary: 'veg' as const, isAvailable: true, isPopular: true },
+          { id: 'i2', categoryId: 'c1', name: { en: '=SUM(1,2)' }, description: {}, price: 10, options: [], badges: [], imageUrl: null, dietary: null, isAvailable: false, isPopular: false },
         ],
       },
     ];
@@ -808,6 +847,430 @@ test.describe('Menu management', () => {
   });
 });
 
+// ── Sizes, extras and tags ─────────────────────────────────────────────────────────────────────────────────────────────────────
+// What the owner types in the dish form's "Sizes and extras" and "Tags" parts, and what is stored. The demo database is the stored copy
+// the screens share, so reading it back shows exactly what a real restaurant's menu_items row would hold.
+test.describe('Sizes, extras and tags', () => {
+  /** The dish as stored in the demo database (the same record the guest menu reads). */
+  const storedDish = (page: Page, name: string) =>
+    page.evaluate((dishName) => {
+      const db = JSON.parse(window.localStorage.getItem('rm:v1:demo-db') ?? 'null');
+      return db.menu.flatMap((c: any) => c.items).find((i: any) => i.name.en === dishName) ?? null;
+    }, name);
+
+  /** Opens "Add dish" with a name (and a price) typed. */
+  async function startDish(page: Page, name: string, price?: string) {
+    await page.getByTestId('add-dish').click();
+    const dialog = page.getByRole('dialog', { name: 'Add dish' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel('Dish name').fill(name);
+    if (price) await dialog.getByLabel('Price').fill(price);
+    return dialog;
+  }
+  /** One choice row of one group card. */
+  const choiceRow = (dialog: Locator, group: number, choice: number) => dialog.getByTestId(`opt-choice-${group}-${choice}`);
+
+  test('sizes are typed as prices: the dish costs the cheapest, and the editor shows the same prices again', async ({ page }, testInfo) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Dal tadka');
+    await expect(dialog.getByTestId('opt-empty')).toBeVisible();
+    await dialog.getByTestId('opt-add-sizes').click();
+    const sizes = dialog.getByTestId('opt-group-0');
+    await expect(sizes).toHaveAttribute('data-mode', 'size');
+    await expect(sizes.getByLabel('Group title')).toHaveValue('Size');
+    await expect(sizes.getByLabel('Group title')).toBeFocused();
+    // A dish has one size group, and sizes are always required, so there is no switch for it.
+    await expect(dialog.getByTestId('opt-add-sizes')).toBeDisabled();
+    await expect(sizes.getByRole('switch', { name: 'Required' })).toHaveCount(0);
+    await expect(sizes).toContainText('Guests always pick a size.');
+
+    // The quick picks fill the rows with the name in all three languages; a used pick is switched off.
+    await sizes.getByTestId('opt-preset-0-half').click();
+    await sizes.getByTestId('opt-preset-0-full').click();
+    await expect(sizes.getByTestId('opt-preset-0-half')).toHaveClass(/Mui-disabled/);
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Name', { exact: true })).toHaveValue('Half');
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true })).toHaveValue('Full');
+    await choiceRow(dialog, 0, 0).getByLabel('Amount').fill('120');
+    await choiceRow(dialog, 0, 1).getByLabel('Amount').fill('220');
+    // The price of the dish is now the cheapest size, and cannot be typed over.
+    await expect(dialog.getByLabel('Price')).toBeDisabled();
+    await expect(dialog.getByLabel('Price')).toHaveValue('120');
+    await shot(page, 'dish-sizes', testInfo);
+    await dialog.getByTestId('dish-save').click();
+
+    await expect(page.getByTestId('snackbar')).toContainText('Dal tadka added');
+    const row = page.getByTestId(/^dish-row-/).filter({ hasText: 'Dal tadka' });
+    await expect(row.getByTestId(/^price-/).first()).toHaveText('₹120');
+    await expect(row.getByTestId('row-options')).toContainText('2 options');
+    // Stored: the price is the cheapest size and each size holds what it adds; the owner never typed a delta.
+    const stored = await storedDish(page, 'Dal tadka');
+    expect(stored.price).toBe(120);
+    expect(stored.options).toHaveLength(1);
+    expect([stored.options[0].kind, stored.options[0].min, stored.options[0].max]).toEqual(['single', 1, 1]);
+    expect(stored.options[0].choices.map((c: any) => [c.name.en, c.name.hi, c.name.gu, c.delta, c.available])).toEqual([
+      ['Half', 'आधा', 'અડધો', 0, true],
+      ['Full', 'पूरा', 'પૂરો', 100, true],
+    ]);
+
+    // Reopened, the sizes read as prices again, and the size group cannot be added twice.
+    await row.getByTestId(/^edit-/).click();
+    const edit = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(edit.getByTestId('opt-group-0')).toHaveAttribute('data-mode', 'size');
+    await expect(choiceRow(edit, 0, 0).getByLabel('Amount')).toHaveValue('120');
+    await expect(choiceRow(edit, 0, 1).getByLabel('Amount')).toHaveValue('220');
+    await expect(edit.getByLabel('Price')).toBeDisabled();
+    await expect(edit.getByTestId('opt-add-sizes')).toBeDisabled();
+
+    // Change both prices: the cheapest is the new dish price and the difference is kept.
+    await choiceRow(edit, 0, 0).getByLabel('Amount').fill('150');
+    await choiceRow(edit, 0, 1).getByLabel('Amount').fill('250');
+    await expect(edit.getByLabel('Price')).toHaveValue('150');
+    await edit.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Dal tadka saved');
+    await expect(row.getByTestId(/^price-/).first()).toHaveText('₹150');
+    const changed = await storedDish(page, 'Dal tadka');
+    expect([changed.price, ...changed.options[0].choices.map((c: any) => c.delta)]).toEqual([150, 0, 100]);
+
+    // Taking the sizes away gives the price field back, holding the cheapest size it had.
+    await row.getByTestId(/^edit-/).click();
+    const again = page.getByRole('dialog', { name: 'Edit dish' });
+    await again.getByTestId('opt-group-remove-0').click();
+    await expect(again.getByTestId('opt-empty')).toBeVisible();
+    await expect(again.getByLabel('Price')).toBeEnabled();
+    await expect(again.getByLabel('Price')).toHaveValue('150');
+    await again.getByTestId('dish-save').click();
+    await expect(row.getByTestId('row-options')).toHaveCount(0);
+    expect(await storedDish(page, 'Dal tadka')).toMatchObject({ price: 150, options: [] });
+  });
+
+  test('extras: quick picks bring their Hindi and Gujarati names, amounts are added to the price, and a limit, a default and a sold-out choice are kept', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Burger', '150');
+    await dialog.getByTestId('opt-add-extras').click();
+    const extras = dialog.getByTestId('opt-group-0');
+    await expect(extras).toHaveAttribute('data-mode', 'extra');
+    await expect(extras.getByLabel('Group title')).toHaveValue('Extras');
+    // The price field stays the owner's: extras add to it.
+    await expect(dialog.getByLabel('Price')).toBeEnabled();
+
+    await extras.getByTestId('opt-preset-0-extra_butter').click();
+    await extras.getByTestId('opt-preset-0-extra_cheese').click();
+    await extras.getByTestId('opt-preset-0-extra_gravy').click();
+    await choiceRow(dialog, 0, 0).getByLabel('Extra amount').fill('10');
+    await choiceRow(dialog, 0, 1).getByLabel('Extra amount').fill('20.50');
+    await choiceRow(dialog, 0, 2).getByLabel('Extra amount').fill('5');
+
+    // Optional to begin with, and the rule is said in words as it changes.
+    const required = extras.getByRole('switch', { name: 'Required' });
+    await expect(required).not.toBeChecked();
+    await expect(extras).toContainText('Guests may choose any number.');
+    await extras.getByLabel('Most they can pick').fill('2');
+    await expect(extras).toContainText('Guests may choose up to 2.');
+    await required.click();
+    await expect(required).toBeChecked();
+    await expect(extras).toContainText('Guests choose 1 to 2.');
+
+    // One choice pre-selected, one sold out.
+    await choiceRow(dialog, 0, 0).getByRole('checkbox', { name: 'Pre-selected' }).check();
+    await choiceRow(dialog, 0, 2).getByRole('switch', { name: 'Available' }).click();
+    await expect(choiceRow(dialog, 0, 2)).toContainText('Sold out. Guests see it but cannot pick it.');
+
+    // Hindi and Gujarati are one tap away and already filled in by the quick picks.
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Name in हिन्दी')).toHaveCount(0);
+    await extras.getByTestId('opt-languages-0').click();
+    await expect(extras.getByTestId('opt-languages-0')).toHaveAttribute('aria-expanded', 'true');
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Name in हिन्दी')).toHaveValue('अतिरिक्त मक्खन');
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Name in ગુજરાતી')).toHaveValue('વધારાનું માખણ');
+    await dialog.getByTestId('dish-save').click();
+
+    await expect(page.getByTestId('snackbar')).toContainText('Burger added');
+    const stored = await storedDish(page, 'Burger');
+    expect(stored.price).toBe(150);
+    const group = stored.options[0];
+    expect([group.kind, group.min, group.max, group.name.en]).toEqual(['multi', 1, 2, 'Extras']);
+    expect(group.choices.map((c: any) => [c.name.en, c.delta, c.available, c.isDefault === true])).toEqual([
+      ['Extra butter', 10, true, true],
+      ['Extra cheese', 20.5, true, false],
+      ['Extra gravy', 5, false, false],
+    ]);
+    expect(group.choices[0].name).toEqual({ en: 'Extra butter', hi: 'अतिरिक्त मक्खन', gu: 'વધારાનું માખણ' });
+    await expect(page.getByTestId(/^dish-row-/).filter({ hasText: 'Burger' }).getByTestId('row-options')).toContainText('3 options');
+  });
+
+  test('the thali template makes two required "choose one" groups to rename, and a tag marks the dish', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Veg thali', '220');
+    await dialog.getByTestId('opt-thali').click();
+    const sabzi = dialog.getByTestId('opt-group-0');
+    const dal = dialog.getByTestId('opt-group-1');
+    await expect(sabzi.getByLabel('Group title')).toHaveValue('Choose sabzi');
+    await expect(dal.getByLabel('Group title')).toHaveValue('Choose dal/kadhi');
+    for (const card of [sabzi, dal]) {
+      await expect(card).toHaveAttribute('data-mode', 'choose');
+      await expect(card.getByRole('switch', { name: 'Required' })).toBeChecked();
+      await expect(card).toContainText('Guests choose 1.');
+    }
+
+    // The template has no choices yet, so it cannot be saved as it is.
+    await dialog.getByTestId('dish-save').click();
+    await expect(dialog.getByTestId('opt-problems')).toContainText('Every group needs from 1 to 24 choices.');
+
+    await sabzi.getByLabel('Group title').fill('Choose your sabzi');
+    await choiceRow(dialog, 0, 0).getByLabel('Name', { exact: true }).fill('Paneer sabzi');
+    await choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true }).fill('Mixed veg');
+    await choiceRow(dialog, 1, 0).getByLabel('Name', { exact: true }).fill('Dal tadka');
+    await choiceRow(dialog, 1, 1).getByLabel('Name', { exact: true }).fill('Kadhi');
+    await dialog.getByTestId('tag-thali').click();
+    await dialog.getByTestId('dish-save').click();
+
+    await expect(page.getByTestId('snackbar')).toContainText('Veg thali added');
+    const row = page.getByTestId(/^dish-row-/).filter({ hasText: 'Veg thali' });
+    await expect(row.getByTestId('row-badge-thali')).toHaveText('Thali');
+    await expect(row.getByTestId('row-options')).toContainText('4 options');
+    const stored = await storedDish(page, 'Veg thali');
+    expect(stored.price).toBe(220);
+    expect(stored.badges).toEqual(['thali']);
+    expect(stored.options.map((g: any) => [g.name.en, g.kind, g.min, g.max, g.choices.map((c: any) => [c.name.en, c.delta])])).toEqual([
+      ['Choose your sabzi', 'single', 1, 1, [['Paneer sabzi', 0], ['Mixed veg', 0]]],
+      ['Choose dal/kadhi', 'single', 1, 1, [['Dal tadka', 0], ['Kadhi', 0]]],
+    ]);
+    // The titles came with their Hindi and Gujarati.
+    expect(stored.options[1].name).toEqual({ en: 'Choose dal/kadhi', hi: 'दाल/कढ़ी चुनें', gu: 'દાળ/કઢી પસંદ કરો' });
+  });
+
+  test('"choose one" groups: quick picks come in sets, and the owner can reorder and remove choices', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Combo meal', '180');
+    await dialog.getByTestId('opt-add-choose').click();
+    const group = dialog.getByTestId('opt-group-0');
+    await expect(group.getByLabel('Group title')).toHaveValue('');
+    await group.getByLabel('Group title').fill('Choose your bread');
+    // The sets are chips; a set shows its picks only once it is chosen.
+    await expect(group.getByTestId('opt-preset-0-naan')).toHaveCount(0);
+    await group.getByTestId('opt-set-0-bread-rice').click();
+    await group.getByTestId('opt-preset-0-plain_roti').click();
+    await group.getByTestId('opt-preset-0-naan').click();
+    await group.getByTestId('opt-preset-0-butter_naan').click();
+    await choiceRow(dialog, 0, 1).getByLabel('Extra amount').fill('20');
+    await choiceRow(dialog, 0, 2).getByLabel('Extra amount').fill('30');
+    // Move Butter naan up above Naan, then remove Plain roti.
+    await dialog.getByTestId('opt-choice-up-0-2').click();
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true })).toHaveValue('Butter naan');
+    await expect(dialog.getByTestId('opt-choice-up-0-0')).toBeDisabled();
+    await dialog.getByTestId('opt-choice-remove-0-0').click();
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Name', { exact: true })).toHaveValue('Butter naan');
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true })).toHaveValue('Naan');
+    // Pre-selecting one choice of a single group clears the other.
+    await choiceRow(dialog, 0, 0).getByRole('checkbox', { name: 'Pre-selected' }).check();
+    await choiceRow(dialog, 0, 1).getByRole('checkbox', { name: 'Pre-selected' }).check();
+    await expect(choiceRow(dialog, 0, 0).getByRole('checkbox', { name: 'Pre-selected' })).not.toBeChecked();
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Combo meal added');
+    const stored = await storedDish(page, 'Combo meal');
+    expect(stored.options[0].choices.map((c: any) => [c.name.en, c.delta, c.isDefault === true])).toEqual([
+      ['Butter naan', 30, false],
+      ['Naan', 20, true],
+    ]);
+  });
+
+  test('what is wrong with the sizes and extras is said in plain sentences, and the first box to fix is focused', async ({ page }, testInfo) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Test dish', '50');
+    await dialog.getByTestId('opt-add-choose').click(); // its title is empty on purpose
+    const group = dialog.getByTestId('opt-group-0');
+    await choiceRow(dialog, 0, 0).getByLabel('Name', { exact: true }).fill('Roti');
+    await choiceRow(dialog, 0, 0).getByLabel('Extra amount').fill('abc');
+    await dialog.getByTestId('dish-save').click();
+
+    const problems = dialog.getByTestId('opt-problems');
+    await expect(problems).toContainText('Give every group a title in English, up to 60 characters.');
+    await expect(problems).toContainText('Every amount must be from 0 to 10,000, with up to 2 decimals.');
+    // The form-level alert is still the one alert, and the first box to fix has the keyboard.
+    await expect(dialog.getByRole('alert')).toContainText('Fix the fields marked below');
+    await expect(group.getByLabel('Group title')).toBeFocused();
+    await expect(group.getByLabel('Group title')).toHaveAttribute('aria-invalid', 'true');
+    await expect(group.getByText('Enter a name in English')).toBeVisible();
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Extra amount')).toHaveAttribute('aria-invalid', 'true');
+    await expect(choiceRow(dialog, 0, 0).getByText('Enter an amount from 0 to 10,000, with up to 2 decimals')).toBeVisible();
+    await shot(page, 'dish-option-errors', testInfo);
+
+    // What was typed is kept. A second choice with an amount and no name is its own sentence.
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Name', { exact: true })).toHaveValue('Roti');
+    await group.getByLabel('Group title').fill('Choose your bread');
+    await choiceRow(dialog, 0, 0).getByLabel('Extra amount').fill('');
+    await group.getByTestId('opt-add-choice-0').click();
+    await choiceRow(dialog, 0, 1).getByLabel('Extra amount').fill('5');
+    await dialog.getByTestId('dish-save').click();
+    await expect(dialog.getByTestId('opt-problems')).toContainText('Give every choice a name in English, up to 60 characters.');
+    await expect(dialog.getByTestId('opt-problems')).not.toContainText('Give every group a title');
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true })).toBeFocused();
+
+    await choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true }).fill('Naan');
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Test dish added');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('a sizes price must be a price, and the numbers of a group are checked: no size price, too many groups', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Size check');
+    await dialog.getByTestId('opt-add-sizes').click();
+    await choiceRow(dialog, 0, 0).getByLabel('Name', { exact: true }).fill('Half');
+    await choiceRow(dialog, 0, 0).getByLabel('Amount').fill('100');
+    await choiceRow(dialog, 0, 1).getByLabel('Name', { exact: true }).fill('Full');
+    await dialog.getByTestId('dish-save').click();
+    await expect(dialog.getByTestId('opt-problems')).toContainText('Enter a price above 0 for every size, with up to 2 decimals.');
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Amount')).toHaveAttribute('aria-invalid', 'true');
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Amount')).toBeFocused();
+    await choiceRow(dialog, 0, 1).getByLabel('Amount').fill('0');
+    await dialog.getByTestId('dish-save').click();
+    await expect(choiceRow(dialog, 0, 1).getByLabel('Amount')).toHaveAttribute('aria-invalid', 'true');
+
+    // Eight groups is the most: the buttons that add more are switched off, and the template needs room for two.
+    await choiceRow(dialog, 0, 1).getByLabel('Amount').fill('180');
+    for (let i = 0; i < 7; i++) await dialog.getByTestId('opt-add-extras').click();
+    await expect(dialog.getByTestId('opt-group-7')).toBeVisible();
+    await expect(dialog.getByTestId('opt-add-extras')).toBeDisabled();
+    await expect(dialog.getByTestId('opt-add-choose')).toBeDisabled();
+    await expect(dialog.getByTestId('opt-thali')).toBeDisabled();
+    await expect(dialog.getByTestId('opt-limit-note')).toContainText('A dish can have up to 8 groups.');
+  });
+
+  test('tags: up to three, shown on the row, kept when reopened; Popular is still its own switch', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Tag test', '99');
+    const tag = (name: string) => dialog.getByTestId(`tag-${name}`);
+    for (const badge of ['best_seller', 'must_try', 'new']) await tag(badge).click();
+    for (const badge of ['best_seller', 'must_try', 'new']) await expect(tag(badge)).toHaveAttribute('aria-checked', 'true');
+    // Three is the most: the rest are switched off, and a line says why.
+    await expect(tag('thali')).toHaveAttribute('aria-disabled', 'true');
+    await expect(dialog.getByTestId('tags-full')).toContainText('You have chosen 3');
+    await tag('must_try').click();
+    await expect(tag('thali')).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(dialog.getByTestId('tags-full')).toHaveCount(0);
+    await tag('chef_special').click();
+    await dialog.getByRole('switch', { name: 'Popular' }).click();
+    await dialog.getByTestId('dish-save').click();
+
+    await expect(page.getByTestId('snackbar')).toContainText('Tag test added');
+    const row = page.getByTestId(/^dish-row-/).filter({ hasText: 'Tag test' });
+    await expect(row.getByTestId('row-badge-best_seller')).toContainText('Best seller');
+    await expect(row.getByTestId('row-badge-chef_special')).toContainText("Chef's special");
+    await expect(row.getByTestId('row-badge-new')).toContainText('New');
+    await expect(row.getByTestId('row-badge-must_try')).toHaveCount(0);
+    await expect(row).toContainText('Popular');
+    const stored = await storedDish(page, 'Tag test');
+    expect(stored.badges).toEqual(['best_seller', 'new', 'chef_special']);
+    expect(stored.isPopular).toBe(true);
+
+    await row.getByTestId(/^edit-/).click();
+    const edit = page.getByRole('dialog', { name: 'Edit dish' });
+    await expect(edit.getByTestId('tag-best_seller')).toHaveAttribute('aria-checked', 'true');
+    await expect(edit.getByTestId('tag-must_try')).toHaveAttribute('aria-checked', 'false');
+    await expect(edit.getByRole('switch', { name: 'Popular' })).toBeChecked();
+    // Clearing every tag saves an empty list.
+    for (const badge of ['best_seller', 'new', 'chef_special']) await edit.getByTestId(`tag-${badge}`).click();
+    await edit.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Tag test saved');
+    await expect(row.locator('[data-testid^="row-badge-"]')).toHaveCount(0);
+    expect((await storedDish(page, 'Tag test')).badges).toEqual([]);
+  });
+
+  test('copies sizes and extras to a whole category in one step; each dish keeps its own price', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const before = await storedDish(page, 'Butter naan');
+    const dialog = await startDish(page, 'Copy source', '100');
+    await dialog.getByTestId('opt-add-sizes').click();
+    // A new size group starts from the price already typed.
+    await expect(choiceRow(dialog, 0, 0).getByLabel('Amount')).toHaveValue('100');
+    await dialog.getByTestId('opt-preset-0-half').click();
+    await dialog.getByTestId('opt-preset-0-full').click();
+    await choiceRow(dialog, 0, 1).getByLabel('Amount').fill('150');
+
+    await dialog.getByTestId('opt-copy').click();
+    const copy = page.getByRole('dialog', { name: 'Copy sizes and extras' });
+    await expect(copy).toBeVisible();
+    await expect(copy.getByTestId('copy-sizes-note')).toContainText('Each dish keeps its own price');
+    await expect(copy.getByTestId('copy-confirm')).toBeDisabled();
+    await expect(copy.getByTestId('copy-confirm')).toContainText('Choose dishes');
+    // A whole category at once, or dish by dish.
+    await copy.getByTestId('copy-pick-category-cat-breads').getByRole('checkbox').check();
+    await expect(copy.getByTestId('copy-pick-butter-naan').getByRole('checkbox')).toBeChecked();
+    await expect(copy.getByTestId('copy-pick-garlic-naan').getByRole('checkbox')).toBeChecked();
+    await expect(copy.getByTestId('copy-confirm')).toContainText('Copy to 2 dishes');
+    await copy.getByTestId('copy-pick-garlic-naan').getByRole('checkbox').uncheck();
+    await expect(copy.getByTestId('copy-confirm')).toContainText('Copy to 1 dish');
+    await copy.getByTestId('copy-pick-garlic-naan').getByRole('checkbox').check();
+    await copy.getByTestId('copy-confirm').click();
+    await expect(copy).toHaveCount(0);
+    await expect(page.getByTestId('snackbar')).toContainText('Sizes and extras copied to 2 dishes');
+
+    // The dish being edited is still open and unsaved: Save adds it.
+    await dialog.getByTestId('dish-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Copy source added');
+    for (const id of ['butter-naan', 'garlic-naan']) await expect(page.getByTestId(`dish-row-${id}`).getByTestId('row-options')).toContainText('2 options');
+    const source = await storedDish(page, 'Copy source');
+    const butter = await storedDish(page, 'Butter naan');
+    const garlic = await storedDish(page, 'Garlic naan');
+    expect(butter.options).toEqual(source.options);
+    expect(garlic.options).toEqual(source.options);
+    expect(source.price).toBe(100);
+    // Nothing else about the copied-to dishes changed, least of all their price.
+    expect(butter.price).toBe(before.price);
+    expect(butter.name).toEqual(before.name);
+
+    // A dish that already has options says so in the picker, and a menu without other dishes says that.
+    await page.getByTestId(`edit-${source.id}`).click();
+    const edit = page.getByRole('dialog', { name: 'Edit dish' });
+    await edit.getByTestId('opt-copy').click();
+    const again = page.getByRole('dialog', { name: 'Copy sizes and extras' });
+    await expect(again.getByTestId('copy-pick-butter-naan').locator('xpath=ancestor::li[1]')).toContainText('2 options now');
+    await expect(again.getByTestId(`copy-pick-${source.id}`)).toHaveCount(0);
+  });
+
+  test('the sizes and extras copy button waits until they are valid', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    const dialog = await startDish(page, 'Copy blocked', '60');
+    await expect(dialog.getByTestId('opt-copy')).toHaveCount(0);
+    await dialog.getByTestId('opt-add-extras').click();
+    await dialog.getByTestId('opt-copy').click();
+    await expect(page.getByRole('dialog', { name: 'Copy sizes and extras' })).toHaveCount(0);
+    await expect(dialog.getByTestId('opt-problems')).toBeVisible();
+  });
+
+  test('the activity log says in a sentence what changed in the sizes, extras and tags', () => {
+    const base: DescribeBase = {
+      t: (key, vars) => `${key}${vars ? ` ${JSON.stringify(vars)}` : ''}`,
+      currency: (n) => `₹${n}`,
+      date: (iso) => iso,
+      list: (items) => items.join(' and '),
+    };
+    const entry = (changes: Record<string, unknown>) =>
+      ({ id: '1', at: '2026-12-01T10:00:00.000Z', actor: null, action: 'update', entity: 'menu_items', entityId: null, changes: { _label: 'Burger', ...changes } }) as Parameters<typeof describeEntry>[0];
+    const group = { id: 'size0001', name: { en: 'Size' }, kind: 'single', min: 1, max: 1, choices: [{ id: 'half0001', name: { en: 'Half' }, delta: 0, available: true }] };
+    const say = (changes: Record<string, unknown>) => describeEntry(entry(changes), base, 'Asha');
+
+    expect(say({ options: { from: [], to: [group] } }).text).toContain('adminCatalog.activity.optionsAdded');
+    expect(say({ options: { from: [group], to: [] } }).text).toContain('adminCatalog.activity.optionsRemoved');
+    expect(say({ options: { from: [group], to: [group, group] } }).text).toContain('adminCatalog.activity.optionsChanged');
+    // A sentence about the dish, never the JSON of the groups.
+    expect(say({ options: { from: [], to: [group] } }).text).not.toContain('half0001');
+    expect(say({ options: { from: [], to: [group] } }).text).toContain('"label":"Burger"');
+    const tags = say({ badges: { from: [], to: ['best_seller', 'new'] } }).text;
+    expect(tags).toContain('adminCatalog.activity.tagsSet');
+    expect(tags).toContain('menu.badges.bestSeller and menu.badges.new');
+    expect(say({ badges: { from: ['new'], to: [] } }).text).toContain('adminCatalog.activity.tagsCleared');
+    // Several things at once name them in words.
+    const both = say({ price: { from: 100, to: 120 }, options: { from: [], to: [group] }, badges: { from: [], to: ['new'] } }).text;
+    expect(both).toContain('adminOrders.activity.s.dishFields');
+    expect(both).toContain('adminCatalog.activity.fieldOptions');
+    expect(both).toContain('adminCatalog.activity.fieldBadges');
+    // An odd value never breaks it.
+    expect(say({ options: { from: null, to: 'x' } }).text.length).toBeGreaterThan(0);
+    expect(say({ badges: { from: null, to: [1, 'nope', null] } }).text).toContain('adminCatalog.activity.tagsCleared');
+  });
+});
+
 // ── Import and export ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 test.describe('Import and export', () => {
   test('exports the whole menu as a CSV with a BOM, and the template is a CSV too', async ({ page }) => {
@@ -997,7 +1460,30 @@ test.describe('Offer management', () => {
     await expect(row.getByTestId('offer-schedule')).toContainText('No start or end date');
     await expect(row.getByTestId('offer-usage')).toContainText('Used 0 times');
     await expect(row.getByRole('switch', { name: 'Offer WELCOME10 active' })).toBeChecked();
+    // A code the guest types counts the whole menu and is not automatic.
+    await expect.poll(() => words(row.getByTestId('offer-scope'))).toBe('Whole menu');
+    await expect(row.getByTestId('offer-automatic')).toHaveCount(0);
     await shot(page, 'offers', testInfo);
+  });
+
+  test('tells the two kinds of offer apart at a glance: what each does, what it counts, and whether it applies by itself', async ({ page }) => {
+    await openAdmin(page, '/admin/offers');
+    // The demo's showcase offer: automatic, buy 1 get 1 free, on one dish.
+    const showcase = page.getByTestId('offer-KEBAB1GET1');
+    await expect(showcase.getByTestId('offer-code')).toHaveText('KEBAB1GET1');
+    await expect(showcase.getByTestId('offer-summary')).toHaveText('Buy 1 get 1 free');
+    await expect.poll(() => words(showcase.getByTestId('offer-scope'))).toBe('1 dish');
+    await expect(showcase.getByTestId('offer-scope')).toHaveAttribute('data-scope', 'items');
+    await expect(showcase.getByTestId('offer-automatic')).toHaveText('Automatic');
+    await expect(showcase.getByTestId('offer-status')).toContainText('Active');
+    // Every existing control and test id is still there.
+    await expect(showcase.getByRole('switch', { name: 'Offer KEBAB1GET1 active' })).toBeChecked();
+    await expect(page.getByTestId('edit-offer-KEBAB1GET1')).toBeVisible();
+    await expect(page.getByTestId('delete-offer-KEBAB1GET1')).toBeVisible();
+    await expect(showcase.getByTestId('offer-usage')).toContainText('Used 0 times');
+    // The percent offer keeps its summary and has no "Automatic" chip.
+    await expect(page.getByTestId('offer-WELCOME10').getByTestId('offer-summary')).toHaveText('10% off · min ₹300 · up to ₹100');
+    await expect(page.getByTestId('offers-list').getByTestId('offer-automatic')).toHaveCount(1);
   });
 
   test('creates TEST15, which a guest applies in the cart; edits its code; then deletes it', async ({ page, context }, testInfo) => {
@@ -1055,7 +1541,7 @@ test.describe('Offer management', () => {
     await expect(page.getByTestId('snackbar')).toContainText('Offer SAVE20 saved');
     await expect(page.getByTestId('offer-TEST15')).toHaveCount(0);
     await expect(page.getByTestId('offer-SAVE20').getByTestId('offer-summary')).toHaveText('20% off · min ₹200 · up to ₹150');
-    await expect(page.getByTestId('offers-list').getByRole('listitem')).toHaveCount(2);
+    await expect(page.getByTestId('offers-list').getByRole('listitem')).toHaveCount(3); // the two seeded offers and this one
 
     // Delete it, after a confirmation naming the code.
     await page.getByRole('button', { name: 'Delete offer SAVE20' }).click();
@@ -1087,7 +1573,7 @@ test.describe('Offer management', () => {
     await dialog.getByLabel('Code').fill('WELCOME11');
     await dialog.getByTestId('offer-save').click();
     await expect(page.getByTestId('snackbar')).toContainText('Offer WELCOME11 saved');
-    await expect(page.getByTestId('offers-list').getByRole('listitem')).toHaveCount(2);
+    await expect(page.getByTestId('offers-list').getByRole('listitem')).toHaveCount(3); // the two seeded offers and this one
   });
 
   test('checks every field of an offer', async ({ page }) => {
@@ -1192,6 +1678,353 @@ test.describe('Offer management', () => {
     await expect(page.getByTestId('offer-LIMIT5').getByTestId('offer-usage')).toContainText('Used 5 of 8');
     await expect(page.getByTestId('offer-LIMIT5').getByTestId('offer-status')).toContainText('Active');
   });
+
+  // ── Buy X get Y, and offers that apply by themselves ───────────────────────────────────────────────────────────────────────────────
+  // The kind buttons and the scope buttons are toggle buttons named by their label; fields are reached by id (the label of a required field carries a star).
+  const kindButton = (dialog: Locator, name: 'Percentage discount' | 'Buy X get Y') => dialog.getByTestId('offer-kind').getByRole('button', { name });
+  const scopeButton = (dialog: Locator, name: 'Whole menu' | 'One category' | 'Specific dishes') => dialog.getByTestId('offer-scope-choice').getByRole('button', { name });
+  const freeButton = (dialog: Locator, name: 'Free' | 'Half price' | 'Other discount') => dialog.getByTestId('offer-free-mode').getByRole('button', { name });
+  const demoOffer = (page: Page, code: string) =>
+    page.evaluate((c) => JSON.parse(window.localStorage.getItem('rm:v1:demo-db')!).offers.find((o: any) => o.code === c), code);
+
+  test('the offer type switches between the percent fields and the buy X get Y fields, and each keeps what was typed', async ({ page }, testInfo) => {
+    await openAdmin(page, '/admin/offers');
+    await page.getByTestId('add-offer').click();
+    const dialog = page.getByRole('dialog', { name: 'Add offer' });
+
+    // A new offer is a percent offer: a percent, a minimum, a cap and a limit; no counts, no scope, no rule to explain.
+    await expect(kindButton(dialog, 'Percentage discount')).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog.locator('#offer-percent')).toBeVisible();
+    await expect(dialog.getByTestId('offer-buyget-fields')).toHaveCount(0);
+    await expect(dialog.getByTestId('offer-rule')).toHaveCount(0);
+    await dialog.locator('#offer-percent').fill('15');
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('15% off · no minimum · no limit');
+
+    // Buy X get Y: the percent goes, and the counts, the price of the dishes they get and what the offer counts come in.
+    await kindButton(dialog, 'Buy X get Y').click();
+    await expect(kindButton(dialog, 'Buy X get Y')).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog.locator('#offer-percent')).toHaveCount(0);
+    await expect(dialog.getByTestId('offer-buyget-fields')).toBeVisible();
+    await expect(dialog.locator('#offer-buy')).toHaveValue('1');
+    await expect(dialog.locator('#offer-get')).toHaveValue('1');
+    await expect(freeButton(dialog, 'Free')).toHaveAttribute('aria-pressed', 'true');
+    await expect(scopeButton(dialog, 'Whole menu')).toHaveAttribute('aria-pressed', 'true');
+    // The minimum, the cap and the limit apply to both kinds.
+    await expect(dialog.locator('#offer-minimum')).toBeVisible();
+    await expect(dialog.locator('#offer-maximum')).toBeVisible();
+    await expect(dialog.locator('#offer-limit')).toBeVisible();
+    // What the guest will see: the summary, the rule in plain words, and the chip itself.
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('Buy 1 get 1 free');
+    await expect(dialog.getByTestId('offer-rule')).toHaveText('The cheapest 1 of every 2 eligible items is free; add-ons on a free item are free too.');
+    await expect(dialog.getByTestId('offer-chip-preview')).toContainText(/buy 1 get 1 free/i);
+    await dialog.locator('#offer-buy').fill('2');
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('Buy 2 get 1 free');
+    await expect(dialog.getByTestId('offer-rule')).toHaveText('The cheapest 1 of every 3 eligible items is free; add-ons on a free item are free too.');
+    await freeButton(dialog, 'Half price').click();
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('Buy 2 get 1 at half price');
+    await expect(dialog.getByTestId('offer-rule')).toHaveText('The cheapest 1 of every 3 eligible items is half price; add-ons on it are half price too.');
+    await freeButton(dialog, 'Other discount').click();
+    await dialog.locator('#offer-free-percent').fill('30');
+    await dialog.locator('#offer-get').fill('2');
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('Buy 2 get 2 at 30% off');
+    await expect(dialog.getByTestId('offer-rule')).toHaveText('The cheapest 2 of every 4 eligible items are 30% off; add-ons on them are 30% off too.');
+    await shot(page, 'offer-editor-buy-get', testInfo);
+
+    // The scope fields come and go too: nothing for the whole menu, a category list, a dish list.
+    await expect(dialog.locator('#offer-category')).toHaveCount(0);
+    await scopeButton(dialog, 'One category').click();
+    await expect(dialog.getByTestId('offer-category')).toBeVisible();
+    await expect(dialog.locator('#offer-items-search')).toHaveCount(0);
+    await scopeButton(dialog, 'Specific dishes').click();
+    await expect(dialog.locator('#offer-items-search')).toBeVisible();
+    await expect(dialog.getByTestId('offer-category')).toHaveCount(0);
+    await expect(dialog.getByTestId('offer-items-count')).toHaveText('No dishes chosen yet');
+
+    // Back to a percent: its own value is where it was left, and the buy X get Y fields are gone again.
+    await kindButton(dialog, 'Percentage discount').click();
+    await expect(dialog.locator('#offer-percent')).toHaveValue('15');
+    await expect(dialog.getByTestId('offer-buyget-fields')).toHaveCount(0);
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('15% off · no minimum · no limit');
+    await expect(dialog.getByTestId('offer-rule')).toHaveCount(0);
+    await kindButton(dialog, 'Buy X get Y').click();
+    await expect(dialog.locator('#offer-buy')).toHaveValue('2');
+    await expect(dialog.locator('#offer-free-percent')).toHaveValue('30');
+  });
+
+  test('says in plain words what is wrong with the new fields, and puts the cursor on the first one', async ({ page }) => {
+    await openAdmin(page, '/admin/offers');
+    await page.getByTestId('add-offer').click();
+    const dialog = page.getByRole('dialog', { name: 'Add offer' });
+    await dialog.getByLabel('Code').fill('BADBOGO1');
+    await dialog.getByLabel('Offer title').fill('Bad buy get');
+    await kindButton(dialog, 'Buy X get Y').click();
+    await dialog.locator('#offer-buy').fill('0');
+    await dialog.locator('#offer-get').fill('21');
+    await freeButton(dialog, 'Other discount').click();
+    await dialog.locator('#offer-free-percent').fill('150');
+    await dialog.getByTestId('offer-save').click();
+    await expect(dialog.getByText('Fix the fields marked below, then save.')).toBeVisible();
+    await expect(dialog.getByText('Enter how many to buy, a whole number from 1 to 20')).toBeVisible();
+    await expect(dialog.getByText('Enter how many they get, a whole number from 1 to 20')).toBeVisible();
+    await expect(dialog.getByText('Enter a whole number from 1 to 100')).toBeVisible();
+    await expect(dialog.locator('#offer-buy')).toBeFocused();
+    // The percent field of the other kind is not checked, and nothing was saved.
+    await expect(page.getByTestId('offer-BADBOGO1')).toHaveCount(0);
+
+    await dialog.locator('#offer-buy').fill('1');
+    await dialog.locator('#offer-get').fill('1');
+    await freeButton(dialog, 'Free').click();
+    // A category has to be chosen, and dishes have to be picked.
+    await scopeButton(dialog, 'One category').click();
+    await dialog.getByTestId('offer-save').click();
+    await expect(dialog.getByText('Choose the category the offer counts')).toBeVisible();
+    await scopeButton(dialog, 'Specific dishes').click();
+    await dialog.getByTestId('offer-save').click();
+    await expect(dialog.getByText('Choose at least 1 dish')).toBeVisible();
+    await expect(dialog.locator('#offer-items-search')).toBeFocused();
+    await expect(page.getByTestId('offer-BADBOGO1')).toHaveCount(0);
+    // Fixing it saves it.
+    await dialog.getByTestId('offer-pick-butter-naan').getByRole('checkbox').check();
+    await dialog.getByTestId('offer-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Offer BADBOGO1 saved');
+    await expect.poll(() => words(page.getByTestId('offer-BADBOGO1').getByTestId('offer-scope'))).toBe('1 dish');
+  });
+
+  test('creates an automatic buy 1 get 1 free offer on a category: the owner sees what it is, and a guest gets it without a code', async ({ page, context }, testInfo) => {
+    await openAdmin(page, '/admin/offers');
+    await page.getByTestId('add-offer').click();
+    const dialog = page.getByRole('dialog', { name: 'Add offer' });
+    await dialog.getByLabel('Code').fill('breadbogo');
+    await dialog.getByLabel('Offer title').fill('Breads: buy 1 get 1 free');
+    await kindButton(dialog, 'Buy X get Y').click();
+    await scopeButton(dialog, 'One category').click();
+    await chooseOption(dialog, 'offer-category', { label: 'Breads' });
+    const auto = dialog.getByRole('switch', { name: 'Apply automatically' });
+    await expect(auto).not.toBeChecked();
+    await expect(dialog.getByText('Guests get it without typing a code. If two offers fit, the bigger saving is used. Only one offer applies to an order.')).toBeVisible();
+    // A typed offer shows its code to guests; an automatic one has none to show.
+    await expect(dialog.getByTestId('offer-preview')).toContainText('Code BREADBOGO');
+    await expect(dialog.getByTestId('offer-how')).toHaveCount(0);
+    await auto.click();
+    await expect(auto).toBeChecked();
+    await expect(dialog.getByTestId('offer-preview')).not.toContainText('Code');
+    await expect(dialog.getByTestId('offer-how')).toHaveText('Applies by itself, without a code.');
+    await expect(dialog.getByText('A name for this offer, 4 to 16 letters or digits. Guests do not type it.')).toBeVisible();
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('Buy 1 get 1 free');
+    await expect(dialog.getByTestId('offer-chip-preview')).toContainText('On Breads');
+    await expect(dialog.getByTestId('offer-chip-preview')).not.toContainText('BREADBOGO');
+    await shot(page, 'offer-editor-automatic', testInfo);
+    await dialog.getByTestId('offer-save').click();
+
+    await expect(page.getByTestId('snackbar')).toContainText('Offer BREADBOGO saved');
+    const row = page.getByTestId('offer-BREADBOGO');
+    await expect(row.getByTestId('offer-summary')).toHaveText('Buy 1 get 1 free');
+    await expect.poll(() => words(row.getByTestId('offer-scope'))).toBe('Category: Breads');
+    await expect(row.getByTestId('offer-scope')).toHaveAttribute('data-scope', 'category');
+    await expect(row.getByTestId('offer-automatic')).toHaveText('Automatic');
+    await expect(row.getByTestId('offer-status')).toContainText('Active');
+    await expect(page.getByTestId('offers-list').getByRole('listitem')).toHaveCount(3); // the two seeded offers and this one
+    const stored = await demoOffer(page, 'BREADBOGO');
+    expect(stored).toMatchObject({ kind: 'buy_get', buyQty: 1, getQty: 1, percentOff: 100, autoApply: true, scope: { type: 'category', categoryId: 'cat-breads' } });
+    expect(Date.now() - Date.parse(stored.createdAt)).toBeLessThan(120_000);
+    await shot(page, 'offers-two-kinds', testInfo);
+
+    // A guest in another tab of the same browser: the chip names it (without a code), and two breads get one free with nothing typed.
+    const guest = await context.newPage();
+    await openGuestMenu(guest);
+    const chip = guest.getByTestId('offer-chip-BREADBOGO');
+    await expect(chip.getByTestId('offer-headline')).toHaveText('Buy 1 Get 1 free');
+    await expect(chip.getByTestId('offer-details')).toHaveText('On Breads');
+    await expect(guest.getByTestId('offers')).not.toContainText('BREADBOGO');
+    await guest.getByTestId('dish-butter-naan').getByTestId('add').click();
+    await guest.getByTestId('dish-butter-naan').getByTestId('increase').click();
+    await guestOpenCart(guest);
+    await expect(guest.getByTestId('offer-applied')).toContainText('Offer applied: Breads: buy 1 get 1 free');
+    await expect(guest.getByTestId('discount')).toHaveText('−₹60');
+    await expect(guest.getByTestId('promo-applied')).toHaveCount(0);
+  });
+
+  test('picks specific dishes from a searchable list, keeps the picks while searching, and says when none are left', async ({ page }) => {
+    await openAdmin(page, '/admin/offers');
+    await page.getByTestId('add-offer').click();
+    const dialog = page.getByRole('dialog', { name: 'Add offer' });
+    await dialog.getByLabel('Code').fill('TIKKA2FOR1');
+    await dialog.getByLabel('Offer title').fill('Tikka: buy 1 get 1');
+    await kindButton(dialog, 'Buy X get Y').click();
+    await scopeButton(dialog, 'Specific dishes').click();
+    const pick = (id: string) => dialog.getByTestId(`offer-pick-${id}`).getByRole('checkbox');
+
+    // The whole menu is listed under its categories; a search narrows it by name.
+    await expect(dialog.getByTestId('offer-pick-butter-naan')).toBeVisible();
+    await dialog.locator('#offer-items-search').fill('tikka');
+    await expect(dialog.getByTestId('offer-pick-paneer-tikka')).toBeVisible();
+    await expect(dialog.getByTestId('offer-pick-chicken-tikka')).toBeVisible();
+    await expect(dialog.getByTestId('offer-pick-butter-naan')).toHaveCount(0);
+    await pick('paneer-tikka').check();
+    await pick('chicken-tikka').check();
+    await expect(dialog.getByTestId('offer-items-count')).toHaveText('2 of 50 dishes chosen');
+    // A search with no match says so; a dish picked earlier stays picked when the list changes.
+    await dialog.locator('#offer-items-search').fill('zzzz');
+    await expect(dialog.getByTestId('offer-items-nomatch')).toHaveText('No matches');
+    await expect(dialog.getByTestId('offer-items-count')).toHaveText('2 of 50 dishes chosen');
+    await dialog.locator('#offer-items-search').fill('');
+    await expect(pick('paneer-tikka')).toBeChecked();
+    await pick('chicken-tikka').uncheck();
+    await expect(dialog.getByTestId('offer-items-count')).toHaveText('1 of 50 dishes chosen');
+    await pick('butter-naan').check();
+    await expect(dialog.getByTestId('offer-terms')).toHaveText('Buy 1 get 1 free');
+    // The chip names the dishes, in the order they were picked.
+    await expect(dialog.getByTestId('offer-chip-preview')).toContainText('On Paneer tikka, Butter naan');
+    await dialog.getByTestId('offer-save').click();
+
+    const row = page.getByTestId('offer-TIKKA2FOR1');
+    await expect.poll(() => words(row.getByTestId('offer-scope'))).toBe('2 dishes');
+    await expect(row.getByTestId('offer-automatic')).toHaveCount(0);
+    // Editing it brings the picks back; clearing them is one tap, and the form then refuses to save.
+    await page.getByTestId('edit-offer-TIKKA2FOR1').click();
+    const editor = page.getByRole('dialog', { name: 'Edit offer' });
+    await expect(editor.getByRole('button', { name: 'Specific dishes' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(editor.getByTestId('offer-pick-paneer-tikka').getByRole('checkbox')).toBeChecked();
+    await expect(editor.getByTestId('offer-pick-butter-naan').getByRole('checkbox')).toBeChecked();
+    await expect(editor.getByTestId('offer-items-count')).toHaveText('2 of 50 dishes chosen');
+    await editor.getByTestId('offer-items-clear').click();
+    await expect(editor.getByTestId('offer-items-count')).toHaveText('No dishes chosen yet');
+    await editor.getByTestId('offer-save').click();
+    await expect(editor.getByText('Choose at least 1 dish')).toBeVisible();
+    await expect(editor.locator('#offer-items-search')).toBeFocused();
+  });
+
+  test('a category or dishes that left the menu are said on the offer, in the editor and on its row', async ({ page }) => {
+    await openAdmin(page, '/admin/offers');
+    await editDemoDb(page, (db) => {
+      const base = { description: {}, percentOff: 100, minSubtotal: 0, maxDiscount: null, kind: 'buy_get', buyQty: 1, getQty: 1, autoApply: true, createdAt: '2026-12-09T00:00:00.000Z' };
+      db.offers = [
+        ...db.offers,
+        { ...base, code: 'GONECAT1', title: { en: 'Gone category' }, scope: { type: 'category', categoryId: 'cat-deleted' } },
+        { ...base, code: 'GONEDISH1', title: { en: 'Gone dishes' }, scope: { type: 'items', itemIds: ['deleted-one', 'deleted-two'] } },
+        { ...base, code: 'HALFGONE1', title: { en: 'Some gone' }, scope: { type: 'items', itemIds: ['butter-naan', 'deleted-one'] } },
+      ];
+    });
+    await page.reload();
+    await expect(page.getByTestId('offer-GONECAT1')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => words(page.getByTestId('offer-GONECAT1').getByTestId('offer-scope'))).toBe('Category removed');
+    await expect.poll(() => words(page.getByTestId('offer-GONEDISH1').getByTestId('offer-scope'))).toBe('Dishes removed');
+    // Dishes that are still on the menu are counted; the ones that are not, are not.
+    await expect.poll(() => words(page.getByTestId('offer-HALFGONE1').getByTestId('offer-scope'))).toBe('1 dish');
+
+    await page.getByTestId('edit-offer-GONECAT1').click();
+    const editor = page.getByRole('dialog', { name: 'Edit offer' });
+    await expect(editor.getByTestId('offer-category')).toContainText('Removed category');
+    await editor.getByTestId('offer-save').click();
+    await expect(editor.getByText('That category is no longer on your menu. Choose another.')).toBeVisible();
+    await chooseOption(editor, 'offer-category', { label: 'Starters' });
+    await editor.getByTestId('offer-save').click();
+    await expect.poll(() => words(page.getByTestId('offer-GONECAT1').getByTestId('offer-scope'))).toBe('Category: Starters');
+
+    await page.getByTestId('edit-offer-HALFGONE1').click();
+    const dishes = page.getByRole('dialog', { name: 'Edit offer' });
+    await expect(dishes.getByTestId('offer-items-gone')).toHaveText('Some chosen dishes are no longer on your menu. They will be left out.');
+    await expect(dishes.getByTestId('offer-items-count')).toHaveText('1 of 50 dishes chosen');
+    await dishes.getByTestId('offer-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Offer HALFGONE1 saved');
+    expect((await demoOffer(page, 'HALFGONE1')).scope).toEqual({ type: 'items', itemIds: ['butter-naan'] });
+  });
+
+  test('editing the showcase offer keeps it an automatic buy 1 get 1 free offer on its dish, and keeps when it was made', async ({ page }) => {
+    await openAdmin(page, '/admin/offers');
+    const before = await demoOffer(page, 'KEBAB1GET1');
+    expect(before).toMatchObject({ kind: 'buy_get', buyQty: 1, getQty: 1, percentOff: 100, autoApply: true });
+    await page.getByTestId('edit-offer-KEBAB1GET1').click();
+    const editor = page.getByRole('dialog', { name: 'Edit offer' });
+    // The form shows the offer as it is, not as a percent offer.
+    await expect(kindButton(editor, 'Buy X get Y')).toHaveAttribute('aria-pressed', 'true');
+    await expect(editor.locator('#offer-percent')).toHaveCount(0);
+    await expect(editor.locator('#offer-buy')).toHaveValue('1');
+    await expect(editor.locator('#offer-get')).toHaveValue('1');
+    await expect(freeButton(editor, 'Free')).toHaveAttribute('aria-pressed', 'true');
+    await expect(scopeButton(editor, 'Specific dishes')).toHaveAttribute('aria-pressed', 'true');
+    await expect(editor.getByTestId('offer-pick-hara-bhara-kebab').getByRole('checkbox')).toBeChecked();
+    await expect(editor.getByTestId('offer-items-count')).toHaveText('1 of 50 dishes chosen');
+    await expect(editor.getByRole('switch', { name: 'Apply automatically' })).toBeChecked();
+    await expect(editor.getByTestId('offer-how')).toBeVisible();
+
+    // Saving it with a new title changes nothing about its rule.
+    await editor.getByLabel('Offer title').fill('Kebabs: buy 1 get 1 free');
+    await editor.getByTestId('offer-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Offer KEBAB1GET1 saved');
+    const row = page.getByTestId('offer-KEBAB1GET1');
+    await expect(row).toContainText('Kebabs: buy 1 get 1 free');
+    await expect(row.getByTestId('offer-summary')).toHaveText('Buy 1 get 1 free');
+    await expect.poll(() => words(row.getByTestId('offer-scope'))).toBe('1 dish');
+    await expect(row.getByTestId('offer-automatic')).toBeVisible();
+    const after = await demoOffer(page, 'KEBAB1GET1');
+    expect(after).toMatchObject({ kind: 'buy_get', buyQty: 1, getQty: 1, percentOff: 100, autoApply: true, scope: { type: 'items', itemIds: ['hara-bhara-kebab'] } });
+    expect(after.createdAt).toBe(before.createdAt);
+    expect(after.title.en).toBe('Kebabs: buy 1 get 1 free');
+
+    // Pausing it with the switch on the row keeps it a buy X get Y offer too.
+    await page.getByRole('switch', { name: 'Offer KEBAB1GET1 active' }).click();
+    await expect(page.getByTestId('snackbar')).toContainText('Offer KEBAB1GET1 is paused');
+    expect(await demoOffer(page, 'KEBAB1GET1')).toMatchObject({ kind: 'buy_get', autoApply: true, isActive: false, scope: { type: 'items', itemIds: ['hara-bhara-kebab'] } });
+
+    // Changing what the guest gets: buy 1 get 1 free becomes buy 1 get 2 at half price.
+    await page.getByTestId('edit-offer-KEBAB1GET1').click();
+    const again = page.getByRole('dialog', { name: 'Edit offer' });
+    await again.locator('#offer-get').fill('2');
+    await freeButton(again, 'Half price').click();
+    await again.getByTestId('offer-save').click();
+    await expect(page.getByTestId('offer-KEBAB1GET1').getByTestId('offer-summary')).toHaveText('Buy 1 get 2 at half price');
+    expect(await demoOffer(page, 'KEBAB1GET1')).toMatchObject({ kind: 'buy_get', buyQty: 1, getQty: 2, percentOff: 50, createdAt: before.createdAt });
+  });
+
+  test('an offer can be turned from one kind into the other, and a percent offer made automatic', async ({ page }) => {
+    await openAdmin(page, '/admin/offers');
+    // WELCOME10 (a typed code) becomes automatic: it keeps its percent, its minimum and its cap.
+    await page.getByTestId('edit-offer-WELCOME10').click();
+    const editor = page.getByRole('dialog', { name: 'Edit offer' });
+    await expect(kindButton(editor, 'Percentage discount')).toHaveAttribute('aria-pressed', 'true');
+    await expect(editor.locator('#offer-percent')).toHaveValue('10');
+    await editor.getByRole('switch', { name: 'Apply automatically' }).click();
+    await editor.getByTestId('offer-save').click();
+    const row = page.getByTestId('offer-WELCOME10');
+    await expect(row.getByTestId('offer-automatic')).toBeVisible();
+    await expect(row.getByTestId('offer-summary')).toHaveText('10% off · min ₹300 · up to ₹100');
+    expect(await demoOffer(page, 'WELCOME10')).toMatchObject({ kind: 'percent', percentOff: 10, autoApply: true, scope: { type: 'all' }, buyQty: null, getQty: null });
+
+    // KEBAB1GET1 becomes a percent offer: the counts and the dishes it counted are gone, its time is not.
+    const made = (await demoOffer(page, 'KEBAB1GET1')).createdAt;
+    await page.getByTestId('edit-offer-KEBAB1GET1').click();
+    const second = page.getByRole('dialog', { name: 'Edit offer' });
+    await kindButton(second, 'Percentage discount').click();
+    await second.locator('#offer-percent').fill('20');
+    await second.getByTestId('offer-save').click();
+    await expect(page.getByTestId('offer-KEBAB1GET1').getByTestId('offer-summary')).toHaveText('20% off · no minimum · no limit');
+    await expect.poll(() => words(page.getByTestId('offer-KEBAB1GET1').getByTestId('offer-scope'))).toBe('Whole menu');
+    expect(await demoOffer(page, 'KEBAB1GET1')).toMatchObject({ kind: 'percent', percentOff: 20, buyQty: null, getQty: null, scope: { type: 'all' }, autoApply: true, createdAt: made });
+  });
+
+  test('the activity log says in a sentence what changed in the rule of an offer', () => {
+    const base: DescribeBase = {
+      t: (key, vars) => `${key}${vars ? ` ${JSON.stringify(vars)}` : ''}`,
+      currency: (n) => `₹${n}`,
+      date: (iso) => iso,
+      list: (items) => items.join(' and '),
+    };
+    const say = (changes: Record<string, unknown>) =>
+      describeEntry({ id: '1', at: '2026-12-10T10:00:00.000Z', actor: null, action: 'update', entity: 'offers', entityId: null, changes: { _label: 'BOGO1234', ...changes } } as Parameters<typeof describeEntry>[0], base, 'Asha').text;
+    expect(say({ auto_apply: { from: false, to: true } })).toContain('adminCatalog.activity.offerAutoOn');
+    expect(say({ auto_apply: { from: true, to: false } })).toContain('adminCatalog.activity.offerAutoOff');
+    expect(say({ kind: { from: 'percent', to: 'buy_get' }, buy_qty: { from: null, to: 1 }, get_qty: { from: null, to: 1 } })).toContain('adminCatalog.activity.offerBecameBuyGet');
+    expect(say({ kind: { from: 'buy_get', to: 'percent' }, buy_qty: { from: 1, to: null } })).toContain('adminCatalog.activity.offerBecamePercent');
+    expect(say({ buy_qty: { from: 1, to: 2 } })).toContain('adminCatalog.activity.offerQuantities');
+    expect(say({ scope_kind: { from: 'all', to: 'items' }, scope_item_ids: { from: [], to: ['a'] } })).toContain('adminCatalog.activity.offerScope');
+    // Never the raw JSON of the dish list.
+    expect(say({ scope_item_ids: { from: [], to: ['a-dish-id'] } })).not.toContain('a-dish-id');
+    // Several things at once name them in words, each once.
+    const several = say({ auto_apply: { from: false, to: true }, scope_kind: { from: 'all', to: 'category' }, scope_category_id: { from: null, to: 'c' }, title: { from: 'a', to: 'b' } });
+    expect(several).toContain('adminOrders.activity.s.offerFields');
+    expect(several).toContain('adminCatalog.activity.fieldAuto');
+  });
 });
 
 // ── Every width, every language, both themes ───────────────────────────────────────────────────────────────────────────────────
@@ -1242,6 +2075,11 @@ test.describe('Layout and accessibility', () => {
       await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
       await expectLayoutHolds(page, `dish editor ${lang}`);
       await shot(page, `dish-editor-${lang}`, testInfo);
+
+      // The same form with a card of every kind, the thali template, the other languages open, three tags, and a save that finds problems.
+      await openEveryOptionCard(page);
+      await expectLayoutHolds(page, `dish editor options ${lang}`);
+      await shot(page, `dish-editor-options-${lang}`, testInfo);
       await page.keyboard.press('Escape');
       await expect(editor).toHaveCount(0);
 
@@ -1287,6 +2125,10 @@ test.describe('Layout and accessibility', () => {
       await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
       await expectLayoutHolds(page, `offer editor ${lang}`);
       await shot(page, `offer-editor-${lang}`, testInfo);
+      // The buy X get Y form is the longest the editor gets.
+      await openLongestOfferEditor(page);
+      await expectLayoutHolds(page, `offer editor buy get ${lang}`);
+      await shot(page, `offer-editor-buy-get-${lang}`, testInfo);
       expect(errors).toEqual([]);
     });
 
@@ -1321,6 +2163,9 @@ test.describe('Layout and accessibility', () => {
         await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
         await settle(page);
         expect(await seriousViolations(page), `dish editor ${lang} ${appearance}`).toEqual([]);
+        await openEveryOptionCard(page);
+        await settle(page);
+        expect(await seriousViolations(page), `dish editor options ${lang} ${appearance}`).toEqual([]);
         await page.keyboard.press('Escape');
         await expect(page.getByRole('dialog')).toHaveCount(0);
 
@@ -1353,6 +2198,8 @@ test.describe('Layout and accessibility', () => {
         await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
         await settle(page);
         expect(await seriousViolations(page), `offer editor ${lang} ${appearance}`).toEqual([]);
+        await openLongestOfferEditor(page);
+        expect(await seriousViolations(page), `offer editor buy get ${lang} ${appearance}`).toEqual([]);
       }
     });
   }

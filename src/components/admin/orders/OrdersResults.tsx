@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntIcon } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { optionsText } from '@/lib/menu/options-text';
 import type { Order } from '@/lib/services/types';
 import { StatusChip } from '@/components/admin/venue/StatusChip';
 import { itemsSummary } from './orders-model';
@@ -20,9 +21,9 @@ const OrderNumber = ({ number }: { number: string }) => <span className="font-mo
 
 function Items({ order, max }: { order: Order; max: number }) {
   const { t, locale } = useLocale();
-  const { shown, more } = itemsSummary(order, (l) => resolveLocalizedText(l.name, locale), max);
+  const { shown, more } = itemsSummary(order, (l) => resolveLocalizedText(l.name, locale), max, (l) => optionsText(l.options, locale));
   return (
-    <span className="line-clamp-2 break-words">
+    <span className="line-clamp-3 break-words">
       {shown}
       {more > 0 ? <span className="text-on-surface-variant"> {t('adminOrders.orders.moreItems', { n: more })}</span> : null}
     </span>

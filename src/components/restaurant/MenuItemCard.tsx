@@ -2,8 +2,10 @@
 
 import Image from 'next/image';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { badgesToShow } from '@/lib/menu/options';
 import type { Dietary, MenuItem } from '@/lib/services/types';
 import { DietaryMarker } from './DietaryMarker';
+import { CustomisableHint, DishBadges, isCustomisable, useDishPrice } from './DishOptionsInfo';
 import { DishMeta } from './DishMeta';
 import { AddButton, QuantityStepper } from './QuantityStepper';
 
@@ -16,6 +18,9 @@ const DIET_LABEL: Record<Dietary, 'menu.vegShort' | 'menu.nonVegShort' | 'menu.e
 /**
  * One dish. No photo means no image area at all (a grey placeholder on every card would be filler); a photo gets a 4:3 slot.
  * The dietary marker is a shape plus a word, never colour alone.
+ *
+ * A dish with options (sizes, extras) is never added at once: `onAdd` and the stepper's plus are expected to open the option sheet, so the card says
+ * so (the buttons announce a dialog) and shows "Customisable", with "from ₹X" when a size decides the price. `quantity` is the total over all its lines.
  */
 export function MenuItemCard({
   item,
@@ -30,9 +35,12 @@ export function MenuItemCard({
   onSetQuantity: (quantity: number) => void;
   testIdPrefix?: string;
 }) {
-  const { t, locale, currency } = useLocale();
+  const { t, locale } = useLocale();
   const name = resolveLocalizedText(item.name, locale);
   const description = resolveLocalizedText(item.description, locale);
+  const customisable = isCustomisable(item);
+  const price = useDishPrice(item);
+  const hasBadges = badgesToShow(item.badges ?? [], item.isPopular && item.isAvailable).length > 0;
 
   return (
     <article
@@ -54,9 +62,9 @@ export function MenuItemCard({
               <span className="text-m3-label-medium text-on-surface-variant">{t(DIET_LABEL[item.dietary])}</span>
             </>
           ) : null}
-          {item.isPopular && item.isAvailable ? (
-            <span className="ml-auto rounded-m3-sm bg-tertiary-container px-2 py-0.5 text-m3-label-medium text-on-tertiary-container">
-              {t('menu.popular')}
+          {hasBadges ? (
+            <span className="ml-auto flex flex-wrap items-center justify-end gap-1">
+              <DishBadges item={item} variant="card" />
             </span>
           ) : null}
         </div>
@@ -68,13 +76,18 @@ export function MenuItemCard({
         <DishMeta item={item} />
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
-          <p className="m-0 font-mono text-m3-title-medium tabular-nums">{currency(item.price)}</p>
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="m-0 font-mono text-m3-title-medium tabular-nums" data-testid="dish-price">
+              {price.text}
+            </p>
+            {customisable && item.isAvailable ? <CustomisableHint /> : null}
+          </div>
           {!item.isAvailable ? (
             <span className="rounded-m3-sm bg-error-container px-3 py-2 text-m3-label-large text-on-error-container">{t('menu.soldOut')}</span>
           ) : quantity > 0 ? (
-            <QuantityStepper name={name} quantity={quantity} onChange={onSetQuantity} />
+            <QuantityStepper name={name} quantity={quantity} onChange={onSetQuantity} plusOpensSheet={customisable} />
           ) : (
-            <AddButton name={name} onAdd={onAdd} />
+            <AddButton name={name} onAdd={onAdd} opensSheet={customisable} />
           )}
         </div>
       </div>

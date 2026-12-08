@@ -25,7 +25,17 @@ const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const anon = ready ? createClient(URL_, ANON, options) : null;
 const admin = ready ? createClient(URL_, SERVICE, options) : null;
 
-const rpc = async (fn, args) => (await anon.rpc(fn, args)).data;
+// A call that was cut off (the connection dropped, or the `anon` role's 3 s statement timeout hit while 30 to 40 guests queued for the same order counter) is
+// sent again with the SAME arguments, which is what the idempotency key is for: a cancelled statement is rolled back whole, so the retry can never make a
+// second order or skip a number. The checks below are unchanged: every order must still succeed exactly once, and the numbers must still be gap-free.
+const TRANSIENT = /fetch failed|ECONNRESET|socket|statement timeout/i;
+const rpc = async (fn, args) => {
+  for (let attempt = 1; ; attempt += 1) {
+    const { data, error } = await anon.rpc(fn, args);
+    if (error && attempt < 4 && TRANSIENT.test(`${error.message} ${error.details}`)) continue;
+    return data;
+  }
+};
 const key = (tag, i) => `${tag}-${String(i).padStart(4, '0')}-`.padEnd(32, 'x');
 
 /** Small deterministic generator, so a failure can be replayed exactly. */

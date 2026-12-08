@@ -1,6 +1,6 @@
 // Pure helpers for the kitchen display: how a ticket ages, which column it sits in, what the next step is, and whether it
 // matches the search. Nothing here touches React or the services, so the rules are easy to read and to test.
-import { resolveLocalizedText, type Locale } from '@/i18n';
+import { resolveLocalizedText, type Locale } from '@/i18n/types';
 import type { Order, OrderStatus } from '@/lib/services/types';
 
 export type KdsFilter = 'all' | 'new' | 'progress' | 'ready';
@@ -52,15 +52,27 @@ export function formatClock(elapsedMs: number): string {
 /** Oldest first, and by id when two orders arrive in the same millisecond, so a ticket never changes place under a finger. */
 export const byCreatedAt = (a: Order, b: Order) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id);
 
-/** Order number, table, dish names (in the shown language and in English) and the note all count. */
+/** How far the cook has got: lines ticked off the prep checklist, out of all lines. A line is the checklist's unit (its `itemId`), so the same dish with two different choices is two rows. */
+export function prepProgress(order: Pick<Order, 'lines' | 'prepChecked'>): { done: number; total: number } {
+  const checked = order.prepChecked ?? [];
+  return { done: order.lines.filter((l) => checked.includes(l.itemId)).length, total: order.lines.length };
+}
+
+/**
+ * Order number, table, dish names (in the shown language and in English), the chosen options ("large", "extra cheese", and together with the dish:
+ * "burger large") and the note all count.
+ */
 export function matchesQuery(order: Order, query: string, locale: Locale, tableLabel: string): boolean {
   const q = query.trim().toLowerCase().replace(/^#/, '');
   if (!q) return true;
-  const haystack = [
-    order.number,
-    tableLabel,
-    order.instructions,
-    ...order.lines.flatMap((l) => [resolveLocalizedText(l.name, locale), resolveLocalizedText(l.name, 'en')]),
-  ];
+  const languages: Locale[] = locale === 'en' ? ['en'] : [locale, 'en'];
+  const lineTexts = order.lines.flatMap((l) =>
+    languages.flatMap((language) => {
+      const name = resolveLocalizedText(l.name, language);
+      const choices = (l.options ?? []).map((o) => resolveLocalizedText(o.choiceName, language)).filter(Boolean);
+      return choices.length > 0 ? [name, ...choices, `${name} ${choices.join(' ')}`] : [name];
+    }),
+  );
+  const haystack = [order.number, tableLabel, order.instructions, ...lineTexts];
   return haystack.some((s) => s.toLowerCase().includes(q));
 }

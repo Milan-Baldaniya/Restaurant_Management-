@@ -3,12 +3,16 @@
 import * as React from 'react';
 import { EntButton, EntIcon, EntSegmentedButtons, EntSwitch, EntTextField } from '@/design-system/ent';
 import { LOCALES, LOCALE_META, resolveLocalizedText, useLocale, type Locale, type LocalizedText, type MessageKey } from '@/i18n';
-import type { Dietary, MenuCategory, MenuItem } from '@/lib/services';
+import { draftFromGroups, groupsFromDraft, type GroupDraft } from '@/lib/menu/option-draft';
+import type { Dietary, DishBadge, ItemOptionGroup, MenuCategory, MenuItem } from '@/lib/services';
 import { DietaryMarker } from '@/components/restaurant/DietaryMarker';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { FileUploadDropzone } from '@/components/ui/FileUploadDropzone';
 import { CatalogDialog } from './CatalogDialog';
 import { CategoryEditorDialog } from './CategoryEditorDialog';
+import { CopyOptionsDialog } from './CopyOptionsDialog';
+import { DishOptionsSection } from './DishOptionsSection';
+import { DishTagsSection } from './DishTagsSection';
 import { FormAlert } from './FormAlert';
 import { LanguageTabs } from './LanguageTabs';
 import { MAX_PRICE, amountText, emptyTexts, hasAnyText, localizedOf, parseAmount, parsePrepMinutes, px44, saveErrorKey, textsOf, visibleStates, type TabStatus, type Texts } from './catalog-utils';
@@ -28,6 +32,9 @@ interface Draft {
   isAvailable: boolean;
   isPopular: boolean;
   imageUrl: string | null;
+  /** The sizes and extras as text boxes (see src/lib/menu/option-draft.ts). */
+  options: GroupDraft[];
+  badges: DishBadge[];
 }
 
 interface Problems {
@@ -35,12 +42,14 @@ interface Problems {
   price?: MessageKey;
   category?: MessageKey;
   prep?: MessageKey;
+  /** Something in the sizes and extras is wrong; the section says what. */
+  options?: boolean;
 }
 
 type Field = keyof Problems;
 
-const FIELD_ORDER: Field[] = ['name', 'price', 'category', 'prep'];
-const FIELD_ID: Record<Field, string> = { name: 'dish-name', price: 'dish-price', category: 'dish-category', prep: 'dish-prep' };
+const FIELD_ORDER: Field[] = ['name', 'price', 'category', 'prep', 'options'];
+const FIELD_ID: Record<Field, string> = { name: 'dish-name', price: 'dish-price', category: 'dish-category', prep: 'dish-prep', options: 'dish-options' };
 const DIET_NAME: Record<Dietary, 'dietary.veg' | 'dietary.nonVeg' | 'dietary.egg'> = { veg: 'dietary.veg', non_veg: 'dietary.nonVeg', egg: 'dietary.egg' };
 
 /** Segmented buttons sized to the 44px floor, wrapping their words rather than overflowing in a longer language. */
@@ -48,7 +57,7 @@ const SEGMENTS_SX = { width: '100%', height: 'auto', '& .MuiToggleButton-root.Mu
 
 function draftOf(item: MenuItem | null, categoryId: string): Draft {
   if (!item) {
-    return { names: emptyTexts(), descriptions: emptyTexts(), price: '', categoryId, dietary: 'none', spice: 'none', prep: '', isAvailable: true, isPopular: false, imageUrl: null };
+    return { names: emptyTexts(), descriptions: emptyTexts(), price: '', categoryId, dietary: 'none', spice: 'none', prep: '', isAvailable: true, isPopular: false, imageUrl: null, options: [], badges: [] };
   }
   return {
     names: textsOf(item.name),
@@ -61,23 +70,33 @@ function draftOf(item: MenuItem | null, categoryId: string): Draft {
     isAvailable: item.isAvailable,
     isPopular: item.isPopular,
     imageUrl: item.imageUrl,
+    // A dish saved before options existed may not carry the fields at all.
+    options: draftFromGroups(item.options ?? [], item.price),
+    badges: [...(item.badges ?? [])],
   };
 }
 
-function problemsOf(draft: Draft, categories: MenuCategory[], auto: boolean): Problems {
+/** `sized`: the dish has a size group, so its price is the cheapest size and the price field is not checked. */
+function problemsOf(draft: Draft, categories: MenuCategory[], auto: boolean, sized: boolean, optionProblems: number): Problems {
   const found: Problems = {};
   // With automatic translation any one language is enough (the others are made from it); without it English is the one that is required.
   if (auto ? !hasAnyText(draft.names) : !draft.names.en.trim()) found.name = auto ? 'adminCatalog.dish.nameRequiredAny' : 'adminCatalog.dish.nameRequired';
-  const price = parseAmount(draft.price);
-  if (price === null || price <= 0) found.price = 'adminCatalog.dish.priceInvalid';
-  else if (price > MAX_PRICE) found.price = 'adminCatalog.dish.priceTooHigh';
+  if (!sized) {
+    const price = parseAmount(draft.price);
+    if (price === null || price <= 0) found.price = 'adminCatalog.dish.priceInvalid';
+    else if (price > MAX_PRICE) found.price = 'adminCatalog.dish.priceTooHigh';
+  }
   if (!categories.some((c) => c.id === draft.categoryId)) found.category = 'adminCatalog.dish.categoryRequired';
   if (draft.prep.trim() && parsePrepMinutes(draft.prep) === null) found.prep = 'adminCatalog.dish.prepInvalid';
+  if (optionProblems > 0) found.options = true;
   return found;
 }
 
 /**
- * The dish form, in a modal dialog (a full-screen one on a phone). The name and description are written per language in tabs:
+ * The dish form, in a modal dialog (a full-screen one on a phone), in four parts: the basics (names, price, category, markers),
+ * "Sizes and extras" (see DishOptionsSection), "Tags" (the Popular switch and up to three chips) and the photo.
+ *
+ * The name and description are written per language in tabs:
  * English is required, Hindi and Gujarati fall back to it. Typed values stay when a save fails, and a failed check moves focus to
  * the first field that needs attention (switching to the first tab when that is where it is). A refusal from the service is
  * explained by its code ("that photo is too large"), and a generic line is the last resort.
@@ -101,6 +120,7 @@ export function DishEditorDialog({
   onSave,
   onDelete,
   onCreateCategory,
+  onCopyOptions,
   autoTranslate = false,
 }: {
   open: boolean;
@@ -116,6 +136,8 @@ export function DishEditorDialog({
   onDelete: () => void;
   /** Creates a category and resolves with it once the list has been refreshed. Without it the form cannot add categories. */
   onCreateCategory?: (name: LocalizedText) => Promise<MenuCategory>;
+  /** Copies these sizes and extras to the dishes with these ids and resolves once the list has been refreshed. Without it the form cannot copy. */
+  onCopyOptions?: (options: ItemOptionGroup[], dishIds: string[]) => Promise<void>;
   /** Automatic translation is on for this restaurant: one language is enough, and the others are made from it. */
   autoTranslate?: boolean;
 }) {
@@ -127,18 +149,37 @@ export function DishEditorDialog({
   const [saving, setSaving] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState<MessageKey | null>(null);
   const [addingCategory, setAddingCategory] = React.useState(false);
+  const [copying, setCopying] = React.useState(false);
   const [focus, setFocus] = React.useState<{ field: Field } | null>(null);
   const alertBox = React.useRef<HTMLDivElement>(null);
 
   const isNew = !item?.id;
-  const problems = problemsOf(draft, categories, autoTranslate);
+  // The stored groups the sizes and extras boxes make, and the dish price the sizes imply (null without sizes).
+  const built = React.useMemo(() => groupsFromDraft(draft.options), [draft.options]);
+  const sized = draft.options.some((group) => group.mode === 'size');
+  const problems = problemsOf(draft, categories, autoTranslate, sized, built.problems.length);
   const shown: Problems = attempted ? problems : {};
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setText = (key: 'names' | 'descriptions', value: string) => setDraft((d) => ({ ...d, [key]: { ...d[key], [lang]: value } }));
+  // Taking the last size group away hands the price field back, holding the cheapest size it had.
+  const setOptions = (next: GroupDraft[]) =>
+    setDraft((d) => {
+      const had = d.options.some((group) => group.mode === 'size');
+      const has = next.some((group) => group.mode === 'size');
+      const price = had && !has ? groupsFromDraft(d.options).price : null;
+      return { ...d, options: next, price: price === null ? d.price : amountText(price) };
+    });
 
-  // After a failed check the field to look at is focused once its tab has rendered.
+  // After a failed check the field to look at is focused once its tab has rendered. For the sizes and extras that is the first box that
+  // is wrong, or the list of what is wrong when no one box is to blame.
   React.useEffect(() => {
-    if (focus) document.getElementById(FIELD_ID[focus.field])?.focus();
+    if (!focus) return;
+    if (focus.field === 'options') {
+      const bad = document.querySelector<HTMLElement>('#dish-options [aria-invalid="true"]');
+      (bad ?? document.getElementById('dish-options-problems') ?? document.getElementById('dish-options'))?.focus();
+      return;
+    }
+    document.getElementById(FIELD_ID[focus.field])?.focus();
   }, [focus]);
 
   // The Save button sits in a fixed footer, so a refusal shown at the top of a long form is brought into view.
@@ -175,7 +216,10 @@ export function DishEditorDialog({
         categoryId: draft.categoryId,
         name: localizedOf(draft.names),
         description: localizedOf(draft.descriptions),
-        price: parseAmount(draft.price)!,
+        // With sizes the dish price is the cheapest size, never what the (disabled) price field shows.
+        price: sized ? built.price! : parseAmount(draft.price)!,
+        options: built.groups,
+        badges: draft.badges,
         imageUrl: draft.imageUrl,
         dietary: draft.dietary === 'none' ? null : draft.dietary,
         spiceLevel: draft.spice === 'none' ? null : (Number(draft.spice) as 0 | 1 | 2 | 3),
@@ -192,6 +236,15 @@ export function DishEditorDialog({
 
   const fieldText = (key: MessageKey | undefined) => (key ? t(key, { max: number(MAX_PRICE + 0.01) }) : undefined);
   const hasProblems = attempted && Object.keys(problems).length > 0;
+
+  // Copying uses what is on the screen, so it waits until the sizes and extras are valid.
+  const startCopy = () => {
+    if (built.problems.length > 0) {
+      setAttempted(true);
+      return setFocus({ field: 'options' });
+    }
+    setCopying(true);
+  };
 
   return (
     <>
@@ -265,9 +318,10 @@ export function DishEditorDialog({
               id="dish-price"
               name="price"
               label={t('adminCatalog.dish.price')}
-              supportingText={t('adminCatalog.dish.priceHint')}
-              value={draft.price}
+              supportingText={sized ? t('adminCatalog.options.priceFromSizes') : t('adminCatalog.dish.priceHint')}
+              value={sized ? (built.price === null ? '' : amountText(built.price)) : draft.price}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => set('price', e.target.value)}
+              disabled={sized}
               error={!!shown.price}
               errorText={fieldText(shown.price)}
               slotProps={{ htmlInput: { inputMode: 'decimal', autoComplete: 'off' } }}
@@ -362,17 +416,29 @@ export function DishEditorDialog({
               checked={draft.isAvailable}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => set('isAvailable', e.target.checked)}
             />
-            <EntSwitch
-              label={t('adminCatalog.dish.popular')}
-              supportingText={t('adminCatalog.dish.popularHint')}
-              checked={draft.isPopular}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => set('isPopular', e.target.checked)}
-            />
           </div>
+
+          <DishOptionsSection groups={draft.options} onChange={setOptions} price={draft.price} problems={built.problems} showErrors={attempted} onCopy={onCopyOptions ? startCopy : undefined} />
+
+          <DishTagsSection badges={draft.badges} onBadgesChange={(badges) => set('badges', badges)} isPopular={draft.isPopular} onPopularChange={(value) => set('isPopular', value)} />
 
           <FileUploadDropzone label={t('adminCatalog.dish.photo')} value={draft.imageUrl} onChange={(url) => set('imageUrl', url)} shape="photo" maxDimension={1200} />
         </form>
       </CatalogDialog>
+      {/* Also on top of this form: the dishes to copy the sizes and extras to. Copying changes those dishes at once; this dish is saved with Save. */}
+      {copying && onCopyOptions ? (
+        <CopyOptionsDialog
+          open
+          categories={categories}
+          excludeId={item?.id ?? ''}
+          hasSizes={sized}
+          onClose={() => setCopying(false)}
+          onCopy={async (ids) => {
+            await onCopyOptions(built.groups, ids);
+            setCopying(false);
+          }}
+        />
+      ) : null}
       {/* On top of this form, which stays mounted underneath, so a half-typed dish survives adding the category it needs. */}
       {addingCategory && onCreateCategory ? (
         <CategoryEditorDialog

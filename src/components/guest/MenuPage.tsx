@@ -5,15 +5,17 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { EntButton, EntChip, EntSearch, useWindowSizeClass } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
-import { computeTotals } from '@/lib/pricing';
 import { readGuest, type GuestEntry } from '@/lib/guest-session';
 import { guestDetailsRequired, type Dietary, type MenuItem } from '@/lib/services';
-import { useCart } from '@/store/cart.store';
+import { useCart, useCartPricing } from '@/store/cart.store';
 import { CallWaiterControl } from '@/components/restaurant/CallWaiterControl';
 import { CartLines } from '@/components/restaurant/CartLines';
+import { DishOptionsSheet } from '@/components/restaurant/DishOptionsSheet';
+import { isCustomisable } from '@/components/restaurant/DishOptionsInfo';
 import { MenuDishRow } from '@/components/restaurant/MenuDishRow';
 import { MenuItemCard } from '@/components/restaurant/MenuItemCard';
 import { MenuSection } from '@/components/restaurant/MenuSection';
+import { OfferChips } from '@/components/restaurant/OfferChips';
 import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
 import { AddButton, QuantityStepper } from '@/components/restaurant/QuantityStepper';
 import { StickyCartBar } from '@/components/restaurant/StickyCartBar';
@@ -62,9 +64,28 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
 
   // The header only has room for the table badge and waiter button from 840px; below that they sit at the top of the menu.
   const compact = sizeClass === 'compact' || sizeClass === 'medium';
-  const offer = offers.find((o) => o.code === cart.promoCode) ?? null;
-  const totals = computeTotals(cart.lines, restaurant.taxRateBps, offer);
+  // What the order will cost: an offer that applies by itself is already in it, and so is a code the guest typed on the cart page.
+  const pricing = useCartPricing(restaurant.taxRateBps, offers);
+  const totals = pricing.totals;
   const cartHref = `/r/${slug}/cart`;
+
+  // A dish with sizes or extras never goes straight into the order: its Add button, and the plus of its stepper, open the sheet where the guest
+  // chooses. The dish stays set after the sheet closes so the sheet can slide away with its content; only `sheetOpen` says whether it shows.
+  const [sheetItem, setSheetItem] = React.useState<MenuItem | null>(null);
+  const [sheetOpen, setSheetOpen] = React.useState(false);
+  const openSheet = (item: MenuItem) => {
+    setSheetItem(item);
+    setSheetOpen(true);
+  };
+  const addDish = (item: MenuItem) => (isCustomisable(item) ? openSheet(item) : void cart.add(item));
+  // The stepper of a dish with several lines (a Half and a Full) shows the total. Its plus opens the sheet for another; its minus takes one off the
+  // dish's last line, and the guest manages the individual lines in the order itself.
+  const changeDish = (item: MenuItem, quantity: number) => {
+    if (!isCustomisable(item)) return cart.setQuantity(item.id, quantity);
+    if (quantity > cart.quantityOf(item.id)) return openSheet(item);
+    const last = cart.lastLineOf(item.id);
+    if (last) cart.setQuantity(last.itemId, last.quantity - 1);
+  };
 
   const idContext = (
     <>
@@ -79,8 +100,8 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
       item={item}
       testIdPrefix={prefix}
       quantity={cart.quantityOf(item.id)}
-      onAdd={() => cart.add(item)}
-      onSetQuantity={(q) => cart.setQuantity(item.id, q)}
+      onAdd={() => addDish(item)}
+      onSetQuantity={(q) => changeDish(item, q)}
     />
   );
 
@@ -93,9 +114,9 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
         item={item}
         action={
           !item.isAvailable ? null : quantity > 0 ? (
-            <QuantityStepper name={name} quantity={quantity} onChange={(q) => cart.setQuantity(item.id, q)} />
+            <QuantityStepper name={name} quantity={quantity} onChange={(q) => changeDish(item, q)} plusOpensSheet={isCustomisable(item)} />
           ) : (
-            <AddButton name={name} onAdd={() => cart.add(item)} />
+            <AddButton name={name} onAdd={() => addDish(item)} opensSheet={isCustomisable(item)} />
           )
         }
       />
@@ -108,17 +129,8 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
         <div className="flex min-w-0 flex-col gap-4">
           {compact ? <div className="flex flex-wrap items-center gap-3">{idContext}</div> : null}
 
-          {offers.length > 0 ? (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0" data-testid="offers">
-              {offers.map((o) => (
-                <li key={o.code} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-m3-md bg-tertiary-container px-4 py-3 text-on-tertiary-container">
-                  <span className="text-m3-title-small font-medium">{resolveLocalizedText(o.title, locale)}</span>
-                  <span className="text-m3-body-medium">{resolveLocalizedText(o.description, locale)}</span>
-                  <span className="ml-auto rounded-m3-sm border border-current px-2 py-0.5 font-mono text-m3-label-large">{t('menu.offerCode', { code: o.code })}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <OfferChips offers={offers} categories={categories} label={t('guestPortal.offersTitle')} />
+
 
           <div className="flex flex-col gap-3">
             <EntSearch label={t('menu.searchLabel')} value={search} onChange={(e: any) => setSearch(e.target.value)} onClear={() => setSearch('')} width="100%" />
@@ -212,7 +224,7 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
             ) : (
               <>
                 <CartLines lines={cart.lines} onSetQuantity={cart.setQuantity} />
-                <PriceBreakdown totals={totals} className="border-t border-outline-variant pt-4" />
+                <PriceBreakdown totals={totals} offer={pricing.applied} className="border-t border-outline-variant pt-4" />
                 <EntButton component={Link} href={cartHref} size="medium" fullWidth data-testid="panel-checkout" sx={{ height: 'auto', minHeight: (theme: any) => theme.spacing(14) }}>
                     {t('menu.checkout')} · {currency(totals.total)}
                   </EntButton>
@@ -223,6 +235,17 @@ function OrderingMenu({ entry }: { entry: GuestEntry }) {
       </div>
 
       <StickyCartBar href={cartHref} count={cart.count} total={totals.total} />
+
+      <DishOptionsSheet
+        item={sheetItem}
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        onAdd={(item, choiceIds) => {
+          const added = cart.add(item, choiceIds);
+          if (added) setSheetOpen(false);
+          return added;
+        }}
+      />
     </OrderingShell>
   );
 }

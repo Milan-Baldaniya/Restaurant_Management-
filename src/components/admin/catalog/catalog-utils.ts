@@ -2,8 +2,16 @@ import type { MessageKey } from '@/i18n';
 import { LOCALES, type Locale, type LocalizedText } from '@/i18n/types';
 import type { MenuCategory, Offer, TranslationStates } from '@/lib/services/types';
 
+export { BADGE_KEY } from '@/lib/menu/badge-keys';
+
 /** Every control in the admin keeps the 44px floor; MUI's spacing unit is 4px. */
 export const px44 = (theme: any) => theme.spacing(11);
+
+/** A button that wraps its words instead of running past the edge of the screen (Hindi and Gujarati run 30 to 100% longer than English). */
+export const WRAP_BUTTON = { minHeight: px44, height: 'auto', whiteSpace: 'normal', textAlign: 'start', lineHeight: 1.4, py: 1 };
+
+/** Segmented buttons that fill the row, wrap their words (hi and gu run 30 to 100% longer) and keep the 44px floor. */
+export const SEGMENTS_WRAP = { width: '100%', height: 'auto', '& .MuiToggleButton-root.MuiToggleButton-root': { flex: '1 1 auto', height: 'auto', minHeight: px44, minWidth: 0, whiteSpace: 'normal', lineHeight: 1.5 } };
 
 /** A text in every shipped language as the form holds it while it is being typed: empty string for "nothing yet". */
 export type Texts = Record<Locale, string>;
@@ -142,6 +150,12 @@ const SAVE_ERRORS: [RegExp, MessageKey][] = [
   [/name-required|menu_items_name_length/i, 'adminCatalog.dish.nameRequired'],
   [/prep-invalid|menu_items_prep/i, 'adminCatalog.dish.prepInvalid'],
   [/spice-invalid|menu_items_spice/i, 'adminCatalog.dish.errSpice'],
+  [/options-invalid|menu_items_options_valid/i, 'adminCatalog.dish.errOptions'],
+  [/badges-invalid|menu_items_badges_valid/i, 'adminCatalog.dish.errBadges'],
+  // Offers: the demo throws the codes, the live database names the check that failed (migration 20261210120000).
+  [/offer-kind-invalid|offers_kind/i, 'adminCatalog.offers.errKind'],
+  [/offer-buy-get-invalid|offers_buy_get_qty/i, 'adminCatalog.offers.errBuyGet'],
+  [/offer-scope-invalid|offers_scope/i, 'adminCatalog.offers.errScope'],
   [/forbidden|row-level security|permission denied/i, 'adminCatalog.shared.errForbidden'],
   [/failed to fetch|network|load failed/i, 'adminCatalog.shared.errNetwork'],
 ];

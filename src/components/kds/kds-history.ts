@@ -42,7 +42,8 @@ export function todayFigures(history: Order[], now: number, topCount = 5): Today
   }
   const peak = Array.from(perHour.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
 
-  // A dish is its name: on a live restaurant every order line has its own id, so grouping by id would list each line separately.
+  // A dish is its name: on a live restaurant every order line has its own id, so grouping by id would list each line separately. The chosen
+  // options are not part of the key either: a Half and a Full of the same dish, or one with and one without extra cheese, count as one dish.
   const dishes = new Map<string, TopDish>();
   const keyOf = (line: Order['lines'][number]) => (line.name.en ?? Object.values(line.name)[0] ?? line.itemId).trim().toLowerCase();
   for (const o of served) {

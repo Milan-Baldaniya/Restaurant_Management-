@@ -108,8 +108,15 @@ function buildInvoice(order: Order, settings: RestaurantSettings, buyer: Buyer |
       fssai: settings.fssaiNumber,
       sac: SAC,
     },
-    lines: order.lines.map((l) => ({ name: l.name.en ?? Object.values(l.name)[0] ?? '', quantity: l.quantity, price: l.price, amount: toRupees(toPaise(l.price) * l.quantity) })),
+    lines: order.lines.map((l) => ({ name: invoiceLineName(l), quantity: l.quantity, price: l.price, amount: toRupees(toPaise(l.price) * l.quantity) })),
   };
+}
+
+/** The dish's English name, then what was chosen: "Veg biryani (Full)", "Garlic naan (Extra butter, Extra cheese)", exactly as the database writes it. */
+function invoiceLineName(line: Order['lines'][number]): string {
+  const name = line.name.en ?? Object.values(line.name)[0] ?? '';
+  const chosen = (line.options ?? []).map((option) => option.choiceName.en).filter((text): text is string => Boolean(text));
+  return chosen.length ? `${name} (${chosen.join(', ')})` : name;
 }
 
 // ── The store ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -56,6 +56,23 @@ test.describe('Menu', () => {
     await shot(page, 'menu', testInfo);
   });
 
+  test('each live offer is a chip that says what it does, from its fields; an offer that applies by itself shows no code', async ({ page }) => {
+    await openMenu(page);
+    // The code the guest types: 10% off, from 300, at most 100.
+    const typed = page.getByTestId('offer-chip-WELCOME10');
+    await expect(typed.getByTestId('offer-headline')).toHaveText('10% off on ₹300 or more');
+    await expect(typed.getByTestId('offer-details')).toHaveText('Up to ₹100 off');
+    await expect(typed.getByTestId('offer-typed-code')).toHaveText('Code WELCOME10');
+    // The demo's own automatic offer: buy 1 get 1 free on one dish. Nothing to type, so nothing to show.
+    const automatic = page.getByTestId('offer-chip-KEBAB1GET1');
+    await expect(automatic.getByTestId('offer-headline')).toHaveText('Buy 1 Get 1 free');
+    await expect(automatic.getByTestId('offer-details')).toHaveText('On Hara bhara kebab');
+    await expect(automatic.getByTestId('offer-typed-code')).toHaveCount(0);
+    await expect(page.getByTestId('offers')).not.toContainText('KEBAB1GET1');
+    // The owner's title is kept for screen readers.
+    await expect(automatic.locator('.sr-only')).toHaveText('Offer: Buy 1 get 1 free on Hara bhara kebab');
+  });
+
   for (const lang of LANGUAGES) {
     test(`renders cleanly in ${lang}`, async ({ page }) => {
       const errors = watchErrors(page);
@@ -160,6 +177,9 @@ test.describe('Cart, order and status', () => {
     await page.getByRole('button', { name: 'Apply' }).click();
     await expect(page.getByTestId('promo-applied')).toContainText('WELCOME10 applied');
     await expect(page.getByTestId('discount')).toHaveText('−₹62');
+    // The guest typed it, so the discount line names the code (an offer that applies by itself names its title instead: see "Offers that apply by themselves").
+    await expect(page.getByTestId('offer-code')).toContainText('Code WELCOME10');
+    await expect(page.getByTestId('offer-applied')).toHaveCount(0);
     // GST applies after the discount: (620 - 62) x 5% = 27.90.
     await expect(page.getByTestId('tax')).toHaveText('₹27.90');
     await expect(page.getByTestId('total')).toHaveText('₹585.90');
@@ -243,6 +263,494 @@ test.describe('Cart, order and status', () => {
     await openMenu(page);
     await page.goto('/r/demo/success?order=does-not-exist');
     await expect(page.getByTestId('order-missing')).toBeVisible();
+  });
+});
+
+// A dish with options (sizes, extras, "choose one" groups) never goes straight into the order: Add opens a sheet where the guest chooses. The demo menu
+// has three such dishes (src/lib/services/mock/demo-data.ts): `veg-biryani` (required Size: Half 250 / Full 430), `garlic-naan` (optional Extras:
+// butter +10, cheese +30, up to 2) and `paneer-butter-masala` (a plate with two required "choose one" groups, bread and rice; steamed rice is the default and
+// Veg pulao is sold out).
+const sheet = (page: Page) => page.getByTestId('option-sheet');
+const choice = (page: Page, id: string) => page.getByTestId(`option-choice-${id}`);
+const picked = (page: Page, id: string) => choice(page, id).locator('input');
+const sheetAdd = (page: Page) => page.getByTestId('option-add');
+
+/** Adds a dish with options: opens its sheet with `trigger`, taps the choices, taps Add, and waits for the sheet to go. */
+async function addWithOptions(page: Page, id: string, choiceIds: string[], trigger: 'add' | 'increase' = 'add') {
+  await dish(page, id).getByTestId(trigger).click();
+  await expect(sheet(page)).toBeVisible();
+  for (const choiceId of choiceIds) await choice(page, choiceId).click();
+  await sheetAdd(page).click();
+  await expect(sheet(page)).toBeHidden();
+}
+
+test.describe('Dishes with options', () => {
+  test('tags and "from" prices show on the menu, and a dish that takes choices says so', async ({ page }) => {
+    await openMenu(page);
+    // "Popular" first, then the dish's own tags (two at most).
+    await expect(dish(page, 'dal-makhani').getByTestId('badge-popular')).toBeVisible();
+    await expect(dish(page, 'dal-makhani').getByTestId('badge-best_seller')).toHaveText('Best seller');
+    await expect(dish(page, 'garlic-naan').getByTestId('badge-new')).toHaveText('New');
+    await expect(dish(page, 'paneer-butter-masala').getByTestId('badge-thali')).toHaveText('Thali');
+    await expect(dish(page, 'butter-naan').locator('[data-testid^="badge-"]')).toHaveCount(0);
+    // A required size decides the price, so the menu says "from"; extras alone do not.
+    await expect(dish(page, 'veg-biryani').getByTestId('dish-price')).toHaveText('from ₹250');
+    await expect(dish(page, 'garlic-naan').getByTestId('dish-price')).toHaveText('₹70');
+    await expect(dish(page, 'veg-biryani').getByTestId('customisable')).toContainText('Customisable');
+    await expect(dish(page, 'garlic-naan').getByTestId('customisable')).toBeVisible();
+    await expect(dish(page, 'butter-naan').getByTestId('customisable')).toHaveCount(0);
+  });
+
+  test('Add opens the sheet instead of adding; a required group blocks Add until it is chosen; the total follows the choices', async ({ page }) => {
+    await openMenu(page);
+    const biryani = dish(page, 'veg-biryani');
+    await biryani.getByTestId('add').click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheet(page)).toContainText('Customise Veg biryani');
+    await expect(page.getByTestId('option-group-sizebiry')).toContainText('Required');
+    await expect(page.getByTestId('option-group-sizebiry')).toContainText('Choose 1');
+    await expect(page.getByTestId('option-price-fullbiry')).toHaveText('+₹180');
+
+    // Nothing is chosen, so Add is off and says what is missing. Nothing has gone into the order either.
+    await expect(sheetAdd(page)).toBeDisabled();
+    await expect(page.getByTestId('option-missing')).toContainText('Size');
+    await expect(picked(page, 'halfbiry')).not.toBeChecked();
+
+    await choice(page, 'fullbiry').click();
+    await expect(picked(page, 'fullbiry')).toBeChecked();
+    await expect(sheetAdd(page)).toBeEnabled();
+    await expect(sheetAdd(page)).toContainText('₹430');
+    await expect(page.getByTestId('option-missing')).toHaveCount(0);
+    await choice(page, 'halfbiry').click();
+    await expect(picked(page, 'halfbiry')).toBeChecked();
+    await expect(picked(page, 'fullbiry')).not.toBeChecked();
+    await expect(sheetAdd(page)).toContainText('₹250');
+
+    await sheetAdd(page).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(biryani.getByTestId('quantity')).toHaveText('1');
+  });
+
+  test('a plate with two required groups: the defaults are chosen, a sold-out choice is disabled and marked, and Add waits for the bread', async ({ page }) => {
+    await openMenu(page);
+    await dish(page, 'paneer-butter-masala').getByTestId('add').click();
+    await expect(sheet(page)).toBeVisible();
+    // Steamed rice is the default; the bread is not.
+    await expect(picked(page, 'steampbm')).toBeChecked();
+    await expect(page.getByTestId('option-group-breadpbm').locator('input:checked')).toHaveCount(0);
+    await expect(choice(page, 'pulaopbm')).toContainText('Sold out');
+    await expect(picked(page, 'pulaopbm')).toBeDisabled();
+    await expect(sheetAdd(page)).toBeDisabled();
+    await expect(page.getByTestId('option-missing')).toContainText('Choose your bread');
+
+    await choice(page, 'naanbpbm').click(); // +20
+    await expect(sheetAdd(page)).toBeEnabled();
+    await expect(sheetAdd(page)).toContainText('₹310');
+    await choice(page, 'jeerapbm').click(); // rice: Jeera replaces Steamed, +20
+    await expect(picked(page, 'steampbm')).not.toBeChecked();
+    await expect(sheetAdd(page)).toContainText('₹330');
+  });
+
+  test('extras are optional: Add works at once, each extra adds its price, and tapping a chosen extra takes it off', async ({ page }) => {
+    await openMenu(page);
+    await dish(page, 'garlic-naan').getByTestId('add').click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(page.getByTestId('option-group-extrnaan')).toContainText('Optional');
+    await expect(page.getByTestId('option-group-extrnaan')).toContainText('Choose up to 2');
+    await expect(sheetAdd(page)).toBeEnabled();
+    await expect(sheetAdd(page)).toContainText('₹70');
+    await choice(page, 'butrnaan').click();
+    await choice(page, 'chesnaan').click();
+    await expect(picked(page, 'butrnaan')).toBeChecked();
+    await expect(picked(page, 'chesnaan')).toBeChecked();
+    await expect(sheetAdd(page)).toContainText('₹110');
+    await choice(page, 'butrnaan').click();
+    await expect(picked(page, 'butrnaan')).not.toBeChecked();
+    await expect(sheetAdd(page)).toContainText('₹100');
+    await sheetAdd(page).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(dish(page, 'garlic-naan').getByTestId('quantity')).toHaveText('1');
+  });
+
+  test('closing the sheet by mistake keeps the choices; Escape and the close button both close it', async ({ page }) => {
+    await openMenu(page);
+    const plate = dish(page, 'paneer-butter-masala');
+    await plate.getByTestId('add').click();
+    await choice(page, 'naangpbm').click();
+    await choice(page, 'jeerapbm').click();
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toBeHidden();
+    await expect(plate.getByTestId('add')).toBeFocused();
+    await expect(plate.getByTestId('quantity')).toHaveCount(0);
+
+    await plate.getByTestId('add').click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(picked(page, 'naangpbm')).toBeChecked();
+    await expect(picked(page, 'jeerapbm')).toBeChecked();
+    await expect(picked(page, 'steampbm')).not.toBeChecked();
+    await expect(sheetAdd(page)).toContainText('₹340'); // 290 + 30 + 20
+
+    await page.getByTestId('option-close').click();
+    await expect(sheet(page)).toBeHidden();
+  });
+
+  test('two different choice sets of one dish are two lines; the plus opens the sheet, the minus takes one off the last line', async ({ page }) => {
+    await openMenu(page);
+    const biryani = dish(page, 'veg-biryani');
+    await addWithOptions(page, 'veg-biryani', ['halfbiry']);
+    await expect(biryani.getByTestId('quantity')).toHaveText('1');
+    // The plus is another helping with its own choices: it opens the sheet again, with nothing chosen.
+    await biryani.getByTestId('increase').click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheetAdd(page)).toBeDisabled();
+    await choice(page, 'fullbiry').click();
+    await sheetAdd(page).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(biryani.getByTestId('quantity')).toHaveText('2');
+
+    await openCart(page);
+    const half = page.getByTestId('line-veg-biryani:halfbiry');
+    const full = page.getByTestId('line-veg-biryani:fullbiry');
+    await expect(half.getByTestId('line-options')).toHaveText('Half');
+    await expect(full.getByTestId('line-options')).toHaveText('Full');
+    await expect(half).toContainText('₹250');
+    await expect(full).toContainText('₹430');
+    await expect(page.getByTestId('subtotal')).toHaveText('₹680');
+    // Each line has its own stepper.
+    await half.getByTestId('increase').click();
+    await expect(half.getByTestId('quantity')).toHaveText('2');
+    await expect(full.getByTestId('quantity')).toHaveText('1');
+    await expect(page.getByTestId('subtotal')).toHaveText('₹930');
+    await full.getByTestId('decrease').click();
+    await expect(full).toHaveCount(0);
+    await expect(page.getByTestId('subtotal')).toHaveText('₹500');
+
+    // Back on the menu the dish shows the total over its lines, and its minus takes one off the last line.
+    await page.getByTestId('back-to-menu').click();
+    await page.waitForURL('**/r/demo/menu');
+    await expect(biryani.getByTestId('quantity')).toHaveText('2');
+    await addWithOptions(page, 'veg-biryani', ['fullbiry'], 'increase');
+    await expect(biryani.getByTestId('quantity')).toHaveText('3');
+    await biryani.getByTestId('decrease').click();
+    await expect(biryani.getByTestId('quantity')).toHaveText('2');
+    await openCart(page);
+    await expect(page.getByTestId('line-veg-biryani:halfbiry').getByTestId('quantity')).toHaveText('2');
+    await expect(page.getByTestId('line-veg-biryani:fullbiry')).toHaveCount(0);
+  });
+
+  test('the same choices added twice are one line', async ({ page }) => {
+    await openMenu(page);
+    await addWithOptions(page, 'garlic-naan', ['chesnaan', 'butrnaan']);
+    await addWithOptions(page, 'garlic-naan', ['butrnaan', 'chesnaan'], 'increase');
+    await expect(dish(page, 'garlic-naan').getByTestId('quantity')).toHaveText('2');
+    await openCart(page);
+    const line = page.getByTestId('line-garlic-naan:butrnaan.chesnaan');
+    await expect(line.getByTestId('quantity')).toHaveText('2');
+    await expect(line.getByTestId('line-options')).toHaveText('Extra butter, Extra cheese');
+    await expect(page.getByTestId('cart-lines').locator('li')).toHaveCount(1);
+    await expect(page.getByTestId('subtotal')).toHaveText('₹220'); // 2 x (70 + 10 + 30)
+  });
+
+  test('an order with options: the slip, the receipt and My orders say what was chosen, and the price includes it', async ({ page }) => {
+    await openMenu(page);
+    await addWithOptions(page, 'veg-biryani', ['fullbiry']); // 430
+    await openCart(page);
+    await expect(page.getByTestId('line-veg-biryani:fullbiry').getByTestId('line-options')).toHaveText('Full');
+    await expect(page.getByTestId('total')).toHaveText('₹451.50'); // 430 + 5% GST
+    await placeOrder(page);
+
+    const slip = page.getByTestId('order-slip');
+    await expect(slip).toContainText('Veg biryani');
+    await expect(slip.getByTestId('line-options')).toHaveText('Full');
+    await expect(slip.getByTestId('total')).toHaveText('₹451.50');
+
+    await page.getByTestId('view-receipt').click();
+    const receipt = page.getByTestId('receipt');
+    await expect(receipt.getByTestId('line-options')).toHaveText('Full');
+    await expect(receipt.getByTestId('total')).toHaveText('₹451.50');
+    await page.keyboard.press('Escape');
+
+    await page.getByTestId('my-orders').click();
+    await page.waitForURL('**/r/demo/orders');
+    await expect(page.getByTestId('orders-list')).toContainText('Veg biryani (Full) ×1');
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`the option sheet holds up in ${lang}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await openMenu(page, `?table=5&lang=${lang}`);
+      await dish(page, 'paneer-butter-masala').getByTestId('add').click();
+      await expect(sheet(page)).toBeVisible();
+      await expect(sheet(page)).toHaveAccessibleName(/.+/);
+      await settle(page);
+      await expectNoHorizontalOverflow(page);
+      expect(await smallTouchTargets(page), `sheet ${lang}`).toEqual([]);
+      expect(await seriousViolations(page), `sheet ${lang}`).toEqual([]);
+      // Nothing inside the sheet is wider than the sheet.
+      const spill = await sheet(page).evaluate((paper) => {
+        const box = paper.getBoundingClientRect();
+        return Array.from(paper.querySelectorAll<HTMLElement>('*')).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1);
+        }).length;
+      });
+      expect(spill, 'elements sticking out of the sheet').toBe(0);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe('A cart saved before options existed, and a menu that changed under the cart', () => {
+  /** What an older version of the app saved: lines without `options` and `menuItemId`. */
+  const legacyCart = (lines: { itemId: string; name: string; price: number; quantity: number }[]) =>
+    JSON.stringify({ lines: lines.map((l) => ({ ...l, name: { en: l.name }, dietary: 'veg', imageUrl: null })), instructions: '', promoCode: null });
+  const seed = (page: Page, json: string) =>
+    page.addInitScript((value) => {
+      if (!window.sessionStorage.getItem('rm:v1:cart:demo')) window.sessionStorage.setItem('rm:v1:cart:demo', value);
+    }, json);
+
+  test('an old cart still loads, counts and can be placed', async ({ page }) => {
+    await seed(page, legacyCart([{ itemId: 'dal-makhani', name: 'Dal makhani', price: 240, quantity: 2 }]));
+    await openMenu(page);
+    await expect(dish(page, 'dal-makhani').getByTestId('quantity')).toHaveText('2');
+    await openCart(page);
+    await expect(page.getByTestId('line-dal-makhani')).toContainText('Dal makhani');
+    await expect(page.getByTestId('line-dal-makhani').getByTestId('quantity')).toHaveText('2');
+    await expect(page.getByTestId('line-dal-makhani').getByTestId('line-options')).toHaveCount(0);
+    await expect(page.getByTestId('subtotal')).toHaveText('₹480');
+    // Adding the same dish again merges into the loaded line.
+    await page.getByTestId('back-to-menu').click();
+    await page.waitForURL('**/r/demo/menu');
+    await dish(page, 'dal-makhani').getByTestId('increase').click();
+    await expect(dish(page, 'dal-makhani').getByTestId('quantity')).toHaveText('3');
+    await openCart(page);
+    await expect(page.getByTestId('cart-lines').locator('li')).toHaveCount(1);
+    await placeOrder(page);
+    await expect(page.getByTestId('order-slip')).toContainText('Dal makhani');
+  });
+
+  test('a dish that now needs a choice is taken off the order, with a message; the rest of the cart stays', async ({ page }) => {
+    await seed(
+      page,
+      legacyCart([
+        { itemId: 'veg-biryani', name: 'Veg biryani', price: 250, quantity: 1 },
+        { itemId: 'dal-makhani', name: 'Dal makhani', price: 240, quantity: 1 },
+      ]),
+    );
+    await openMenu(page);
+    await openCart(page);
+    const notice = page.getByTestId('cart-changed');
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText('Veg biryani');
+    await expect(notice).toContainText('This dish has changed. Please choose again.');
+    await expect(page.getByTestId('line-veg-biryani')).toHaveCount(0);
+    await expect(page.getByTestId('line-dal-makhani')).toBeVisible();
+    await expect(page.getByTestId('subtotal')).toHaveText('₹240');
+    await page.getByTestId('cart-changed-close').click();
+    await expect(notice).toHaveCount(0);
+  });
+});
+
+// The demo restaurant runs two offers (src/lib/services/mock/demo-data.ts): WELCOME10, a code (10% off from 300, at most 100), and KEBAB1GET1, which applies by
+// itself: buy 1 get 1 free on the Hara bhara kebab (220). No other spec orders that dish, so none of the totals above change.
+const kebab = (page: Page) => page.getByTestId('line-hara-bhara-kebab');
+const lastDemoOrder = (page: Page) =>
+  page.evaluate(() => {
+    const db = JSON.parse(window.localStorage.getItem('rm:v1:demo-db')!);
+    return db.orders[db.orders.length - 1].order;
+  });
+
+test.describe('Offers that apply by themselves', () => {
+  test('the offer applies without a code and shows in the totals; the nudge comes and goes as dishes are added', async ({ page }, testInfo) => {
+    await openMenu(page);
+    await addDish(page, 'hara-bhara-kebab');
+    await openCart(page);
+
+    // One kebab: nothing is free yet, but one more would be.
+    const nudge = page.getByTestId('offer-nudge');
+    await expect(nudge).toContainText('Add 1 more Hara bhara kebab to get 1 free');
+    await expect(page.getByTestId('offer-applied')).toHaveCount(0);
+    await expect(page.getByTestId('discount')).toHaveCount(0);
+    await expect(page.getByTestId('total')).toHaveText('₹231'); // 220 + 5% GST
+
+    // The second kebab makes the offer apply: the line is in the totals, GST is on what is left, and the nudge is gone.
+    await kebab(page).getByTestId('increase').click();
+    await expect(nudge).toHaveCount(0);
+    const applied = page.getByTestId('offer-applied');
+    await expect(applied).toContainText('Offer applied: Buy 1 get 1 free on Hara bhara kebab');
+    await expect(applied.getByTestId('discount')).toHaveText('−₹220');
+    await expect(page.getByTestId('subtotal')).toHaveText('₹440');
+    await expect(page.getByTestId('tax')).toHaveText('₹11'); // 5% of the 220 that is left
+    await expect(page.getByTestId('total')).toHaveText('₹231');
+    // No code was typed, and the offer's own code is never shown to the guest.
+    await expect(page.getByTestId('promo-applied')).toHaveCount(0);
+    await expect(page.getByTestId('cart-summary')).not.toContainText('KEBAB1GET1');
+    await shot(page, 'cart-offer', testInfo);
+
+    // Three kebabs: the next free one is a single kebab away, so the nudge comes back (and says "more").
+    await kebab(page).getByTestId('increase').click();
+    await expect(nudge).toContainText('Add 1 more Hara bhara kebab to get 1 more free');
+    await expect(page.getByTestId('discount')).toHaveText('−₹220');
+    // Back to one: the offer goes and the first nudge returns.
+    await kebab(page).getByTestId('decrease').click();
+    await kebab(page).getByTestId('decrease').click();
+    await expect(page.getByTestId('offer-applied')).toHaveCount(0);
+    await expect(nudge).toContainText('Add 1 more Hara bhara kebab to get 1 free');
+  });
+
+  test('the bar and the order panel on the menu already show the discounted total', async ({ page }) => {
+    await openMenu(page);
+    await addDish(page, 'hara-bhara-kebab', 2);
+    const bar = page.getByTestId('sticky-cart');
+    if (await bar.isVisible()) await expect(bar).toContainText('₹231');
+    else {
+      const panel = page.getByTestId('order-panel');
+      await expect(panel.getByTestId('offer-applied')).toContainText('Offer applied: Buy 1 get 1 free on Hara bhara kebab');
+      await expect(panel.getByTestId('total')).toHaveText('₹231');
+    }
+  });
+
+  test('an order with an offer that applied by itself: the slip and the receipt say the offer by its title, never its code, and the order records it as automatic', async ({ page }) => {
+    await openMenu(page);
+    await addDish(page, 'hara-bhara-kebab', 2);
+    await openCart(page);
+    await placeOrder(page);
+
+    const slip = page.getByTestId('order-slip');
+    await expect(slip.getByTestId('offer-applied')).toContainText('Offer: Buy 1 get 1 free on Hara bhara kebab');
+    await expect(slip.getByTestId('discount')).toHaveText('−₹220');
+    await expect(slip.getByTestId('total')).toHaveText('₹231');
+    await expect(slip).not.toContainText('KEBAB1GET1');
+
+    await page.getByTestId('view-receipt').click();
+    const receipt = page.getByTestId('receipt');
+    await expect(receipt.getByTestId('offer-applied')).toContainText('Offer: Buy 1 get 1 free on Hara bhara kebab');
+    await expect(receipt.getByTestId('discount')).toHaveText('−₹220');
+    await expect(receipt.getByTestId('total')).toHaveText('₹231');
+    await expect(receipt).not.toContainText('KEBAB1GET1');
+
+    // What the demo kept: the winner is on the order for the back office, marked as one the guest did not type.
+    const order = await lastDemoOrder(page);
+    expect(order.offer).toMatchObject({ code: 'KEBAB1GET1', kind: 'buy_get', auto: true });
+    expect(order.totals.discount).toBe(220);
+  });
+
+  test('a code the guest typed shows as a code on the cart, the slip and the receipt', async ({ page }) => {
+    await openMenu(page);
+    await addDish(page, 'paneer-tikka'); // 260
+    await addDish(page, 'butter-chicken'); // 360
+    await openCart(page);
+    await page.getByRole('textbox', { name: 'Promo code' }).fill('welcome10');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByTestId('promo-applied')).toContainText('WELCOME10 applied');
+    await expect(page.getByTestId('promo-not-used')).toHaveCount(0);
+    await expect(page.getByTestId('offer-code')).toContainText('Code WELCOME10');
+    await placeOrder(page);
+
+    const slip = page.getByTestId('order-slip');
+    await expect(slip.getByTestId('offer-code')).toContainText('Code WELCOME10');
+    await expect(slip.getByTestId('discount')).toHaveText('−₹62');
+    await page.getByTestId('view-receipt').click();
+    const receipt = page.getByTestId('receipt');
+    await expect(receipt.getByTestId('offer-code')).toContainText('Code WELCOME10');
+    await expect(receipt.getByTestId('total')).toHaveText('₹585.90');
+    expect((await lastDemoOrder(page)).offer).toMatchObject({ code: 'WELCOME10', kind: 'percent', auto: false });
+  });
+
+  test('a typed code that loses to a better offer that applies by itself is not used, and the order still goes through', async ({ page }) => {
+    await openMenu(page);
+    await addDish(page, 'hara-bhara-kebab', 2); // 440: the free kebab is worth 220, WELCOME10 would be 44
+    await openCart(page);
+    await page.getByRole('textbox', { name: 'Promo code' }).fill('WELCOME10');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByTestId('promo-applied')).toContainText('WELCOME10 applied');
+    await expect(page.getByTestId('promo-not-used')).toContainText('A better offer is already applied, so this code is not used');
+    await expect(page.getByTestId('offer-applied')).toContainText('Offer applied: Buy 1 get 1 free on Hara bhara kebab');
+    await expect(page.getByTestId('discount')).toHaveText('−₹220');
+    await expect(page.getByTestId('place-order')).toBeEnabled();
+    await placeOrder(page);
+    await expect(page.getByTestId('order-slip').getByTestId('offer-applied')).toContainText('Offer: Buy 1 get 1 free on Hara bhara kebab');
+  });
+
+  test('a typed code that gives nothing on this order says so and blocks placing it, until the order is big enough or the code is removed', async ({ page }) => {
+    await openMenu(page);
+    await addDish(page, 'butter-naan'); // 60, far below the 300 the code needs
+    await openCart(page);
+    await page.getByRole('textbox', { name: 'Promo code' }).fill('WELCOME10');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByTestId('promo-rejected')).toContainText('Code WELCOME10');
+    await expect(page.getByTestId('promo-applied')).toHaveCount(0);
+    await expect(page.getByTestId('promo-min')).toContainText('Add ₹240 more to use this code');
+    await expect(page.getByTestId('discount')).toHaveCount(0);
+    await expect(page.getByTestId('place-order')).toBeDisabled();
+
+    // Five naans make 300: the code applies and the order can be placed.
+    const naan = page.getByTestId('line-butter-naan');
+    for (let i = 0; i < 4; i++) await naan.getByTestId('increase').click();
+    await expect(page.getByTestId('promo-applied')).toContainText('WELCOME10 applied');
+    await expect(page.getByTestId('promo-rejected')).toHaveCount(0);
+    await expect(page.getByTestId('discount')).toHaveText('−₹30');
+    await expect(page.getByTestId('place-order')).toBeEnabled();
+
+    // Back below the minimum, then take the code off: the order can be placed without it.
+    for (let i = 0; i < 4; i++) await naan.getByTestId('decrease').click();
+    await expect(page.getByTestId('place-order')).toBeDisabled();
+    await page.getByRole('button', { name: 'Remove code' }).click();
+    await expect(page.getByTestId('promo-rejected')).toHaveCount(0);
+    await expect(page.getByTestId('place-order')).toBeEnabled();
+    await placeOrder(page);
+    await expect(page.getByTestId('order-slip').getByTestId('discount')).toHaveCount(0);
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`the chip, the nudge and the offer line hold up in ${lang}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await openMenu(page, `?table=5&lang=${lang}`);
+      const headline = { en: 'Buy 1 Get 1 free', hi: '1 खरीदें', gu: '1 ખરીદો' }[lang];
+      await expect(page.getByTestId('offer-chip-KEBAB1GET1').getByTestId('offer-headline')).toContainText(headline);
+      await expectNoHorizontalOverflow(page);
+      expect(await smallTouchTargets(page), `menu ${lang}`).toEqual([]);
+
+      await addDish(page, 'hara-bhara-kebab');
+      await openCart(page);
+      await expect(page.getByTestId('offer-nudge')).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      expect(await smallTouchTargets(page), `cart nudge ${lang}`).toEqual([]);
+
+      await kebab(page).getByTestId('increase').click();
+      await expect(page.getByTestId('offer-applied')).toBeVisible();
+      await expect(page.getByTestId('offer-nudge')).toHaveCount(0);
+      await expectNoHorizontalOverflow(page);
+      expect(await smallTouchTargets(page), `cart offer ${lang}`).toEqual([]);
+      await placeOrder(page);
+      await settle(page);
+      await expectNoHorizontalOverflow(page);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('no serious accessibility violations with the chips, the nudge and the offer line (light and dark)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const appearance of ['light', 'dark'] as const) {
+      await setTheme(page, { appearance });
+      await openMenu(page);
+      await waitForMode(page, appearance);
+      expect(await seriousViolations(page), `menu chips ${appearance}`).toEqual([]);
+
+      await addDish(page, 'hara-bhara-kebab');
+      await openCart(page);
+      await expect(page.getByTestId('offer-nudge')).toBeVisible();
+      expect(await seriousViolations(page), `cart nudge ${appearance}`).toEqual([]);
+
+      await kebab(page).getByTestId('increase').click();
+      await expect(page.getByTestId('offer-applied')).toBeVisible();
+      expect(await seriousViolations(page), `cart offer ${appearance}`).toEqual([]);
+
+      await placeOrder(page);
+      await settle(page);
+      await expect(page.getByTestId('order-slip').getByTestId('offer-applied')).toBeVisible();
+      expect(await seriousViolations(page), `success offer ${appearance}`).toEqual([]);
+    }
   });
 });
 

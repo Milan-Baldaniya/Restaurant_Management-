@@ -18,6 +18,10 @@ Why not coloured or alternating bands, which were the first idea: research (NN/g
 
 **Not done, on purpose.** A sticky bar of category chips with scroll-spy already existed and was kept as it is. Research suggested showing counts in the section header rather than on the chips (done), and an "all categories" sheet beyond about 10 categories (not needed yet).
 
+## Options, tags and offers on the menu (added 2026-12-08)
+
+A dish row shows its **tags** (Best seller, Chef's special, ...) next to the existing Popular marker, and a dish with options opens the **option sheet** instead of adding straight to the cart; offers appear as **chips** above the menu. How these work, the data behind them and the pricing rules: `docs/11-menu-options-offers.md`. The menu design itself has not changed yet; the redesign (phase A of `docs/menu/PROGRESS.md`) starts after the owner approves its Direction.
+
 ## Demo data
 
 `scripts/seed-demo-menu.mjs <owner email>` fills a restaurant with a demo menu: 7 categories, 25 dishes, 17 of them with a photo (8 without, as in real life), one sold out, six marked popular. It is safe to run again (an existing dish or category is left alone; the owner's own categories move to the end of the menu). It hosts each photo in the `media` bucket exactly as the dish editor does (cropped to 4:3, WebP, about 60 KB), then fills Hindi and Gujarati with the real translation engine for that restaurant only.

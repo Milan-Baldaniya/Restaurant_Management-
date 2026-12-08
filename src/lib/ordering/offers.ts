@@ -86,13 +86,14 @@ const stamp = (offer: OfferRule) => (offer.createdAt ? Date.parse(offer.createdA
 /**
  * The one offer that applies (spec Part 2, "Which offer applies"): the candidates are the automatic offers plus the typed one; the largest discount wins;
  * ties go to the typed code, then the older offer, then the smaller code. A typed offer that is not applicable is flagged (`typedRejected`); one that merely
- * loses to a better automatic offer is not. The caller passes offers that are active, inside their window and not used up (`guest_offers` returns only those).
+ * loses to a better automatic offer is not. The caller passes offers that are active, inside their window and not used up (`guest_offers` returns only those); only an
+ * offer with `autoApply === true` counts as automatic (a missing field never turns a typed-code offer into an automatic one).
  */
 export function chooseOffer(lines: readonly BasketLine[], typed: OfferRule | null, autoOffers: readonly OfferRule[]): ChosenOffer {
   const typedDiscount = typed ? offerDiscountPaise(typed, lines) : 0;
   const typedRejected = Boolean(typed) && typedDiscount <= 0;
   const candidates = autoOffers
-    .filter((offer) => offer.autoApply !== false && offer.code !== typed?.code)
+    .filter((offer) => offer.autoApply === true && offer.code !== typed?.code)
     .map((offer) => ({ offer, discount: offerDiscountPaise(offer, lines), isTyped: false }));
   if (typed && !typedRejected) candidates.push({ offer: typed, discount: typedDiscount, isTyped: true });
   const winners = candidates

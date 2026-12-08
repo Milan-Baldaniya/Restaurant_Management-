@@ -1,4 +1,4 @@
-// Offers that apply automatically, buy-X-get-Y and percent, checked against the REAL database (the isolated e2e-orders restaurant: no other DB test uses it, and tests/db/menu-options.test.mjs has e2e-menu, so the two files can run side by side).
+// Offers that apply automatically, buy-X-get-Y and percent, checked against the REAL database (the isolated e2e-orders restaurant: no other DB test uses it, but tests/e2e/live-orders.spec.ts orders there with the seeded SAVE10, which this file puts back; tests/db/menu-options.test.mjs has e2e-menu, so the two files can run side by side).
 //   node --experimental-strip-types --no-warnings --test tests/db/offers-auto.test.mjs
 // What it proves, with three independent derivations that must agree: (1) every row of the hand-computed truth table (tests/oracle/truth-table.json),
 // run through the REAL place_order; (2) 1,800 random baskets with options, several automatic offers and a typed code, each compared with the BLIND ORACLE
@@ -40,7 +40,7 @@ const place = async (lines, promo = null) => {
   // A dropped connection under load is retried with the SAME idempotency key, which is exactly what that key is for (a retry never makes a second order).
   for (let attempt = 1; ; attempt += 1) {
     const { data, error } = await anon.rpc('place_order', args);
-    if (error && attempt < 4 && /fetch failed|ECONNRESET|socket/i.test(`${error.message} ${error.details}`)) continue;
+    if (error && attempt < 4 && /fetch failed|ECONNRESET|socket|statement timeout/i.test(`${error.message} ${error.details}`)) continue;
     assert.equal(error, null, error?.message);
     return data;
   }
@@ -71,6 +71,7 @@ describe('automatic offers in the database', { skip: ready ? false : 'e2e tenant
   let catA;
   let catB;
   let originalTax;
+  let savedOffers = [];
   const dishes = [];
 
   const setTax = async (bps) => assert.equal((await admin.from('restaurants').update({ tax_rate_bps: bps }).eq('id', TENANT)).error, null);
@@ -86,11 +87,14 @@ describe('automatic offers in the database', { skip: ready ? false : 'e2e tenant
     const cats = (await admin.from('categories').select('id').eq('restaurant_id', TENANT).order('sort_order').limit(2)).data;
     [catA, catB] = [cats[0].id, cats[1].id];
     originalTax = (await admin.from('restaurants').select('tax_rate_bps').eq('id', TENANT).single()).data.tax_rate_bps;
+    // The tenant's own offers (the seeded SAVE10, which tests/e2e/live-orders.spec.ts orders with) are put back when this file is done.
+    savedOffers = (await admin.from('offers').select('*').eq('restaurant_id', TENANT)).data ?? [];
     await clearOffers();
   });
 
   after(async () => {
     await clearOffers();
+    if (savedOffers.length) assert.equal((await admin.from('offers').insert(savedOffers)).error, null, 'the tenant offers are put back');
     await setTax(originalTax);
     await admin.from('restaurant_modules').update({ is_enabled: true }).eq('restaurant_id', TENANT).eq('module_key', 'offers');
     if (dishes.length) await admin.from('menu_items').delete().in('id', dishes);

@@ -22,6 +22,42 @@ const en = {
   /** The hub's link to the free plan's guest page, next to the other demos. */
   hubMenuOnly: 'Menu-only demo',
   hubMenuOnlyText: 'The free plan: guests scan the code and read the menu, nothing else.',
+  /** The option sheet of a dish with sizes and extras (the shared menu.options.* keys are in en.ts). */
+  chooseExactly: 'Choose {count}',
+  clearChoice: 'Clear',
+  clearChoiceLabel: 'Clear your choice for {group}',
+  stillToChoose: 'Still to choose: {groups}',
+  /** Names the read-only list of a dish's sizes and extras on the free plan's menu. */
+  optionsFor: 'Options for {name}',
+  /** The notice on the cart when the menu changed after a dish was added: what was taken off and why. */
+  cartUpdatedTitle: 'Your order was updated',
+  removedUnavailable: 'Not available right now, so it was taken off your order.',
+
+  // Offers. A chip says what an offer does in plain words, built from the offer's own fields (kind, quantities, percent, minimum, cap, what it counts); the
+  // owner's title is kept for screen readers. No sentence here depends on a number being one or many.
+  chipBuyGetFree: 'Buy {buy} Get {get} free',
+  chipBuyGetPercent: 'Buy {buy} get {get} at {percent}% off',
+  chipPercent: '{percent}% off',
+  chipPercentMin: '{percent}% off on {amount} or more',
+  /** The dishes or the category a buy-get offer counts: "On Butter naan", "On Starters". */
+  chipScopeOn: 'On {names}',
+  chipScopeAny: 'On any dish',
+  chipMinOrder: 'On orders of {amount} or more',
+  chipUpTo: 'Up to {amount} off',
+  /** The discount line of a bill while the order is being made, and the same line once it is placed (also read out on a chip). The title is the owner's. */
+  offerApplied: 'Offer applied: {title}',
+  offerPlaced: 'Offer: {title}',
+  /** The nudge in the cart. `reward` is one of the four phrases below; `scope` words differ by what the offer counts. */
+  nudgeAll: 'Add {count} more to get {reward}',
+  nudgeDish: 'Add {count} more {names} to get {reward}',
+  nudgeCategory: 'Add {count} more from {names} to get {reward}',
+  rewardFree: '{count} free',
+  rewardFreeMore: '{count} more free',
+  rewardPercent: '{count} at {percent}% off',
+  rewardPercentMore: '{count} more at {percent}% off',
+  /** Under the promo code field. */
+  promoNotValid: 'This code is not valid for this order',
+  promoNotUsed: 'A better offer is already applied, so this code is not used',
 };
 
 const hi: typeof en = {
@@ -40,6 +76,32 @@ const hi: typeof en = {
   prepMinutes: '{minutes} मिनट',
   hubMenuOnly: 'सिर्फ़ मेन्यू वाला डेमो',
   hubMenuOnlyText: 'फ़्री प्लान: मेहमान कोड स्कैन करके मेन्यू देखते हैं, बस।',
+  chooseExactly: '{count} चुनें',
+  clearChoice: 'साफ़ करें',
+  clearChoiceLabel: '{group} का चुनाव साफ़ करें',
+  stillToChoose: 'अभी चुनना बाकी: {groups}',
+  optionsFor: '{name} के विकल्प',
+  cartUpdatedTitle: 'आपका ऑर्डर अपडेट हुआ',
+  removedUnavailable: 'अभी उपलब्ध नहीं है, इसलिए आपके ऑर्डर से हटा दिया गया।',
+  chipBuyGetFree: '{buy} खरीदें, {get} मुफ़्त पाएँ',
+  chipBuyGetPercent: '{buy} खरीदें, {get} पर {percent}% छूट पाएँ',
+  chipPercent: '{percent}% छूट',
+  chipPercentMin: '{amount} या उससे ज़्यादा पर {percent}% छूट',
+  chipScopeOn: '{names} पर',
+  chipScopeAny: 'किसी भी व्यंजन पर',
+  chipMinOrder: '{amount} या उससे ज़्यादा के ऑर्डर पर',
+  chipUpTo: '{amount} तक की छूट',
+  offerApplied: 'ऑफ़र लागू: {title}',
+  offerPlaced: 'ऑफ़र: {title}',
+  nudgeAll: '{reward} पाने के लिए {count} और जोड़ें',
+  nudgeDish: '{reward} पाने के लिए {count} और {names} जोड़ें',
+  nudgeCategory: '{reward} पाने के लिए {names} में से {count} और जोड़ें',
+  rewardFree: '{count} मुफ़्त',
+  rewardFreeMore: 'और {count} मुफ़्त',
+  rewardPercent: '{count} पर {percent}% छूट',
+  rewardPercentMore: 'और {count} पर {percent}% छूट',
+  promoNotValid: 'यह कोड इस ऑर्डर पर लागू नहीं होता',
+  promoNotUsed: 'इससे बेहतर ऑफ़र पहले से लागू है, इसलिए यह कोड इस्तेमाल नहीं हुआ',
 };
 
 const gu: typeof en = {
@@ -58,6 +120,32 @@ const gu: typeof en = {
   prepMinutes: '{minutes} મિનિટ',
   hubMenuOnly: 'ફક્ત મેનુ ડેમો',
   hubMenuOnlyText: 'ફ્રી પ્લાન: મહેમાનો કોડ સ્કેન કરીને મેનુ જુએ છે, બસ.',
+  chooseExactly: '{count} પસંદ કરો',
+  clearChoice: 'સાફ કરો',
+  clearChoiceLabel: '{group} ની પસંદગી સાફ કરો',
+  stillToChoose: 'હજી પસંદ કરવાનું બાકી: {groups}',
+  optionsFor: '{name} ના વિકલ્પો',
+  cartUpdatedTitle: 'તમારો ઓર્ડર અપડેટ થયો',
+  removedUnavailable: 'હમણાં ઉપલબ્ધ નથી, તેથી તમારા ઓર્ડરમાંથી કાઢી નાખ્યું.',
+  chipBuyGetFree: '{buy} ખરીદો, {get} મફત મેળવો',
+  chipBuyGetPercent: '{buy} ખરીદો, {get} પર {percent}% છૂટ મેળવો',
+  chipPercent: '{percent}% છૂટ',
+  chipPercentMin: '{amount} કે તેથી વધુ પર {percent}% છૂટ',
+  chipScopeOn: '{names} પર',
+  chipScopeAny: 'કોઈપણ વાનગી પર',
+  chipMinOrder: '{amount} કે તેથી વધુના ઓર્ડર પર',
+  chipUpTo: '{amount} સુધીની છૂટ',
+  offerApplied: 'ઑફર લાગુ: {title}',
+  offerPlaced: 'ઑફર: {title}',
+  nudgeAll: '{reward} મેળવવા માટે {count} વધુ ઉમેરો',
+  nudgeDish: '{reward} મેળવવા માટે {count} વધુ {names} ઉમેરો',
+  nudgeCategory: '{reward} મેળવવા માટે {names} માંથી {count} વધુ ઉમેરો',
+  rewardFree: '{count} મફત',
+  rewardFreeMore: 'વધુ {count} મફત',
+  rewardPercent: '{count} પર {percent}% છૂટ',
+  rewardPercentMore: 'વધુ {count} પર {percent}% છૂટ',
+  promoNotValid: 'આ કોડ આ ઓર્ડર પર લાગુ પડતો નથી',
+  promoNotUsed: 'આનાથી વધુ સારી ઑફર પહેલેથી લાગુ છે, તેથી આ કોડ વપરાયો નથી',
 };
 
 export const guestPortalMessages = { en, hi, gu };

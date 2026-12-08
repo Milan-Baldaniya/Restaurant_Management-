@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntDialog, EntIcon, EntTextField, useWindowSizeClass, type EntDialogProps } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { optionsText } from '@/lib/menu/options-text';
 import type { Invoice, Order } from '@/lib/services/types';
 import { useVenue } from '../venue/useVenue';
 import { itemsSummary } from '../orders/orders-model';
@@ -21,7 +22,7 @@ const px44 = (theme: any) => theme.spacing(11);
 function Row({ order, fmt, money, disabled, onIssue }: { order: Order; fmt: ZoneFormat; money: (n: number) => string; disabled: boolean; onIssue: (order: Order) => void }) {
   const { t, locale } = useLocale();
   const at = Date.parse(order.createdAt);
-  const { shown, more } = itemsSummary(order, (l) => resolveLocalizedText(l.name, locale), 2);
+  const { shown, more } = itemsSummary(order, (l) => resolveLocalizedText(l.name, locale), 2, (l) => optionsText(l.options, locale));
   const guest = order.guest?.name;
   return (
     <li className="flex flex-col gap-3 border-b border-outline-variant py-4 first:pt-0 last:border-b-0 last:pb-0 m3-medium:flex-row m3-medium:items-center" data-testid={`ready-order-${order.number}`}>
@@ -33,7 +34,7 @@ function Row({ order, fmt, money, disabled, onIssue }: { order: Order; fmt: Zone
           {fmt.dateTime(at)}
           {guest ? ` · ${guest}` : ''}
         </p>
-        <p className="m-0 line-clamp-2 break-words text-m3-body-medium text-on-surface-variant">
+        <p className="m-0 line-clamp-3 break-words text-m3-body-medium text-on-surface-variant">
           {shown}
           {more > 0 ? ` ${t('adminInvoices.ready.moreItems', { n: more })}` : ''}
         </p>

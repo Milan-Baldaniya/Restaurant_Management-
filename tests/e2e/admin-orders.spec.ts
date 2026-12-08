@@ -12,6 +12,7 @@ import { signInAs, type DemoRole } from './helpers/staff';
 import { describeEntry, rawText, type DescribeBase } from '../../src/components/admin/orders/activity-sentences';
 import { csvCell } from '../../src/components/admin/orders/csv';
 import { chooseOption } from './helpers/select';
+import { OPTION_LINES, optionsOf } from './helpers/order-options';
 
 const DB_KEY = 'rm:v1:demo-db';
 
@@ -24,7 +25,7 @@ interface DbOrder {
   status: string;
   createdAt: string;
   table: { number: number } | null;
-  lines: { name: { en?: string }; quantity: number; price: number }[];
+  lines: { name: { en?: string }; quantity: number; price: number; options?: { choiceName: { en?: string } }[] }[];
   totals: { subtotal: number; discount: number; tax: number; total: number };
   paymentMethod: 'cash' | 'upi';
   instructions: string;
@@ -33,6 +34,12 @@ interface DbOrder {
 
 const inr = (n: number) => new Intl.NumberFormat('en-IN-u-nu-latn', { style: 'currency', currency: 'INR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n);
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** One line as the CSV's Items column writes it: "2 x Dal makhani (Full, Extra butter)". */
+const csvLine = (l: DbOrder['lines'][number]) => {
+  const options = (l.options ?? []).map((o) => o.choiceName.en).join(', ');
+  return `${l.quantity} x ${l.name.en}${options ? ` (${options})` : ''}`;
+};
 
 /** A dialog fades in; axe must not read colours while it is still half transparent over the scrim. */
 async function dialogSettled(page: Page) {
@@ -535,7 +542,7 @@ test.describe('Export CSV', () => {
       expect(row[3]).toBe(o.status);
       expect(row[4]).toBe('upi');
       // "2 x Paneer tikka; 1 x Butter naan"
-      expect(row[7]).toBe(o.lines.map((l) => `${l.quantity} x ${l.name.en}`).join('; '));
+      expect(row[7]).toBe(o.lines.map(csvLine).join('; '));
       expect(Number(row[8])).toBeCloseTo(o.totals.subtotal, 2);
       expect(Number(row[9])).toBeCloseTo(o.totals.discount, 2);
       expect(Number(row[10])).toBeCloseTo(o.totals.tax, 2);
@@ -605,6 +612,126 @@ test.describe('Export CSV', () => {
     expect(csvCell('पनीर टिक्का')).toBe('पनीर टिक्का');
     expect(csvCell(null)).toBe('');
   });
+});
+
+// ── Order lines with options ─────────────────────────────────────────────────────────────────────────────────────────
+// A dish with sizes and extras is stored on an order as a line that carries what the guest chose (OrderLine.options). The order below is put
+// straight into the demo database (the record the guest portal writes), so these tests do not depend on the guest screens. Its lines are
+// OPTION_LINES (tests/e2e/helpers/order-options.ts): Dal makhani Full + Extra butter x2, Dal makhani Half, a Veg thali with six choices, a Butter naan.
+const OPTION_ORDER = '1101';
+
+/** Adds a served order with option lines to the demo database, then opens the order list on just that order. */
+async function openOptionOrder(page: Page, lang: Lang = 'en') {
+  await openOrders(page, '?range=30d');
+  await page.evaluate(
+    ({ key, number, lines }) => {
+      const db = JSON.parse(window.localStorage.getItem(key)!);
+      const base = JSON.parse(JSON.stringify(db.orders.find((s: { order: { status: string } }) => s.order.status === 'completed')));
+      const now = Date.now();
+      const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+      const tax = Math.round(subtotal * 5) / 100;
+      base.key = `seed-${number}`;
+      Object.assign(base.order, {
+        id: `demo-seed-${number}`,
+        number,
+        status: 'completed',
+        paymentMethod: 'cash',
+        createdAt: new Date(now - 30 * 60_000).toISOString(),
+        acceptedAt: new Date(now - 28 * 60_000).toISOString(),
+        closedAt: new Date(now - 10 * 60_000).toISOString(),
+        lines,
+        totals: { subtotal, discount: 0, tax, total: subtotal + tax, taxRateBps: 500 },
+        instructions: '',
+        promoCode: null,
+        prepChecked: [],
+      });
+      db.orders.push(base);
+      window.localStorage.setItem(key, JSON.stringify(db));
+    },
+    { key: DB_KEY, number: OPTION_ORDER, lines: OPTION_LINES },
+  );
+  await page.goto(`/admin/orders?range=30d&q=${OPTION_ORDER}&lang=${lang}`);
+  await expect(page.getByTestId('orders-summary')).toContainText(/\d/, { timeout: 60_000 });
+  await expect(rowsOf(page)).toHaveCount(1);
+  await settle(page);
+}
+
+test.describe('Order lines with options', () => {
+  test('the list, the open order and the receipt show the chosen options under each dish', async ({ page }) => {
+    await openOptionOrder(page);
+    // The list shortens the order to its first two dishes, each with its options in brackets.
+    await expect(rowsOf(page).first()).toContainText('2 × Dal makhani (Full, Extra butter), Dal makhani (Half)');
+    await expect(rowsOf(page).first()).toContainText('+2 more');
+
+    await page.getByTestId(`open-order-${OPTION_ORDER}`).click();
+    const dialog = page.getByRole('dialog', { name: `Order #${OPTION_ORDER}` });
+    await expect(dialog).toBeVisible();
+    const lines = dialog.getByTestId('order-lines').getByTestId('order-line');
+    await expect(lines).toHaveCount(OPTION_LINES.length);
+    for (const [i, line] of OPTION_LINES.entries()) {
+      const row = lines.nth(i);
+      await expect(row).toContainText(`${line.quantity} × ${inr(line.price)}`);
+      await expect(row).toContainText(inr(line.price * line.quantity));
+      const options = row.getByTestId('line-options');
+      if (line.options.length === 0) {
+        await expect(options).toHaveCount(0);
+        continue;
+      }
+      await expect(options).toHaveText(optionsOf(i));
+      // Stacked: the dish name, then its options, then "quantity × price".
+      const tops = await row.locator('.flex-col > span').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      expect(tops).toHaveLength(3);
+      expect(tops[0]).toBeLessThan(tops[1]);
+      expect(tops[1]).toBeLessThan(tops[2]);
+    }
+
+    // On paper the receipt lists the same options, in plain black.
+    await page.emulateMedia({ media: 'print' });
+    const receipt = page.getByTestId('receipt-print');
+    await expect(receipt).toBeVisible();
+    const printed = receipt.getByTestId('line-options');
+    await expect(printed).toHaveCount(3);
+    await expect(printed.nth(0)).toHaveText('Full, Extra butter');
+    await expect(printed.nth(1)).toHaveText('Half');
+    for (const element of await printed.all()) expect(await element.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(0, 0, 0)');
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  test('the CSV lists the options after each dish in the Items column', async ({ page }) => {
+    await openOptionOrder(page);
+    const file = await readDownload(page, () => page.getByTestId('orders-export').click());
+    const rows = parseCsv(file.text.replace(/^﻿/, ''));
+    expect(rows).toHaveLength(2);
+    expect(rows[1][0]).toBe(OPTION_ORDER);
+    expect(rows[1][7]).toBe(`2 x Dal makhani (${optionsOf(0)}); 1 x Dal makhani (${optionsOf(1)}); 1 x Veg thali (${optionsOf(2)}); 3 x Butter naan`);
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`long option lists wrap and nothing overflows at 360px in ${lang}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.setViewportSize({ width: 360, height: 780 });
+      await openOptionOrder(page, lang);
+      await expectNoHorizontalOverflow(page);
+      await expect(rowsOf(page).first()).toContainText('(' + optionsOf(0, lang) + ')');
+
+      await page.getByTestId(`open-order-${OPTION_ORDER}`).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByTestId('order-detail')).toBeVisible();
+      await dialogSettled(page);
+      await expectNoHorizontalOverflow(page);
+
+      const list = dialog.getByTestId('order-lines');
+      await expect(list.getByTestId('line-options').nth(2)).toHaveText(optionsOf(2, lang));
+      const frame = (await list.boundingBox())!;
+      for (const element of await list.getByTestId('line-options').all()) {
+        const box = (await element.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+        expect(await element.evaluate((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1), 'the options are not cut short').toBe(false);
+      }
+      expect(await serious(page)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 test.describe('States', () => {

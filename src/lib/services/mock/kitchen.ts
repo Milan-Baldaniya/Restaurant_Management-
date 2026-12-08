@@ -64,6 +64,8 @@ export const mockKitchen: KitchenService = {
     });
   },
 
+  // `itemId` is the order LINE's id: in the demo that is the line key (the dish id, plus the chosen choice ids when it has options), so two lines of
+  // the same dish with different choices are two checklist rows. Lines carry their `options` through to the snapshot untouched.
   async toggleChecked(_restaurant, orderId, itemId) {
     updateDb((db) => {
       const stored = find(db, orderId);

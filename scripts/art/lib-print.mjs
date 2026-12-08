@@ -298,8 +298,8 @@ export async function textCoverage(sharp, text, targetHeight, letterSpacingEm) {
 export async function buildCardPlane(sharp, CARD_CFG = CARD) {
   const { planeW: W, planeH: H } = CARD_CFG;
   const plane = newPlane(W, H);
-  const module = Math.round((CARD_CFG.qrWidth * W) / QR_SIZE); // whole pixels per module, so the squares are crisp
-  const qrSize = module * QR_SIZE;
+  const cell = Math.round((CARD_CFG.qrWidth * W) / QR_SIZE); // whole pixels per module, so the squares are crisp
+  const qrSize = cell * QR_SIZE;
   const logo = await logoCoverage(sharp, Math.round(CARD_CFG.logoWidth * W));
   const text = await textCoverage(sharp, CARD_CFG.text, Math.round(CARD_CFG.textHeight * H), CARD_CFG.letterSpacing);
   const gap1 = Math.round(CARD_CFG.gapQrLogo * H);
@@ -313,14 +313,14 @@ export async function buildCardPlane(sharp, CARD_CFG = CARD) {
   for (let my = 0; my < QR_SIZE; my += 1) {
     for (let mx = 0; mx < QR_SIZE; mx += 1) {
       if (!modules[my][mx]) continue;
-      for (let y = 0; y < module; y += 1) for (let x = 0; x < module; x += 1) qrCov[(my * module + y) * qrSize + mx * module + x] = 1;
+      for (let y = 0; y < cell; y += 1) for (let x = 0; x < cell; x += 1) qrCov[(my * cell + y) * qrSize + mx * cell + x] = 1;
     }
   }
   blit(plane, qrCov, qrSize, qrSize, qrLeft, top);
   const logoTop = top + qrSize + gap1;
   blit(plane, logo.cov, logo.width, logo.height, Math.round((W - logo.width) / 2), logoTop);
   blit(plane, text.cov, text.width, text.height, Math.round((W - text.width) / 2), logoTop + logo.height + gap2);
-  return { plane, layout: { qrSize, module, qrTop: top, logoTop, stack, bottomMargin: H - (top + stack), topMargin: top } };
+  return { plane, layout: { qrSize, module: cell, qrTop: top, logoTop, stack, bottomMargin: H - (top + stack), topMargin: top } };
 }
 
 export async function buildPhonePlane(sharp) {

@@ -6,6 +6,7 @@
 // Times (accepted, closed) are written by the database server, never by the browser, so two kitchen screens agree.
 import { supabase } from '@/lib/supabase/client';
 import type { KitchenService, KitchenSnapshot, OrderStatus } from '../types';
+import { toOrder } from './guest-mappers';
 import { callRpc, ServiceError } from './rpc';
 
 const HEALTHY_POLL_MS = 20000;
@@ -35,8 +36,10 @@ export const liveKitchen: KitchenService = {
       }
       inFlight = true;
       try {
-        const next = await callRpc<KitchenSnapshot>('kitchen_snapshot', { p_restaurant: restaurant.id });
+        const raw = await callRpc<KitchenSnapshot>('kitchen_snapshot', { p_restaurant: restaurant.id });
         if (stopped) return;
+        // Every order line carries its chosen options (`[]` when none) and every order its applied offer (null when none), whatever version of the database function answered.
+        const next: KitchenSnapshot = { ...raw, active: raw.active.map(toOrder), history: raw.history.map(toOrder) };
         // An unchanged snapshot is handed over as the same object, so the screen does not redraw for nothing.
         const signature = JSON.stringify(next);
         if (signature !== lastSignature || !last) {
