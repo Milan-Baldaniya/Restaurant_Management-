@@ -35,6 +35,7 @@ Deliver exactly four things, in this order of work: **B** owner menu-creation (a
 | 4.3 | C2 offers data layer; C4 guest offers UI (`CONTRACT-C.md`) | agents | done (tsc, eslint, unit; e2e written, run in 3.6) |
 | 4.4 | C3 owner offer editor (done with L3), applied offer in the back office (`OrderDetail` `discountLabel`, kitchen ticket, invoice) | agent / lead | done (e2e run in 3.6) |
 | 5 | Phase A: Direction (wait for the owner), `?menu=v2`, library pipeline | lead + lanes | Direction written 2026-12-08 (`DIRECTION-A.md`: audit, five lines, three decisions to confirm); WAITING for the owner's answer, no UI work started. Phases B and C are pushed (`03c7c72`, deployed to www.restonu.in, smoke-checked in a real browser: menus of patel-fastfood and raju load, 0 console errors, 0 bad responses, no horizontal overflow) |
+| 5b | **Combos made of the menu's own dishes** (owner's request 2026-12-08, before phase A): spec `combo-spec.md`, contract `CONTRACT-D.md`; DB migration `20261211120000_menu_combos.sql` (applied), `tests/db/menu-combos.test.mjs` 12/12, `src/lib/menu/links.ts` + 9 unit tests (lead, done); lanes D2 data layer, D3 owner editor, D4 guest, D5 kitchen/orders/counting | lead + agents | lanes launching |
 | 6 | Docs (`docs/08`, `docs/11-menu-options-offers.md`, `docs/12-food-image-library.md`), completion report | lead | open |
 
 ## 4. Decisions
@@ -54,6 +55,11 @@ Deliver exactly four things, in this order of work: **B** owner menu-creation (a
 - **M-13** (phase C) `offers` gain `kind`, `buy_qty`, `get_qty`, `scope_kind` + `scope_category_id` / `scope_item_ids` (a dangling id matches nothing: the offer is worth 0, never "everything"), `auto_apply`; `orders.offer_snapshot` keeps the applied offer for receipts; an automatic offer has a code like any other offer (an internal name; the guest never sees or types it). The client sends only the code the guest TYPED; the server chooses among typed and automatic offers.
 - **M-14** The client engine (`offers.ts`) is handed only offers that are live (`guest_offers` already filters inactive, out-of-window, used-up offers and the module switch); redemptions are the server's business.
 - **M-15** A property I first assumed ("adding any dish never lowers a buy-get discount") is false by the spec itself (the cheapest units are the free ones: a cheaper added unit becomes the free one, as in Shopify and Oracle Commerce); the metamorphic tests say what really holds (out-of-scope items change nothing, a dearer eligible unit never lowers it, line order and quantity splitting change nothing).
+
+- **M-17** (combos) A combo is an ordinary dish whose option choices LINK existing dishes (`choice.itemId`, `qty`); a choice's name is only a cache, the dish is the truth (live names in all languages, availability, picture). No typed combo contents, so no duplicates and no "burger / barger". Replaces the first answer that put a combo's contents in the description.
+- **M-18** (combos) `menu_items.is_listed`: a dish can be kept off the menu (and not orderable alone) yet be a combo part. A linked dish's own options are ignored. No nesting (the `links_guard` trigger). A deleted part is never free: its choice is unavailable. The screens refuse to delete a dish a combo uses.
+- **M-19** (combos) Counting goes by dish id: units of a dish = sold alone + inside combos; a combo also counts as itself; revenue stays on the combo. The kitchen history's top dishes used to group by the typed English name (the very bug the owner described); it now groups by id.
+- **M-20** (combos) `place_order` was PATCHED (one condition) instead of rewritten a third time; `resolve_options`, `guest_menu` replaced; every guard of the live function is asserted by the migration.
 
 ## 5. Modified files (kept current)
 

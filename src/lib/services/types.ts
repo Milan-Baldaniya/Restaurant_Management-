@@ -69,6 +69,16 @@ export interface ItemOptionChoice {
   available: boolean;
   /** Pre-selected when the sheet opens. */
   isDefault?: boolean;
+  /**
+   * A combo part: this choice stands for an existing dish of the same restaurant (docs/menu/combo-spec.md). `name` is then only a cache of the dish's names;
+   * the guest menu and the order snapshot carry the dish's live names, `imageUrl` and `dietary` instead, and `available` also needs the dish to be on sale.
+   */
+  itemId?: string;
+  /** How many of the linked dish this choice includes, 1 to 10 (1 when absent). Only with `itemId`. */
+  qty?: number;
+  /** Resolved by the guest menu for a linked choice; never stored. */
+  imageUrl?: string | null;
+  dietary?: Dietary | null;
 }
 
 /** A group of choices on a dish ("Size", "Extras", "Choose your sabzi"). A group is required exactly when `min >= 1`. */
@@ -89,6 +99,9 @@ export interface OrderLineOption {
   choiceId: string;
   choiceName: LocalizedText;
   delta: number;
+  /** A combo part: the dish this choice stood for, and how many of it (1 when absent). Counting by dish uses these (docs/menu/combo-spec.md, section 5). */
+  itemId?: string;
+  qty?: number;
 }
 
 /** What `menu.bulkUpdate` changes on many dishes at once. Copying sizes and extras to other dishes sends `options` (replacing the target dishes' options). */
@@ -114,6 +127,8 @@ export interface MenuItem {
   imageUrl: string | null;
   dietary: Dietary | null;
   isAvailable: boolean;
+  /** False: kept off the guest menu and not orderable on its own, still usable as a combo part ("Show on the menu" off). Absent means true. */
+  isListed?: boolean;
   isPopular: boolean;
   /** 0 (mild) to 3 (very hot); `null` or absent when the restaurant does not say. */
   spiceLevel?: 0 | 1 | 2 | 3 | null;

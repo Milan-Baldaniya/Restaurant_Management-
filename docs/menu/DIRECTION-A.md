@@ -41,7 +41,7 @@ Not found (checked against `signs.md`): gradients, glows, glass, emoji, gradient
 
 ## 4. Three decisions I made for the owner, which he can change
 
-1. **Category icons.** Each category gets an icon automatically from its name (Breads, Starters, Desserts, Drinks, Thali, South Indian, ...) through a small table, and the owner can change it in the category editor. This adds one column (`categories.icon`, migration `20261211120000`, backward compatible). The alternative is that every owner must pick an icon by hand.
+1. **Category icons.** Each category gets an icon automatically from its name (Breads, Starters, Desserts, Drinks, Thali, South Indian, ...) through a small table, and the owner can change it in the category editor. This adds one column (`categories.icon`, migration `20261212120000`, backward compatible). The alternative is that every owner must pick an icon by hand.
 2. **A dish without a photo** shows the circle in the category's tone with the category icon (the signature), not a bare text card.
 3. **Quick add.** A dish with no required choice is added by the "+" at once (fewer taps for the most common order); a dish with a required choice (size, thali) opens the sheet. The alternative is that every tap on any dish opens the sheet first.
 
