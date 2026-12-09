@@ -104,7 +104,8 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
       <TopBar entry={entry} ordering={ordering} widthClass={widthClass} />
 
       <main id="main" className={`${widthClass} flex-1 px-4 pt-2 m3-medium:px-6 ${ordering && cart.count > 0 ? 'pb-28' : 'pb-12'}`}>
-        <div className="grid gap-6 m3-large:grid-cols-[minmax(0,1100px)_22rem] m3-large:gap-8">
+        {/* The order panel is only beside the menu of a restaurant that takes orders: a Free menu is one column, the whole width of the page. */}
+        <div className={`grid gap-6 ${ordering ? 'm3-large:grid-cols-[minmax(0,1100px)_22rem] m3-large:gap-8' : ''}`}>
           <div className="flex min-w-0 flex-col gap-4">
             {/* The offer line, search, band and tabs arrive together with the dishes (the loader stands in until then), so nothing already on the screen is pushed down. */}
             {ready ? <OfferLine offers={offers} categories={categories} ordering={ordering} /> : null}
