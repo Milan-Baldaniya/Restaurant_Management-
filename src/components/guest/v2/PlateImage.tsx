@@ -5,10 +5,10 @@ import Image from 'next/image';
 import { ThinIcon } from './ThinIcon';
 
 /** The plate's shadow: soft, falling to the right and down, in the shadow token (never a black literal). */
-const PLATE_SHADOW = 'shadow-[6px_8px_14px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
+const PLATE_SHADOW = 'shadow-[4px_10px_20px_rgb(var(--md-sys-color-shadow-rgb)/0.32)]';
 /** An empty plate seen from above: the same shadow, a lighter rim just inside the edge and a soft shade at the top of the well. */
 const EMPTY_PLATE_SHADOW =
-  'shadow-[6px_8px_14px_rgb(var(--md-sys-color-shadow-rgb)/0.35),inset_0_0_0_6px_rgb(var(--md-sys-color-on-primary-rgb)/0.10),inset_0_12px_28px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
+  'shadow-[4px_10px_20px_rgb(var(--md-sys-color-shadow-rgb)/0.32),inset_0_0_0_6px_rgb(var(--md-sys-color-on-primary-rgb)/0.10),inset_0_12px_28px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
 
 /**
  * The signature of the new guest menu (docs/menu/guest-v2-spec.md): a dish is a plate, a circle with a soft shadow. With a picture the picture fills the circle (a

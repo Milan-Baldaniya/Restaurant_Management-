@@ -921,21 +921,23 @@ test.describe('the dish card', () => {
     expect(hit.height).toBeGreaterThanOrEqual(cardBox.height - 1);
   });
 
-  test('the tile is 148 : 173, deep with the pattern; the plate is a square 8 px from the sides and 12 px from the bottom, round, with a soft shadow falling right and down', async ({ page }) => {
+  test('the card is the reference pop-out card: a deep tile 57 percent of a 148 : 175 block, and a round plate as wide as the tile whose middle is the bottom edge of the tile', async ({ page }) => {
     await openDemo(page);
     const t = (await tile(page, 'paneer-tikka').boundingBox())!;
     const p = (await dish(page, 'paneer-tikka').getByTestId('plate').boundingBox())!;
-    expect(Math.abs(t.width / t.height - 148 / 173), 'the reference\'s proportion').toBeLessThanOrEqual(0.01);
-    expect(Math.abs(p.x - t.x - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(t.x + t.width - (p.x + p.width) - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(t.y + t.height - (p.y + p.height) - 12)).toBeLessThanOrEqual(1);
+    const block = t.height / 0.57;
+    expect(Math.abs(t.width / block - 148 / 175), 'the block is 148 : 175').toBeLessThanOrEqual(0.012);
+    expect(Math.abs(p.x - t.x), 'the plate is as wide as the tile').toBeLessThanOrEqual(1);
+    expect(Math.abs(p.width - t.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(p.width - p.height), 'square').toBeLessThanOrEqual(1);
-    expect(p.width / t.width, '89 percent of the tile').toBeGreaterThan(0.85);
-    expect(p.y, 'it overlaps the top row\'s lower edge (8 + 28 px from the top)').toBeLessThan(t.y + 36);
+    // It starts about 27 px (15.4 percent of the block) under the top of the tile; its middle is the bottom edge of the tile, so half of it hangs out of the tile.
+    expect(Math.abs(p.y - t.y - block * 0.154), 'the plate starts 15.4 percent of the block under the top').toBeLessThanOrEqual(2);
+    expect(Math.abs(p.y + p.height / 2 - (t.y + t.height)), 'the middle of the plate is the bottom edge of the tile').toBeLessThanOrEqual(block * 0.03);
+    expect(p.y + p.height, 'the lower part hangs out below the tile').toBeGreaterThan(t.y + t.height + 40);
     const style = await dish(page, 'paneer-tikka').getByTestId('plate').evaluate((el) => ({ radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), shadow: getComputedStyle(el).boxShadow }));
     expect(style.radius).toBeGreaterThanOrEqual(p.width / 2);
-    expect(style.shadow, 'offset right and down').toMatch(/ 6px 8px 14px/);
-    expect(await tile(page, 'paneer-tikka').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)), '8 px corners').toBe(8);
+    expect(style.shadow, 'a soft shadow, offset right and down').toMatch(/ 4px 10px 20px/);
+    expect(await tile(page, 'paneer-tikka').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)), '10 px corners').toBe(10);
   });
 
   test('the tile\'s top row: the status word and the veg mark at the left, the price at the right; "from" for a required size, and extras alone do not make it "from"', async ({ page }) => {
@@ -979,22 +981,22 @@ test.describe('the dish card', () => {
     expect((await word.boundingBox())!.width, 'drawn on a 3-column tile').toBeGreaterThan(20);
   });
 
-  test('under the tile, 10 px below it: the name (22 px), two lines of description and the arrow at the right of them', async ({ page }) => {
+  test('under the plate, 8 px below it: the name (20 px), two lines of description and the arrow at the right of them', async ({ page }) => {
     await openDemo(page);
     const card = dish(page, 'paneer-tikka');
-    const t = (await tile(page, 'paneer-tikka').boundingBox())!;
+    const plate = (await card.getByTestId('plate').boundingBox())!;
     const heading = card.getByRole('heading', { level: 3 });
     const arrow = (await card.getByTestId('card-arrow').boundingBox())!;
     const description = card.locator('h3 + div p');
     await expect(heading).toHaveText('Paneer tikka');
     const h = (await heading.boundingBox())!;
     const d = (await description.boundingBox())!;
-    expect(h.y - (t.y + t.height), 'the name is about 10 px under the tile (the tag line, when there is one, comes between)').toBeLessThanOrEqual(30);
-    expect(await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(22);
+    expect(h.y - (plate.y + plate.height), 'the name is about 8 px under the plate (the tag line, when there is one, comes between)').toBeLessThanOrEqual(30);
+    expect(await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(20);
     expect(await description.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(12);
     expect(d.height, 'two lines of 16 px at most').toBeLessThanOrEqual(33);
     expect(arrow.x, 'the arrow is right of the description').toBeGreaterThanOrEqual(d.x + d.width - 1);
-    expect(arrow.width).toBe(20);
+    expect(arrow.width).toBe(16);
     expect(arrow.y + arrow.height, 'on the last line').toBeLessThanOrEqual(d.y + d.height + 4);
     expect(await paint(card.getByRole('heading', { level: 3 }), 'color')).toBe(await menuColour(page, 'ink', 'color'));
     expect(await paint(description, 'color')).toBe(await menuColour(page, 'ink-muted', 'color'));
