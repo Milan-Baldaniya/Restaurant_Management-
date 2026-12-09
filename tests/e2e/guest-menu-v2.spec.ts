@@ -663,12 +663,12 @@ test.describe('the category band', () => {
 // ── The title and the diet tabs ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 test.describe('the title and the diet tabs', () => {
-  test('the category\'s name is centred under the band, 28 px, with the diet tabs 12 px under it', async ({ page }) => {
+  test('the category\'s name is centred under the band, 24 px, with the diet tabs 12 px under it', async ({ page }) => {
     await openDemo(page);
     await chooseTab(page, 'cat-starters');
     const heading = title(page);
     await expect(heading).toHaveText('Starters');
-    expect(await heading.evaluate((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), align: getComputedStyle(el).textAlign, tag: el.tagName }))).toEqual({ size: 28, align: 'center', tag: 'H2' });
+    expect(await heading.evaluate((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), align: getComputedStyle(el).textAlign, tag: el.tagName }))).toEqual({ size: 24, align: 'center', tag: 'H2' });
     const bandBox = (await band(page).boundingBox())!;
     const box = (await heading.boundingBox())!;
     const tabs = (await page.getByTestId('diet-filters').boundingBox())!;
@@ -1065,9 +1065,17 @@ test.describe('the dish card', () => {
     await closeSheet(page);
   });
 
-  test('a menu with no pictures draws every plate as the same circle with its category\'s thin icon, in the raised deep tone', async ({ page }) => {
+  test('a menu with no pictures draws every plate as the same circle with its category\'s thin icon, drawn as an empty plate: the deep colour darkened, the icon in the muted cream', async ({ page }) => {
     await openDemo(page);
-    const deepRaised = await menuColour(page, 'deep-raised');
+    // The plate is the deep colour mixed with the shadow colour (the reference's dark bowl on its navy tile).
+    const bowl = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'color-mix(in srgb, var(--menu-deep) 62%, rgb(var(--md-sys-color-shadow-rgb)))';
+      document.querySelector('[data-testid="menu-v2"]')!.appendChild(probe);
+      const colour = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return colour;
+    });
     for (const [tabId, dishId, glyph] of [
       ['cat-starters', 'paneer-tikka', 'tapas'],
       ['cat-breads', 'butter-naan', 'bakery_dining'],
@@ -1081,8 +1089,8 @@ test.describe('the dish card', () => {
       const plate = dish(page, dishId).getByTestId('plate');
       await expect(plate).toContainText(glyph);
       await expect(plate.locator('.material-symbols-rounded-light')).toHaveCount(1);
-      expect(await paint(plate, 'backgroundColor')).toBe(deepRaised);
-      expect(await plate.evaluate((el) => getComputedStyle(el.querySelector('.material-symbols-rounded-light')!).color)).toBe(await menuColour(page, 'on-deep', 'color'));
+      expect(await paint(plate, 'backgroundColor')).toBe(bowl);
+      expect(await plate.evaluate((el) => getComputedStyle(el.querySelector('.material-symbols-rounded-light')!).color)).toBe(await menuColour(page, 'on-deep-muted', 'color'));
       const box = (await plate.boundingBox())!;
       expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
     }

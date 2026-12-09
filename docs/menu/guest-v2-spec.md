@@ -75,7 +75,7 @@ The gate is a **side-by-side look** against the reference at 375, 768 and 1280 p
 
 Looked at in the browser at 375, 768 and 1280 px, light and dark, English and Hindi, with photos (the real `raju` menu) and without (the demo restaurant); side by side with `pin-orig.jpg`. Same structure, screen by screen. What differs, on purpose or because the product needs it:
 
-- **Colour and pattern:** the restaurant's own colour (the default orange gives a brick-brown, a blue seed gives the reference's navy) on the cream; a jaali lattice instead of the reference's wave pattern (owner's choice).
+- **Colour and pattern:** a restaurant on the default colour (the Restonu orange) gets the reference's own navy and red; a restaurant with a colour of its own keeps it, deepened (a blue seed gives a navy close to the reference's, a green one a deep green), on the cream; a jaali lattice instead of the reference's wave pattern (owner's choice).
 - **Top bar:** the name is `title-medium` in the brand serif (up to three lines), not hand-lettered; the table line ("Table 5" / "Parcel") sits under it; the bar is therefore 56 to 76 px, not 56. The cart badge shows only when something is in the order; the cart button exists only for a restaurant that takes orders (a Free menu has no cart, waiter or orders).
 - **Offer strip** (the reference has none): 44 px, between the bar and the band; the first thing the owner asked for.
 - **Band:** a label that wraps to two lines ("Main course" at 375 px) makes the band 72 px; icons stay on one line (labels go under them). Labels are cut with an ellipsis after two lines.

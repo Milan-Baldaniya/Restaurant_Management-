@@ -6,6 +6,9 @@ import { ThinIcon } from './ThinIcon';
 
 /** The plate's shadow: soft, falling to the right and down, in the shadow token (never a black literal). */
 const PLATE_SHADOW = 'shadow-[6px_8px_14px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
+/** An empty plate seen from above: the same shadow, a lighter rim just inside the edge and a soft shade at the top of the well. */
+const EMPTY_PLATE_SHADOW =
+  'shadow-[6px_8px_14px_rgb(var(--md-sys-color-shadow-rgb)/0.35),inset_0_0_0_6px_rgb(var(--md-sys-color-on-primary-rgb)/0.10),inset_0_12px_28px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
 
 /**
  * The signature of the new guest menu (docs/menu/guest-v2-spec.md): a dish is a plate, a circle with a soft shadow. With a picture the picture fills the circle (a
@@ -47,10 +50,10 @@ export function PlateImage({
   const shown = Boolean(src) && !failed;
   const iconPlate = shown
     ? ''
-    : `bg-[var(--menu-deep-raised,rgb(var(--md-sys-color-primary-container-rgb)))] text-[color:var(--menu-on-deep,rgb(var(--md-sys-color-on-primary-container-rgb)))] ${dimmed ? 'opacity-60 grayscale' : ''}`;
+    : `bg-[color-mix(in_srgb,var(--menu-deep,rgb(var(--md-sys-color-primary-container-rgb)))_62%,rgb(var(--md-sys-color-shadow-rgb)))] text-[color:var(--menu-on-deep-muted,rgb(var(--md-sys-color-on-primary-container-rgb)))] ${dimmed ? 'opacity-60 grayscale' : ''}`;
   return (
     <span
-      className={`relative block aspect-square w-full overflow-hidden rounded-full ${flat ? '' : PLATE_SHADOW} ${iconPlate} ${className}`}
+      className={`relative block aspect-square w-full overflow-hidden rounded-full ${flat ? '' : shown ? PLATE_SHADOW : EMPTY_PLATE_SHADOW} ${iconPlate} ${className}`}
       data-testid="plate"
       data-plate={shown ? 'photo' : 'icon'}
     >

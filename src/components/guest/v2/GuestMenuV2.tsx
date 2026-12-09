@@ -179,7 +179,7 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
 
             {hasMenu ? (
               <div ref={contentRef} className="scroll-mt-[var(--band-h)] pt-6">
-                <h2 id={titleId} data-testid="section-title" className={`${PAGE_X} m-0 break-words text-center text-m3-headline-medium text-[color:var(--menu-ink)]`}>
+                <h2 id={titleId} data-testid="section-title" className={`${PAGE_X} m-0 break-words text-center text-m3-headline-small text-[color:var(--menu-ink)]`}>
                   {title}
                 </h2>
                 {showTabs ? (

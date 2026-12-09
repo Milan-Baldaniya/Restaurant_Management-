@@ -174,6 +174,12 @@ export interface ExtraTones {
 
 const CREAM_HUE = 99;
 const CREAM_CHROMA = 7;
+// A restaurant that has chosen no colour of its own (its seed is the Restonu orange) gets the reference's colours for the menu: its navy (hue 267, chroma 38; the
+// reference measures #2F4B82) and its red for the arrow, the underline and the badge (hue 27). A restaurant with a colour of its own keeps it, deepened.
+const REFERENCE_NAVY_HUE = 267;
+const REFERENCE_NAVY_CHROMA = 38;
+const REFERENCE_RED_HUE = 27;
+const REFERENCE_RED_CHROMA = 66;
 
 function clampNumber(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
@@ -182,9 +188,10 @@ function clampNumber(value: number, low: number, high: number): number {
 export function generateExtraTones({ brandPrimaryHex, dark = false }: ExtraTonesOptions): ExtraTones {
   const seed = Hct.fromInt(argbFromHex(brandPrimaryHex));
   const mono = brandPrimaryHex.toUpperCase() === MONOCHROME_SEED;
-  const hue = seed.hue;
+  const reference = brandPrimaryHex.toUpperCase() === BRAND_SEED;
+  const hue = reference ? REFERENCE_NAVY_HUE : seed.hue;
   // A vivid brand colour is calmed for large areas; a muted one is kept from going grey.
-  const chroma = mono ? 0 : clampNumber(seed.chroma * 0.6, 24, 44);
+  const chroma = mono ? 0 : reference ? REFERENCE_NAVY_CHROMA : clampNumber(seed.chroma * 0.6, 24, 44);
   const hex = (h: number, c: number, tone: number) => hexFromArgb(Hct.from(h, c, tone).toInt());
 
   // Deep: tone 30 (the reference's navy is 32), darkened until cream text on it reads at 4.5 : 1, whatever the hue.
@@ -211,9 +218,9 @@ export function generateExtraTones({ brandPrimaryHex, dark = false }: ExtraTones
     deepRaised: hex(hue, chroma, deepTone + 7),
     onDeep: hex(CREAM_HUE, 8, 94),
     onDeepMuted: hex(CREAM_HUE, 6, mutedTone),
-    accent: hex(hue, mono ? 0 : Math.max(chroma, 36), accentTone),
+    accent: reference ? hex(REFERENCE_RED_HUE, REFERENCE_RED_CHROMA, accentTone) : hex(hue, mono ? 0 : Math.max(chroma, 36), accentTone),
     ink: dark ? hex(CREAM_HUE, 8, 94) : hex(hue, chroma, deepTone),
     inkMuted: dark ? hex(CREAM_HUE, 6, mutedTone) : hex(hue, mono ? 0 : chroma * 0.8, inkMutedTone),
-    pattern: hex(hue, chroma, deepTone + 6),
+    pattern: hex(hue, chroma, deepTone + 4),
   };
 }

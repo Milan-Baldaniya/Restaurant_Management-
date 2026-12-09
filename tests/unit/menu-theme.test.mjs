@@ -50,10 +50,24 @@ test("in light mode the ground is the reference's cream, the same for every rest
   assert.ok(hct(orange.ground).tone > 90);
 });
 
-test("the deep colour is the brand's hue at a deep tone: orange gives brick-brown, blue gives the reference's navy", () => {
-  const orange = hct(generateExtraTones({ brandPrimaryHex: SEEDS.orange }).deep);
+test("a restaurant on the default colour (the Restonu orange) gets the reference's navy and red; the cream is the same", () => {
+  const t = generateExtraTones({ brandPrimaryHex: SEEDS.orange });
+  const deep = hct(t.deep);
+  assert.ok(deep.hue > 255 && deep.hue < 280, `navy hue ${deep.hue}`);
+  assert.ok(Math.abs(deep.tone - 30) < 4, `navy tone ${deep.tone}`);
+  assert.ok(deep.chroma > 30, 'a navy, not a grey');
+  const accent = hct(t.accent);
+  assert.ok(accent.hue > 15 && accent.hue < 40, `the accent is red: hue ${accent.hue}`);
+  assert.ok(accent.chroma > 40, 'a clear red');
+  assert.equal(t.ground, '#efe8d7');
+  // The dark ground is tinted by the same navy.
+  assert.ok(hct(generateExtraTones({ brandPrimaryHex: SEEDS.orange, dark: true }).ground).hue > 255);
+});
+
+test("the deep colour is the brand's hue at a deep tone: an orange of the restaurant's own gives brick-brown, blue gives the reference's navy", () => {
+  const orange = hct(generateExtraTones({ brandPrimaryHex: '#E65100' }).deep);
   const blue = hct(generateExtraTones({ brandPrimaryHex: SEEDS.blue }).deep);
-  assert.ok(Math.abs(orange.hue - 47.6) < 6, `orange hue ${orange.hue}`);
+  assert.ok(orange.hue > 30 && orange.hue < 55, `orange hue ${orange.hue}`);
   assert.ok(orange.tone > 24 && orange.tone < 34, `orange tone ${orange.tone}`);
   assert.ok(blue.hue > 255 && blue.hue < 280, `blue hue ${blue.hue}`);
   assert.ok(blue.chroma > 24, 'a blue deep is blue, not grey');
