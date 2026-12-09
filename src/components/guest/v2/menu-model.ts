@@ -55,6 +55,44 @@ export function dietKinds(categories: readonly { items: readonly Pick<MenuItem, 
 }
 export const showsDietTabs = (kinds: readonly Dietary[]): boolean => kinds.length >= 2;
 
+// ── What the page shows: one list of dishes ────────────────────────────────────────────────────────────────────────────────────
+
+/** The dishes of a list that match the diet filter; no kind chosen is every dish. (`useMenuBrowse` filters the categories this way; the Popular list is filtered here.) */
+export function filterByDiet<T extends Pick<MenuItem, 'dietary'>>(items: readonly T[], diets: ReadonlySet<Dietary>): T[] {
+  return diets.size === 0 ? [...items] : items.filter((item) => !!item.dietary && diets.has(item.dietary));
+}
+
+/** The id the Popular tab of the band has (`category-popular`); no category can have it, a category's id is the database's own. */
+export const POPULAR_ID = 'popular';
+
+/** What the page shows under its title: the search results (every dish that matches, across the categories), the Popular list, or one category. */
+export interface PageView<T = MenuItem> {
+  kind: 'results' | 'popular' | 'category';
+  /** The band tab that is chosen: `POPULAR_ID`, a category's id, or null while the search results are shown (nothing in the band is chosen then). */
+  tabId: string | null;
+  items: T[];
+}
+
+/**
+ * Decides what the new menu's page shows (docs/menu/guest-v2-spec.md, section 3). With a search typed it is the results: every item of `visible` (the categories already
+ * filtered by the search and the diet) in one flat list. Otherwise the chosen tab: Popular, when the menu has popular dishes to say so about and the guest has chosen it
+ * (it is what a guest sees first), with the diet filter applied to it; else the category `activeId`, with only its dishes that pass the filter (an empty list when none
+ * does: the page then offers to clear the filters). `popularChosen` is whether the guest has not picked a category since the page opened.
+ */
+export function pageView<T extends Pick<MenuItem, 'dietary'>>(input: {
+  searching: boolean;
+  popularChosen: boolean;
+  activeId: string | undefined;
+  visible: readonly { id: string; items: readonly T[] }[];
+  popular: readonly T[];
+  diets: ReadonlySet<Dietary>;
+}): PageView<T> {
+  const { searching, popularChosen, activeId, visible, popular, diets } = input;
+  if (searching) return { kind: 'results', tabId: null, items: visible.flatMap((category) => category.items) };
+  if (popularChosen && showsPopular(popular.length, false)) return { kind: 'popular', tabId: POPULAR_ID, items: filterByDiet(popular, diets) };
+  return { kind: 'category', tabId: activeId ?? null, items: [...(visible.find((category) => category.id === activeId)?.items ?? [])] };
+}
+
 /** True when a dish that is shown uses a library picture, so the foot of the menu says the pictures are for illustration. */
 export const showsLibraryNote = (categories: readonly { items: readonly Pick<MenuItem, 'imageUrl'>[] }[]): boolean =>
   categories.some((category) => category.items.some((item) => isLibraryImage(item.imageUrl)));

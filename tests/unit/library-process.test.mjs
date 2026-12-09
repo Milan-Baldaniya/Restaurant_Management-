@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { FOOD_LIBRARY } from '../../src/lib/food-library/catalog.ts';
-import { QA, OUTPUT, judge, listPictures, parseArgs, readCatalogKeys, formatReport } from '../../scripts/library-process.mjs';
+import { QA, OUTPUT, judge, listPictures, parseArgs, readCatalogKeys, formatReport, roundAlpha } from '../../scripts/library-process.mjs';
 
 const sharp = createRequire(import.meta.url)('sharp');
 sharp.cache(false); // on Windows sharp otherwise keeps a picture file locked, and the next run of the script could not overwrite it
@@ -103,6 +103,38 @@ test('the rules in numbers', () => {
     minSide: 1024, squareTolerance: 0.03, coverageMin: 0.9, coverageMax: 1.005, maxOffset: 0.02, maxCornerSpread: 12, maxBackgroundDrift: 12, minPicturesForMedian: 3, minRoundness: 0.93,
   });
   assert.deepEqual([OUTPUT.size, OUTPUT.quality], [512, 80]);
+});
+
+test('roundAlpha: transparent outside the vessel, and the ring of background between a too-big circle and the plate is transparent too', () => {
+  const n = 128;
+  const bg = [24, 24, 24];
+  const plate = { x: 66, y: 62, r: 54 }; // the real plate: a little off the measured circle (centre 64, 64; radius 60), which also takes in a margin of background
+  const rgb = Buffer.alloc(n * n * 3);
+  for (let y = 0; y < n; y += 1) {
+    for (let x = 0; x < n; x += 1) {
+      const inside = Math.hypot(x + 0.5 - plate.x, y + 0.5 - plate.y) <= plate.r;
+      const colour = !inside ? bg : Math.hypot(x + 0.5 - plate.x, y + 0.5 - plate.y) < 10 ? [30, 28, 26] : [214, 204, 186]; // a dark spot in the middle of the plate (a dark curry)
+      rgb.set(colour, (y * n + x) * 3);
+    }
+  }
+  const out = roundAlpha(rgb, n, { x: 64, y: 64 }, 60, bg);
+  const alphaAt = (x, y) => out[(y * n + x) * 4 + 3];
+  assert.equal(out.length, n * n * 4);
+  assert.equal(alphaAt(2, 2), 0, 'the corner');
+  assert.equal(alphaAt(126, 64), 0, 'outside the circle');
+  assert.equal(alphaAt(66, 62), 255, 'the dark spot in the middle of the plate stays opaque: only the outer band looks at the colour');
+  assert.equal(alphaAt(66, 20), 255, 'the plate');
+  assert.equal(alphaAt(66, 104), 255, 'the plate, near its lower rim');
+  // Left of the plate (its rim is at x = 12, the circle reaches x = 4, its outer band starts at 96 percent of the radius, x = 6.4): the background in the band is
+  // transparent, the plate is opaque.
+  assert.equal(alphaAt(5, 62), 0, 'the ring of background in the circle, in the band');
+  assert.equal(alphaAt(16, 62), 255, 'the plate just inside its rim');
+  // The picture keeps its colours under the alpha.
+  assert.deepEqual([...out.subarray((20 * n + 66) * 4, (20 * n + 66) * 4 + 3)], [214, 204, 186]);
+  // The inside stays opaque with no background to compare to: a vessel that fills its circle loses nothing.
+  const solid = roundAlpha(Buffer.alloc(n * n * 3, 200), n, { x: 64, y: 64 }, 60, bg);
+  assert.equal(solid[(64 * n + 64) * 4 + 3], 255);
+  assert.equal(solid[(64 * n + 6) * 4 + 3], 255, 'right at the rim, still opaque (the pixel is not the background)');
 });
 
 test('judge: a good picture passes', () => {
@@ -260,9 +292,15 @@ test('the script: reports, writes only the pictures that passed, and exits 1 whe
     assert.deepEqual([meta.format, meta.width, meta.height], ['webp', 512, 512], key);
     assert.ok(fs.statSync(path.join(out, `${key}.webp`)).size <= OUTPUT.maxBytes, `${key} is small`);
   }
-  // The corner watermark is gone from the picture that had one.
-  const corner = await sharp(path.join(out, 'pav_bhaji.webp')).extract({ left: 440, top: 440, width: 72, height: 72 }).greyscale().raw().toBuffer();
-  assert.ok(Math.max(...corner) < 60, 'the sparkle in the corner was painted over with the background');
+  // The picture is round: outside the vessel it is transparent (so the corner watermark of the picture that had one is gone too), inside it is opaque.
+  for (const key of ['masala_dosa', 'pav_bhaji']) {
+    const { data, info } = await sharp(path.join(out, `${key}.webp`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const alphaAt = (x, y) => data[(y * info.width + x) * info.channels + 3];
+    for (const [x, y] of [[2, 2], [509, 2], [2, 509], [509, 509], [470, 470]]) assert.equal(alphaAt(x, y), 0, `${key}: the corner (${x}, ${y}) is transparent`);
+    assert.equal(alphaAt(256, 256), 255, `${key}: the middle is opaque`);
+    assert.equal(alphaAt(256, 30), 255, `${key}: just inside the rim (the vessel covers 95 percent of the width) is opaque`);
+    assert.equal(alphaAt(256, 4), 0, `${key}: the background outside the rim is transparent`);
+  }
   // The manifest: version, time, only passed pictures, sorted by key, with the byte sizes.
   const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
   assert.equal(manifest.version, 1);

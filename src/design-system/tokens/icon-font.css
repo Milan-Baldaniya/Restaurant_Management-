@@ -10,3 +10,12 @@
   font-display: block;
   src: url("/fonts/material-symbols-rounded.woff2") format("woff2");
 }
+/* The thin companion (weight 300, fill 0, only the glyphs in category-icons.ts and ent/icon/light-icons.js, about 10 KB) for the guest menu's line
+   icons: EntIcon `light`. It is requested only when a thin icon is first drawn (the browser loads a face when text uses it). */
+@font-face {
+  font-family: "Material Symbols Rounded Light";
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url("/fonts/material-symbols-rounded-light.woff2") format("woff2");
+}

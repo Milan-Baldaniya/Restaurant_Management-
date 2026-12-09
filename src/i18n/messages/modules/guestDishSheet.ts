@@ -1,10 +1,10 @@
 // Strings for one area of the app, kept in their own file so that areas can be built independently. Add keys to `en`,
 // then give `hi` and `gu` the same keys (the types enforce it). en.ts, hi.ts and gu.ts import this file; do not edit them.
-// Area: the new dish sheet of the guest menu (phase A): photo, options, quantity, Add
+// Area: the dish drawer of the guest menu (phase A, redesigned in phase F): plate, options, quantity, Order
 //
-// Most words of the sheet already exist and are reused: the group sections and their hints (menu.options.*, guestPortal.chooseExactly / clearChoice /
-// stillToChoose / includedTitle / blockedNote), the Add pill (menu.add, menu.options.addWithPrice), "Sold out" (menu.soldOut), the quantity buttons
-// (menu.decrease / menu.increase), the spice and preparation lines (guestPortal.*) and the veg marks (menu.vegShort ...). Only what is new is here.
+// Most words of the drawer already exist and are reused: the group sections and their hints (menu.options.*, guestPortal.chooseExactly / clearChoice /
+// stillToChoose / includedTitle / blockedNote), "Sold out" (menu.soldOut), the quantity buttons (menu.decrease / menu.increase), the spice and preparation
+// lines (guestPortal.*) and the veg marks (menu.vegShort ...). Only what is new is here.
 
 const en = {
   /** The name of the back arrow at the top left of the sheet: it closes the sheet and the menu is where it was. */
@@ -17,8 +17,12 @@ const en = {
   each: 'each',
   /** The name of the quantity pill beside the Add pill. */
   quantityGroup: 'Quantity of {name}',
-  /** Above the disabled Add pill of a dish that is sold out. */
+  /** Above the disabled Order pill of a dish that is sold out. */
   soldOutNow: 'Sold out right now. It cannot be ordered until it is back.',
+  /** The filled pill at the foot of the drawer while the dish cannot be ordered yet (a choice is missing, or it is sold out). */
+  order: 'Order',
+  /** The same pill once it can be ordered: the word and the total of what is chosen ("Order · ₹860"). */
+  orderWithPrice: 'Order · {price}',
 };
 
 const hi: typeof en = {
@@ -28,6 +32,8 @@ const hi: typeof en = {
   each: 'प्रति नग',
   quantityGroup: '{name} की मात्रा',
   soldOutNow: 'अभी खत्म है। जब तक यह वापस नहीं आता, इसे ऑर्डर नहीं किया जा सकता।',
+  order: 'ऑर्डर करें',
+  orderWithPrice: 'ऑर्डर करें · {price}',
 };
 
 const gu: typeof en = {
@@ -37,6 +43,8 @@ const gu: typeof en = {
   each: 'પ્રતિ નંગ',
   quantityGroup: '{name} ની માત્રા',
   soldOutNow: 'હમણાં ખતમ છે. તે પાછું ન આવે ત્યાં સુધી તેનો ઓર્ડર આપી શકાશે નહીં.',
+  order: 'ઓર્ડર કરો',
+  orderWithPrice: 'ઓર્ડર કરો · {price}',
 };
 
 export const guestDishSheetMessages = { en, hi, gu };

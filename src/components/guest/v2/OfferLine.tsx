@@ -4,6 +4,7 @@ import * as React from 'react';
 import { EntBottomSheet, EntIcon, EntIconButton, type EntBottomSheetProps } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import type { MenuCategory, Offer } from '@/lib/services/types';
+import { FOCUS_RING_INSET, PAGE_X } from './layout';
 import { offerWords, rankOffers } from './menu-model';
 
 // EntBottomSheet forwards `sx` and `slotProps` to MUI's SwipeableDrawer, but its type declaration leaves them out (see DishOptionsSheet).
@@ -13,10 +14,11 @@ const Sheet = EntBottomSheet as React.ComponentType<SheetProps>;
 const px44 = (theme: any) => theme.spacing(11);
 
 /**
- * The live offers as one calm row under the top bar: the best offer in words ("Buy 1 Get 1 free on Hara bhara kebab") and "+2 more" when there are others. It is the
- * restaurant's `secondary-container`, the only thing on the page in that role. A tap opens a small sheet that lists every offer: what it does, what it counts and its
- * conditions, and the code a guest must type (an offer that applies by itself says so instead and shows no code, as the offer chips of the current menu do).
- * Nothing is drawn when no offer is live. The words are built from each offer's own fields; the owner's title is kept for screen readers.
+ * The live offers as one thin strip under the top bar (docs/menu/guest-v2-spec.md): the best offer in words ("Buy 1 Get 1 free on Hara bhara kebab") and "+2 more" when
+ * there are others, in `label-large` on the menu's raised ground. The strip is 44 px high, not the contract's 40, so it is a full touch target. A tap opens a small sheet
+ * that lists every offer: what it does, what it counts and its conditions, and the code a guest must type (an offer that applies by itself says so instead and shows no
+ * code, as the offer chips of the current menu do). Nothing is drawn when no offer is live. The words are built from each offer's own fields; the owner's title is kept for
+ * screen readers. The sheet is a dialog in the body, so it keeps the standard surfaces of the design system.
  */
 export function OfferLine({ offers, categories, ordering }: { offers: readonly Offer[]; categories: readonly MenuCategory[]; ordering: boolean }) {
   const { t, locale, number, currency } = useLocale();
@@ -35,18 +37,18 @@ export function OfferLine({ offers, categories, ordering }: { offers: readonly O
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         data-testid="offers"
-        className="md-state-layer flex min-h-11 w-full items-center gap-3 rounded-m3-lg border-0 bg-secondary-container px-4 py-2 text-start text-on-secondary-container focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        className={`md-state-layer flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-none border-0 bg-[var(--menu-ground-raised)] py-1 text-start text-m3-label-large text-[color:var(--menu-ink)] ${PAGE_X} ${FOCUS_RING_INSET}`}
       >
-        <EntIcon name="sell" size={24} />
-        <span className="min-w-0 flex-1 line-clamp-2 break-words text-m3-title-small" data-testid="offer-best">
+        <EntIcon name="sell" size={20} color="var(--menu-accent)" />
+        <span className="min-w-0 flex-1 line-clamp-2 break-words" data-testid="offer-best">
           {best!.line}
         </span>
         {more > 0 ? (
-          <span className="shrink-0 text-m3-label-large" data-testid="offer-more">
+          <span className="shrink-0 text-[color:var(--menu-ink-muted)]" data-testid="offer-more">
             {t('guestMenuV2.offerMore', { count: number(more) })}
           </span>
         ) : null}
-        <EntIcon name="chevron_right" size={24} />
+        <EntIcon name="chevron_right" size={20} color="var(--menu-ink-muted)" />
       </button>
 
       <Sheet

@@ -1,52 +1,113 @@
 'use client';
 
+import * as React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import type { GuestEntry } from '@/lib/guest-session';
-import { RestaurantMark } from '@/components/restaurant/RestaurantBrand';
+import { ICON_BUTTON, PAGE_X } from './layout';
 import { MoreMenu } from './MoreMenu';
-import { WaiterButton } from './WaiterButton';
+import { ThinIcon } from './ThinIcon';
+
+/** The restaurant's round logo mark, 48 px: its logo picture, else its first letter on the menu's deep colour. Decorative: the name is written beside it. */
+function RoundLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
+  const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() ?? '';
+  return logoUrl ? (
+    // Not optimised because logos live in the restaurant's own storage.
+    <Image src={logoUrl} alt="" width={48} height={48} unoptimized data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+  ) : (
+    <span
+      aria-hidden="true"
+      data-testid="restaurant-logo"
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--menu-deep)] bg-[image:var(--menu-pattern)] font-[family-name:var(--md-ref-typeface-brand)] text-m3-title-large text-[color:var(--menu-on-deep)]"
+    >
+      {initial}
+    </span>
+  );
+}
 
 /**
- * The slim bar at the top of the menu (56 px, not sticky): the restaurant's logo and name at the left, one line (the name may cut), with the table under it in
- * `body-small`; at the right, where the restaurant takes orders, the bell that calls the waiter and the guest's orders, then the menu of languages and theme.
- * A Free restaurant's menu has the name and the menu button only: it has no table, no waiter and no orders.
+ * The bar at the top of the menu (docs/menu/guest-v2-spec.md; 56 px high, not sticky): the restaurant's name at the left in the brand's serif face (two lines at most, it
+ * wraps, it never cuts to one), its round logo in the middle, and at the right search, the cart (where the restaurant takes orders: a link to the cart with a red badge
+ * that counts the dishes) and the three-dot menu that holds the language, the theme, Call waiter and My orders. The table the guest sits at (or "Parcel") is the small line
+ * under the name. A Free restaurant's bar has the name, the logo, search and the menu: it has no table, no cart, no waiter and no orders.
+ *
+ * The icons are thin line icons in the ink colour, each in a 44 px button; the group at the right is pulled out by the icon's own padding, so the glyphs line up with the
+ * right edge of the grid below. The side columns are equal while the logo stays in the middle; a name that needs more room than that simply wraps.
  */
-export function TopBar({ entry, ordering, widthClass }: { entry: GuestEntry; ordering: boolean; widthClass: string }) {
-  const { t } = useLocale();
+export function TopBar({
+  entry,
+  ordering,
+  widthClass,
+  cartCount,
+  cartHref,
+  searchOpen,
+  searchPanelId,
+  onToggleSearch,
+  searchToggleRef,
+}: {
+  entry: GuestEntry;
+  ordering: boolean;
+  /** The class of the page's column (its maximum width and centring). */
+  widthClass: string;
+  cartCount: number;
+  cartHref: string;
+  searchOpen: boolean;
+  /** The id of the search row the toggle opens. */
+  searchPanelId: string;
+  onToggleSearch: () => void;
+  searchToggleRef: React.Ref<HTMLButtonElement>;
+}) {
+  const { t, number } = useLocale();
   const { restaurant, table } = entry;
   // No table in the link means takeaway: the same reading as the current menu's table badge.
   const tableLine = !table || table.isParcel ? t('ticket.parcel') : t('ticket.table', { n: table.number });
+  const cartLabel = cartCount > 0 ? `${t('guestMenuV2.cart')}, ${cartCount === 1 ? t('cart.itemOne') : t('cart.itemMany', { count: cartCount })}` : t('guestMenuV2.cart');
 
   return (
-    <header className="bg-surface" data-testid="menu-top-bar">
-      <div className={`${widthClass} flex min-h-14 items-center gap-1 px-4 py-1 m3-medium:px-6`}>
-        <div className="flex min-w-0 flex-1 items-center gap-3" data-testid="restaurant-brand">
-          <RestaurantMark name={restaurant.name} logoUrl={restaurant.logoUrl} />
-          <div className="flex min-w-0 flex-col">
-            <h1 className="m-0 line-clamp-1 break-words text-m3-title-medium font-medium">{restaurant.name}</h1>
-            {ordering ? (
-              <p className="m-0 line-clamp-1 text-m3-body-small text-on-surface-variant" data-testid="table-badge">
-                {tableLine}
-              </p>
-            ) : null}
-          </div>
+    <header data-testid="menu-top-bar">
+      <div className={`${widthClass} ${PAGE_X} grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 py-1`}>
+        <div className="min-w-0" data-testid="restaurant-brand">
+          <h1 className="m-0 line-clamp-3 break-words font-[family-name:var(--md-ref-typeface-brand)] text-m3-title-medium text-[color:var(--menu-ink)]">{restaurant.name}</h1>
+          {ordering ? (
+            <p className="m-0 line-clamp-1 text-m3-body-small text-[color:var(--menu-ink-muted)]" data-testid="table-badge">
+              {tableLine}
+            </p>
+          ) : null}
         </div>
-        {ordering ? (
-          <>
-            <WaiterButton restaurant={restaurant} table={table} />
-            <Link
-              href={`/r/${restaurant.slug}/orders`}
-              data-testid="my-orders-link"
-              aria-label={t('menu.myOrders')}
-              className="md-state-layer inline-flex h-11 w-11 items-center justify-center rounded-m3-full text-on-surface-variant no-underline hover:text-on-surface hover:no-underline"
-            >
-              <EntIcon name="receipt_long" size={24} />
+
+        <RoundLogo name={restaurant.name} logoUrl={restaurant.logoUrl} />
+
+        <div className="-me-2.5 flex items-center justify-self-end">
+          <button
+            ref={searchToggleRef}
+            type="button"
+            data-testid="search-toggle"
+            aria-label={t('menu.searchLabel')}
+            title={t('menu.searchLabel')}
+            aria-expanded={searchOpen}
+            aria-controls={searchOpen ? searchPanelId : undefined}
+            onClick={onToggleSearch}
+            className={ICON_BUTTON}
+          >
+            <ThinIcon name={searchOpen ? 'close' : 'search'} size={24} />
+          </button>
+          {ordering ? (
+            <Link href={cartHref} data-testid="cart-button" aria-label={cartLabel} title={cartLabel} className={ICON_BUTTON}>
+              <ThinIcon name="shopping_cart" size={24} />
+              {cartCount > 0 ? (
+                <span
+                  data-testid="cart-badge"
+                  aria-hidden="true"
+                  className="absolute end-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-error px-1 text-m3-label-small tabular-nums text-on-error"
+                >
+                  {number(cartCount)}
+                </span>
+              ) : null}
             </Link>
-          </>
-        ) : null}
-        <MoreMenu />
+          ) : null}
+          <MoreMenu restaurant={restaurant} table={table} ordering={ordering} />
+        </div>
       </div>
     </header>
   );

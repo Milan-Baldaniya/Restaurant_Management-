@@ -29,10 +29,26 @@ export const isCustomisable = (item: Pick<MenuItem, 'options'>): boolean => opti
  * The tags of a dish as small chips: "Popular" first (as before, only while the dish can be ordered), then its tags by priority, at most two in all.
  * Each chip is a word, never colour alone. `variant` only picks the size and fill that match the surface it sits on.
  */
-export function DishBadges({ item, variant = 'row' }: { item: MenuItem; variant?: 'row' | 'card' }) {
+export function DishBadges({ item, variant = 'row' }: { item: MenuItem; variant?: 'row' | 'card' | 'menu' }) {
   const { t } = useLocale();
   const shown = badgesToShow(item.badges ?? [], item.isPopular && canOrder(item));
   if (shown.length === 0) return null;
+  // The new guest menu's drawer (variant `menu`): every tag is the same quiet chip, ink on the raised ground, so no tag brings a colour of its own onto the cream.
+  if (variant === 'menu') {
+    return (
+      <>
+        {shown.map((badge) => (
+          <span
+            key={badge}
+            data-testid={`badge-${badge}`}
+            className="rounded-m3-sm bg-[var(--menu-ground-raised)] px-2 py-0.5 text-m3-label-medium text-[color:var(--menu-ink)]"
+          >
+            {t(badge === 'popular' ? 'menu.popular' : BADGE_KEY[badge])}
+          </span>
+        ))}
+      </>
+    );
+  }
   return (
     <>
       {shown.map((badge) =>

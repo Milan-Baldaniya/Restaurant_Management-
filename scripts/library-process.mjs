@@ -1,7 +1,8 @@
 // The food image library pipeline: checks the pictures in library-source/ and turns the good ones into the small WebP files the app serves.
 //   node scripts/library-process.mjs [--source library-source] [--only key1,key2] [--out public/food-library]
 // For every <key>.png (or .jpg, .webp) in the source folder whose key is in the catalogue (src/lib/food-library/catalog.ts): the QA measures it (the Python helper
-// scripts/lib/plate_qa.py, opencv), and a picture that passes is written as a 512 x 512 WebP (quality 80, stepped down if it is over 36 KB) to <out>/<key>.webp.
+// scripts/lib/plate_qa.py, opencv), and a picture that passes is written as a 512 x 512 WebP (quality 80, stepped down if it is over 36 KB) to <out>/<key>.webp, ROUND: everything outside the vessel is transparent, so the
+// picture lays on any colour (the guest menu's deep tile) with no ring of the shooting background around the plate.
 // Also written: <out>/manifest.json (every picture in <out>, sorted by key) and <source>/contact-sheet.png (every picture of this run in one image, for the owner to
 // approve). The report says how many passed, failed and are missing, and why each failure failed. Exit code 0 when nothing failed (a missing picture is reported
 // but is not a failure), 1 when a picture failed, 2 when the script could not run (no Python or opencv, a bad option, no source folder).
@@ -32,8 +33,14 @@ export const QA = {
   minPicturesForMedian: 3, // below this the run has no median to compare with
   minRoundness: 0.93, // below this the shape is not a clean disc: a warning only (the coverage rule already catches what sticks out too far)
 };
-/** What is written: 512 px, quality 80, stepped down by 5 (not below 60) while a file is over 36 KB; the corners outside the picture's inscribed circle are repainted. */
-export const OUTPUT = { size: 512, quality: 80, minQuality: 60, maxBytes: 36 * 1024, cornerMargin: 0.02 };
+/**
+ * What is written: 512 px, quality 80, stepped down by 5 (not below 60) while a file is over 36 KB; the alpha is kept at 90. Outside the vessel's circle the picture is
+ * transparent; `edge` (a fraction of the width, 0.5 px) is how far the circle is grown past the measured rim so the plate's own outline is not bitten. The measured circle
+ * is the hull of the vessel and can be a little bigger (and off to one side) of the plate itself, which would leave a thin ring of the shooting background: in the
+ * outer `band` of the circle (from `band` times its radius outwards) a pixel that is the background's colour is made transparent too, softly between `from` and `to`
+ * grey levels of difference from the background (the pictures have a flat dark background; the QA enforces it).
+ */
+export const OUTPUT = { size: 512, quality: 80, alphaQuality: 90, minQuality: 60, maxBytes: 36 * 1024, edge: 0.001, band: 0.96, from: 10, to: 34 };
 const SHEET = { tile: 200, label: 28, gap: 8, columns: 8 };
 const MISSING_SHOWN = 40; // a long list of missing keys is cut in the report
 
@@ -122,7 +129,34 @@ export function judge(m, typical = null) {
 }
 
 // ── The picture ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** The WebP for a picture that passed: crop to a centred square, 512 x 512, the corners outside the inscribed circle repainted flat, smallest quality that fits. */
+/**
+ * RGB pixels (n x n, 3 channels) in, RGBA out: opaque inside the vessel's circle (centre `c`, radius `r`, in pixels), transparent outside it, and in the outer band
+ * of the circle transparent where the pixel is the background `bg` (see OUTPUT). Pure, so the unit tests run it on small synthetic pictures.
+ */
+export function roundAlpha(rgb, n, c, r, bg, { edge = OUTPUT.edge, band = OUTPUT.band, from = OUTPUT.from, to = OUTPUT.to } = {}) {
+  const out = Buffer.alloc(n * n * 4);
+  const outer = r + edge * n;
+  const inner = band * r;
+  for (let y = 0; y < n; y += 1) {
+    for (let x = 0; x < n; x += 1) {
+      const i = (y * n + x) * 4;
+      const j = (y * n + x) * 3;
+      const rho = Math.hypot(x + 0.5 - c.x, y + 0.5 - c.y);
+      let alpha = Math.min(1, Math.max(0, outer - rho + 0.5)); // a one pixel soft edge on the circle
+      if (alpha > 0 && rho >= inner) {
+        const d = Math.max(Math.abs(rgb[j] - bg[0]), Math.abs(rgb[j + 1] - bg[1]), Math.abs(rgb[j + 2] - bg[2]));
+        alpha *= Math.min(1, Math.max(0, (d - from) / (to - from)));
+      }
+      out[i] = rgb[j];
+      out[i + 1] = rgb[j + 1];
+      out[i + 2] = rgb[j + 2];
+      out[i + 3] = Math.round(alpha * 255);
+    }
+  }
+  return out;
+}
+
+/** The WebP for a picture that passed: crop to a centred square, 512 x 512, transparent outside the vessel (anti-aliased edge), smallest quality that fits. */
 export async function encode(file, m) {
   const meta = await sharp(file, { failOn: 'none' }).metadata();
   let base = sharp(file, { failOn: 'none' });
@@ -131,19 +165,14 @@ export async function encode(file, m) {
   const left = Math.floor((m.width - side) / 2);
   const top = Math.floor((m.height - side) / 2);
   const n = OUTPUT.size;
-  // The corners outside the circle that touches the four edges are cut away by the app anyway; repaint them with the background so a corner watermark, such as
-  // the sparkle some tools stamp there, is gone. The paint starts just outside the vessel's rim, and never inside the inscribed circle.
+  // Everything outside the vessel is made transparent (the shooting background, a corner watermark such as the sparkle some tools stamp there, the shadow of the
+  // vessel): see `roundAlpha`. The circle is the measured one (QA: centre and radius of the vessel's hull).
   const centre = { x: ((m.circle.cx * m.width - left) / side) * n, y: ((m.circle.cy * m.height - top) / side) * n };
-  const reach = Math.hypot(centre.x - n / 2, centre.y - n / 2) + m.circle.r * n + OUTPUT.cornerMargin * n;
-  const radius = Math.max(n / 2, reach);
-  const [r, g, b] = m.background;
-  const paint = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}"><path fill="rgb(${r},${g},${b})" fill-rule="evenodd" d="M0 0H${n}V${n}H0Z M${centre.x - radius} ${centre.y}a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0Z"/></svg>`,
-  );
-  const square = base.extract({ left, top, width: side, height: side }).resize(n, n, { fit: 'cover' }).toColourspace('srgb').composite([{ input: paint }]);
+  const rgb = await base.extract({ left, top, width: side, height: side }).resize(n, n, { fit: 'cover' }).toColourspace('srgb').removeAlpha().raw().toBuffer();
+  const square = sharp(roundAlpha(rgb, n, centre, m.circle.r * n, m.background), { raw: { width: n, height: n, channels: 4 } });
   let quality = OUTPUT.quality;
   for (;;) {
-    const buffer = await square.clone().webp({ quality, effort: 5, smartSubsample: true }).toBuffer();
+    const buffer = await square.clone().webp({ quality, alphaQuality: OUTPUT.alphaQuality, effort: 5, smartSubsample: true }).toBuffer();
     if (buffer.length <= OUTPUT.maxBytes || quality <= OUTPUT.minQuality) return { buffer, quality };
     quality -= 5;
   }

@@ -2,15 +2,20 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { EntIcon } from '@/design-system/ent';
+import { ThinIcon } from './ThinIcon';
+
+/** The plate's shadow: soft, falling to the right and down, in the shadow token (never a black literal). */
+const PLATE_SHADOW = 'shadow-[6px_8px_14px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
 
 /**
- * The signature of the new guest menu (docs/menu/guest-v2-spec.md): a dish is a plate, a circle. With a picture the picture fills the circle (a library
- * picture is already a round plate on a flat dark ground; a restaurant's own photo is cropped to the middle). Without one, or when the picture cannot load,
- * it is the SAME circle in the brand's container tone with the category's icon, so a menu without pictures still looks finished.
+ * The signature of the new guest menu (docs/menu/guest-v2-spec.md): a dish is a plate, a circle with a soft shadow. With a picture the picture fills the circle (a
+ * library picture is already a round plate with a transparent outside; a restaurant's own 4:3 photo is cropped to the middle). Without one, or when the picture cannot
+ * load, it is the SAME circle in the menu's raised deep tone with the category's icon on it, so a menu without pictures still looks finished.
  *
- * It takes the width of its parent (`w-full`, always square): the caller sizes the box. `sizes` tells the browser how wide the circle is drawn, so it does not
- * fetch more than it needs. The picture is decorative when the dish name is written next to it (`alt` empty); pass `alt` where it is the only name (the sheet).
+ * It takes the width of its parent (`w-full`, always square): the caller sizes the box. `sizes` tells the browser how wide the circle is drawn, so it does not fetch
+ * more than it needs. The picture is decorative when the dish name is written next to it (`alt` empty); pass `alt` where it is the only name (the drawer).
+ * The colours are the menu's variables (`--menu-deep-raised`, `--menu-on-deep`), set on the page root and on the drawer; where they are not set (the back office's
+ * picture library draws plates too) the brand's container roles stand in.
  */
 export function PlateImage({
   src,
@@ -20,6 +25,7 @@ export function PlateImage({
   priority = false,
   dimmed = false,
   iconSize = 48,
+  flat = false,
   className = '',
 }: {
   /** The dish's picture, or null for none. */
@@ -33,12 +39,21 @@ export function PlateImage({
   /** A sold-out dish: the plate is drawn in grey. */
   dimmed?: boolean;
   iconSize?: number;
+  /** No shadow (the plate lies flat on its ground). */
+  flat?: boolean;
   className?: string;
 }) {
   const [failed, setFailed] = React.useState(false);
   const shown = Boolean(src) && !failed;
+  const iconPlate = shown
+    ? ''
+    : `bg-[var(--menu-deep-raised,rgb(var(--md-sys-color-primary-container-rgb)))] text-[color:var(--menu-on-deep,rgb(var(--md-sys-color-on-primary-container-rgb)))] ${dimmed ? 'opacity-60 grayscale' : ''}`;
   return (
-    <span className={`relative block aspect-square w-full overflow-hidden rounded-full ${shown ? '' : 'bg-primary-container text-on-primary-container'} ${className}`} data-testid="plate" data-plate={shown ? 'photo' : 'icon'}>
+    <span
+      className={`relative block aspect-square w-full overflow-hidden rounded-full ${flat ? '' : PLATE_SHADOW} ${iconPlate} ${className}`}
+      data-testid="plate"
+      data-plate={shown ? 'photo' : 'icon'}
+    >
       {shown ? (
         <Image
           src={src as string}
@@ -52,7 +67,7 @@ export function PlateImage({
         />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-          <EntIcon name={icon} size={iconSize} />
+          <ThinIcon name={icon} size={iconSize} />
         </span>
       )}
     </span>

@@ -109,7 +109,9 @@ test.describe('live library pictures', () => {
     await guest.goto(`/r/e2e-menu?table=2&menu=v2`);
     await guest.waitForURL('**/r/e2e-menu/menu', { timeout: 45_000 });
     await expect(guest.getByTestId('menu-v2')).toBeVisible({ timeout: 45_000 });
+    // The page shows one category at a time: choose the dish's category (Starters, where the editor above put it) in the band first.
     // The card is an article named by the dish (its name is under the tile, not in it).
+    await guest.getByTestId('category-band').getByText('Starters', { exact: true }).click();
     const plate = guest.locator(`article[aria-label="Masala dosa ${tag}"]`).getByTestId('plate');
     await expect(plate).toHaveAttribute('data-plate', 'photo');
     await expect.poll(async () => plate.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);

@@ -22,6 +22,14 @@ const en = {
   viewDish: '{name}, details',
   /** The note at the foot of the menu when a dish shown uses a library picture. */
   libraryNote: 'Pictures are for illustration. A dish may look a little different.',
+  /** The small status word at the top left of a dish's tile (a dish that cannot be ordered says "Sold out", which is `menu.soldOut`). */
+  available: 'Available',
+  /** The title of the page while a search is typed: every dish that matches, from every category. */
+  results: 'Results',
+  /** The name of the top bar's cart button; the count is added after it ("Cart, 3 items"). */
+  cart: 'Cart',
+  /** The name of the button that empties the search field. */
+  clearSearch: 'Clear search',
 };
 
 const hi: typeof en = {
@@ -37,6 +45,10 @@ const hi: typeof en = {
   dietAll: 'सभी',
   viewDish: '{name}, विवरण',
   libraryNote: 'तस्वीरें सिर्फ़ उदाहरण के लिए हैं। असली व्यंजन थोड़ा अलग दिख सकता है।',
+  available: 'उपलब्ध',
+  results: 'परिणाम',
+  cart: 'कार्ट',
+  clearSearch: 'खोज साफ़ करें',
 };
 
 const gu: typeof en = {
@@ -52,6 +64,10 @@ const gu: typeof en = {
   dietAll: 'બધી',
   viewDish: '{name}, વિગતો',
   libraryNote: 'ફોટા ફક્ત ઉદાહરણ માટે છે. વાનગી થોડી અલગ દેખાઈ શકે છે.',
+  available: 'ઉપલબ્ધ',
+  results: 'પરિણામો',
+  cart: 'કાર્ટ',
+  clearSearch: 'શોધ સાફ કરો',
 };
 
 export const guestMenuV2Messages = { en, hi, gu };

@@ -14,6 +14,8 @@ export interface EntIconProps extends React.HTMLAttributes<HTMLSpanElement> {
   fill?: 0 | 1;
   weight?: 100 | 200 | 300 | 400 | 500 | 600 | 700;
   grade?: -25 | 0 | 200;
+  /** The thin line face (weight 300, never filled) for the guest menu: only the glyphs of the thin subset (ent/icon/light-icons.js and the category icons). */
+  light?: boolean;
   /** Any colour role. Defaults to inherited currentColor. */
   color?: string;
   /** true (default) renders aria-hidden. Set false and pass "label" when the icon carries meaning alone. */
