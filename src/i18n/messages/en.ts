@@ -5,6 +5,9 @@ import { adminVenueMessages } from './modules/adminVenue';
 import { adminOrdersMessages } from './modules/adminOrders';
 import { adminInvoicesMessages } from './modules/adminInvoices';
 import { guestPortalMessages } from './modules/guestPortal';
+import { guestMenuV2Messages } from './modules/guestMenuV2';
+import { guestDishSheetMessages } from './modules/guestDishSheet';
+import { adminLibraryMessages } from './modules/adminLibrary';
 import { platformMessages } from './modules/platform';
 import { accountMessages } from './modules/account';
 import { credentialsMessages } from './modules/credentials';
@@ -245,6 +248,9 @@ const en = {
   adminOrders: adminOrdersMessages.en,
   adminInvoices: adminInvoicesMessages.en,
   guestPortal: guestPortalMessages.en,
+  guestMenuV2: guestMenuV2Messages.en,
+  guestDishSheet: guestDishSheetMessages.en,
+  adminLibrary: adminLibraryMessages.en,
   platform: platformMessages.en,
   account: accountMessages.en,
   credentials: credentialsMessages.en,

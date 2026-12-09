@@ -142,6 +142,8 @@ export interface MenuCategory {
   id: string;
   name: LocalizedText;
   sortOrder: number;
+  /** The glyph on this category's tab in the guest menu (a name from `CATEGORY_ICONS`, src/lib/menu/category-icons.ts). `null` or absent: chosen from the name. */
+  icon?: string | null;
   items: MenuItem[];
   /** Read-only: where each language of the category name stands. */
   translationState?: TranslationStates;

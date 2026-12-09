@@ -6,6 +6,9 @@ import { adminVenueMessages } from './modules/adminVenue';
 import { adminOrdersMessages } from './modules/adminOrders';
 import { adminInvoicesMessages } from './modules/adminInvoices';
 import { guestPortalMessages } from './modules/guestPortal';
+import { guestMenuV2Messages } from './modules/guestMenuV2';
+import { guestDishSheetMessages } from './modules/guestDishSheet';
+import { adminLibraryMessages } from './modules/adminLibrary';
 import { platformMessages } from './modules/platform';
 import { accountMessages } from './modules/account';
 import { credentialsMessages } from './modules/credentials';
@@ -245,6 +248,9 @@ const hi: Messages = {
   adminOrders: adminOrdersMessages.hi,
   adminInvoices: adminInvoicesMessages.hi,
   guestPortal: guestPortalMessages.hi,
+  guestMenuV2: guestMenuV2Messages.hi,
+  guestDishSheet: guestDishSheetMessages.hi,
+  adminLibrary: adminLibraryMessages.hi,
   platform: platformMessages.hi,
   account: accountMessages.hi,
   credentials: credentialsMessages.hi,
