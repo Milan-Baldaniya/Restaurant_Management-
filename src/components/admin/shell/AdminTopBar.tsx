@@ -1,12 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { EntIconButton, EntMenu, type EntMenuProps } from '@/design-system/ent';
-import { useLocale } from '@/i18n';
+import { EntIconButton, EntMenu, useWindowSizeClass, type EntMenuItem, type EntMenuProps } from '@/design-system/ent';
+import { LOCALES, LOCALE_META, isLocale, useLocale } from '@/i18n';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import type { StaffRole } from '@/lib/services/types';
-import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
+import { LANGUAGE_NAME_FONT, LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { ThemeToggle } from '@/components/restaurant/ThemeToggle';
 import { RestaurantSwitcher } from '@/components/staff/RestaurantSwitcher';
 
@@ -54,16 +54,33 @@ export function AdminTopBar({
   role: StaffRole | null;
   onSignOut: () => void;
 }) {
-  const { t } = useLocale();
+  const { t, locale, setLocale, allowed } = useLocale();
+  const phone = useWindowSizeClass() === 'compact';
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const menuId = React.useId();
   const close = () => setAnchor(null);
 
-  const items = [
+  // On a phone the language switch has no room in the bar (it shows there from a tablet up), so the languages are chosen here, under the profile button.
+  const languages = phone ? LOCALES.filter((l) => allowed.includes(l)) : [];
+
+  const items: EntMenuItem[] = [
     // Who is signed in, at which restaurant, and on which plan: shown here, when the profile is opened, and not in the bar itself.
     { label: email, icon: 'account_circle', disabled: true, info: true },
     ...(subtitle ? [{ label: role ? `${t(`adminVenue.staff.roles.${role}`)} · ${subtitle}` : subtitle, icon: 'storefront', disabled: true, info: true }] : []),
     ...(plan ? [{ label: t(`adminShell.plan.${plan}`), icon: plan === 'pro' ? 'workspace_premium' : 'qr_code_2', disabled: true, info: true }] : []),
+    ...(languages.length > 1
+      ? [
+          { divider: true },
+          { label: t('common.language'), icon: 'translate', disabled: true, info: true },
+          ...languages.map((l) => ({
+            value: `lang:${l}`,
+            label: <span style={{ fontFamily: LANGUAGE_NAME_FONT }}>{LOCALE_META[l].autonym}</span>,
+            icon: l === locale ? 'radio_button_checked' : 'radio_button_unchecked',
+            role: 'menuitemradio' as const,
+            checked: l === locale,
+          })),
+        ]
+      : []),
     { divider: true },
     { value: 'signout', label: t('adminShell.nav.signOut'), icon: 'logout', destructive: true },
   ];
@@ -124,9 +141,11 @@ export function AdminTopBar({
           anchorEl={anchor}
           onClose={close}
           items={items}
+          value={languages.length > 1 ? `lang:${locale}` : undefined}
           onSelect={(value) => {
             close();
             if (value === 'signout') onSignOut();
+            else if (typeof value === 'string' && value.startsWith('lang:') && isLocale(value.slice(5))) setLocale(value.slice(5) as typeof locale);
           }}
           slotProps={{ list: { 'aria-label': t('adminShell.account.label', { email }) }, paper: { sx: { maxWidth: 'calc(100vw - 16px)' } } }}
           data-testid="account-menu-list"

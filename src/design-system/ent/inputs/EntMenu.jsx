@@ -12,7 +12,8 @@ export function EntMenu({ open = true, items = [], value, onSelect, anchorEl, on
     ? <Divider key={'d' + i} sx={{ marginBlock: 2 }} />
     : (
       // A row with no value (an information row) is never "the selected one": undefined === undefined used to highlight it.
-      <MenuItem key={item.value ?? 'row' + i} disabled={item.disabled} selected={item.value !== undefined && item.value === value}
+      // `role: 'menuitemradio'` with `checked` marks a one-of-many choice (a language) so a screen reader says which one is on.
+      <MenuItem key={item.value ?? 'row' + i} disabled={item.disabled} selected={item.value !== undefined && item.value === value} role={item.role} aria-checked={item.checked}
         onClick={() => { if (onSelect) onSelect(item.value); if (onClose) onClose(); }}
         sx={{ minHeight: 48, paddingInline: 3, gap: 3, color: item.destructive ? 'error.main' : 'm3.onSurface',
           '&.Mui-selected': { bgcolor: 'secondary.container', color: 'secondary.onContainer' },

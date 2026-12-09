@@ -86,6 +86,53 @@ test.describe('Admin frame', () => {
     if (process.env.PW_SHOTS) await page.screenshot({ path: `test-results/app-shots/admin-shell-${testInfo.project.name}.png` });
   });
 
+  test('the language is chosen under the profile button on a phone, and in the top bar from a tablet up', async ({ page }) => {
+    const phone = page.viewportSize()!.width < 600;
+    const topbar = page.getByTestId('admin-topbar');
+    const menu = page.getByTestId('account-menu-list');
+    const radios = menu.getByRole('menuitemradio');
+    if (phone) {
+      // No room in the bar: the switch is not drawn there, it is in the profile menu, below who is signed in and above Sign out.
+      await expect(topbar.getByTestId('language-switcher')).toBeHidden();
+      // The bottom sheet of More does not carry a second copy of the switch.
+      await page.getByRole('navigation', { name: 'Admin sections' }).getByRole('link', { name: 'More' }).click();
+      await expect(page.getByTestId('more-sheet')).toBeVisible();
+      await expect(page.getByTestId('more-sheet').getByTestId('language-switcher')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('more-sheet')).toBeHidden();
+      await page.getByTestId('account-menu').click();
+      await expect(menu).toContainText('Language');
+      await expect(radios).toHaveCount(3);
+      // (`toContainText`: the radio's icon is an aria-hidden glyph name in the text.)
+      await expect(radios.nth(0)).toContainText('English');
+      await expect(radios.nth(1)).toContainText('हिन्दी');
+      await expect(radios.nth(2)).toContainText('ગુજરાતી');
+      await expect(radios.nth(0)).toHaveAttribute('aria-checked', 'true');
+      await expect(radios.nth(1)).toHaveAttribute('aria-checked', 'false');
+      await settle(page); // the menu grows into place: measured while it opens, a row is a few pixels short
+      for (const row of await radios.all()) expect((await row.boundingBox())!.height, 'a 44 px target').toBeGreaterThanOrEqual(44);
+      const [first, signOut] = [await radios.nth(0).boundingBox(), await menu.getByRole('menuitem', { name: 'Sign out' }).boundingBox()];
+      expect(signOut!.y, 'Sign out stays last').toBeGreaterThan(first!.y);
+
+      // Choosing a language changes the screen and the menu remembers it; the menu closes after the choice.
+      await radios.nth(1).click();
+      await expect(menu).toBeHidden();
+      await page.getByTestId('account-menu').click();
+      await expect(radios.nth(1)).toHaveAttribute('aria-checked', 'true');
+      await expect(radios.nth(0)).toHaveAttribute('aria-checked', 'false');
+      await expect(menu.getByRole('menuitem', { name: 'साइन आउट' })).toBeVisible();
+      await expect(menu).toContainText('भाषा');
+      await expect(seriousViolations(page)).resolves.toEqual([]);
+      await page.keyboard.press('Escape');
+    } else {
+      // The switch is in the bar; the profile menu does not repeat it.
+      await expect(topbar.getByTestId('language-switcher')).toBeVisible();
+      await page.getByTestId('account-menu').click();
+      await expect(radios).toHaveCount(0);
+      await expect(menu.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+    }
+  });
+
   test('the frame, with its navigation, has no serious accessibility violations', async ({ page }) => {
     expect(await seriousViolations(page)).toEqual([]);
   });

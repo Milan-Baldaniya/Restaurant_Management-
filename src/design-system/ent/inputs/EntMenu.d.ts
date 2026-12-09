@@ -9,7 +9,8 @@ import * as React from 'react';
  */
 export interface EntMenuItem {
   value?: string;
-  label?: string;
+  /** Text, or a node when the label needs its own font (a language written in its own script). */
+  label?: React.ReactNode;
   icon?: string;
   /** Trailing keyboard shortcut text. */
   shortcut?: string;
@@ -20,6 +21,9 @@ export interface EntMenuItem {
   submenu?: boolean;
   /** Renders a 1 dp outline-variant divider with 8 dp vertical margins. */
   divider?: boolean;
+  /** `menuitemradio` for a one-of-many choice (with `checked`); every other row is a plain `menuitem`. */
+  role?: 'menuitem' | 'menuitemradio';
+  checked?: boolean;
 }
 export interface EntMenuProps extends React.HTMLAttributes<HTMLDivElement> {
   open?: boolean;

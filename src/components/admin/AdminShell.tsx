@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { EntAdaptiveNavigation, EntBottomSheet, EntButton, EntIcon, useWindowSizeClass } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { useStaff } from '@/components/staff/StaffProvider';
 import { useRestaurantTheming } from '@/components/guest/useRestaurantTheming';
 import { AdminNav, navSlotWidth, type NavItem } from './shell/AdminNav';
@@ -181,9 +180,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {item.label}
             </Link>
           ))}
-          <div className="px-2 pt-3">
-            <LanguageSwitcher fullWidth />
-          </div>
           <button
             type="button"
             onClick={() => void signOut()}
