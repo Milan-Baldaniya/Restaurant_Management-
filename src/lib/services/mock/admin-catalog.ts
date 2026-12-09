@@ -2,6 +2,7 @@
 // on its next load, and an offer saved here can be applied in a guest cart. Every write builds new objects instead of editing the
 // ones it read, so the seeded constants in demo-data.ts are never changed by an admin edit.
 import { LOCALES, type LocalizedText } from '@/i18n/types';
+import { isCategoryIcon } from '@/lib/menu/category-icons';
 import { combosUsing, isCombo, linkedItemIds } from '@/lib/menu/links';
 import { DISH_BADGES, MAX_BADGES, validateOptions } from '@/lib/menu/options';
 import { offerRuleFields } from '../offer-fields';
@@ -180,18 +181,21 @@ export const adminCatalog: Pick<AdminService, 'menu' | 'offers'> = {
       return [...readDb().menu].sort(bySortOrder).map((c) => (c.items.some((i) => i.isListed === undefined) ? { ...c, items: c.items.map((i) => (i.isListed === undefined ? { ...i, isListed: true } : i)) } : c));
     },
 
-    async saveCategory(_restaurant, category) {
+    // `icon`: undefined keeps what is stored, null is "Automatic", a name from CATEGORY_ICONS sets it (anything else is refused, like the live adapter does).
+    async saveCategory(_restaurant, category: Pick<MenuCategory, 'id' | 'name' | 'icon'> & { sortOrder?: number }) {
       const name = tidy(category.name);
       if (!name.en) throw new Error('A category needs a name in English.');
+      if (category.icon !== undefined && category.icon !== null && !isCategoryIcon(category.icon)) throw new Error('icon-invalid');
       let saved!: MenuCategory;
       updateDb((db) => {
         const ordered = [...db.menu].sort(bySortOrder);
         const existing = category.id ? ordered.find((c) => c.id === category.id) : undefined;
         if (category.id && !existing) throw new Error(`The category ${category.id} does not exist.`);
 
+        const icon = category.icon === undefined ? {} : { icon: category.icon };
         const target: MenuCategory = existing
-          ? { ...existing, name }
-          : { id: newId('cat-', name.en!, new Set(ordered.map((c) => c.id))), name, sortOrder: 0, items: [] };
+          ? { ...existing, name, ...icon }
+          : { id: newId('cat-', name.en!, new Set(ordered.map((c) => c.id))), name, sortOrder: 0, ...icon, items: [] };
         const others = ordered.filter((c) => c.id !== target.id);
         // `sortOrder` is the position the category should take (1 is first); without it a new category goes last and an old one stays.
         const position =

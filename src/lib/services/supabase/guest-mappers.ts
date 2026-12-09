@@ -45,9 +45,17 @@ function toItem(item: StoredItem): MenuItem {
   return { ...item, options: list<Parameters<typeof toGroup>[0]>(item.options).map(toGroup), badges: list<DishBadge>(item.badges) };
 }
 
-/** `guest_menu`: every dish gets its `options` (with `default` read as `isDefault`) and its `badges`, `[]` when the database sends none. */
+/**
+ * `guest_menu`: every dish gets its `options` (with `default` read as `isDefault`) and its `badges`, `[]` when the database sends none. A category's `icon` (the owner's
+ * choice for its tab, migration 20261212120000) is a name or null; the database sends null for "Automatic", a function that does not send it yet leaves it out, and anything
+ * that is not text reads as null. Which names are real icons is `categoryIconOf`'s business (src/lib/menu/category-icons.ts): this file stays free of runtime imports.
+ */
 export function toGuestMenu(raw: unknown): MenuCategory[] {
-  return list<Omit<MenuCategory, 'items'> & { items?: StoredItem[] | null }>(raw).map((category) => ({ ...category, items: list<StoredItem>(category.items).map(toItem) }));
+  return list<Omit<MenuCategory, 'items'> & { items?: StoredItem[] | null }>(raw).map((category) => ({
+    ...category,
+    ...('icon' in category ? { icon: typeof category.icon === 'string' ? category.icon : null } : {}),
+    items: list<StoredItem>(category.items).map(toItem),
+  }));
 }
 
 /** `guest_offers` sends the scope as `{type: 'all'}`, `{type: 'category', categoryId}` or `{type: 'items', itemIds}`; anything else reads as the whole basket. */

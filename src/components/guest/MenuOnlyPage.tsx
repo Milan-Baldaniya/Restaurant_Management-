@@ -16,6 +16,8 @@ import { FoodLoader } from '@/components/ui/FoodLoader';
 import styles from './menuOnly.module.css';
 import { useMenuBrowse } from './useMenuBrowse';
 import { useRestaurantTheming } from './useRestaurantTheming';
+import { GuestMenuV2 } from './v2/GuestMenuV2';
+import { useMenuVersion, type MenuVersion } from './v2/menu-version';
 
 const DIETS: { value: Dietary; key: 'menu.vegShort' | 'menu.nonVegShort' | 'menu.eggShort'; icon: string }[] = [
   { value: 'veg', key: 'menu.vegShort', icon: 'eco' },
@@ -32,7 +34,7 @@ const STICKY_OFFSET = 80;
  * no name or mobile number to give first. It is the restaurant's own page (its logo, name and brand colour; never ours), so the
  * one rich moment is the brand band at the top; everything under it stays neutral and quiet, and the dishes read like a printed menu.
  */
-export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
+function MenuOnlyPageV1({ entry }: { entry: GuestEntry }) {
   const { slug } = useParams<{ slug: string }>();
   const { t, locale, number } = useLocale();
   const { restaurant } = entry;
@@ -173,4 +175,13 @@ export function MenuOnlyPage({ entry }: { entry: GuestEntry }) {
       </main>
     </div>
   );
+}
+
+/**
+ * The Free plan's menu page: the new menu (docs/menu/guest-v2-spec.md, read-only: no "+", pill, bell, orders or cart) when the address asked for it (`?menu=v2`,
+ * remembered), else the page above, untouched. `version` is what `MenuPage` already worked out, so the page does not wait for a second answer.
+ */
+export function MenuOnlyPage({ entry, version }: { entry: GuestEntry; version?: MenuVersion }) {
+  const own = useMenuVersion();
+  return (version ?? own) === 'v2' ? <GuestMenuV2 entry={entry} /> : <MenuOnlyPageV1 entry={entry} />;
 }

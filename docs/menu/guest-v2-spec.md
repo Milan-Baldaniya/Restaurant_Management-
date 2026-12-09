@@ -42,8 +42,15 @@ Spacing is the 4 dp token scale (page padding 16, grid gap 16, tile padding 12, 
 
 ## 5. Budgets and checks (measured by the lead)
 
-Guest menu route at 4x CPU and Slow 4G: LCP at most 2.5 s, INP at most 200 ms, CLS at most 0.02 (`docs/website/budgets-india.md` for the method, `scripts/check-landing-budget.mjs --route`); plates have fixed square boxes (no layout shift), the first four load at once and the rest lazily; no new font download (the icon subset grew from 192 to 207 glyphs, 76 KB). axe: 0 serious or critical in light and dark, in English, Hindi and Gujarati; text +40 percent at 360 px without overflow; 44 px targets. Playwright on laptop, mobile and tablet for the touched specs.
+Guest menu route at 4x CPU and Slow 4G (Lighthouse mobile, simulated): LCP at most 2.5 s, TBT as the lab stand-in for INP (at most 200 ms), CLS at most 0.02, and the route's first-load JavaScript from `scripts/check-landing-budget.mjs --route="/r/[slug]/menu"` (measured, section 7); plates have fixed square boxes (no layout shift), the first four load at once and the rest lazily; no new font download (the icon subset grew from 192 to 207 glyphs, 76 KB). axe: 0 serious or critical in light and dark, in English, Hindi and Gujarati; text +40 percent at 360 px without overflow; 44 px targets. Playwright on laptop, mobile and tablet for the touched specs.
 
 ## 6. Not in this phase
 
 Ratings, likes, calories, delivery times; the image library beyond the pictures the owner has made (the code and the editor work with any number); the default switch (after the owner's look).
+
+## 7. Measured on 2026-12-09 (local production build, the real `raju` menu with photos; Lighthouse mobile, simulated 4x CPU and Slow 4G)
+
+- **First-load JavaScript of `/r/[slug]/menu`** (gzip): 495.4 KB before the v2 work (the commit before the lanes), 516.2 KB now (+20.8 KB, 4 percent: the page, the sheet, the keyword table, the library helpers). Both menus ship in the same route until the default switches, then v1 can go.
+- **CLS** 0.011 (v1) and 0.000 (v2), under the 0.02 budget.
+- **TBT** about 520 ms (v2) against 540 to 1,780 ms (v1, which varied between two runs); over the 200 ms stand-in for INP in both: the cost is the roughly 500 KB of script (MUI and the design system) on a 4x slower CPU, not the new screens.
+- **LCP: v2 7.8 s, over the 2.5 s budget.** v1 reads 3.2 s, but that is not comparable: v1's LCP element is an early placeholder (unthrottled 0.15 to 0.4 s), while v2's is the first real plate photo (unthrottled 1.6 to 1.9 s). The breakdown of v2's: first byte 0.46 s, **load delay 5.9 s**, load 1.0 s, render 0.4 s. The picture is not in the page's HTML: the menu is fetched by the browser after the script has run, so the first plate is requested only then. The same wait applies to v1's real dish rows. The fix is to render the menu on the server for live restaurants (the dishes and the first plates in the first HTML, the client then keeps them fresh); it is a change to how the guest route gets its data, not to the new screens, and it is **not done**.

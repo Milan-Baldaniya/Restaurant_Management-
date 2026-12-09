@@ -612,7 +612,7 @@ export interface AdminService {
   menu: {
     list(restaurant: RestaurantInfo): Promise<MenuCategory[]>;
     /** Creates the category when `id` is empty, otherwise updates it. Returns the saved category. */
-    saveCategory(restaurant: RestaurantInfo, category: Pick<MenuCategory, 'id' | 'name'> & { sortOrder?: number }): Promise<MenuCategory>;
+    saveCategory(restaurant: RestaurantInfo, category: Pick<MenuCategory, 'id' | 'name' | 'icon'> & { sortOrder?: number }): Promise<MenuCategory>;
     deleteCategory(restaurant: RestaurantInfo, categoryId: string): Promise<void>;
     /** Creates the item when `id` is empty, otherwise updates it. */
     saveItem(restaurant: RestaurantInfo, item: Omit<MenuItem, 'id'> & { id: string }): Promise<MenuItem>;

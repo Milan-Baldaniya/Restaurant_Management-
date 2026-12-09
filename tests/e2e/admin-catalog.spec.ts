@@ -10,6 +10,8 @@ import { signInAs } from './helpers/staff';
 import { menuToCsv, parseCsv, readImport, templateCsv, toCsv } from '../../src/components/admin/catalog/csv';
 import { describeEntry, type DescribeBase } from '../../src/components/admin/orders/activity-sentences';
 import { chooseOption } from './helpers/select';
+import { adminCatalogMessages } from '../../src/i18n/messages/modules/adminCatalog';
+import { CATEGORY_ICONS, type CategoryIcon } from '../../src/lib/menu/category-icons';
 
 // The words of a chip without its icon: the icon is an aria-hidden glyph name in the text ("menu_book"), which `toHaveText` would count.
 const words = (chip: Locator) => chip.evaluate((el) => Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim());
@@ -853,6 +855,297 @@ test.describe('Menu management', () => {
     await expect(editor.getByLabel('Name in English')).toBeFocused();
     await expect(editor.getByLabel('Name in हिन्दी')).toHaveValue('चाट');
   });
+});
+
+// ── Category icons ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// The icon on a category's tab in the guest menu (docs/menu/guest-v2-spec.md): the owner's choice from 24, or "Automatic" (from the name). The category list shows the icon
+// each category has now; the demo database is what the guest menu reads, so reading it back shows what a guest receives. The tests start from the seeded demo menu, whose six
+// categories are all on Automatic.
+test.describe('Category icons', () => {
+  /** What each demo category's name gives while the owner has not chosen (src/lib/menu/category-icons.ts). */
+  const AUTOMATIC = { 'cat-starters': 'tapas', 'cat-mains': 'dinner_dining', 'cat-breads': 'bakery_dining', 'cat-desserts': 'icecream', 'cat-drinks': 'local_bar', 'cat-combos': 'takeout_dining' } as const;
+  const UNTOUCHED = Object.fromEntries(Object.keys(AUTOMATIC).map((id) => [id, 'absent']));
+
+  /** The categories as stored (the same record the guest menu reads): `icon` is 'absent' when the category has no icon key at all. */
+  const storedIcons = (page: Page) =>
+    page.evaluate(() => {
+      const db = JSON.parse(window.localStorage.getItem('rm:v1:demo-db') ?? 'null');
+      return Object.fromEntries(db.menu.map((c: any) => [c.id, 'icon' in c ? c.icon : 'absent'])) as Record<string, string | null>;
+    });
+
+  /** The id of the one category a test added. */
+  const addedId = async (page: Page) => {
+    const ids = Object.keys(await storedIcons(page)).filter((id) => !(id in AUTOMATIC));
+    expect(ids).toHaveLength(1);
+    return ids[0];
+  };
+
+  /** The words a screen reader gets for an icon, in a language. */
+  const nameOfIcon = (lang: Lang, icon: CategoryIcon) => adminCatalogMessages[lang].categoryIcon.names[icon];
+
+  async function openManager(page: Page, lang?: Lang) {
+    await openAdmin(page, '/admin/menu', lang);
+    await page.getByTestId('manage-categories').click();
+    const manager = page.getByRole('dialog', { name: adminCatalogMessages[lang ?? 'en'].category.manageTitle });
+    await expect(manager.getByTestId('category-list')).toBeVisible();
+    return manager;
+  }
+
+  /** The Icon field of the category form that is open on top of the manager. */
+  async function openAddForm(page: Page) {
+    await page.getByTestId('category-add').click();
+    const field = page.getByTestId('category-icon-field');
+    await expect(field).toBeVisible();
+    return field;
+  }
+
+  test('the list shows the icon each category gets from its name, until the owner chooses one', async ({ page }, testInfo) => {
+    const manager = await openManager(page);
+    for (const [id, icon] of Object.entries(AUTOMATIC)) {
+      const mark = manager.getByTestId(`category-row-icon-${id}`);
+      await expect(mark, id).toHaveAttribute('data-icon', icon);
+      await expect(mark, id).toHaveAttribute('data-icon-source', 'name');
+    }
+    // The glyph is decorative; a screen reader hears what it is in words.
+    await expect(manager.getByTestId('category-row-cat-breads')).toContainText('Icon: Croissant');
+    await expect(manager.getByTestId('category-row-cat-drinks')).toContainText('Icon: Cocktail glass');
+    await shot(page, 'category-icons-list', testInfo);
+  });
+
+  test("choosing an icon: it is saved and listed, a rename keeps it, Automatic gives the name's icon back", async ({ page }, testInfo) => {
+    const manager = await openManager(page);
+    await manager.getByRole('button', { name: 'Rename Breads' }).click();
+    const editor = page.getByRole('dialog', { name: 'Rename category' });
+    const field = editor.getByTestId('category-icon-field');
+    await expect(field.getByRole('radiogroup', { name: 'Icon' })).toBeVisible();
+    await expect(field).toContainText("Shown on this category's tab in the guest menu.");
+    // A category on Automatic starts there, and says which icon its name gives.
+    const automatic = field.getByTestId('category-icon-auto');
+    await expect(automatic).toHaveAttribute('aria-checked', 'true');
+    await expect(automatic).toContainText('From the name: Croissant');
+    await expect(field.getByTestId('category-icon-auto-preview')).toHaveAttribute('data-icon', 'bakery_dining');
+    await expect(field.getByRole('radio', { checked: true })).toHaveCount(1);
+
+    await field.getByRole('radio', { name: 'Cookie', exact: true }).click();
+    await expect(field.getByTestId('category-icon-cookie')).toHaveAttribute('aria-checked', 'true');
+    await expect(automatic).toHaveAttribute('aria-checked', 'false');
+    await expect(field.getByRole('radio', { checked: true })).toHaveCount(1);
+    await shot(page, 'category-icon-chosen', testInfo);
+    await editor.getByTestId('category-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Category Breads saved');
+    await expect(editor).toHaveCount(0);
+
+    const mark = manager.getByTestId('category-row-icon-cat-breads');
+    await expect(mark).toHaveAttribute('data-icon', 'cookie');
+    await expect(mark).toHaveAttribute('data-icon-source', 'chosen');
+    await expect(manager.getByTestId('category-row-cat-breads')).toContainText('Icon: Cookie');
+    expect(await storedIcons(page)).toEqual({ ...UNTOUCHED, 'cat-breads': 'cookie' });
+    // The other categories did not change.
+    await expect(manager.getByTestId('category-row-icon-cat-drinks')).toHaveAttribute('data-icon', 'local_bar');
+
+    // The form opens on the icon that is stored; renaming without touching it keeps it.
+    await manager.getByRole('button', { name: 'Rename Breads' }).click();
+    await expect(editor.getByTestId('category-icon-cookie')).toHaveAttribute('aria-checked', 'true');
+    await expect(editor.getByTestId('category-icon-auto')).toHaveAttribute('aria-checked', 'false');
+    await editor.getByLabel('Name in English').fill('Naan and roti');
+    await editor.getByTestId('category-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Category Naan and roti saved');
+    await expect(manager.getByTestId('category-row-icon-cat-breads')).toHaveAttribute('data-icon', 'cookie');
+    expect((await storedIcons(page))['cat-breads']).toBe('cookie');
+
+    // Automatic: the name's icon again, and the stored choice is cleared (null, not an icon).
+    await manager.getByRole('button', { name: 'Rename Naan and roti' }).click();
+    await editor.getByTestId('category-icon-auto').click();
+    await expect(editor.getByTestId('category-icon-auto')).toHaveAttribute('aria-checked', 'true');
+    await expect(editor.getByTestId('category-icon-cookie')).toHaveAttribute('aria-checked', 'false');
+    await editor.getByTestId('category-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Category Naan and roti saved');
+    await expect(manager.getByTestId('category-row-icon-cat-breads')).toHaveAttribute('data-icon', 'bakery_dining');
+    await expect(manager.getByTestId('category-row-icon-cat-breads')).toHaveAttribute('data-icon-source', 'name');
+    expect((await storedIcons(page))['cat-breads']).toBeNull();
+  });
+
+  test('a new category with an icon of its own, and moving categories keeps every icon', async ({ page }) => {
+    const manager = await openManager(page);
+    const field = await openAddForm(page);
+    const editor = page.getByRole('dialog', { name: 'Add category' });
+    await editor.getByLabel('Name in English').fill('Chaat');
+    await field.getByRole('radio', { name: 'Fruit', exact: true }).click();
+    await editor.getByTestId('category-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Category Chaat added');
+    const id = await addedId(page);
+    await expect(manager.getByTestId(`category-row-icon-${id}`)).toHaveAttribute('data-icon', 'nutrition');
+    await expect(manager.getByTestId(`category-row-icon-${id}`)).toHaveAttribute('data-icon-source', 'chosen');
+    expect((await storedIcons(page))[id]).toBe('nutrition');
+
+    await manager.getByRole('button', { name: 'Move Chaat up' }).click();
+    await expect(page.getByTestId('snackbar')).toContainText('Chaat is now number 6');
+    await manager.getByRole('button', { name: 'Move Drinks down' }).click();
+    await expect(manager.getByTestId(`category-row-icon-${id}`)).toHaveAttribute('data-icon', 'nutrition');
+    await expect(manager.getByTestId('category-row-icon-cat-drinks')).toHaveAttribute('data-icon', 'local_bar');
+    expect((await storedIcons(page))[id]).toBe('nutrition');
+  });
+
+  test('Automatic follows the name as it is typed, in any language, and a new category left on Automatic is stored without a choice', async ({ page }, testInfo) => {
+    const manager = await openManager(page);
+    const field = await openAddForm(page);
+    const editor = page.getByRole('dialog', { name: 'Add category' });
+    const preview = field.getByTestId('category-icon-auto-preview');
+    // No name yet: the fork and knife.
+    await expect(preview).toHaveAttribute('data-icon', 'restaurant');
+    await expect(field.getByTestId('category-icon-auto')).toContainText('From the name: Fork and knife');
+    await editor.getByLabel('Name in English').fill('Soups');
+    await expect(preview).toHaveAttribute('data-icon', 'soup_kitchen');
+    await expect(field.getByTestId('category-icon-auto')).toContainText('From the name: Soup ladle');
+    await editor.getByLabel('Name in English').fill('Pizza');
+    await expect(preview).toHaveAttribute('data-icon', 'local_pizza');
+    // A word in another language counts: the Hindi name alone says tea.
+    await editor.getByLabel('Name in English').fill('');
+    await editor.getByLabel('Name in हिन्दी').fill('चाय');
+    await expect(preview).toHaveAttribute('data-icon', 'emoji_food_beverage');
+    await editor.getByLabel('Name in हिन्दी').fill('');
+    await editor.getByLabel('Name in ગુજરાતી').fill('સૂપ');
+    await expect(preview).toHaveAttribute('data-icon', 'soup_kitchen');
+    await editor.getByLabel('Name in ગુજરાતી').fill('');
+    await editor.getByLabel('Name in English').fill('Zzz specials of the house');
+    await expect(preview).toHaveAttribute('data-icon', 'brunch_dining');
+    await editor.getByLabel('Name in English').fill('Soups');
+    await expect(preview).toHaveAttribute('data-icon', 'soup_kitchen');
+    await shot(page, 'category-icon-automatic', testInfo);
+
+    await editor.getByTestId('category-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Category Soups added');
+    const id = await addedId(page);
+    await expect(manager.getByTestId(`category-row-icon-${id}`)).toHaveAttribute('data-icon', 'soup_kitchen');
+    await expect(manager.getByTestId(`category-row-icon-${id}`)).toHaveAttribute('data-icon-source', 'name');
+    expect((await storedIcons(page))[id]).toBe('absent');
+  });
+
+  test('Cancel changes nothing, and what was typed is kept while an icon is chosen', async ({ page }) => {
+    const manager = await openManager(page);
+    await manager.getByRole('button', { name: 'Rename Desserts' }).click();
+    const editor = page.getByRole('dialog', { name: 'Rename category' });
+    await editor.getByLabel('Name in English').fill('Sweet things');
+    await editor.getByRole('radio', { name: 'Cake', exact: true }).click();
+    await expect(editor.getByLabel('Name in English')).toHaveValue('Sweet things');
+    await editor.getByTestId('category-cancel').click();
+    await expect(editor).toHaveCount(0);
+    await expect(manager.getByTestId('category-row-cat-desserts')).toContainText('Desserts');
+    await expect(manager.getByTestId('category-row-icon-cat-desserts')).toHaveAttribute('data-icon', 'icecream');
+    expect(await storedIcons(page)).toEqual(UNTOUCHED);
+  });
+
+  test('the icons are one group for the keyboard: one tab stop, the arrows choose, Home and End jump', async ({ page }) => {
+    await openManager(page);
+    const field = await openAddForm(page);
+    await expect(field.getByRole('radio')).toHaveCount(1 + CATEGORY_ICONS.length);
+    const stops = field.locator('[role="radio"][tabindex="0"]');
+    await expect(stops).toHaveCount(1);
+    await expect(stops).toHaveAttribute('data-testid', 'category-icon-auto');
+
+    const auto = field.getByTestId('category-icon-auto');
+    await auto.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(field.getByTestId('category-icon-restaurant')).toBeFocused();
+    await expect(field.getByTestId('category-icon-restaurant')).toHaveAttribute('aria-checked', 'true');
+    await expect(auto).toHaveAttribute('aria-checked', 'false');
+    await page.keyboard.press('ArrowDown');
+    await expect(field.getByTestId('category-icon-restaurant_menu')).toBeFocused();
+    await expect(field.getByTestId('category-icon-restaurant_menu')).toHaveAttribute('aria-checked', 'true');
+    // The tab stop moved with the choice.
+    await expect(stops).toHaveCount(1);
+    await expect(stops).toHaveAttribute('data-testid', 'category-icon-restaurant_menu');
+    await page.keyboard.press('End');
+    await expect(field.getByTestId('category-icon-takeout_dining')).toBeFocused();
+    await expect(field.getByTestId('category-icon-takeout_dining')).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('ArrowRight');
+    await expect(auto).toBeFocused();
+    await expect(auto).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(field.getByTestId('category-icon-takeout_dining')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(auto).toBeFocused();
+    await expect(field.getByRole('radio', { checked: true })).toHaveCount(1);
+    // Escape still closes the form from inside the group.
+    await page.keyboard.press('Escape');
+    await expect(field).toHaveCount(0);
+  });
+
+  test('the category form of the dish editor is names only: no Icon field, and the new category stays on Automatic', async ({ page }) => {
+    await openAdmin(page, '/admin/menu');
+    await page.getByTestId('add-dish').click();
+    const dishDialog = page.getByRole('dialog', { name: 'Add dish' });
+    await expect(dishDialog).toBeVisible();
+    // With categories on the menu, a new one is added from the foot of the category list (the button is for a menu that has none).
+    await chooseOption(dishDialog, 'dish-category', { label: 'Add new category' });
+    const editor = page.getByRole('dialog', { name: 'Add category' });
+    await expect(editor).toBeVisible();
+    await expect(page.getByTestId('category-icon-field')).toHaveCount(0);
+    await editor.getByLabel('Name in English').fill('Rolls');
+    await editor.getByTestId('category-save').click();
+    await expect(page.getByTestId('snackbar')).toContainText('Category Rolls added');
+    const id = await addedId(page);
+    expect((await storedIcons(page))[id]).toBe('absent');
+  });
+
+  for (const lang of LANGUAGES) {
+    test(`every icon is a named 44 px control and the form holds up in ${lang}`, async ({ page }, testInfo) => {
+      test.setTimeout(120_000);
+      const errors = watchErrors(page);
+      const manager = await openManager(page, lang);
+      const messages = adminCatalogMessages[lang].categoryIcon;
+      // The list: the glyph and its sentence, in the person's language.
+      await expect(manager.getByTestId('category-row-cat-breads')).toContainText(messages.rowLabel.replace('{icon}', nameOfIcon(lang, 'bakery_dining')));
+      await expectLayoutHolds(page, `category list with icons ${lang}`);
+
+      const field = await openAddForm(page);
+      await expect(field.getByRole('radiogroup', { name: messages.label })).toBeVisible();
+      await expect(field).toContainText(messages.hint);
+      const automatic = field.getByTestId('category-icon-auto');
+      await expect(automatic).toContainText(messages.automatic);
+      expect((await automatic.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      for (const icon of CATEGORY_ICONS) {
+        const button = field.getByTestId(`category-icon-${icon}`);
+        await expect(button, icon).toHaveAttribute('aria-label', nameOfIcon(lang, icon));
+        const box = (await button.boundingBox())!;
+        expect(box.width, `${icon} width`).toBeGreaterThanOrEqual(44);
+        expect(box.height, `${icon} height`).toBeGreaterThanOrEqual(44);
+      }
+      // Picking one says so, and the grid never runs past the dialog.
+      await field.getByTestId('category-icon-local_bar').click();
+      await expect(field.getByRole('radio', { name: nameOfIcon(lang, 'local_bar'), exact: true })).toHaveAttribute('aria-checked', 'true');
+      await expectLayoutHolds(page, `category form with icons ${lang}`);
+      await shot(page, `category-icons-${lang}`, testInfo);
+      const frame = (await page.getByRole('dialog', { name: adminCatalogMessages[lang].category.addTitle }).boundingBox())!;
+      for (const icon of CATEGORY_ICONS) {
+        const box = (await field.getByTestId(`category-icon-${icon}`).boundingBox())!;
+        expect(box.x, `${icon} starts inside the dialog`).toBeGreaterThanOrEqual(frame.x);
+        expect(box.x + box.width, `${icon} ends inside the dialog`).toBeLessThanOrEqual(frame.x + frame.width);
+      }
+      expect(errors).toEqual([]);
+    });
+
+    test(`no serious accessibility violations in the category list and form in ${lang} (light and dark)`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const appearance of ['light', 'dark'] as const) {
+        await setTheme(page, { appearance });
+        await openAdmin(page, '/admin/menu', lang);
+        await waitForMode(page, appearance);
+        await page.getByTestId('manage-categories').click();
+        await expect(page.getByTestId('category-list')).toBeVisible();
+        await settle(page);
+        expect(await seriousViolations(page), `category list ${lang} ${appearance}`).toEqual([]);
+        await openAddForm(page);
+        await settle(page);
+        expect(await seriousViolations(page), `category form ${lang} ${appearance}`).toEqual([]);
+        // The chosen state (a filled tile and a filled glyph) is the one most likely to fall short of the contrast rules.
+        await page.getByTestId('category-icon-cake').click();
+        await settle(page);
+        expect(await seriousViolations(page), `category form with a chosen icon ${lang} ${appearance}`).toEqual([]);
+      }
+    });
+  }
 });
 
 // ── Sizes, extras and tags ─────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -26,6 +26,8 @@ import { OrderingShell, TableBadge } from './OrderingShell';
 import { PortalSplash } from './PortalSplash';
 import { useGuestEntry } from './useGuestEntry';
 import { useMenuBrowse } from './useMenuBrowse';
+import { GuestMenuV2 } from './v2/GuestMenuV2';
+import { useMenuVersion } from './v2/menu-version';
 
 const DIETS: { value: Dietary; key: 'menu.vegShort' | 'menu.nonVegShort' | 'menu.eggShort'; icon: string }[] = [
   { value: 'veg', key: 'menu.vegShort', icon: 'eco' },
@@ -43,8 +45,11 @@ const STICKY_OFFSET = 140;
  */
 export function MenuPage() {
   const entry = useGuestEntry();
+  // The new menu (docs/menu/guest-v2-spec.md) shows only when the address asked for it (`?menu=v2`, remembered); the menu below is untouched.
+  const version = useMenuVersion();
   if (!entry) return <PortalSplash />;
-  return entry.restaurant.features?.ordering === false ? <MenuOnlyPage entry={entry} /> : <OrderingMenu entry={entry} />;
+  if (entry.restaurant.features?.ordering === false) return <MenuOnlyPage entry={entry} version={version} />;
+  return version === 'v2' ? <GuestMenuV2 entry={entry} /> : <OrderingMenu entry={entry} />;
 }
 
 function OrderingMenu({ entry }: { entry: GuestEntry }) {

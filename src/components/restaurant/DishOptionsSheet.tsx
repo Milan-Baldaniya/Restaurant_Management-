@@ -87,7 +87,7 @@ function ChoiceRow({ group, choice, checked, atLimit, onPick }: { group: ItemOpt
  * The dishes a combo always comes with, as lines with a tick instead of radio buttons the guest would have to understand: they are chosen already and cannot be
  * taken off. A part that is sold out says so (and the combo cannot be added then: see the note in the footer).
  */
-function IncludedBlock({ groups }: { groups: ItemOptionGroup[] }) {
+export function IncludedBlock({ groups }: { groups: ItemOptionGroup[] }) {
   const { t, locale, currency } = useLocale();
   const headingId = React.useId();
   return (
@@ -125,7 +125,7 @@ function IncludedBlock({ groups }: { groups: ItemOptionGroup[] }) {
   );
 }
 
-function GroupSection({ group, selected, onChange }: { group: ItemOptionGroup; selected: readonly string[]; onChange: (next: string[]) => void }) {
+export function GroupSection({ group, selected, onChange }: { group: ItemOptionGroup; selected: readonly string[]; onChange: (next: string[]) => void }) {
   const { t, locale, number } = useLocale();
   const headingId = React.useId();
   const name = resolveLocalizedText(group.name, locale);
@@ -141,7 +141,7 @@ function GroupSection({ group, selected, onChange }: { group: ItemOptionGroup; s
           {name}
         </h3>
         <span
-          className={`rounded-m3-sm px-2 py-0.5 text-m3-label-large ${required ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container-highest text-on-surface-variant'}`}
+          className={`rounded-m3-sm px-2 py-0.5 text-m3-label-large ${required ? 'bg-secondary-container text-on-surface' : 'bg-surface-container-highest text-on-surface-variant'}`}
         >
           {required ? t('menu.options.required') : t('menu.options.optional')}
         </span>

@@ -32,8 +32,11 @@ interface CartContextValue extends CartState {
   lineQuantity: (lineId: string) => number;
   /** The last line of a dish in the order, or undefined. */
   lastLineOf: (menuItemId: string) => OrderLine | undefined;
-  /** Adds one of `item` with these choices. False (and nothing is added) when the choices do not resolve: a required group empty, a sold-out choice. */
-  add: (item: MenuItem, choiceIds?: readonly string[]) => boolean;
+  /**
+   * Adds `quantity` (1 when left out, at most 99 on a line) of `item` with these choices. False (and nothing is added) when the choices do not resolve (a required
+   * group empty, a sold-out choice) or `quantity` is below 1.
+   */
+  add: (item: MenuItem, choiceIds?: readonly string[], quantity?: number) => boolean;
   /** Sets the quantity of one line (`itemId`); zero removes it. */
   setQuantity: (lineId: string, quantity: number) => void;
   /** Checks every line against a fresh menu: lines that no longer resolve are removed and returned, the others are refreshed to the current name and price. */
@@ -85,10 +88,10 @@ export function CartProvider({ slug, children }: { slug: string; children: React
     }
   }, [slug, state, hydrated]);
 
-  const add = React.useCallback((item: MenuItem, choiceIds: readonly string[] = []) => {
-    if (!addLine(linesRef.current, item, choiceIds)) return false;
+  const add = React.useCallback((item: MenuItem, choiceIds: readonly string[] = [], quantity = 1) => {
+    if (!addLine(linesRef.current, item, choiceIds, quantity)) return false;
     setState((s) => {
-      const lines = addLine(s.lines, item, choiceIds);
+      const lines = addLine(s.lines, item, choiceIds, quantity);
       return lines ? { ...s, lines } : s;
     });
     return true;

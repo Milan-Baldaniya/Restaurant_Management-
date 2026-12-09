@@ -10,6 +10,7 @@ import { getServices, guestDetailsRequired, type RestaurantInfo } from '@/lib/se
 import { NotFoundPage } from '@/components/not-found/NotFoundPage';
 import { GuestShell } from './GuestShell';
 import { PortalSplash } from './PortalSplash';
+import { rememberMenuVersion } from './v2/menu-version';
 
 type State =
   | { kind: 'loading' }
@@ -50,6 +51,8 @@ export function EntryPage() {
   const tableParam = searchParams.get('table');
 
   React.useEffect(() => {
+    // A table's QR link with `?menu=v2` (the preview of the new menu) is redirected to /menu, which drops the address's query: remember the choice first.
+    rememberMenuVersion();
     let cancelled = false;
     setState({ kind: 'loading' });
 

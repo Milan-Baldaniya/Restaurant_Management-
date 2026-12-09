@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntIcon, EntSegmentedButtons, EntSwitch, EntTextField } from '@/design-system/ent';
 import { LOCALES, LOCALE_META, resolveLocalizedText, useLocale, type Locale, type LocalizedText, type MessageKey } from '@/i18n';
+import { isLibraryImage } from '@/lib/food-library/library-image';
 import { comboFromGroups, comboProblems, groupsFromCombo, splitGroups, wholeDishProblems, type ComboGroupDraft } from '@/lib/menu/combo-draft';
 import { combosUsing, linkedItemIds } from '@/lib/menu/links';
 import { draftFromGroups, groupsFromDraft, takenIds, type GroupDraft } from '@/lib/menu/option-draft';
@@ -16,6 +17,7 @@ import { CopyOptionsDialog } from './CopyOptionsDialog';
 import { DishComboSection } from './DishComboSection';
 import { DishOptionsSection } from './DishOptionsSection';
 import { DishTagsSection } from './DishTagsSection';
+import { FoodLibraryPicker } from './FoodLibraryPicker';
 import { FormAlert } from './FormAlert';
 import { LanguageTabs } from './LanguageTabs';
 import { MAX_PRICE, amountText, emptyTexts, hasAnyText, localizedOf, parseAmount, parsePrepMinutes, px44, saveErrorKey, textsOf, visibleStates, type TabStatus, type Texts } from './catalog-utils';
@@ -479,7 +481,13 @@ export function DishEditorDialog({
 
           <DishTagsSection badges={draft.badges} onBadgesChange={(badges) => set('badges', badges)} isPopular={draft.isPopular} onPopularChange={(value) => set('isPopular', value)} />
 
-          <FileUploadDropzone label={t('adminCatalog.dish.photo')} value={draft.imageUrl} onChange={(url) => set('imageUrl', url)} shape="photo" maxDimension={1200} />
+          {/* The photo: a ready-made library picture (suggested from the name, or browsed) or the owner's own upload. An upload replaces a library choice; a library choice
+              is shown by the picker (as a plate), so the upload box only ever holds an own photo. */}
+          <div className="flex flex-col gap-3" data-testid="dish-photo-section">
+            <p className="m-0 text-m3-title-small">{t('adminCatalog.dish.photo')}</p>
+            <FoodLibraryPicker names={[draft.names.en, draft.names.hi, draft.names.gu]} imageUrl={draft.imageUrl} onChange={(url) => set('imageUrl', url)} />
+            <FileUploadDropzone label={t('adminLibrary.ownPhoto')} value={isLibraryImage(draft.imageUrl) ? null : draft.imageUrl} onChange={(url) => set('imageUrl', url)} shape="photo" maxDimension={1200} />
+          </div>
         </form>
       </CatalogDialog>
       {/* Also on top of this form: the dishes to copy the sizes and extras to. Copying changes those dishes at once; this dish is saved with Save. */}

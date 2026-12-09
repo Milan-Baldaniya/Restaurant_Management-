@@ -4,6 +4,9 @@
 // short stable code ("last-owner", "gst-invalid") that the screens turn into the person's language.
 import { BRAND_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
 import { LOCALES, type LocalizedText } from '@/i18n/types';
+import { hostLibraryPicture } from '@/lib/food-library/host-picture';
+import { keyOfLibraryPath } from '@/lib/food-library/library-image';
+import { isCategoryIcon } from '@/lib/menu/category-icons';
 import { DISH_BADGES } from '@/lib/menu/options';
 import { supabase } from '@/lib/supabase/client';
 import type {
@@ -99,8 +102,28 @@ const translation: AdminService['translation'] = {
 // ── Images: the editors hand over a resized data URL; the database stores a short public link to a file in storage ────
 const EXTENSION: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' };
 
+/**
+ * The restaurant's own copy of a ready-made picture (docs/12-food-image-library.md, decision M-12): `<restaurantId>/library/KEY.webp`, one file per picture. The rules
+ * (a plain upload to a fixed path, "already there" counts as done) are in src/lib/food-library/host-picture.ts; this only connects them to the browser and storage.
+ */
+async function hostLibraryImage(restaurantId: string, key: string): Promise<string> {
+  try {
+    return await hostLibraryPicture(restaurantId, key, {
+      fetchFile: (path) => fetch(path),
+      upload: async (path, file, options) => ({ error: (await supabase.storage.from('media').upload(path, file, options)).error }),
+      publicUrl: (path) => supabase.storage.from('media').getPublicUrl(path).data.publicUrl,
+    });
+  } catch (error) {
+    const failure = error as { message?: string; code?: string | null };
+    throw new ServiceError(failure.message ?? 'library-image-failed', failure.code ?? null);
+  }
+}
+
 async function hostImage(restaurantId: string, url: string | null | undefined, folder: 'dishes' | 'logo'): Promise<string | null> {
   if (!url) return null;
+  // A ready-made picture chosen in the dish editor is still the app's own path: the restaurant gets its own copy and the dish stores that https address.
+  const libraryKey = folder === 'dishes' ? keyOfLibraryPath(url) : null;
+  if (libraryKey) return hostLibraryImage(restaurantId, libraryKey);
   if (!url.startsWith('data:')) return url;
   const blob = await (await fetch(url)).blob();
   const extension = EXTENSION[blob.type];
@@ -190,7 +213,7 @@ const writeBadges = (badges: DishBadge[] | undefined): DishBadge[] => (Array.isA
 
 // ── Menu ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const ITEM_COLUMNS = 'id, category_id, name, description, price, image_url, dietary, is_available, is_listed, is_popular, spice_level, prep_minutes, sort_order, translations, options, badges';
-const CATEGORY_SELECT = `id, name, sort_order, translations, menu_items ( ${ITEM_COLUMNS} )`;
+const CATEGORY_SELECT = `id, name, sort_order, icon, translations, menu_items ( ${ITEM_COLUMNS} )`;
 
 function toItem(row: any, states?: Map<string, TranslationStates>): MenuItem {
   return {
@@ -219,9 +242,21 @@ function toCategory(row: any, states?: Map<string, TranslationStates>): MenuCate
     id: row.id,
     name: readLocalized(row.name, row.translations, 'name'),
     sortOrder: row.sort_order,
+    // The owner's icon for the guest tabs; null is "Automatic" (chosen from the name). Which names are real icons is the app's business: `categoryIconOf` ignores an unknown one.
+    icon: typeof row.icon === 'string' ? row.icon : null,
     items: items.map((item: any) => toItem(item, states)),
     translationState: states?.get(`category:${row.id}`),
   };
+}
+
+/**
+ * The `icon` column for a category save: nothing at all when the caller does not mention the icon (a rename from the dish form, an old screen: the stored one stays),
+ * null for "Automatic", otherwise a name from the picker's list. The database only checks the shape; the list is checked here, like the demo does.
+ */
+function iconValues(icon: string | null | undefined): { icon?: string | null } {
+  if (icon === undefined) return {};
+  if (icon !== null && !isCategoryIcon(icon)) throw new ServiceError('icon-invalid');
+  return { icon };
 }
 
 async function listMenu(restaurant: RestaurantInfo): Promise<MenuCategory[]> {
@@ -242,18 +277,20 @@ async function nextSortOrder(table: 'categories' | 'menu_items', scope: Record<s
 const menu: AdminService['menu'] = {
   list: listMenu,
 
-  async saveCategory(restaurant, category) {
+  // `icon` (new): undefined keeps what is stored, null is "Automatic", a name from CATEGORY_ICONS sets it. The type is the interface's plus `icon`, until types.ts says it.
+  async saveCategory(restaurant, category: Pick<MenuCategory, 'id' | 'name' | 'icon'> & { sortOrder?: number }) {
     // Written in any one language is enough: an empty English name is filled in by the database (and later translated).
     if (!hasAnyText(category.name)) throw new ServiceError('name-required');
     const name = english(category.name);
+    const icon = iconValues(category.icon);
 
     let id = category.id;
     if (id) {
       const before = unwrap(await supabase.from('categories').select('translations').eq('id', id).eq('restaurant_id', restaurant.id).single()) as { translations: Translations };
-      const values = { name, translations: writeTranslations({ name: category.name }, before.translations) };
+      const values = { name, ...icon, translations: writeTranslations({ name: category.name }, before.translations) };
       unwrap(await supabase.from('categories').update(values).eq('id', id).eq('restaurant_id', restaurant.id));
     } else {
-      const values = { name, translations: writeTranslations({ name: category.name }) };
+      const values = { name, ...icon, translations: writeTranslations({ name: category.name }) };
       const created = unwrap(
         await supabase.from('categories').insert({ ...values, restaurant_id: restaurant.id, sort_order: await nextSortOrder('categories', { restaurant_id: restaurant.id }) }).select('id').single(),
       ) as { id: string };

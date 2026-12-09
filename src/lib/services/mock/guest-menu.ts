@@ -6,6 +6,8 @@
 //     A dish that is gone leaves the cached name and an unavailable choice. A typed choice is sent as it is.
 //   - A dish's own `isAvailable` is sent as stored: a combo whose required group has nothing on sale shows as sold out through `isOrderable` on the guest side, the
 //     way it does on a live restaurant (the server refuses its order as `unavailable`).
+//   - A category's `icon` (the owner's choice for its tab) is sent when the category has one: the name, or null for "Automatic". A category the owner never touched has
+//     no icon key at all, like a live function that does not send it yet; `categoryIconOf` reads both as "from the name".
 import { isLinked, optionsWithLinks } from '@/lib/menu/links';
 import type { MenuCategory, MenuItem } from '../types';
 
@@ -14,6 +16,7 @@ export function guestMenu(menu: readonly MenuCategory[]): MenuCategory[] {
   const dishOf = (id: string) => dishes.get(id);
   return menu.map((category) => ({
     ...category,
+    ...('icon' in category ? { icon: typeof category.icon === 'string' ? category.icon : null } : {}),
     items: (category.items ?? [])
       .filter((dish) => dish.isListed !== false)
       .map((dish): MenuItem => {

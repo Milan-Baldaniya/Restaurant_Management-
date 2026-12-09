@@ -94,6 +94,9 @@ export function useMenuBrowse(slug: string, restaurantId: string | undefined, st
     setDiets(new Set());
   }, []);
 
+  /** Only the diet filter off, the search kept: the "All" diet tab of the new menu. */
+  const clearDiets = React.useCallback(() => setDiets((prev) => (prev.size === 0 ? prev : new Set())), []);
+
   const goToCategory = React.useCallback((id: string) => {
     setActiveCategory(id);
     document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -112,6 +115,7 @@ export function useMenuBrowse(slug: string, restaurantId: string | undefined, st
     setSearch,
     diets,
     toggleDiet,
+    clearDiets,
     clearFilters,
     activeId,
     goToCategory,

@@ -98,11 +98,14 @@ function lineFor(item: MenuItem, choiceIds: readonly string[], quantity: number)
 }
 
 /**
- * The lines after adding `quantity` of `item` with these choices: a new line, or the existing line of the same dish and the same choices with its
- * quantity raised. `null` when the choices do not resolve (a required group left empty, a sold-out choice, an unknown id): nothing is added.
+ * The lines after adding `quantity` of `item` with these choices (1 when it is left out; a fraction is cut, and the line never holds more than 99): a new line,
+ * or the existing line of the same dish and the same choices with its quantity raised. `null` when the choices do not resolve (a required group left empty, a
+ * sold-out choice, an unknown id) or when `quantity` is not a number of at least 1: nothing is added.
  */
 export function addLine(lines: readonly OrderLine[], item: MenuItem, choiceIds: readonly string[] = [], quantity = 1): OrderLine[] | null {
-  const fresh = lineFor(item, choiceIds, clampQuantity(quantity) || 1);
+  const count = clampQuantity(quantity);
+  if (!(count >= 1)) return null;
+  const fresh = lineFor(item, choiceIds, count);
   if (!fresh) return null;
   const existing = lines.find((l) => l.itemId === fresh.itemId);
   if (!existing) return [...lines, fresh];

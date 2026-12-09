@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { EntButton, EntIconButton } from '@/design-system/ent';
-import { resolveLocalizedText, useLocale } from '@/i18n';
+import { EntButton, EntIcon, EntIconButton } from '@/design-system/ent';
+import { resolveLocalizedText, useLocale, type MessageKey } from '@/i18n';
+import { categoryIconOf, isCategoryIcon } from '@/lib/menu/category-icons';
 import type { MenuCategory } from '@/lib/services';
 import { CatalogDialog } from './CatalogDialog';
 import { px44 } from './catalog-utils';
@@ -72,13 +73,25 @@ export function CategoryManagerDialog({
           <ul className="m-0 flex list-none flex-col gap-2 p-0" data-testid="category-list">
             {categories.map((c, index) => {
               const name = resolveLocalizedText(c.name, locale);
+              // The glyph guests see on this category's tab: the owner's choice, else the one its name gives.
+              const icon = categoryIconOf(c);
               return (
                 <li key={c.id} data-testid={`category-row-${c.id}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-m3-lg border border-outline-variant bg-surface-container-low py-2 ps-4 pe-2">
+                  <span
+                    aria-hidden="true"
+                    data-testid={`category-row-icon-${c.id}`}
+                    data-icon={icon}
+                    data-icon-source={isCategoryIcon(c.icon) ? 'chosen' : 'name'}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container"
+                  >
+                    <EntIcon name={icon} size={24} />
+                  </span>
                   <div className="min-w-0 flex-1 basis-32">
                     <p className="m-0 text-m3-title-small">{name}</p>
                     <p className="m-0 text-m3-body-small text-on-surface-variant">
                       {c.items.length === 1 ? t('adminCatalog.menu.dishOne') : t('adminCatalog.menu.dishMany', { count: c.items.length })}
                     </p>
+                    <span className="sr-only">{t('adminCatalog.categoryIcon.rowLabel', { icon: t(`adminCatalog.categoryIcon.names.${icon}` as MessageKey) })}</span>
                   </div>
                   <div className="flex items-center">
                     <EntIconButton icon="arrow_upward" label={t('adminCatalog.category.moveUp', { name })} disabled={index === 0} onClick={() => move(c, -1)} sx={SIZE_44} data-testid={`category-up-${c.id}`} />

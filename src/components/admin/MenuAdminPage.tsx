@@ -364,9 +364,11 @@ function MenuAdmin() {
     }
   };
 
-  const saveCategory = async (name: LocalizedText) => {
+  // `icon` comes from the category form's Icon field: a name from the list, null for "Automatic". The service keeps the stored icon when it is not mentioned.
+  const saveCategory = async (name: LocalizedText, icon?: string | null) => {
     const editing = categoryEditor.target?.category ?? null;
-    const saved = await admin.menu.saveCategory(restaurant, { id: editing?.id ?? '', name });
+    const input: Pick<MenuCategory, 'id' | 'name' | 'icon'> = { id: editing?.id ?? '', name, icon };
+    const saved = await admin.menu.saveCategory(restaurant, input);
     await reload();
     categoryEditor.hide();
     show(t(editing ? 'adminCatalog.category.saved' : 'adminCatalog.category.added', { name: nameOf(saved.name) }));
@@ -722,7 +724,7 @@ function MenuAdmin() {
       />
 
       {categoryEditor.target ? (
-        <CategoryEditorDialog key={categoryEditor.version} open={categoryEditor.open} category={categoryEditor.target.category} onClose={categoryEditor.hide} onSave={saveCategory} autoTranslate={translation.enabled} />
+        <CategoryEditorDialog key={categoryEditor.version} open={categoryEditor.open} category={categoryEditor.target.category} onClose={categoryEditor.hide} onSave={saveCategory} autoTranslate={translation.enabled} chooseIcon />
       ) : null}
 
       {categoryDelete.target ? (
