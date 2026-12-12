@@ -26,7 +26,7 @@ export function GeneralSection({ draft, patch, errors, slug, onToast, children }
   const [origin, setOrigin] = React.useState('');
   const linkRef = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => setOrigin(window.location.origin), []);
-  const guestLink = `${origin}/r/${slug}`;
+  const guestLink = `${origin}/r/${slug}?menu=v2`;
 
   const copyLink = async () => {
     try {

@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
   const { id, slug: madeSlug } = created.data as { id: string; slug: string };
 
   const origin = siteOrigin(request);
-  const guestUrl = `${origin}/r/${madeSlug}`;
+  const guestUrl = `${origin}/r/${madeSlug}?menu=v2`;
   try {
     const { credentials } = await addMember(admin, {
       email: ownerEmail,

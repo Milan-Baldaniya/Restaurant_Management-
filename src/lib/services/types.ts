@@ -149,7 +149,7 @@ export interface MenuCategory {
   translationState?: TranslationStates;
 }
 
-/** Outcome of scanning a QR link: `/r/{slug}?table=5`, `?table=parcel`, or no table at all. */
+/** Outcome of scanning a QR link: `/r/{slug}?menu=v2&table=5`, `?table=parcel`, or no table at all. */
 export type EntryResult =
   | { status: 'ok'; restaurant: RestaurantInfo; table: TableRef | null }
   | { status: 'invalid-table'; restaurant: RestaurantInfo }

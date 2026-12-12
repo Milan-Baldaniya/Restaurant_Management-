@@ -203,6 +203,13 @@ test.describe('the flag', () => {
 
     expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version'))).toBe('v1');
 
+    // Generated QR links carry the explicit V2 choice, so they win over a remembered rollback.
+    await page.evaluate(() => window.localStorage.setItem('rm:menu-version-v2', 'v1'));
+    await page.goto('/r/demo?menu=v2&table=5');
+    await page.waitForURL('**/r/demo/menu');
+    await expect(page.getByTestId('menu-v2')).toBeVisible();
+    expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version-v2'))).toBe('v2');
+
     await page.goto('/r/demo/menu?menu=v1');
     await expect(page.getByTestId('category-nav')).toBeVisible();
     await expect(page.getByTestId('menu-v2')).toHaveCount(0);

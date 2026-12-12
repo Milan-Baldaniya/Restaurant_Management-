@@ -16,5 +16,5 @@ export const PLATFORM_COLOURS: { id: string; hex: string }[] = [
   ...SEED_PRESETS.filter((p) => p.id !== 'brand'),
 ].map(({ id, hex }) => ({ id, hex }));
 
-/** The address guests scan for a restaurant. */
-export const guestPath = (slug: string) => `/r/${slug}`;
+/** The address guests scan for a restaurant. V2 is explicit so a remembered V1 rollback cannot change a new guest QR. */
+export const guestPath = (slug: string) => `/r/${slug}?menu=v2`;

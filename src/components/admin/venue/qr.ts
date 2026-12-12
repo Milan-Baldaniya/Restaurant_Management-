@@ -4,9 +4,9 @@ import * as React from 'react';
 import QRCode from 'qrcode';
 import type { AdminTable } from '@/lib/services/types';
 
-/** The link a table's QR code opens. `?table=` is the number, or the word "parcel" for takeaway. */
+/** The link a table's QR code opens. V2 is explicit so a remembered V1 rollback cannot change a newly printed QR. */
 export function tableUrl(origin: string, slug: string, table: AdminTable): string {
-  return `${origin}/r/${slug}?table=${table.number === 0 ? 'parcel' : table.number}&t=${table.qrToken}`;
+  return `${origin}/r/${slug}?menu=v2&table=${table.number === 0 ? 'parcel' : table.number}&t=${table.qrToken}`;
 }
 
 // The drawn code is plain SVG in `currentColor` over a transparent ground, so a page paints it with the QR colour tokens

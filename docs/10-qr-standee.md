@@ -2,7 +2,7 @@
 
 Every table of every restaurant gets the same printed card, the Restonu **QR standee**: the owner's Canva template ("SCAN HERE / ORDER HERE", an orange frame
 around the QR code, a yellow plate with the table's name, the logo, a checker band), redrawn in code. It is **4 x 6 inches** (portrait), the size most QR stands take.
-Only two things change from table to table: the QR code (that table's own link, `?table=N&t=<secret>`) and the **name on the yellow plate**.
+Only two things change from table to table: the QR code (that table's own V2 link, `?menu=v2&table=N&t=<secret>`) and the **name on the yellow plate**.
 
 ## Where it lives
 

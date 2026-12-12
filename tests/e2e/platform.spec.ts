@@ -116,7 +116,7 @@ test.describe('company portal', () => {
 
       await expect(page.getByTestId('created')).toBeVisible({ timeout: 60_000 });
       await expect(page.getByTestId('guest-qr').locator('svg')).toBeVisible();
-      await expect(page.getByTestId('guest-link-field')).toHaveValue(new RegExp(`/r/${slug}$`));
+      await expect(page.getByTestId('guest-link-field')).toHaveValue(new RegExp(`/r/${slug}\\?menu=v2$`));
       // The owner's login to hand over: ID (email), mobile hint, and a random 12-character temporary password (never built from the name or mobile).
       await expect(page.getByTestId('credentials-id')).toHaveText(email);
       await expect(page.getByTestId('credentials-mobile')).toContainText(mobile);

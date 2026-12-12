@@ -584,7 +584,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await page.goto('/admin/tables');
         await expect(page.getByTestId('table-card-3').getByTestId('qr').locator('svg')).toBeVisible(SLOW);
         const printed = await page.getByTestId('table-card-3').getByTestId('qr-url').innerText();
-        expect(printed).toMatch(/\/r\/e2e-team\?table=3&t=[a-z0-9]{6,}$/);
+        expect(printed).toMatch(/\/r\/e2e-team\?menu=v2&table=3&t=[a-z0-9]{6,}$/);
         const printedPath = local(printed);
         const token = printedPath.split('&t=')[1];
 
@@ -621,7 +621,7 @@ test.describe('live team: staff, passwords, settings and restaurants', () => {
         await expect(page.getByTestId('venue-toast')).toContainText('New code made for Table 3', SLOW);
         await expect.poll(() => card.getByTestId('qr-url').innerText()).not.toContain('t=' + token);
         const fresh = local(await card.getByTestId('qr-url').innerText());
-        expect(fresh).toContain('?table=3&t=');
+        expect(fresh).toContain('?menu=v2&table=3&t=');
         await guest.goto(printedPath);
         await expect(guest.getByTestId('not-found-ticket')).toBeVisible({ timeout: 60_000 });
         await openedMenu(fresh);

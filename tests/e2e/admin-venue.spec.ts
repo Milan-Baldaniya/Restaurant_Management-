@@ -150,8 +150,8 @@ test.describe('Tables', () => {
     await expect(five.getByTestId('qr').locator('text').last()).toHaveText('www.restonu.in');
     await expect(five.getByTestId('qr').locator('text').nth(2)).toHaveText('TABLE NO.05');
     await expect(card(page, 0).getByTestId('qr').locator('text').nth(2)).toHaveText('PARCEL');
-    expect(await urlOf(five)).toMatch(/\/r\/demo\?table=5&t=\w{3,}$/);
-    expect(await urlOf(card(page, 0))).toMatch(/\/r\/demo\?table=parcel&t=\w{3,}$/);
+    expect(await urlOf(five)).toMatch(/\/r\/demo\?menu=v2&table=5&t=\w{3,}$/);
+    expect(await urlOf(card(page, 0))).toMatch(/\/r\/demo\?menu=v2&table=parcel&t=\w{3,}$/);
     await expect(card(page, 0).getByRole('heading', { name: 'Parcel' })).toBeVisible();
     await shot(page, 'tables', testInfo);
   });
@@ -191,7 +191,7 @@ test.describe('Tables', () => {
     await page.getByTestId('rotate-confirm').click();
     await expect(page.getByTestId('venue-toast')).toContainText('New code made for Table 5');
     await expect.poll(() => urlOf(five)).not.toBe(before);
-    expect(await urlOf(five)).toMatch(/\/r\/demo\?table=5&t=[a-z0-9]{8}$/);
+    expect(await urlOf(five)).toMatch(/\/r\/demo\?menu=v2&table=5&t=[a-z0-9]{8}$/);
     expect(await five.getByTestId('qr-rotated').innerText()).not.toBe(madeBefore);
     // Other tables keep their codes.
     expect(await urlOf(card(page, 6))).toContain('t=d6x7');
@@ -205,7 +205,7 @@ test.describe('Tables', () => {
       return u.pathname + u.search;
     };
     const oldPath = toPath(await urlOf(five));
-    expect(oldPath).toBe('/r/demo?table=5&t=d5x7');
+    expect(oldPath).toBe('/r/demo?menu=v2&table=5&t=d5x7');
 
     const guest = await context.newPage();
     await guest.goto(oldPath);
@@ -277,7 +277,7 @@ test.describe('Tables', () => {
     await expect(card(page, 13)).toBeVisible();
     await expect(card(page, 13).getByRole('heading', { name: 'Table 13' })).toBeVisible();
     await expect(page.getByTestId('venue-toast')).toContainText('Table 13 added');
-    expect(await urlOf(card(page, 13))).toMatch(/\?table=13&t=[a-z0-9]{8}$/);
+    expect(await urlOf(card(page, 13))).toMatch(/\?menu=v2&table=13&t=[a-z0-9]{8}$/);
     await expect(page.getByTestId('table-grid').locator('[data-testid^="table-card-"]')).toHaveCount(14);
     // The parcel counter stays last.
     await expect(page.getByTestId('table-grid').locator('[data-testid^="table-card-"]').last()).toHaveAttribute('data-testid', 'table-card-0');
