@@ -75,7 +75,7 @@ export const COPY = {
     headline: 'Ek message bhejiye. Baaki hum dekh lenge',
   },
   micro: {
-    skip: 'Story chhodo, seedha baat karo',
+    skip: 'Seedha baat par aaiye',
     halka: 'Halka mode (animation kam)',
     sound: 'Awaaz chalu',
     loader: 'Table sajaa rahe hain',

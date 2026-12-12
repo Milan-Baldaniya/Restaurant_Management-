@@ -25,7 +25,7 @@ test.describe('Home richness', () => {
     }
     const scope = info.project.name === 'mobile' ? page.getByTestId('nav-sheet') : page.getByTestId('nav-links');
     const hrefs = await scope.locator('a[href^="#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
-    expect(hrefs).toEqual(['#features', '#screens', '#scan', '#plans', '#faq']);
+    expect(hrefs).toEqual(['#features', '#screens', '#faces', '#plans', '#faq']);
     for (const href of hrefs) await expect(page.locator(href), `${href} exists`).toHaveCount(1);
     expect(errors).toEqual([]);
   });
@@ -84,27 +84,15 @@ test.describe('Home richness', () => {
     const hrefs = await links.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href') ?? ''));
     for (const href of hrefs) expect(href).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
   });
-  test('the order tracker leaves with the story, the POS claim is on the page and the cartoon guide is decorative', async ({ page }) => {
+  test('the removed hero and Table 7 story do not render, while the remaining page keeps its POS claim and guide', async ({ page }) => {
     await open(page);
     const trackers = page.locator('[data-testid="tracker-rail"], [data-testid="tracker-dock"]');
-    const shownStates = () => trackers.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-shown')));
-    // Near the end of the pinned story (the last chapter): the tracker is on. The scroll is repeated inside the poll because the page can still shift (pictures arriving)
-    // between measuring the track and the scroll landing.
-    await expect
-      .poll(async () => {
-        await page.evaluate(() => {
-          const track = document.querySelector<HTMLElement>('[data-testid="counter-track"]');
-          if (!track) return;
-          window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + 0.95 * (track.offsetHeight - window.innerHeight), behavior: 'instant' });
-        });
-        return shownStates();
-      })
-      .toEqual(['true', 'true']);
-    // Past the last chapter (Features begins) the tracker is gone, on the phone's dock and on the bar's strip alike.
-    await page.evaluate(() => document.getElementById('features')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
-    await expect.poll(shownStates).toEqual(['false', 'false']);
+    await expect(trackers).toHaveCount(0);
+    await expect(page.getByTestId('hero')).toHaveCount(0);
+    await expect(page.getByTestId('counter-track')).toHaveCount(0);
+    await expect(page.getByTestId('faces')).toBeVisible();
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('POS');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ek order, teen log');
     await expect(page.getByTestId('faq')).toContainText('POS system');
 
     const guides = page.locator('img[data-guide]');

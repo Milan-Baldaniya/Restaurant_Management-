@@ -1,6 +1,5 @@
-// The public home page "/" (docs/website/design/storyboard-counter-saaf.md): it loads clean, says one thing in its h1, stays out of search results
-// until launch, never links into the product (D-02), has a working skip link and Halka switch, and its privacy page opens. The scroll story is
-// checked by home-story.spec.ts. Short on purpose (D-25): mobile and laptop only.
+// The public home page "/": it loads clean, says one thing in its h1, stays out of search results until launch,
+// never links into the product (D-02), has a working skip link and its privacy page opens. Short on purpose (D-25).
 import { test, expect } from '@playwright/test';
 import { settle, watchErrors } from './helpers/app';
 
@@ -18,8 +17,8 @@ test.describe('Home /', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
-    await expect(h1).toHaveText('Restaurant ke liye QR menu, order aur POS system');
-    await expect(page.getByTestId('cta-callback').first()).toBeVisible();
+    await expect(h1).toHaveText('Ek order, teen log');
+    await expect(page.getByTestId('closing-cta-callback')).toBeVisible();
 
     // No link into the product (D-02), in the page as served and in the footer.
     const hrefs = await page.locator('a[href]').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
@@ -37,7 +36,7 @@ test.describe('Home /', () => {
     await page.keyboard.press('Tab');
     const skip = page.getByTestId('skip-link');
     await expect(skip).toBeFocused();
-    await expect(skip).toHaveText('Story chhodo, seedha baat karo');
+    await expect(skip).toHaveText('Seedha baat par aaiye');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#cta$/);
     await expect(page.locator('#cta')).toBeInViewport();

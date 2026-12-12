@@ -7,30 +7,26 @@ import { HalkaSwitch } from './HalkaSwitch';
 import { watchMotionPreference } from './motionMode';
 import { SiteNav } from './SiteNav';
 import { SmoothScroll } from './SmoothScroll';
-import { Tracker } from './Tracker';
-import { useTracker } from './useTracker';
 import styles from './shell.module.css';
 
 // =====================================================================================================================================================
 // SiteShell: the fixed frame of the page at "/" (docs/website/design/design-system-site.md sections 5 and 6, D4.30 to D4.37, D4.45).
 //
 //   <SiteShell>                       owns the page's ONE <CtaProvider> (the call-back dialog): do not add another above the page's buttons.
-//     <main id="main"> S1 ... S6 </main>
+//     <main id="main"> content sections </main>
 //   </SiteShell>
 //
 // WHAT THE SHELL DRAWS
-//   - the skip link "Story chhodo, seedha baat karo": the first element in the DOM, visible on focus, goes to #cta;
+//   - the skip link: the first element in the DOM, visible on focus, goes to #cta;
 //   - a fixed top bar (52 px, 64 from 768, 72 from 1024, = --bar-row-h) with the real navigation (SiteNav.tsx): the Restonu logo (a link to the top),
-//     from 768 px the five section links "Features, Screens, Kaise kaam karta hai, Plans, FAQ" (anchors #features #screens #scan #plans #faq; the one
+//     from 768 px the five section links "Features, Screens, Teen log, Plans, FAQ" (anchors #features #screens #faces #plans #faq; the one
 //     in view has aria-current="true" and a 2 px ink underline), and the persistent CTA (the real <CtaButtons size="small" compact>: WhatsApp alone
 //     below 1280 px, both buttons from 1280; ALWAYS on screen, it no longer slides away while the hero's pair is visible). Below 768 px the bar is the
 //     logo, a 44 px WhatsApp glyph and a "Menu" button that opens a full-width native-<dialog> sheet (MobileMenu.tsx): the five links in large Imbue
 //     type, the two CTA buttons full width, the Halka switch and the AI line; Escape closes it, focus returns to the button, the page is inert;
-//   - the order tracker (Scan ... Bill) as a slim 45 px `rail` strip fixed directly UNDER the bar from 768 px (it never meets the links), appearing
-//     from S4 on as before; below 768 px it is the thumb `dock` fixed to the bottom (56 px + the safe area);
 //   - a footer with the "Halka mode (animation kam)" switch (halka="none" leaves it out: put <HalkaSwitch /> in the hero under the CTA pair instead,
 //     which is where D4.45 wants it, on the first screen);
-//   - it renders no heading: the page has ONE <h1> (the hero's), then h2 for S2 to S6, h3 for the problem titles and the five chapter words.
+//   - it renders no heading: the first content section owns the page's single <h1>.
 //
 // WHAT THE SECTION BUILDERS SET (plain attributes and ids; the shell looks them up, nothing is imported)
 //   id="features", id="screens"       the wrappers of those two sections: the nav's first two links go to them (and light up while one is read).
@@ -77,22 +73,20 @@ export interface SiteShellProps {
 }
 
 export function SiteShell({ children, halka = 'none', whatsappNumber }: SiteShellProps) {
-  const tracker = useTracker();
+  const markJump = React.useCallback(() => {}, []);
 
   // The visitor's choice in another tab, and the phone's setting while the visitor has made no choice.
   React.useEffect(() => watchMotionPreference(), []);
 
   return (
     <CtaProvider whatsappNumber={whatsappNumber}>
-      <a href="#cta" className={styles.skip} data-testid="skip-link" onClick={tracker.markJump}>
+      <a href="#cta" className={styles.skip} data-testid="skip-link" onClick={markJump}>
         {COPY.micro.skip}
       </a>
 
       <header className={styles.bar} data-testid="site-bar">
         <SmoothScroll />
-        <SiteNav onJump={tracker.markJump} whatsappNumber={whatsappNumber} />
-        <Tracker variant="rail" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />
-        <Tracker variant="dock" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />
+        <SiteNav onJump={markJump} whatsappNumber={whatsappNumber} />
       </header>
 
       <div className={styles.page}>

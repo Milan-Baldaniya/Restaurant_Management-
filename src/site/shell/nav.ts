@@ -4,7 +4,7 @@
 
 export interface NavLink {
   /** The test id suffix (`nav-link-<id>`) and the key. */
-  id: 'features' | 'screens' | 'scan' | 'plans' | 'faq';
+  id: 'features' | 'screens' | 'faces' | 'plans' | 'faq';
   label: string;
   /** The hash the link goes to: the id the section builder puts on its wrapper. */
   href: `#${string}`;
@@ -15,7 +15,7 @@ export interface NavLink {
 export const NAV_LINKS: readonly NavLink[] = [
   { id: 'features', label: 'Features', href: '#features', targets: ['features'] },
   { id: 'screens', label: 'Screens', href: '#screens', targets: ['screens'] },
-  { id: 'scan', label: 'Kaise kaam karta hai', href: '#scan', targets: ['scan', 'order', 'kitchen', 'serve', 'bill'] },
+  { id: 'faces', label: 'Teen log', href: '#faces', targets: ['faces'] },
   { id: 'plans', label: 'Plans', href: '#plans', targets: ['plans'] },
   { id: 'faq', label: 'FAQ', href: '#faq', targets: ['faq'] },
 ];

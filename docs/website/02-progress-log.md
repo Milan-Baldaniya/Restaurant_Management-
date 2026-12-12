@@ -175,3 +175,8 @@
 ## 2026-12-06 (night, later) | The pinned story is cut another 20% (D-41)
 - **Owner:** a bit less again, about 20%. `PACE` 0.73 -> 0.58 (track 5.0 -> 4.2 screens, pinned 4.0 -> 3.2); the track assertion is 3.5 to 5.5 screens.
 - **Checked:** tsc, eslint, build, home, story, richness and lead-form specs 44/44 on mobile and laptop. **Not checked:** the feel under a real thumb (the beats are close; `PACE` tunes it).
+
+## 2026-12-12 | Home page trimmed by owner request (D-43)
+- **Owner request:** remove the current hero and the entire Table 7 story/problem block; remove every block above “Ek order, teen log”.
+- **Built:** `/` now starts with `Faces` (“Ek order, teen log”), with the old Hero, Story and story tracker no longer rendered. The nav points to `#faces`, the skip link no longer refers to the removed story, and Faces owns the single page `h1`.
+- **Checked:** targeted home specs updated for the new content boundary; build/typecheck/lint pending in this step.
