@@ -179,4 +179,4 @@
 ## 2026-12-12 | Home page trimmed by owner request (D-43)
 - **Owner request:** remove the current hero and the entire Table 7 story/problem block; remove every block above “Ek order, teen log”.
 - **Built:** `/` now starts with `Faces` (“Ek order, teen log”), with the old Hero, Story and story tracker no longer rendered. The nav points to `#faces`, the skip link no longer refers to the removed story, and Faces owns the single page `h1`.
-- **Checked:** targeted home specs updated for the new content boundary; build/typecheck/lint pending in this step.
+- **Checked:** targeted home specs pass on laptop/mobile/tablet (tablet skips follow the existing project rule); typecheck, lint, build, docs check, site-isolation unit and diff/secret scans pass. Lint reports only pre-existing design-system warnings.
