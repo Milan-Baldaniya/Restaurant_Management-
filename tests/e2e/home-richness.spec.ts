@@ -92,7 +92,7 @@ test.describe('Home richness', () => {
     await expect(page.getByTestId('counter-track')).toHaveCount(0);
     await expect(page.getByTestId('faces')).toBeVisible();
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ek order, teen log');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Smart QR Menus, Effortless Dining');
     await expect(page.getByTestId('faq')).toContainText('POS system');
 
     const guides = page.locator('img[data-guide]');

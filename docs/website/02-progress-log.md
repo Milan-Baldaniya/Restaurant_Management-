@@ -180,3 +180,8 @@
 - **Owner request:** remove the current hero and the entire Table 7 story/problem block; remove every block above “Ek order, teen log”.
 - **Built:** `/` now starts with `Faces` (“Ek order, teen log”), with the old Hero, Story and story tracker no longer rendered. The nav points to `#faces`, the skip link no longer refers to the removed story, and Faces owns the single page `h1`.
 - **Checked:** targeted home specs pass on laptop/mobile/tablet (tablet skips follow the existing project rule); typecheck, lint, build, docs check, site-isolation unit and diff/secret scans pass. Lint reports only pre-existing design-system warnings.
+
+## 2026-12-12 | Supplied reference hero banner added (D-44)
+- **Owner request:** make the hero banner the same as `C:\Users\MILAN\Downloads\IMG_3272.PNG`.
+- **Built:** copied the supplied PNG unchanged to `public/site/hero-banner-reference.png`; added `ReferenceHero` as the first `/` section with a real accessible `#cta` overlay on the embedded Book Now area; the old Hero and Table 7 story remain off the page.
+- **Checked:** typecheck, lint, fresh production build, targeted home specs on laptop/mobile/tablet (23 pass; 10 tablet skips), diff check. The ad-hoc `with_server.py` helper named by the webapp-testing skill is not present in this repository, so the existing Node Playwright suite was used.

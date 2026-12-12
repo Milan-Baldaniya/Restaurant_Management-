@@ -17,7 +17,7 @@ test.describe('Home /', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
-    await expect(h1).toHaveText('Ek order, teen log');
+    await expect(h1).toHaveText('Smart QR Menus, Effortless Dining');
     await expect(page.getByTestId('closing-cta-callback')).toBeVisible();
 
     // No link into the product (D-02), in the page as served and in the footer.

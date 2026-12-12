@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { siteUrl } from '@/lib/site';
 import { COPY } from '@/site/copy/hinglish';
-import { Cta, Faces, Faq, Features, Footer, Plans, Proof, Screens } from '@/site/sections';
+import { Cta, Faces, Faq, Features, Footer, Plans, Proof, ReferenceHero, Screens } from '@/site/sections';
 import { SiteShell } from '@/site/shell/SiteShell';
 
 // The public website's home page remains noindex while it is a work in progress (D-06); launch flips that
-// (design/d4-amendments.md). The old hero and the Table 7 story are intentionally not part of the current page.
-// Faces (three clips) is now the first content block, followed by Features, Screens, Plans, Proof, CTA, FAQ and the footer.
+// (design/d4-amendments.md). The owner-supplied banner is the current hero; the old Hero and Table 7 story stay off this page.
+// ReferenceHero is followed by Faces (three clips), Features, Screens, Plans, Proof, CTA, FAQ and the footer.
 // The shell owns the nav and the call-back dialog.
 const TITLE = 'Restonu: Restaurant ke liye QR menu, order aur POS system';
 const DESCRIPTION = COPY.hero.line;
@@ -32,6 +32,7 @@ export default function Page() {
     <SiteShell halka="none">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <main id="main">
+        <ReferenceHero />
         <Faces />
         <Features />
         <Screens />

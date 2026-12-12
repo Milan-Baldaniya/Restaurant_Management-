@@ -37,9 +37,9 @@ export function Faces() {
         items={items}
         head={
           <header className={styles.head}>
-            <h1 id="faces-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
+            <h2 id="faces-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
               <Words text={HEADING} />
-            </h1>
+            </h2>
             <SoundToggle className={styles.sound} />
           </header>
         }
