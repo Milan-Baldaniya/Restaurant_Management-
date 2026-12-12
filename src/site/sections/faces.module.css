@@ -3,8 +3,6 @@
      still     the server HTML and the static tier: from 768 px three equal columns, on a phone a sideways row with snap. Nothing moves, nothing is pinned.
      carousel  from 768 px: the three cards stacked in one grid cell and set left / middle / right by `data-pos` (transform only); the middle card is full size, the others
                0.78 and dimmed, all on one baseline (the frame scales from its bottom edge). Turns in --faces-move with the settle curve.
-     pinned    a phone: .root is a tall track (--faces-track screens), .stage is sticky inside it (the story's pattern), the strip is moved sideways by --i (the card the
-               scroll has reached), three dashes show where you are.
    The clip's own box keeps the 9:16 aspect, the frame only adds the paper border and the radius. Text is never scaled: only the frame is, so every caption stays at its size. */
 
 .faces {
@@ -13,9 +11,7 @@
 }
 
 .root {
-  --faces-track: 3.2;
   --faces-move: 650ms;
-  --faces-pin-move: 450ms;
   padding-block: var(--section-pad);
 }
 
@@ -51,9 +47,12 @@
   padding: var(--s-2) var(--page-margin) var(--s-4);
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--page-margin);
   overscroll-behavior-x: contain;
+  overscroll-behavior-y: none;
+  touch-action: pan-x;
   scrollbar-width: none;
 }
 
@@ -109,29 +108,6 @@
   margin: 0;
   max-width: 22em;
   color: var(--paper);
-}
-
-/* The pinned dashes exist only while the stage is pinned (FacesStage draws them only then). */
-.dashes {
-  display: flex;
-  justify-content: center;
-  gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dash {
-  width: var(--s-7);
-  height: var(--s-1);
-  border-radius: var(--r-xs);
-  background: var(--paper);
-  opacity: 0.5;
-}
-
-.dash[data-on='true'] {
-  background: var(--orange);
-  opacity: 1;
 }
 
 /* The ring of a card that is a control: the site's ring is ink, which a dark band swallows, so the card draws saffron around its FRAME (the card box is wider than the
@@ -309,120 +285,6 @@
   }
 }
 
-/* ---- A phone, pinned: the story's pattern (a tall track, one sticky stage) ------------------------------------------------------------------------------------------------- */
-
-/* Not on a phone held sideways (under 521 px tall): there the plain row stays (FacesStage keeps that mode `still` with the same query). */
-@media (max-width: 767px) and (min-height: 521px) {
-  /* The track: about 3 screens of page scroll. Without the script (and before it runs) none of this applies: the band is the plain row. It must not sit inside an ancestor
-     with overflow hidden or auto (that kills position: sticky): the page uses overflow-x: clip. */
-  .root[data-mode='pinned'] {
-    --faces-caption: 8.5rem;
-    min-height: calc(var(--faces-track) * 100vh);
-    min-height: calc(var(--faces-track) * 100svh);
-    padding-block: 0;
-  }
-
-  /* The stage: the screen's height, pinned at the top (the fixed bar covers its first --bar-h, which is its padding). Heading, strip, dashes. */
-  .root[data-mode='pinned'] .stage {
-    position: sticky;
-    top: 0;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    row-gap: var(--s-4);
-    height: 100vh;
-    height: 100svh;
-    padding-top: var(--bar-h);
-    padding-bottom: var(--s-6);
-    overflow: hidden;
-    overflow: clip;
-    background: var(--ink);
-  }
-
-  .root[data-mode='pinned'] .head {
-    gap: var(--s-2);
-    padding-top: var(--s-4);
-  }
-
-  .root[data-mode='pinned'] .title {
-    font-size: calc(var(--fs-headline) * 0.85);
-  }
-
-  /* The strip's window: it takes whatever height the heading and the dashes leave, and is a size container so the cards can be sized from it. */
-  .root[data-mode='pinned'] .viewport {
-    display: grid;
-    align-items: center;
-    min-height: 0;
-    container-type: size;
-  }
-
-  /* --w is a card's width: 68 % of the screen, 300 px at most, and never so wide that picture + caption outgrow the window (9:16 picture). The strip is as wide as the window
-     and padded so that card i is centred when it is moved left by i steps; --i is written by FacesStage from the scroll. */
-  .root[data-mode='pinned'] .list {
-    --w: max(9rem, min(68vw, 18.75rem, calc((100svh - var(--bar-h) - 15rem) * 0.5625)));
-    --faces-gap: var(--s-4);
-    width: 100%;
-    gap: var(--faces-gap);
-    padding: var(--s-1) calc((100vw - var(--w)) / 2) 0;
-    overflow: visible;
-    scroll-snap-type: none;
-    transform: translate3d(calc(var(--i, 0) * (var(--w) + var(--faces-gap)) * -1), 0, 0);
-    will-change: transform;
-  }
-
-  @supports (width: 1cqw) {
-    .root[data-mode='pinned'] .list {
-      --w: max(9rem, min(68vw, 18.75rem, calc((100cqh - var(--faces-caption)) * 0.5625)));
-      padding-inline: calc((100cqw - var(--w)) / 2);
-    }
-  }
-
-  .root[data-mode='pinned'] .item {
-    flex: 0 0 var(--w);
-  }
-
-  .root[data-mode='pinned'] .figure {
-    gap: var(--s-3);
-  }
-
-  .root[data-mode='pinned'] .caption {
-    justify-items: center;
-    text-align: center;
-  }
-
-  /* The card on show is full size; its neighbours peek in from the screen edges, a little smaller and dimmed (the frame scales from its bottom edge, the words keep their size). */
-  .root[data-mode='pinned'] .frame {
-    transform-origin: 50% 100%;
-  }
-
-  .root[data-mode='pinned'] .item[data-active='false'] .frame {
-    transform: scale(0.92);
-    opacity: 0.55;
-  }
-
-  .root[data-mode='pinned'] .item[data-active='false'] .line {
-    opacity: 0.6;
-  }
-
-  .root[data-mode='pinned'][data-ready='true'] .list {
-    transition: transform var(--faces-pin-move) var(--ease-settle);
-  }
-
-  .root[data-mode='pinned'][data-ready='true'] .frame {
-    transition:
-      transform var(--faces-pin-move) var(--ease-settle),
-      opacity var(--faces-pin-move) var(--ease-settle);
-  }
-
-  .root[data-mode='pinned'][data-ready='true'] .line {
-    transition: opacity var(--faces-pin-move) var(--ease-settle);
-  }
-
-  .root[data-mode='pinned'][data-ready='true'] .dash {
-    transition:
-      opacity var(--t-state) var(--ease-settle),
-      background-color var(--t-state) var(--ease-settle);
-  }
-}
-
 /* ---- The static tier belt ---------------------------------------------------------------------------------------------------------------------------------------------- */
 
 /* The modes above only exist while motion is allowed, so this is the belt for the moment between a switch to the static tier and the re-render: nothing here transitions
@@ -442,22 +304,5 @@
   .root *::after {
     transition: none !important;
     animation: none !important;
-  }
-}
-
-/* The sound switch under the heading (it keeps to the left on a phone; from 768 px it sits at the right end of the heading row). */
-.sound {
-  justify-self: start;
-}
-
-@media (min-width: 768px) {
-  .head {
-    position: relative;
-  }
-
-  .sound {
-    position: absolute;
-    top: var(--s-5);
-    right: 0;
   }
 }

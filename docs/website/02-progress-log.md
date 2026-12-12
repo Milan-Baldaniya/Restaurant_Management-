@@ -206,3 +206,8 @@
 - **Owner request:** remove the current Version 2 menu design and bring Version 1 back.
 - **Built:** removed the V2 desktop section-link bar and mobile dialog; restored the V1 logo, order-tracker rail/dock and CTA shell. The hero and `#FAF5EC` navbar colour remain unchanged. Footer section links keep their shared data source without rendering a top menu.
 - **Checked:** typecheck, lint, fresh production build, and the touched home/story/richness specs on mobile/tablet/laptop (24 passed; 12 expected skips). Captured mobile and laptop shell screenshots by eye; no generated screenshot is kept in the repository.
+
+## 2026-12-12 | Mobile Faces belt changed to horizontal (D-49)
+- **Owner request:** remove the sound button from “Ek order, teen log” and let mobile users scroll the three clips horizontally without a vertical clip track.
+- **Built:** removed `SoundToggle`; phone mode now stays as the horizontal snap row, with `overflow-y: hidden`, `overscroll-behavior-y: none` and `touch-action: pan-x`. The desktop/tablet carousel remains unchanged.
+- **Checked:** typecheck, lint, fresh production build, touched home/story/richness specs (24 passed; 12 expected skips), and a mobile screenshot by eye. The screenshot is not kept in the repository.

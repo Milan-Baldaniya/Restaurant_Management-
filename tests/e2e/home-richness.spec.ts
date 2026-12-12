@@ -96,19 +96,30 @@ test.describe('Home richness', () => {
     expect(await guides.count()).toBeGreaterThan(3);
     for (const alt of await guides.evaluateAll((nodes) => nodes.map((n) => `${n.getAttribute('alt')}|${n.getAttribute('aria-hidden')}`))) expect(alt).toBe('|true');
   });
-  test('"Ek order, teen log" shows three clips of the order, one per step, and a sound switch', async ({ page }) => {
+  test('"Ek order, teen log" shows three clips in a horizontal mobile belt without a sound switch', async ({ page }, info) => {
     await open(page);
     const items = page.getByTestId('faces-item');
     await expect(items).toHaveCount(3);
     await expect(items.nth(0)).toContainText('Scan');
     await expect(items.nth(1)).toContainText('Kitchen');
     await expect(items.nth(2)).toContainText('Serve');
-    // Every clip is an inline video with no controls (the files carry their quiet sound bed, D-37: it plays with sound unless the browser refuses; the toggle says so).
+    // Every clip is an inline video with no controls. Mobile keeps these cards in a horizontal belt, not a vertical pinned track.
     const videos = page.locator('[data-testid="faces"] video');
     await expect(videos).toHaveCount(3);
     for (const flags of await videos.evaluateAll((nodes) => nodes.map((n) => `${n.hasAttribute('controls')}|${n.hasAttribute('playsinline')}`))) expect(flags).toBe('false|true');
     const toggle = page.getByTestId('sound-toggle');
-    await expect(toggle).toHaveCount(1);
-    await expect(toggle).toHaveAttribute('aria-pressed', /true|false/);
+    await expect(toggle).toHaveCount(0);
+    if (info.project.name === 'mobile') {
+      await expect(page.getByTestId('faces').locator('[data-mode="still"]')).toHaveCount(1);
+      const belt = page.getByTestId('faces-list');
+      const metrics = await belt.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight, overflowY: style.overflowY, touchAction: style.touchAction };
+      });
+      expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+      expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
+      expect(metrics.overflowY).toBe('hidden');
+      expect(metrics.touchAction).toBe('pan-x');
+    }
   });
 });

@@ -1,6 +1,5 @@
 import { COPY } from '@/site/copy/hinglish';
 import { getClip } from '@/site/art/manifest';
-import { SoundToggle } from '@/site/art/SoundToggle';
 import { Words, wordMotion } from './Words';
 import { FacesStage, type FacesItem } from './FacesStage';
 import styles from './faces.module.css';
@@ -14,8 +13,8 @@ import styles from './faces.module.css';
 // names ("Scan clip chalao", "Kitchen clip chalao", "Serve clip chalao": what a laptop visitor's screen reader hears on the card that brings a clip to the middle).
 //
 // Laptop and tablet (from 768 px): a carousel, the playing clip in the middle and bigger, the other two beside it on their posters; it turns by itself clip after clip, once.
-// Phone: a pinned stage, the page's own scroll moves the strip from clip to clip, then the page goes on. Without script, in Halka mode, under reduced motion and without
-// IntersectionObserver: three posters side by side (a sideways row with snap on a phone), nothing plays, nothing moves. The section is dark (`--ink`), the frames sit in a paper border.
+// Phone: a sideways, snap-scrolling row of the three clips, so the visitor swipes left/right instead of scrolling vertically through a pinned stage. The section is dark
+// (`--ink`), the frames sit in a paper border.
 
 /** Which approved step goes with which clip: indexes into COPY.how.steps (scan, order, kitchen, serve, bill). */
 const FACES = [
@@ -40,7 +39,6 @@ export function Faces() {
             <h2 id="faces-title" className={`t-headline ${wordMotion.scroll} ${styles.title}`}>
               <Words text={HEADING} />
             </h2>
-            <SoundToggle className={styles.sound} />
           </header>
         }
       />
