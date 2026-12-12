@@ -8,6 +8,7 @@ export function ReferenceHero() {
       <h1 id="reference-hero-title" className={styles.visuallyHidden}>
         Smart QR Menus, Effortless Dining
       </h1>
+      <div className={styles.desktop} data-testid="reference-hero-desktop">
         <Image
           className={styles.image}
           src="/site/hero-banner-reference.png"
@@ -17,7 +18,31 @@ export function ReferenceHero() {
           priority
           sizes="100vw"
         />
-      <a className={styles.bookNow} href="#cta" aria-label="Book now" data-testid="reference-hero-cta" />
+        <a className={styles.bookNow} href="#cta" aria-label="Book now" data-testid="reference-hero-cta" />
+      </div>
+
+      <div className={styles.mobile} data-testid="reference-hero-mobile">
+        <div className={styles.mobileCopy}>
+          <Image className={styles.mobileLogo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="168px" />
+          <div className={styles.mobileTitle} aria-hidden="true">
+            <span>Smart QR Menus</span>
+            <span>Effortless Dining</span>
+          </div>
+          <a className={styles.mobileCta} href="#cta" data-testid="reference-hero-cta-mobile">
+            BOOK NOW
+          </a>
+        </div>
+
+        <div className={styles.mobileArt} aria-hidden="true">
+          <Image
+            className={styles.mobileArtImage}
+            src="/site/hero-banner-reference.png"
+            alt=""
+            fill
+            sizes="100vw"
+          />
+        </div>
+      </div>
     </section>
   );
 }

@@ -51,6 +51,21 @@ test.describe('Home /', () => {
     await expect(html).toHaveAttribute('data-motion', 'static');
   });
 
+  test('mobile gets an art-directed hero with readable copy and a full-size CTA', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'mobile-only art direction');
+    await page.goto('/');
+    await settle(page);
+
+    await expect(page.getByTestId('reference-hero-mobile')).toBeVisible();
+    await expect(page.getByTestId('reference-hero-desktop')).toBeHidden();
+    await expect(page.getByText('Smart QR Menus', { exact: true })).toBeVisible();
+    await expect(page.getByText('Effortless Dining', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('reference-hero-cta-mobile')).toBeVisible();
+
+    const box = await page.getByTestId('reference-hero-mobile').boundingBox();
+    expect(box?.height ?? 0, 'mobile hero keeps a generous vertical composition').toBeGreaterThan(500);
+  });
+
   test('the privacy page opens from the footer and links back home', async ({ page }) => {
     await page.goto('/');
     await settle(page);

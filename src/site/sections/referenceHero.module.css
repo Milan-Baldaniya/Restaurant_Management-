@@ -3,9 +3,15 @@
   width: 100vw;
   max-width: 100vw;
   margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  background: var(--nav-paper);
+}
+
+.desktop {
+  position: relative;
+  width: 100%;
   aspect-ratio: 4269 / 2400;
   overflow: hidden;
-  background: var(--paper);
 }
 
 .image {
@@ -23,6 +29,10 @@
   border-radius: 1.2rem;
 }
 
+.mobile {
+  display: none;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -36,7 +46,90 @@
 }
 
 @media (max-width: 767px) {
-  .bookNow {
-    border-radius: 0.45rem;
+  .desktop {
+    display: none;
+  }
+
+  .mobile {
+    display: flex;
+    min-height: calc(100svh - var(--bar-row-h));
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--nav-paper);
+  }
+
+  .mobileCopy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 28px var(--page-margin) 22px;
+  }
+
+  .mobileLogo {
+    display: block;
+    width: min(168px, 52vw);
+    height: auto;
+  }
+
+  .mobileTitle {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 26px;
+    color: var(--ink);
+    font-size: clamp(2.2rem, 10vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  .mobileTitle span:last-child {
+    color: var(--orange-text);
+    font-size: 0.58em;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .mobileCta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: 22px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: var(--orange);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .mobileArt {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: min(100vw, 430px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mobileArt::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    width: 22%;
+    background: var(--nav-paper);
+    content: '';
+  }
+
+  .mobileArtImage {
+    object-fit: cover;
+    object-position: 88% center;
   }
 }

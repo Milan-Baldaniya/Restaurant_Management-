@@ -195,3 +195,9 @@
 - **Owner report:** the browser console showed a React hydration mismatch on `<body>`, and the navbar needed `#FAF5EC`.
 - **Built:** the mismatch is caused by extension-injected body attributes (`__processed_*` and `cz-shortcut-listen`), so only the root `<body>` now uses `suppressHydrationWarning`; the site bar uses the token `--nav-paper: #faf5ec`.
 - **Checked:** navbar colour assertion, typecheck, lint, docs check, fresh production build and targeted home specs on laptop/mobile/tablet (23 pass; 10 tablet skips). Lint reports only the pre-existing design-system warnings.
+
+## 2026-12-12 | Mobile hero art direction added (D-47)
+- **Owner report:** the supplied banner did not look good on a phone; make a strong mobile version in the same visual language.
+- **Built:** desktop keeps the supplied 4269:2400 PNG unchanged. Phones now use an art-directed composition: the real Restonu logo, readable DOM headline and full-size `BOOK NOW` CTA sit above a tall right-weighted crop of the supplied phone/QR/mascot artwork. This keeps the brand text sharp and prevents the desktop edges from becoming an unreadable shrink/crop.
+- **Research:** responsive hero guidance consistently recommends art direction—an alternate mobile composition or `<picture>` source when the desktop crop loses hierarchy; references: Webflow, iTechGuides and LanderKit.
+- **Checked:** 375px Chrome screenshot by eye, typecheck, lint, fresh production build, diff check and the touched home/story/richness specs (36 tests: 24 passed, 12 expected skips). No generated screenshot is kept in the repository.
