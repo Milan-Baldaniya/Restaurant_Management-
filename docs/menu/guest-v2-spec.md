@@ -1,6 +1,6 @@
-# The new guest menu (phase A, second version): design spec, reference-faithful
+# The guest menu V2: reference-faithful default rollout
 
-Rewritten 2026-12-09 after the owner looked at the first `?menu=v2` and said it was "the worst design" next to his reference and asked for **the same design** ("same to same"). The first version kept a Material-3 look and an all-sections scroll; this one follows the reference screen by screen. Read `AGENTS.md`, `.agents/rules/design-unslop.md` (with the owner's exception for the pattern, section 2), `DIRECTION-A.md` and `CONTRACT-F.md` first.
+Rewritten 2026-12-09 after the owner looked at the first `?menu=v2` and said it was "the worst design" next to his reference and asked for **the same design** ("same to same"). The first version kept a Material-3 look and an all-sections scroll; this one follows the reference screen by screen. On 2026-12-12 V2 became the default for every guest restaurant; `?menu=v1` is the explicit rollback. Read `AGENTS.md`, `.agents/rules/design-unslop.md` (with the owner's exception for the pattern, section 2), `DIRECTION-A.md` and `CONTRACT-F.md` first.
 
 ## 1. The reference
 
@@ -56,9 +56,13 @@ Top bar 58; offer strip 40 (only when there are offers); band 53; title block 22
 
 ## 5. Behaviour, flag and what stays
 
-- The flag is unchanged: `?menu=v2` (remembered in `localStorage` key `rm:menu-version`, forwarded through the QR entry page); `?menu=v1` turns it off; the default stays the old menu until the owner has seen this on his phone and says so. v1 files are not touched.
+- V2 is the default. An address choice still wins and is remembered in the versioned `localStorage` key `rm:menu-version-v2`, forwarded through the QR entry page. `?menu=v1` is the documented rollback; `?menu=v2` restores V2. The old `rm:menu-version` key is intentionally ignored so a remembered V1 choice cannot block the rollout. v1 files are not touched.
 - Same data and logic: `useMenuBrowse` (a `mode: 'single'` that skips the scroll-spy; v1 and the old Free page keep the old behaviour), the cart store, `cart-lines`, `price-basket`, offers, `isOrderable`, `comboSummary`, the option logic.
 - **Test ids kept:** `menu-v2`, `dish-<id>` (the card), `dish-photo-<id>` (the button that is the whole card), `dish-tile-<id>`, `dish-price`, `category-<id>` (the band tabs, `aria-current`), `diet-filters`, `diet-<kind>`, `offers`, `photo-close` (the drawer's back arrow), `option-sheet` and every `option-*`, `sheet-*`, `library-note`, `sticky-cart`, `order-panel`, `more-menu`, `call-waiter`, `my-orders-link`, `table-badge`. **Gone:** `add`, `increase`, `decrease`, `quantity` on cards, `popular-*`, `category-section-*`, `category-count-*`. **New:** `category-band`, `section-title`, `search-toggle`, `cart-button`, `cart-badge`, `card-arrow`, `drawer` (the Order pill keeps its id `option-add`; the rest of the sheet's ids are kept).
+
+### Raju asset migration (2026-12-12)
+
+Raju (`raju@gmail.com`) now has the curated seven-category, 25-dish Indian menu documented in [`raju-black-plates.md`](./raju-black-plates.md). The live replacement is intentionally separate from the UI rollout: `scripts/replace-raju-menu.mjs` writes a JSON snapshot under `supabase/backups/`, uploads one optimized WebP per dish to the existing `media` bucket, replaces only Raju's categories/items, removes only old Raju-owned storage objects, and runs the existing translation worker when configured. No schema or other restaurant data is changed. The generated-image disclosure remains in the guest menu for these illustrative assets.
 
 ## 6. Checks
 

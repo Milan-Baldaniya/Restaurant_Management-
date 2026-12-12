@@ -1,4 +1,4 @@
-// The new guest menu PAGE (docs/menu/guest-v2-spec.md, CONTRACT-F.md lane F1), drawn when the address says `?menu=v2` (remembered in localStorage `rm:menu-version`): the top bar
+// The guest menu PAGE (docs/menu/guest-v2-spec.md, CONTRACT-F.md lane F1), now the default rollout (remembered in localStorage `rm:menu-version-v2`): the top bar
 // (name, round logo, search, cart with a red badge, the more menu with language, theme, Call waiter and My orders), the offer strip, the search row, the sticky deep band of
 // category tabs, the centred title with its single-choice diet tabs, ONE grid of dish cards (a tile with the status word, the veg mark, the price and a round plate; under it the
 // name, two lines and an arrow), the pictures note; the same page on a Free menu without the ordering controls.
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 async function chooseV2(page: Page) {
   await page.addInitScript(() => {
     try {
-      window.localStorage.setItem('rm:menu-version', 'v2');
+      window.localStorage.setItem('rm:menu-version-v2', 'v2');
     } catch {
       /* blocked storage */
     }
@@ -194,30 +194,35 @@ async function openStub(page: Page, opts: { ordering?: boolean; menu?: unknown; 
 // ── Which menu ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 test.describe('the flag', () => {
-  test('the current menu is the default; ?menu=v2 shows the new one and is remembered; ?menu=v1 brings the current one back', async ({ page }) => {
+  test('the reference menu is the default; ?menu=v1 brings the current menu back and the old preference key cannot block rollout', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('rm:menu-version', 'v1'));
     await page.goto('/r/demo?table=5');
     await page.waitForURL('**/r/demo/menu');
-    await expect(page.getByTestId('category-nav')).toBeVisible();
-    await expect(page.getByTestId('menu-v2')).toHaveCount(0);
-
-    await page.goto('/r/demo/menu?menu=v2');
     await expect(page.getByTestId('menu-v2')).toBeVisible();
     await expect(page.getByTestId('category-nav')).toHaveCount(0);
-    expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version'))).toBe('v2');
 
-    // The address is gone, the choice is not.
-    await page.goto('/r/demo/menu');
-    await expect(page.getByTestId('menu-v2')).toBeVisible();
+    expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version'))).toBe('v1');
 
     await page.goto('/r/demo/menu?menu=v1');
     await expect(page.getByTestId('category-nav')).toBeVisible();
     await expect(page.getByTestId('menu-v2')).toHaveCount(0);
-    expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version'))).toBe('v1');
+    expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version-v2'))).toBe('v1');
+
+    await page.goto('/r/demo/menu');
+    await expect(page.getByTestId('category-nav')).toBeVisible();
+
+    await page.goto('/r/demo/menu?menu=v2');
+    await expect(page.getByTestId('menu-v2')).toBeVisible();
+    expect(await page.evaluate(() => window.localStorage.getItem('rm:menu-version-v2'))).toBe('v2');
   });
 
   test('the Free menu-only page has the same switch', async ({ page }) => {
     await page.goto('/r/demo-menu?table=5');
     await page.waitForURL('**/r/demo-menu/menu');
+    await expect(page.getByTestId('menu-v2')).toBeVisible();
+    await expect(page.getByTestId('menu-only-header')).toHaveCount(0);
+
+    await page.goto('/r/demo-menu/menu?menu=v1');
     await expect(page.getByTestId('menu-only-header')).toBeVisible();
     await expect(page.getByTestId('menu-v2')).toHaveCount(0);
 
@@ -229,8 +234,8 @@ test.describe('the flag', () => {
   test('a value that is neither v1 nor v2 changes nothing', async ({ page }) => {
     await page.goto('/r/demo/menu?menu=v3');
     await page.waitForURL('**/r/demo/menu');
-    await expect(page.getByTestId('category-nav')).toBeVisible();
-    await expect(page.getByTestId('menu-v2')).toHaveCount(0);
+    await expect(page.getByTestId('menu-v2')).toBeVisible();
+    await expect(page.getByTestId('category-nav')).toHaveCount(0);
   });
 });
 
@@ -466,7 +471,7 @@ test.describe('the top bar', () => {
     await page.waitForURL('**/r/demo/orders');
 
     const takeaway = await page.context().newPage();
-    await takeaway.addInitScript(() => window.localStorage.setItem('rm:menu-version', 'v2'));
+    await takeaway.addInitScript(() => window.localStorage.setItem('rm:menu-version-v2', 'v2'));
     await takeaway.goto('/r/demo');
     await takeaway.waitForURL('**/r/demo/menu');
     await expect(takeaway.getByTestId('menu-v2')).toBeVisible();

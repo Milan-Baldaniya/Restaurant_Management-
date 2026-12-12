@@ -191,17 +191,17 @@ test('a scope names up to three dishes and counts the rest', () => {
 
 // ── Which menu a guest gets ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('the address chooses the menu first, then what is remembered, then the current menu', () => {
-  assert.equal(MENU_VERSION_KEY, 'rm:menu-version');
-  assert.equal(DEFAULT_MENU_VERSION, 'v1');
-  assert.equal(resolveMenuVersion(null, null), 'v1');
-  assert.equal(resolveMenuVersion(undefined, undefined), 'v1');
+test('the address chooses the menu first, then the rollout key, then the V2 default', () => {
+  assert.equal(MENU_VERSION_KEY, 'rm:menu-version-v2');
+  assert.equal(DEFAULT_MENU_VERSION, 'v2');
+  assert.equal(resolveMenuVersion(null, null), 'v2');
+  assert.equal(resolveMenuVersion(undefined, undefined), 'v2');
   assert.equal(resolveMenuVersion('v2', null), 'v2');
   assert.equal(resolveMenuVersion(null, 'v2'), 'v2');
   assert.equal(resolveMenuVersion('v1', 'v2'), 'v1', '?menu=v1 turns the new menu off');
   assert.equal(resolveMenuVersion('v2', 'v1'), 'v2');
   assert.equal(resolveMenuVersion('v3', 'v2'), 'v2', 'a value that is neither is ignored');
-  assert.equal(resolveMenuVersion('', 'junk'), 'v1');
+  assert.equal(resolveMenuVersion('', 'junk'), 'v2');
   assert.equal(parseMenuVersion('v2'), 'v2');
   assert.equal(parseMenuVersion('V2'), null);
   assert.equal(parseMenuVersion(2), null);

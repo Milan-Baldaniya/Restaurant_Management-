@@ -178,8 +178,8 @@ function MenuOnlyPageV1({ entry }: { entry: GuestEntry }) {
 }
 
 /**
- * The Free plan's menu page: the new menu (docs/menu/guest-v2-spec.md, read-only: no "+", pill, bell, orders or cart) when the address asked for it (`?menu=v2`,
- * remembered), else the page above, untouched. `version` is what `MenuPage` already worked out, so the page does not wait for a second answer.
+ * The Free plan's menu page: the reference menu (docs/menu/guest-v2-spec.md, read-only: no "+", pill, bell, orders or cart) by default, with `?menu=v1` as
+ * the explicit rollback. `version` is what `MenuPage` already worked out, so the page does not wait for a second answer.
  */
 export function MenuOnlyPage({ entry, version }: { entry: GuestEntry; version?: MenuVersion }) {
   const own = useMenuVersion();

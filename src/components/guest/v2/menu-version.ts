@@ -3,17 +3,17 @@
 import * as React from 'react';
 
 // Which guest menu to draw: the current one (v1) or the new one (v2, docs/menu/guest-v2-spec.md). The address decides first (`?menu=v2` or `?menu=v1`); what it said
-// is remembered in localStorage so the choice survives the redirect through the QR entry page and every page after it; with neither, the current menu stays. The
-// default changes only after the owner has seen v2 on his phone and said so.
+// is remembered in localStorage so the choice survives the redirect through the QR entry page and every page after it. V2 is now the product default; an explicit
+// `?menu=v1` remains available as a rollback while the versioned key prevents an older remembered V1 choice from blocking the rollout.
 
 export type MenuVersion = 'v1' | 'v2';
-export const MENU_VERSION_KEY = 'rm:menu-version';
-export const DEFAULT_MENU_VERSION: MenuVersion = 'v1';
+export const MENU_VERSION_KEY = 'rm:menu-version-v2';
+export const DEFAULT_MENU_VERSION: MenuVersion = 'v2';
 
 /** `v1` or `v2` (nothing else counts), else null. */
 export const parseMenuVersion = (value: unknown): MenuVersion | null => (value === 'v1' || value === 'v2' ? value : null);
 
-/** The address's choice, else the remembered one, else the default. */
+/** The address's choice, else the new rollout key's remembered choice, else the default. */
 export const resolveMenuVersion = (fromAddress: unknown, remembered: unknown): MenuVersion => parseMenuVersion(fromAddress) ?? parseMenuVersion(remembered) ?? DEFAULT_MENU_VERSION;
 
 // Where the choice lives when localStorage is blocked: for as long as the page does.
@@ -58,8 +58,8 @@ export function rememberMenuVersion(): void {
 }
 
 /**
- * The menu to draw. The server and the first client render say `v1`; the browser's answer follows at once (a screen that has not drawn the menu yet, such as the splash,
- * never shows a frame of the wrong one). A choice made by the address is remembered (`rememberMenuVersion`).
+ * The menu to draw. The server and the first client render say the product default; the browser's answer follows at once (a screen that has not drawn the menu yet,
+ * such as the splash, never shows a frame of the wrong one). A choice made by the address is remembered (`rememberMenuVersion`).
  */
 export function useMenuVersion(): MenuVersion {
   const version = React.useSyncExternalStore(subscribe, readVersion, () => DEFAULT_MENU_VERSION);

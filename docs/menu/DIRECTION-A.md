@@ -37,7 +37,7 @@ Not found (checked against `signs.md`): gradients, glows, glass, emoji, gradient
 - **Colour:** the surface ladder and the one accent come from the restaurant's brand colour through the existing HCT seed (default Restonu orange `#F7761A`). A warm seed gives the cream ground of the reference; a green or blue seed gives that restaurant its own ground. Light and dark both work.
 - **The Free menu-only page** gets the same cards and sheet (no "+" and no stepper; the sheet is read-only), as the decision M-11 says.
 - **Kept as they are** (tests and features depend on them): the test ids `dish-<id>`, `dish-photo-<id>`, `category-<id>`, `category-section-<id>`, `add`, `photo-close`, `offers`, `option-*`, the cart, search, languages, call waiter, table token handling, all ordering rules.
-- **Behind a flag first:** the new design is built behind `?menu=v2`; it becomes the default only after the owner has seen it on his phone.
+- **Behind a flag first:** the new design was built and reviewed behind `?menu=v2`; after the rollout on 2026-12-12 it is the default, with `?menu=v1` retained as the rollback.
 
 ## 4. Three decisions I made for the owner, which he can change
 
@@ -56,4 +56,4 @@ Not found (checked against `signs.md`): gradients, glows, glass, emoji, gradient
 1. `?menu=v2` preview: top bar, offer strip, category tabs, card grid, `DishSheet` (merging `DishOptionsSheet`), brand-colour ground; `npm run icons` for the new glyphs.
 2. Category icons (`iconForCategory`, the migration, the editor picker); editor typeahead and the `hostImage()` copy-on-select for library pictures; the "photos are for illustration" line; `npm run library:process` for the pictures the owner generates (OpenCV geometry check on each).
 3. Evidence: Lighthouse at 4x CPU / Slow 4G and the JS-weight script for the guest menu route, axe (light and dark, en / hi / gu), text +40% in hi/gu at 360 px, 44 px targets; targeted Playwright (laptop, mobile, tablet).
-4. The owner looks at `?menu=v2` on his phone; then it becomes the default.
+4. The owner review gate preceded rollout; V2 is now the default and `?menu=v1` is the rollback path.

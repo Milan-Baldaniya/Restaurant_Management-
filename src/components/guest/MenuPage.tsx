@@ -45,7 +45,7 @@ const STICKY_OFFSET = 140;
  */
 export function MenuPage() {
   const entry = useGuestEntry();
-  // The new menu (docs/menu/guest-v2-spec.md) shows only when the address asked for it (`?menu=v2`, remembered); the menu below is untouched.
+  // The reference menu (docs/menu/guest-v2-spec.md) is now the default; `?menu=v1` keeps an explicit rollback path.
   const version = useMenuVersion();
   if (!entry) return <PortalSplash />;
   if (entry.restaurant.features?.ordering === false) return <MenuOnlyPage entry={entry} version={version} />;

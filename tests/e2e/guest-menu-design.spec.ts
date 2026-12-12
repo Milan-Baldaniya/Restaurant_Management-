@@ -55,7 +55,9 @@ async function stubMenu(page: Page, ordering: boolean, offers: unknown[] = []) {
 
 const open = async (page: Page, ordering: boolean, offers: unknown[] = []) => {
   await stubMenu(page, ordering, offers);
-  await page.goto(ordering ? '/r/design-test/menu?table=4' : '/r/design-test/menu');
+  // This file is the legacy V1 contract. Keep it explicit now that V2 is the
+  // product default, so it also proves the documented rollback remains usable.
+  await page.goto(ordering ? '/r/design-test/menu?table=4&menu=v1' : '/r/design-test/menu?menu=v1');
   await expect(page.getByTestId('category-section-c1')).toBeVisible({ timeout: 60_000 });
   await settle(page);
 };
