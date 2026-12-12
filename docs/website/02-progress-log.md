@@ -201,3 +201,8 @@
 - **Built:** desktop keeps the supplied 4269:2400 PNG unchanged. Phones now use an art-directed composition: the real Restonu logo, readable DOM headline and full-size `BOOK NOW` CTA sit above a tall right-weighted crop of the supplied phone/QR/mascot artwork. This keeps the brand text sharp and prevents the desktop edges from becoming an unreadable shrink/crop.
 - **Research:** responsive hero guidance consistently recommends art direction—an alternate mobile composition or `<picture>` source when the desktop crop loses hierarchy; references: Webflow, iTechGuides and LanderKit.
 - **Checked:** 375px Chrome screenshot by eye, typecheck, lint, fresh production build, diff check and the touched home/story/richness specs (36 tests: 24 passed, 12 expected skips). No generated screenshot is kept in the repository.
+
+## 2026-12-12 | Version 1 navigation restored (D-48)
+- **Owner request:** remove the current Version 2 menu design and bring Version 1 back.
+- **Built:** removed the V2 desktop section-link bar and mobile dialog; restored the V1 logo, order-tracker rail/dock and CTA shell. The hero and `#FAF5EC` navbar colour remain unchanged. Footer section links keep their shared data source without rendering a top menu.
+- **Checked:** typecheck, lint, fresh production build, and the touched home/story/richness specs on mobile/tablet/laptop (24 passed; 12 expected skips). Captured mobile and laptop shell screenshots by eye; no generated screenshot is kept in the repository.

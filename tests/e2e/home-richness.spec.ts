@@ -1,4 +1,4 @@
-// The richness round of the public home page (D-29, D-30): a real nav with five anchors, the Features bento (nine cards with a plan chip each, and a more-panel), the Screens tabs (four
+// The richness round of the public home page (D-29, D-30): the Version 1 order-tracker shell, the Features bento (nine cards with a plan chip each, and a more-panel), the Screens tabs (four
 // product screens), the Proof section ("hum bana ke denge, 1 se 3 working days"), the WhatsApp button that appears with a number (or the `?wa=` preview) and never
 // without one, and no price for the Pro plan anywhere (D-27). Short on purpose (D-25): mobile and laptop only.
 import { test, expect, type Page } from '@playwright/test';
@@ -16,17 +16,14 @@ test.describe('Home richness', () => {
     test.skip(info.project.name === 'tablet', 'mobile and laptop only (D-25)');
   });
 
-  test('the nav has its five anchors and each one points at a section that exists', async ({ page }, info) => {
+  test('the Version 1 shell has the order tracker and no Version 2 menu', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page);
-    if (info.project.name === 'mobile') {
-      await page.getByTestId('nav-menu-button').click();
-      await expect(page.getByTestId('nav-sheet')).toBeVisible();
-    }
-    const scope = info.project.name === 'mobile' ? page.getByTestId('nav-sheet') : page.getByTestId('nav-links');
-    const hrefs = await scope.locator('a[href^="#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
-    expect(hrefs).toEqual(['#features', '#screens', '#faces', '#plans', '#faq']);
-    for (const href of hrefs) await expect(page.locator(href), `${href} exists`).toHaveCount(1);
+    await expect(page.getByTestId('tracker-rail')).toBeAttached();
+    await expect(page.getByTestId('tracker-dock')).toBeAttached();
+    await expect(page.getByTestId('nav-menu-button')).toHaveCount(0);
+    await expect(page.getByTestId('nav-sheet')).toHaveCount(0);
+    await expect(page.getByTestId('nav-links')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -87,7 +84,7 @@ test.describe('Home richness', () => {
   test('the removed hero and Table 7 story do not render, while the remaining page keeps its POS claim and guide', async ({ page }) => {
     await open(page);
     const trackers = page.locator('[data-testid="tracker-rail"], [data-testid="tracker-dock"]');
-    await expect(trackers).toHaveCount(0);
+    await expect(trackers).toHaveCount(2);
     await expect(page.getByTestId('hero')).toHaveCount(0);
     await expect(page.getByTestId('counter-track')).toHaveCount(0);
     await expect(page.getByTestId('faces')).toBeVisible();
