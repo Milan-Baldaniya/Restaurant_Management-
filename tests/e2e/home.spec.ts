@@ -18,6 +18,7 @@ test.describe('Home /', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
     await expect(h1).toHaveText('Smart QR Menus, Effortless Dining');
+    await expect(page.getByTestId('site-bar')).toHaveCSS('background-color', 'rgb(250, 245, 236)');
     await expect(page.getByTestId('closing-cta-callback')).toBeVisible();
 
     // No link into the product (D-02), in the page as served and in the footer.

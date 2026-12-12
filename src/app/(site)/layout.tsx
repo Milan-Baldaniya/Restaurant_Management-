@@ -24,7 +24,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {/* Halka mode: the stored choice, else the phone's reduced-motion setting, written BEFORE first paint so the full tier never flashes (D4.45). */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      {/* Browser extensions can add attributes to <body> before React hydrates; suppress only that root-node noise. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

@@ -185,3 +185,13 @@
 - **Owner request:** make the hero banner the same as `C:\Users\MILAN\Downloads\IMG_3272.PNG`.
 - **Built:** copied the supplied PNG unchanged to `public/site/hero-banner-reference.png`; added `ReferenceHero` as the first `/` section with a real accessible `#cta` overlay on the embedded Book Now area; the old Hero and Table 7 story remain off the page.
 - **Checked:** typecheck, lint, fresh production build, targeted home specs on laptop/mobile/tablet (23 pass; 10 tablet skips), diff check. The ad-hoc `with_server.py` helper named by the webapp-testing skill is not present in this repository, so the existing Node Playwright suite was used.
+
+## 2026-12-12 | Reference hero fit corrected (D-45)
+- **Owner report:** the supplied hero was zoomed/cropped in the browser; the left logo/headline and right mascot were cut off.
+- **Built:** `ReferenceHero` now renders the unchanged 4269x2400 PNG with intrinsic dimensions, `width: 100%` and `height: auto`; the section is viewport-width full-bleed with the same 16:9 ratio, so no object-fit crop can remove the artwork edges.
+- **Checked:** diff check, typecheck and lint passed; production build and the targeted home specs are next for this step.
+
+## 2026-12-12 | Hydration noise and navbar colour corrected (D-46)
+- **Owner report:** the browser console showed a React hydration mismatch on `<body>`, and the navbar needed `#FAF5EC`.
+- **Built:** the mismatch is caused by extension-injected body attributes (`__processed_*` and `cz-shortcut-listen`), so only the root `<body>` now uses `suppressHydrationWarning`; the site bar uses the token `--nav-paper: #faf5ec`.
+- **Checked:** navbar colour assertion, typecheck, lint, docs check, fresh production build and targeted home specs on laptop/mobile/tablet (23 pass; 10 tablet skips). Lint reports only the pre-existing design-system warnings.

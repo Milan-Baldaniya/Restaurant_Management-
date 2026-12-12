@@ -8,7 +8,8 @@
   color-scheme: light;
 
   /* ---- Colour (3.1, D4.14 to D4.20) ---------------------------------------------------------------------------------------------------- */
-  --paper: #fffdf9; /* page background, the secondary button, the dialog, the caption pill, the bars */
+  --paper: #fffdf9; /* page background, the secondary button, the dialog, the caption pill */
+  --nav-paper: #faf5ec; /* the public navigation bar requested by the owner */
   --ink: #1c2326; /* text, 2 px strokes, the focus ring, the tracker fill */
   --muted: #5d676b; /* small text, the "Pehle" line, the caption: never under 14 px */
   --line: #e0d9cd; /* 1 px hairlines and the tracker's unfilled track: decoration only (1.38:1 on paper) */

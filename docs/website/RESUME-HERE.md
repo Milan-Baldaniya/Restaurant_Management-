@@ -16,6 +16,7 @@
 - **Research and design pages (each fact-checked or self-checked):** `design/design-system-site.md` (D4) + `design/d4-amendments.md` (D-A20), `design/film-script.md` + `assets/prompt-pack-n0.md` (D5), `research/` texture-material-light, graphic-language, craft-details-motion, gap-audit, market-teardown, film-direction-v2-emotion (R6), fonts; `references/flow-calibration-*.md`. Scripts: `research/workflow-scripts/`.
 - **Now:** page order is the supplied reference hero banner (`public/site/hero-banner-reference.png`) -> Faces (“Ek order, teen log”) -> Features -> Screens -> Plans -> Proof -> CTA -> FAQ -> footer. The old Hero, Table 7 story and order tracker remain removed from `/`; the banner's visible Book Now area has a real `#cta` link overlay. NEXT: review the banner at 390/768/1280, then the Q pass and launch (`SITE_LIVE`, delete the labs).
 - **Next:** owner pictures -> art integration -> G2 -> clips (T-2, H-1, Serve) -> Q pass -> G3.
+- **Fit note:** the supplied reference banner keeps its intrinsic 4269:2400 ratio at viewport width; the logo, headline and mascot are not horizontally cropped.
 - **Later:** Connect the real WhatsApp/call numbers last (D-22): `NEXT_PUBLIC_CONTACT_WHATSAPP` / `_PHONE` / `_EMAIL` in Vercel, then redeploy. Gap-audit P1 items: `SITE_LIVE` flag, Telegram alert, analytics decision, the domain (D-42: `restonu.in` bought 2026-12-07; still to connect in Vercel + DNS, `NEXT_PUBLIC_SITE_URL`, an email on it), the Mumbai function region (bom1).
 
 ## Waiting on owner (what it blocks)

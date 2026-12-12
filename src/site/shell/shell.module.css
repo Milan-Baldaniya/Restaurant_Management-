@@ -49,7 +49,7 @@
   gap: var(--bar-gap);
   height: var(--bar-row-h);
   padding: 0 var(--page-margin);
-  background: var(--paper);
+  background: var(--nav-paper);
   border-bottom: 1px solid var(--line);
 }
 
