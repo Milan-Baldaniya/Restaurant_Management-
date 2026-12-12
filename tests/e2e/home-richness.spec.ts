@@ -119,7 +119,7 @@ test.describe('Home richness', () => {
       expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
       expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
       expect(metrics.overflowY).toBe('hidden');
-      expect(metrics.touchAction).toBe('pan-x');
+      expect(metrics.touchAction).toBe('pan-x pan-y');
     }
   });
 });

@@ -209,5 +209,5 @@
 
 ## 2026-12-12 | Mobile Faces belt changed to horizontal (D-49)
 - **Owner request:** remove the sound button from “Ek order, teen log” and let mobile users scroll the three clips horizontally without a vertical clip track.
-- **Built:** removed `SoundToggle`; phone mode now stays as the horizontal snap row, with `overflow-y: hidden`, `overscroll-behavior-y: none` and `touch-action: pan-x`. The desktop/tablet carousel remains unchanged.
+- **Built:** removed `SoundToggle`; phone mode now stays as the horizontal snap row, with `overflow-y: hidden`, horizontal overscroll containment and `touch-action: pan-x pan-y` so a downward page swipe is not trapped at the Faces section. The desktop/tablet carousel remains unchanged.
 - **Checked:** typecheck, lint, fresh production build, touched home/story/richness specs (24 passed; 12 expected skips), and a mobile screenshot by eye. The screenshot is not kept in the repository.
