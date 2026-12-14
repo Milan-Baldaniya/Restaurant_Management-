@@ -9,6 +9,7 @@
 # next.js
 /.next/
 /.next-dev/
+/.next-*/
 /.fidelity-out/
 /out/
 
@@ -72,3 +73,6 @@ docs/website/references/_*/
 
 # food image library (docs/12-food-image-library.md): the full-size source pictures from the image tools stay on the owner PC; the small WebP files in public/food-library/ ARE committed
 /library-source/
+
+# speed program: pixel-diff output
+/docs/perf/visual-diff/

@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-14T08:39:52.847Z",
+  "note": "From this PC (not from a Vercel function). Reference for what middleware getUser() costs vs a local getClaims() JWKS check.",
+  "results": [
+    {
+      "label": "GET /auth/v1/user (what middleware getUser() does)",
+      "samplesMs": [
+        48,
+        50,
+        55,
+        38,
+        60,
+        39,
+        76
+      ],
+      "medianMs": 50
+    },
+    {
+      "label": "GET /auth/v1/.well-known/jwks.json (fetched once per warm isolate, cached 10 min by auth-js GLOBAL_JWKS)",
+      "samplesMs": [
+        82,
+        35,
+        45,
+        36,
+        44,
+        28,
+        41
+      ],
+      "medianMs": 41
+    },
+    {
+      "label": "POST rpc guest_entry (anon, raju, table 2) for comparison",
+      "samplesMs": [
+        42,
+        27,
+        47,
+        25,
+        42,
+        72,
+        35
+      ],
+      "medianMs": 42
+    }
+  ]
+}

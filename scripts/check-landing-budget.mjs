@@ -1,7 +1,9 @@
 // How much JavaScript does a page of the production build make a visitor download?
 //
-// Reads the build in .next (run `npm run build` first) and adds up, gzip-compressed, the script files Next lists for a route: the
-// shared root layout (every page pays for it) and the route's own page code. It is the number the home page's budget is held to
+// Reads the build in .next (run `npm run build` first; NEXT_DIST_DIR or --dist= points at another build folder) and adds up,
+// gzip-compressed, the script files Next lists for a route: the shared root layout (every page of that route group pays for it) and the
+// route's own page code. The root layout is the route's own group layout key ("/(app)/layout" or "/(site)/layout"): the app build
+// manifest has no "/layout" key, which is why this used to report only the four framework files as "shared". It is the number the home page's budget is held to
 // (docs/09-website.md, "Gates"): the shared layout is most of it today, which is why the page's own code has its own limit.
 //
 //   node scripts/check-landing-budget.mjs                       report for "/"
@@ -21,7 +23,7 @@ const arg = (name, fallback) => {
 const route = '/' + arg('route', '/').replace(/^[A-Za-z]:\/Program Files\/Git/, '').replace(/^\/+/, '');
 const maxTotal = Number(arg('max-total-kb', '')) || null;
 const maxOwn = Number(arg('max-own-kb', '')) || null;
-const dist = arg('dist', '.next');
+const dist = arg('dist', process.env.NEXT_DIST_DIR || '.next');
 
 const manifestPath = join(dist, 'app-build-manifest.json');
 if (!existsSync(manifestPath)) {
@@ -51,8 +53,15 @@ const sizeOf = (file) => {
 
 // What every page of the app loads: the root layout's chunks plus the framework files. The polyfills are `nomodule` (only very old
 // browsers fetch them), so they are not counted.
-const shared = new Set([...(pages['/layout'] ?? []), ...(buildManifest.rootMainFiles ?? [])]);
+// The layouts above this page, outermost first: "/(app)/r/[slug]/menu/page" sits under "/(app)/layout" and "/(app)/r/[slug]/layout". The
+// outermost one is the root layout, which every page of the group shares; the nested ones belong to this route but their own chunk is
+// not repeated in the page's entry, so they are added to the total.
+const folders = pageKey.slice(1).split('/').slice(0, -1);
+const layoutKeys = folders.map((_, i) => `/${folders.slice(0, i + 1).join('/')}/layout`).filter((key) => pages[key]);
+const rootLayoutKey = layoutKeys[0];
+const shared = new Set([...(rootLayoutKey ? pages[rootLayoutKey] : []), ...(buildManifest.rootMainFiles ?? [])]);
 const all = new Set(pages[pageKey]);
+for (const key of layoutKeys) for (const f of pages[key]) all.add(f);
 for (const f of shared) all.add(f);
 const own = [...all].filter((f) => !shared.has(f));
 
@@ -62,9 +71,9 @@ const totalBytes = sum(all);
 const ownBytes = sum(own);
 
 console.log(`First-load JavaScript of "${route}" (gzip, from ${dist}):`);
-console.log(`  shared layout + framework   ${kb(sum(shared)).padStart(8)} KB   (${shared.size} files)`);
-console.log(`  this route's own code       ${kb(ownBytes).padStart(8)} KB   (${own.length} files)`);
-console.log(`  total                       ${kb(totalBytes).padStart(8)} KB`);
+console.log(`  shared: ${(rootLayoutKey ?? 'no root layout') + ' + framework'}`.padEnd(40) + `${kb(sum(shared)).padStart(8)} KB   (${shared.size} files)`);
+console.log(`  this route's own code`.padEnd(40) + `${kb(ownBytes).padStart(8)} KB   (${own.length} files)`);
+console.log(`  total`.padEnd(40) + `${kb(totalBytes).padStart(8)} KB`);
 const biggest = [...all].map((f) => [f, sizeOf(f)]).sort((a, b) => b[1] - a[1]).slice(0, 6);
 console.log('  largest files:');
 for (const [f, n] of biggest) console.log(`    ${kb(n).padStart(8)} KB  ${f}`);

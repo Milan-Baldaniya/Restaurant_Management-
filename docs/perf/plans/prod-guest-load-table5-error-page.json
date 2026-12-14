@@ -1,0 +1,3557 @@
+{
+  "capturedAt": "2026-12-14T08:35:52.684Z",
+  "localTime": "Mon Dec 14 2026 14:05:52 GMT+0530 (India Standard Time)",
+  "chromium": "159.0.8154.6",
+  "caveat": "Playwright Chromium (Pixel 7 emulation, no CPU/network throttling) on a desktop PC over a home connection; single machine. Resource Timing sizes for cross-origin responses may read 0 without Timing-Allow-Origin.",
+  "runs": [
+    {
+      "run": 1,
+      "finalUrl": "https://www.restonu.in/r/raju?menu=v2&table=5",
+      "nav": {
+        "type": "navigate",
+        "ttfb": 3186,
+        "domInteractive": 4528,
+        "dcl": 4528,
+        "load": 4547,
+        "transfer": 16891,
+        "protocol": "h2"
+      },
+      "paint": {
+        "first-paint": 4356,
+        "first-contentful-paint": 4356
+      },
+      "lcpCandidates": [
+        {
+          "t": 4356,
+          "renderTime": 4356,
+          "loadTime": 0,
+          "size": 2888,
+          "tag": "P",
+          "id": null,
+          "cls": "absolute left-1/2 top-full m-0 mt-4 w-72 max-w-[80vw] -translate-x-1/2 text-cent",
+          "testid": null,
+          "url": null,
+          "text": "Opening the menu…"
+        },
+        {
+          "t": 6332,
+          "renderTime": 6332,
+          "loadTime": 0,
+          "size": 34944,
+          "tag": "SPAN",
+          "id": null,
+          "cls": "min-w-0 flex-1 text-m3-title-small",
+          "testid": null,
+          "url": null,
+          "text": "Check the link for typing mistakes"
+        }
+      ],
+      "cls": 0.0001,
+      "longtasks": [
+        {
+          "t": 4348,
+          "d": 178
+        },
+        {
+          "t": 4645,
+          "d": 259
+        }
+      ],
+      "fontsFaces": [
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+902, U+926, U+928, U+939, U+"
+        },
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+A97, U+A9C, U+AA4, U+AB0, U+"
+        },
+        {
+          "family": "Material Symbols Rounded",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Material Symbols Rounded Light",
+          "weight": "300",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Flex Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Serif Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Oswald",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Montserrat",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        }
+      ],
+      "requestsTotal": 48,
+      "failed": [],
+      "requestsByType": {
+        "document": 1,
+        "font": 7,
+        "stylesheet": 9,
+        "script": 26,
+        "fetch": 4,
+        "image": 1
+      },
+      "methods": {
+        "GET": 46,
+        "POST": 2
+      },
+      "resourcesInOrder": [
+        {
+          "kind": "font",
+          "startMs": 3421,
+          "endMs": 3799,
+          "durMs": 379,
+          "transferBytes": 26136,
+          "bodyBytes": 25836,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 3421,
+          "endMs": 3572,
+          "durMs": 151,
+          "transferBytes": 84904,
+          "bodyBytes": 84604,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 3426,
+          "endMs": 3840,
+          "durMs": 415,
+          "transferBytes": 14234,
+          "bodyBytes": 13934,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5978b0a9ee794884.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 3426,
+          "endMs": 4315,
+          "durMs": 889,
+          "transferBytes": 2585,
+          "bodyBytes": 2285,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/ac94c2833df7b997.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 3426,
+          "endMs": 3800,
+          "durMs": 374,
+          "transferBytes": 847,
+          "bodyBytes": 547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5ae6809175f717a7.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 3426,
+          "endMs": 3803,
+          "durMs": 377,
+          "transferBytes": 5616,
+          "bodyBytes": 5316,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 3673,
+          "durMs": 247,
+          "transferBytes": 2448,
+          "bodyBytes": 2148,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 3690,
+          "durMs": 264,
+          "transferBytes": 55914,
+          "bodyBytes": 55614,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 3971,
+          "durMs": 545,
+          "transferBytes": 872,
+          "bodyBytes": 572,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 4142,
+          "durMs": 715,
+          "transferBytes": 46761,
+          "bodyBytes": 46461,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 4016,
+          "durMs": 590,
+          "transferBytes": 14367,
+          "bodyBytes": 14067,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 4061,
+          "durMs": 635,
+          "transferBytes": 127123,
+          "bodyBytes": 126823,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 4272,
+          "durMs": 846,
+          "transferBytes": 114295,
+          "bodyBytes": 113995,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 3968,
+          "durMs": 541,
+          "transferBytes": 6854,
+          "bodyBytes": 6554,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 3993,
+          "durMs": 567,
+          "transferBytes": 13467,
+          "bodyBytes": 13167,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3426,
+          "endMs": 4172,
+          "durMs": 745,
+          "transferBytes": 1681,
+          "bodyBytes": 1381,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 4171,
+          "durMs": 745,
+          "transferBytes": 15551,
+          "bodyBytes": 15251,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/44530001-608230481555e316.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3713,
+          "durMs": 287,
+          "transferBytes": 33343,
+          "bodyBytes": 33043,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3967,
+          "durMs": 541,
+          "transferBytes": 7584,
+          "bodyBytes": 7284,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3969,
+          "durMs": 542,
+          "transferBytes": 3987,
+          "bodyBytes": 3687,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3970,
+          "durMs": 543,
+          "transferBytes": 57329,
+          "bodyBytes": 57029,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3994,
+          "durMs": 568,
+          "transferBytes": 5756,
+          "bodyBytes": 5456,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 4171,
+          "durMs": 744,
+          "transferBytes": 3847,
+          "bodyBytes": 3547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3968,
+          "durMs": 542,
+          "transferBytes": 545,
+          "bodyBytes": 245,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 4164,
+          "durMs": 737,
+          "transferBytes": 3030,
+          "bodyBytes": 2730,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 4414,
+          "durMs": 988,
+          "transferBytes": 4200,
+          "bodyBytes": 3900,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 3427,
+          "endMs": 3616,
+          "durMs": 189,
+          "transferBytes": 78648,
+          "bodyBytes": 78348,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded.woff2"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3970,
+          "durMs": 543,
+          "transferBytes": 2065,
+          "bodyBytes": 1765,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3427,
+          "endMs": 3970,
+          "durMs": 543,
+          "transferBytes": 9732,
+          "bodyBytes": 9432,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 4904,
+          "endMs": 6066,
+          "durMs": 1162,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 6107,
+          "endMs": 6329,
+          "durMs": 223,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "font",
+          "startMs": 6114,
+          "endMs": 6440,
+          "durMs": 326,
+          "transferBytes": 33052,
+          "bodyBytes": 32752,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 6124,
+          "endMs": 6304,
+          "durMs": 180,
+          "transferBytes": 3168,
+          "bodyBytes": 2868,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/autonym-hi.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 6135,
+          "endMs": 6305,
+          "durMs": 170,
+          "transferBytes": 2288,
+          "bodyBytes": 1988,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/autonym-gu.woff2"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 6164,
+          "endMs": 6877,
+          "durMs": 714,
+          "transferBytes": 20588,
+          "bodyBytes": 20288,
+          "proto": "h2",
+          "status": 200,
+          "url": "/?_rsc=lyK3DGMPVCZI2Gqi"
+        },
+        {
+          "kind": "image",
+          "startMs": 6355,
+          "endMs": 7868,
+          "durMs": 1514,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 6356,
+          "endMs": 6877,
+          "durMs": 521,
+          "transferBytes": 443,
+          "bodyBytes": 143,
+          "proto": "h2",
+          "status": 200,
+          "url": "/r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi"
+        },
+        {
+          "kind": "script",
+          "startMs": 6879,
+          "endMs": 7366,
+          "durMs": 488,
+          "transferBytes": 3385,
+          "bodyBytes": 3085,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5417-3d11dd8d347a618c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 6879,
+          "endMs": 7369,
+          "durMs": 490,
+          "transferBytes": 7607,
+          "bodyBytes": 7307,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/510-46fef55f3efb2fa9.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 6879,
+          "endMs": 7382,
+          "durMs": 503,
+          "transferBytes": 5502,
+          "bodyBytes": 5202,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4625-8b4d1ad13846b180.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 6880,
+          "endMs": 7391,
+          "durMs": 512,
+          "transferBytes": 16342,
+          "bodyBytes": 16042,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 6880,
+          "endMs": 7500,
+          "durMs": 620,
+          "transferBytes": 43496,
+          "bodyBytes": 43196,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 6880,
+          "endMs": 7089,
+          "durMs": 209,
+          "transferBytes": 3692,
+          "bodyBytes": 3392,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e0f84a7402fa7689.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 6880,
+          "endMs": 7507,
+          "durMs": 627,
+          "transferBytes": 11774,
+          "bodyBytes": 11474,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5910493137c793c2.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 6881,
+          "endMs": 7362,
+          "durMs": 481,
+          "transferBytes": 7355,
+          "bodyBytes": 7055,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/44dd98a91f2ebe99.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 6881,
+          "endMs": 7508,
+          "durMs": 627,
+          "transferBytes": 6950,
+          "bodyBytes": 6650,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/79d69be3761821c1.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 6881,
+          "endMs": 7392,
+          "durMs": 511,
+          "transferBytes": 2326,
+          "bodyBytes": 2026,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5417313bb92e6918.css"
+        }
+      ],
+      "fontsFetchedBeforeFcp": [
+        "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "/_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "/fonts/material-symbols-rounded.woff2"
+      ],
+      "fontsFetchedAfterFcp": [
+        {
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2",
+          "start": 6114,
+          "end": 6440
+        },
+        {
+          "url": "/fonts/autonym-hi.woff2",
+          "start": 6124,
+          "end": 6304
+        },
+        {
+          "url": "/fonts/autonym-gu.woff2",
+          "start": 6135,
+          "end": 6305
+        },
+        {
+          "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2",
+          "start": 6880,
+          "end": 7500
+        }
+      ],
+      "scriptsBeforeFcp": 21,
+      "scriptsTotal": 26,
+      "scriptTransferBytes": 563587,
+      "imageCount": 1,
+      "imageTransferBytes": 0,
+      "networkOrder": [
+        "   10ms GET     document   /r/raju?menu=v2&table=5",
+        " 3434ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        " 3435ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        " 3437ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+        " 3437ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+        " 3437ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+        " 3437ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+        " 3438ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+        " 3438ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+        " 3438ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+        " 3438ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+        " 3438ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+        " 3438ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+        " 3438ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+        " 3438ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+        " 3438ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+        " 3438ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+        " 3438ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+        " 3438ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+        " 3438ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+        " 3438ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+        " 3438ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+        " 3438ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+        " 3438ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+        " 3438ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+        " 3438ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+        " 3438ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+        " 3438ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+        " 3438ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+        " 3438ms GET     font       /fonts/material-symbols-rounded.woff2",
+        " 4913ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 6114ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 6168ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+        " 6168ms GET     font       /fonts/autonym-hi.woff2",
+        " 6168ms GET     font       /fonts/autonym-gu.woff2",
+        " 6170ms GET     fetch      /?_rsc=lyK3DGMPVCZI2Gqi",
+        " 6361ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        " 6362ms GET     fetch      /r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi",
+        " 6897ms GET     script     /_next/static/chunks/5417-3d11dd8d347a618c.js",
+        " 6897ms GET     script     /_next/static/chunks/510-46fef55f3efb2fa9.js",
+        " 6897ms GET     script     /_next/static/chunks/4625-8b4d1ad13846b180.js",
+        " 6897ms GET     script     /_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js",
+        " 6897ms GET     font       /_next/static/media/de9d9a7364b54d87-s.p.woff2",
+        " 6897ms GET     stylesheet /_next/static/css/e0f84a7402fa7689.css",
+        " 6897ms GET     stylesheet /_next/static/css/5910493137c793c2.css",
+        " 6897ms GET     stylesheet /_next/static/css/79d69be3761821c1.css",
+        " 6897ms GET     stylesheet /_next/static/css/44dd98a91f2ebe99.css",
+        " 6897ms GET     stylesheet /_next/static/css/5417313bb92e6918.css"
+      ]
+    },
+    {
+      "run": 2,
+      "finalUrl": "https://www.restonu.in/r/raju?menu=v2&table=5",
+      "nav": {
+        "type": "navigate",
+        "ttfb": 121,
+        "domInteractive": 573,
+        "dcl": 573,
+        "load": 1104,
+        "transfer": 16891,
+        "protocol": "h2"
+      },
+      "paint": {
+        "first-paint": 588,
+        "first-contentful-paint": 588
+      },
+      "lcpCandidates": [
+        {
+          "t": 588,
+          "renderTime": 588,
+          "loadTime": 0,
+          "size": 2888,
+          "tag": "P",
+          "id": null,
+          "cls": "absolute left-1/2 top-full m-0 mt-4 w-72 max-w-[80vw] -translate-x-1/2 text-cent",
+          "testid": null,
+          "url": null,
+          "text": "Opening the menu…"
+        },
+        {
+          "t": 1320,
+          "renderTime": 1320,
+          "loadTime": 564,
+          "size": 22950,
+          "tag": "SPAN",
+          "id": null,
+          "cls": null,
+          "testid": "brand-loader-steam",
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAIvCAMAAACsvvUqAAAALVBMVEVMaXH///////////////////",
+          "text": null
+        },
+        {
+          "t": 2048,
+          "renderTime": 2048,
+          "loadTime": 0,
+          "size": 34944,
+          "tag": "SPAN",
+          "id": null,
+          "cls": "min-w-0 flex-1 text-m3-title-small",
+          "testid": null,
+          "url": null,
+          "text": "Check the link for typing mistakes"
+        }
+      ],
+      "cls": 0.0003,
+      "longtasks": [
+        {
+          "t": 930,
+          "d": 73
+        },
+        {
+          "t": 1051,
+          "d": 52
+        },
+        {
+          "t": 1113,
+          "d": 197
+        }
+      ],
+      "fontsFaces": [
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+902, U+926, U+928, U+939, U+"
+        },
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+A97, U+A9C, U+AA4, U+AB0, U+"
+        },
+        {
+          "family": "Material Symbols Rounded",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Material Symbols Rounded Light",
+          "weight": "300",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Flex Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Serif Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Oswald",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Montserrat",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        }
+      ],
+      "requestsTotal": 48,
+      "failed": [],
+      "requestsByType": {
+        "document": 1,
+        "font": 7,
+        "stylesheet": 9,
+        "script": 26,
+        "fetch": 4,
+        "image": 1
+      },
+      "methods": {
+        "GET": 46,
+        "POST": 2
+      },
+      "resourcesInOrder": [
+        {
+          "kind": "font",
+          "startMs": 359,
+          "endMs": 482,
+          "durMs": 124,
+          "transferBytes": 26136,
+          "bodyBytes": 25836,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 359,
+          "endMs": 551,
+          "durMs": 192,
+          "transferBytes": 84904,
+          "bodyBytes": 84604,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 363,
+          "endMs": 468,
+          "durMs": 105,
+          "transferBytes": 2585,
+          "bodyBytes": 2285,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/ac94c2833df7b997.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 363,
+          "endMs": 492,
+          "durMs": 128,
+          "transferBytes": 14234,
+          "bodyBytes": 13934,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5978b0a9ee794884.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 364,
+          "endMs": 492,
+          "durMs": 129,
+          "transferBytes": 847,
+          "bodyBytes": 547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5ae6809175f717a7.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 364,
+          "endMs": 559,
+          "durMs": 196,
+          "transferBytes": 5616,
+          "bodyBytes": 5316,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 574,
+          "durMs": 211,
+          "transferBytes": 2448,
+          "bodyBytes": 2148,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 612,
+          "durMs": 248,
+          "transferBytes": 55914,
+          "bodyBytes": 55614,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 768,
+          "durMs": 405,
+          "transferBytes": 46761,
+          "bodyBytes": 46461,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 733,
+          "durMs": 369,
+          "transferBytes": 127123,
+          "bodyBytes": 126823,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 769,
+          "durMs": 405,
+          "transferBytes": 14367,
+          "bodyBytes": 14067,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 883,
+          "durMs": 520,
+          "transferBytes": 872,
+          "bodyBytes": 572,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 792,
+          "durMs": 428,
+          "transferBytes": 13467,
+          "bodyBytes": 13167,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 883,
+          "durMs": 519,
+          "transferBytes": 114295,
+          "bodyBytes": 113995,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 885,
+          "durMs": 521,
+          "transferBytes": 6854,
+          "bodyBytes": 6554,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 887,
+          "durMs": 523,
+          "transferBytes": 1681,
+          "bodyBytes": 1381,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 897,
+          "durMs": 532,
+          "transferBytes": 15551,
+          "bodyBytes": 15251,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/44530001-608230481555e316.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 899,
+          "durMs": 535,
+          "transferBytes": 3847,
+          "bodyBytes": 3547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 936,
+          "durMs": 572,
+          "transferBytes": 57329,
+          "bodyBytes": 57029,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 958,
+          "durMs": 593,
+          "transferBytes": 5756,
+          "bodyBytes": 5456,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 968,
+          "durMs": 604,
+          "transferBytes": 7584,
+          "bodyBytes": 7284,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 966,
+          "durMs": 601,
+          "transferBytes": 3987,
+          "bodyBytes": 3687,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 969,
+          "durMs": 604,
+          "transferBytes": 545,
+          "bodyBytes": 245,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 364,
+          "endMs": 968,
+          "durMs": 603,
+          "transferBytes": 33343,
+          "bodyBytes": 33043,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 365,
+          "endMs": 969,
+          "durMs": 605,
+          "transferBytes": 3030,
+          "bodyBytes": 2730,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 365,
+          "endMs": 970,
+          "durMs": 605,
+          "transferBytes": 4200,
+          "bodyBytes": 3900,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 365,
+          "endMs": 990,
+          "durMs": 625,
+          "transferBytes": 9732,
+          "bodyBytes": 9432,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 365,
+          "endMs": 467,
+          "durMs": 103,
+          "transferBytes": 78648,
+          "bodyBytes": 78348,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded.woff2"
+        },
+        {
+          "kind": "script",
+          "startMs": 365,
+          "endMs": 987,
+          "durMs": 622,
+          "transferBytes": 2065,
+          "bodyBytes": 1765,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 1310,
+          "endMs": 1907,
+          "durMs": 596,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 1931,
+          "endMs": 2043,
+          "durMs": 112,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "font",
+          "startMs": 1933,
+          "endMs": 2023,
+          "durMs": 90,
+          "transferBytes": 33052,
+          "bodyBytes": 32752,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 1941,
+          "endMs": 2048,
+          "durMs": 108,
+          "transferBytes": 3168,
+          "bodyBytes": 2868,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/autonym-hi.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 1951,
+          "endMs": 2003,
+          "durMs": 53,
+          "transferBytes": 2288,
+          "bodyBytes": 1988,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/autonym-gu.woff2"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 1965,
+          "endMs": 2061,
+          "durMs": 96,
+          "transferBytes": 20588,
+          "bodyBytes": 20288,
+          "proto": "h2",
+          "status": 200,
+          "url": "/?_rsc=lyK3DGMPVCZI2Gqi"
+        },
+        {
+          "kind": "image",
+          "startMs": 2054,
+          "endMs": 2239,
+          "durMs": 185,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 2055,
+          "endMs": 2343,
+          "durMs": 288,
+          "transferBytes": 443,
+          "bodyBytes": 143,
+          "proto": "h2",
+          "status": 200,
+          "url": "/r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi"
+        },
+        {
+          "kind": "script",
+          "startMs": 2062,
+          "endMs": 2142,
+          "durMs": 80,
+          "transferBytes": 3385,
+          "bodyBytes": 3085,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5417-3d11dd8d347a618c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 2062,
+          "endMs": 2131,
+          "durMs": 69,
+          "transferBytes": 7607,
+          "bodyBytes": 7307,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/510-46fef55f3efb2fa9.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 2062,
+          "endMs": 2138,
+          "durMs": 76,
+          "transferBytes": 5502,
+          "bodyBytes": 5202,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4625-8b4d1ad13846b180.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 2063,
+          "endMs": 2129,
+          "durMs": 66,
+          "transferBytes": 16342,
+          "bodyBytes": 16042,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 2063,
+          "endMs": 2201,
+          "durMs": 138,
+          "transferBytes": 43496,
+          "bodyBytes": 43196,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 2063,
+          "endMs": 2133,
+          "durMs": 69,
+          "transferBytes": 3692,
+          "bodyBytes": 3392,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e0f84a7402fa7689.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 2063,
+          "endMs": 2138,
+          "durMs": 74,
+          "transferBytes": 11774,
+          "bodyBytes": 11474,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5910493137c793c2.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 2064,
+          "endMs": 2141,
+          "durMs": 77,
+          "transferBytes": 6950,
+          "bodyBytes": 6650,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/79d69be3761821c1.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 2064,
+          "endMs": 2204,
+          "durMs": 141,
+          "transferBytes": 7355,
+          "bodyBytes": 7055,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/44dd98a91f2ebe99.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 2064,
+          "endMs": 2209,
+          "durMs": 145,
+          "transferBytes": 2326,
+          "bodyBytes": 2026,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5417313bb92e6918.css"
+        }
+      ],
+      "fontsFetchedBeforeFcp": [
+        "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "/_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "/fonts/material-symbols-rounded.woff2"
+      ],
+      "fontsFetchedAfterFcp": [
+        {
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2",
+          "start": 1933,
+          "end": 2023
+        },
+        {
+          "url": "/fonts/autonym-hi.woff2",
+          "start": 1941,
+          "end": 2048
+        },
+        {
+          "url": "/fonts/autonym-gu.woff2",
+          "start": 1951,
+          "end": 2003
+        },
+        {
+          "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2",
+          "start": 2063,
+          "end": 2201
+        }
+      ],
+      "scriptsBeforeFcp": 1,
+      "scriptsTotal": 26,
+      "scriptTransferBytes": 563587,
+      "imageCount": 1,
+      "imageTransferBytes": 0,
+      "networkOrder": [
+        "    3ms GET     document   /r/raju?menu=v2&table=5",
+        "  369ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "  369ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "  369ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+        "  371ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+        "  372ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+        "  372ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+        "  372ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+        "  372ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+        "  372ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+        "  372ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+        "  372ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+        "  372ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+        "  372ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+        "  372ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+        "  372ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+        "  372ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+        "  372ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+        "  372ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+        "  372ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+        "  372ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+        "  372ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+        "  372ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+        "  372ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+        "  372ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+        "  372ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+        "  372ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+        "  372ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+        "  372ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+        "  372ms GET     font       /fonts/material-symbols-rounded.woff2",
+        " 1314ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 1934ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 1965ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+        " 1965ms GET     font       /fonts/autonym-hi.woff2",
+        " 1965ms GET     font       /fonts/autonym-gu.woff2",
+        " 1968ms GET     fetch      /?_rsc=lyK3DGMPVCZI2Gqi",
+        " 2057ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        " 2057ms GET     fetch      /r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi",
+        " 2068ms GET     script     /_next/static/chunks/5417-3d11dd8d347a618c.js",
+        " 2068ms GET     script     /_next/static/chunks/510-46fef55f3efb2fa9.js",
+        " 2068ms GET     script     /_next/static/chunks/4625-8b4d1ad13846b180.js",
+        " 2068ms GET     script     /_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js",
+        " 2068ms GET     font       /_next/static/media/de9d9a7364b54d87-s.p.woff2",
+        " 2068ms GET     stylesheet /_next/static/css/e0f84a7402fa7689.css",
+        " 2068ms GET     stylesheet /_next/static/css/5910493137c793c2.css",
+        " 2069ms GET     stylesheet /_next/static/css/79d69be3761821c1.css",
+        " 2069ms GET     stylesheet /_next/static/css/44dd98a91f2ebe99.css",
+        " 2069ms GET     stylesheet /_next/static/css/5417313bb92e6918.css"
+      ]
+    },
+    {
+      "run": 3,
+      "finalUrl": "https://www.restonu.in/r/raju?menu=v2&table=5",
+      "nav": {
+        "type": "navigate",
+        "ttfb": 1186,
+        "domInteractive": 3397,
+        "dcl": 3397,
+        "load": 5796,
+        "transfer": 16891,
+        "protocol": "h2"
+      },
+      "paint": {
+        "first-paint": 3412,
+        "first-contentful-paint": 3412
+      },
+      "lcpCandidates": [
+        {
+          "t": 3412,
+          "renderTime": 3412,
+          "loadTime": 0,
+          "size": 2888,
+          "tag": "P",
+          "id": null,
+          "cls": "absolute left-1/2 top-full m-0 mt-4 w-72 max-w-[80vw] -translate-x-1/2 text-cent",
+          "testid": null,
+          "url": null,
+          "text": "Opening the menu…"
+        },
+        {
+          "t": 3708,
+          "renderTime": 3708,
+          "loadTime": 3389,
+          "size": 22950,
+          "tag": "SPAN",
+          "id": null,
+          "cls": null,
+          "testid": "brand-loader-steam",
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAIvCAMAAACsvvUqAAAALVBMVEVMaXH///////////////////",
+          "text": null
+        },
+        {
+          "t": 7268,
+          "renderTime": 7268,
+          "loadTime": 0,
+          "size": 34944,
+          "tag": "SPAN",
+          "id": null,
+          "cls": "min-w-0 flex-1 text-m3-title-small",
+          "testid": null,
+          "url": null,
+          "text": "Check the link for typing mistakes"
+        }
+      ],
+      "cls": 0.0003,
+      "longtasks": [
+        {
+          "t": 5708,
+          "d": 81
+        },
+        {
+          "t": 5848,
+          "d": 172
+        }
+      ],
+      "fontsFaces": [
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+902, U+926, U+928, U+939, U+"
+        },
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+A97, U+A9C, U+AA4, U+AB0, U+"
+        },
+        {
+          "family": "Material Symbols Rounded",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Material Symbols Rounded Light",
+          "weight": "300",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Flex Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Serif Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Oswald",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Montserrat",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        }
+      ],
+      "requestsTotal": 48,
+      "failed": [],
+      "requestsByType": {
+        "document": 1,
+        "font": 7,
+        "stylesheet": 9,
+        "script": 26,
+        "fetch": 4,
+        "image": 1
+      },
+      "methods": {
+        "GET": 46,
+        "POST": 2
+      },
+      "resourcesInOrder": [
+        {
+          "kind": "font",
+          "startMs": 1510,
+          "endMs": 2848,
+          "durMs": 1338,
+          "transferBytes": 26136,
+          "bodyBytes": 25836,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 1511,
+          "endMs": 2602,
+          "durMs": 1091,
+          "transferBytes": 84904,
+          "bodyBytes": 84604,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 1535,
+          "endMs": 2856,
+          "durMs": 1321,
+          "transferBytes": 14234,
+          "bodyBytes": 13934,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5978b0a9ee794884.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 1536,
+          "endMs": 2877,
+          "durMs": 1342,
+          "transferBytes": 5616,
+          "bodyBytes": 5316,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 1536,
+          "endMs": 3170,
+          "durMs": 1635,
+          "transferBytes": 2585,
+          "bodyBytes": 2285,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/ac94c2833df7b997.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 1536,
+          "endMs": 3384,
+          "durMs": 1848,
+          "transferBytes": 847,
+          "bodyBytes": 547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5ae6809175f717a7.css"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 3535,
+          "durMs": 1999,
+          "transferBytes": 2448,
+          "bodyBytes": 2148,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 4981,
+          "durMs": 3445,
+          "transferBytes": 55914,
+          "bodyBytes": 55614,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 3384,
+          "durMs": 1848,
+          "transferBytes": 872,
+          "bodyBytes": 572,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 3663,
+          "durMs": 2127,
+          "transferBytes": 46761,
+          "bodyBytes": 46461,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 4409,
+          "durMs": 2873,
+          "transferBytes": 127123,
+          "bodyBytes": 126823,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 4892,
+          "durMs": 3356,
+          "transferBytes": 114295,
+          "bodyBytes": 113995,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5004,
+          "durMs": 3468,
+          "transferBytes": 14367,
+          "bodyBytes": 14067,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5706,
+          "durMs": 4170,
+          "transferBytes": 13467,
+          "bodyBytes": 13167,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 4429,
+          "durMs": 2893,
+          "transferBytes": 6854,
+          "bodyBytes": 6554,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5543,
+          "durMs": 4007,
+          "transferBytes": 1681,
+          "bodyBytes": 1381,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5341,
+          "durMs": 3805,
+          "transferBytes": 15551,
+          "bodyBytes": 15251,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/44530001-608230481555e316.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5539,
+          "durMs": 4003,
+          "transferBytes": 57329,
+          "bodyBytes": 57029,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 4984,
+          "durMs": 3448,
+          "transferBytes": 3847,
+          "bodyBytes": 3547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5557,
+          "durMs": 4020,
+          "transferBytes": 5756,
+          "bodyBytes": 5456,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1536,
+          "endMs": 5580,
+          "durMs": 4044,
+          "transferBytes": 7584,
+          "bodyBytes": 7284,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 4392,
+          "durMs": 2855,
+          "transferBytes": 33343,
+          "bodyBytes": 33043,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 4481,
+          "durMs": 2945,
+          "transferBytes": 545,
+          "bodyBytes": 245,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 5544,
+          "durMs": 4008,
+          "transferBytes": 3987,
+          "bodyBytes": 3687,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 5202,
+          "durMs": 3665,
+          "transferBytes": 3030,
+          "bodyBytes": 2730,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 5175,
+          "durMs": 3638,
+          "transferBytes": 4200,
+          "bodyBytes": 3900,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 5202,
+          "durMs": 3665,
+          "transferBytes": 2065,
+          "bodyBytes": 1765,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1537,
+          "endMs": 5367,
+          "durMs": 3830,
+          "transferBytes": 9732,
+          "bodyBytes": 9432,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 1537,
+          "endMs": 3383,
+          "durMs": 1846,
+          "transferBytes": 78648,
+          "bodyBytes": 78348,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded.woff2"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 6021,
+          "endMs": 7096,
+          "durMs": 1075,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 7119,
+          "endMs": 7499,
+          "durMs": 380,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "font",
+          "startMs": 7121,
+          "endMs": 7240,
+          "durMs": 118,
+          "transferBytes": 33052,
+          "bodyBytes": 32752,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 7131,
+          "endMs": 7242,
+          "durMs": 111,
+          "transferBytes": 3168,
+          "bodyBytes": 2868,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/autonym-hi.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 7143,
+          "endMs": 7240,
+          "durMs": 97,
+          "transferBytes": 2288,
+          "bodyBytes": 1988,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/autonym-gu.woff2"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 7158,
+          "endMs": 7197,
+          "durMs": 39,
+          "transferBytes": 20588,
+          "bodyBytes": 20288,
+          "proto": "h2",
+          "status": 200,
+          "url": "/?_rsc=lyK3DGMPVCZI2Gqi"
+        },
+        {
+          "kind": "script",
+          "startMs": 7198,
+          "endMs": 7266,
+          "durMs": 67,
+          "transferBytes": 3385,
+          "bodyBytes": 3085,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5417-3d11dd8d347a618c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 7199,
+          "endMs": 7262,
+          "durMs": 63,
+          "transferBytes": 7607,
+          "bodyBytes": 7307,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/510-46fef55f3efb2fa9.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 7199,
+          "endMs": 7263,
+          "durMs": 65,
+          "transferBytes": 5502,
+          "bodyBytes": 5202,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4625-8b4d1ad13846b180.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 7199,
+          "endMs": 7293,
+          "durMs": 94,
+          "transferBytes": 16342,
+          "bodyBytes": 16042,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 7200,
+          "endMs": 7360,
+          "durMs": 160,
+          "transferBytes": 43496,
+          "bodyBytes": 43196,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 7200,
+          "endMs": 7268,
+          "durMs": 68,
+          "transferBytes": 3692,
+          "bodyBytes": 3392,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e0f84a7402fa7689.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 7200,
+          "endMs": 7366,
+          "durMs": 166,
+          "transferBytes": 11774,
+          "bodyBytes": 11474,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5910493137c793c2.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 7200,
+          "endMs": 7271,
+          "durMs": 70,
+          "transferBytes": 6950,
+          "bodyBytes": 6650,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/79d69be3761821c1.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 7201,
+          "endMs": 7313,
+          "durMs": 113,
+          "transferBytes": 7355,
+          "bodyBytes": 7055,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/44dd98a91f2ebe99.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 7201,
+          "endMs": 7314,
+          "durMs": 113,
+          "transferBytes": 2326,
+          "bodyBytes": 2026,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5417313bb92e6918.css"
+        },
+        {
+          "kind": "image",
+          "startMs": 7509,
+          "endMs": 7803,
+          "durMs": 294,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 7510,
+          "endMs": 7754,
+          "durMs": 244,
+          "transferBytes": 443,
+          "bodyBytes": 143,
+          "proto": "h2",
+          "status": 200,
+          "url": "/r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi"
+        }
+      ],
+      "fontsFetchedBeforeFcp": [
+        "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "/_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "/fonts/material-symbols-rounded.woff2"
+      ],
+      "fontsFetchedAfterFcp": [
+        {
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2",
+          "start": 7121,
+          "end": 7240
+        },
+        {
+          "url": "/fonts/autonym-hi.woff2",
+          "start": 7131,
+          "end": 7242
+        },
+        {
+          "url": "/fonts/autonym-gu.woff2",
+          "start": 7143,
+          "end": 7240
+        },
+        {
+          "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2",
+          "start": 7200,
+          "end": 7360
+        }
+      ],
+      "scriptsBeforeFcp": 1,
+      "scriptsTotal": 26,
+      "scriptTransferBytes": 563587,
+      "imageCount": 1,
+      "imageTransferBytes": 0,
+      "networkOrder": [
+        "    3ms GET     document   /r/raju?menu=v2&table=5",
+        " 1517ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        " 1517ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        " 1541ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+        " 1541ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+        " 1541ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+        " 1542ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+        " 1542ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+        " 1542ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+        " 1542ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+        " 1542ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+        " 1542ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+        " 1542ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+        " 1542ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+        " 1542ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+        " 1542ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+        " 1542ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+        " 1542ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+        " 1542ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+        " 1542ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+        " 1542ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+        " 1542ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+        " 1542ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+        " 1542ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+        " 1542ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+        " 1542ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+        " 1543ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+        " 1543ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+        " 1543ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+        " 1543ms GET     font       /fonts/material-symbols-rounded.woff2",
+        " 6025ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 7123ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 7159ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+        " 7159ms GET     font       /fonts/autonym-hi.woff2",
+        " 7159ms GET     font       /fonts/autonym-gu.woff2",
+        " 7162ms GET     fetch      /?_rsc=lyK3DGMPVCZI2Gqi",
+        " 7206ms GET     script     /_next/static/chunks/5417-3d11dd8d347a618c.js",
+        " 7206ms GET     script     /_next/static/chunks/510-46fef55f3efb2fa9.js",
+        " 7206ms GET     script     /_next/static/chunks/4625-8b4d1ad13846b180.js",
+        " 7206ms GET     script     /_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js",
+        " 7206ms GET     font       /_next/static/media/de9d9a7364b54d87-s.p.woff2",
+        " 7206ms GET     stylesheet /_next/static/css/e0f84a7402fa7689.css",
+        " 7206ms GET     stylesheet /_next/static/css/5910493137c793c2.css",
+        " 7207ms GET     stylesheet /_next/static/css/79d69be3761821c1.css",
+        " 7207ms GET     stylesheet /_next/static/css/44dd98a91f2ebe99.css",
+        " 7207ms GET     stylesheet /_next/static/css/5417313bb92e6918.css",
+        " 7513ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        " 7514ms GET     fetch      /r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi"
+      ],
+      "repeatView": {
+        "paint": {
+          "first-paint": 504,
+          "first-contentful-paint": 504
+        },
+        "nav": {
+          "type": "reload",
+          "ttfb": 72,
+          "domInteractive": 496,
+          "dcl": 496,
+          "load": 532,
+          "transfer": 16891,
+          "protocol": "h2"
+        },
+        "lcp": [
+          {
+            "t": 732,
+            "renderTime": 732,
+            "loadTime": 497,
+            "size": 22950,
+            "tag": "SPAN",
+            "id": null,
+            "cls": null,
+            "testid": "brand-loader-steam",
+            "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAIvCAMAAACsvvUqAAAALVBMVEVMaXH///////////////////",
+            "text": null
+          }
+        ],
+        "resources": [
+          {
+            "kind": "font",
+            "startMs": 326,
+            "endMs": 326,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+          },
+          {
+            "kind": "font",
+            "startMs": 326,
+            "endMs": 326,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+          },
+          {
+            "kind": "css",
+            "startMs": 328,
+            "endMs": 328,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/5978b0a9ee794884.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 328,
+            "endMs": 328,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/ac94c2833df7b997.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 328,
+            "endMs": 328,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/5ae6809175f717a7.css"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/44530001-608230481555e316.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 329,
+            "endMs": 329,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 330,
+            "endMs": 330,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+          },
+          {
+            "kind": "font",
+            "startMs": 330,
+            "endMs": 441,
+            "transferBytes": 300,
+            "status": 200,
+            "url": "/fonts/material-symbols-rounded.woff2"
+          },
+          {
+            "kind": "font",
+            "startMs": 496,
+            "endMs": 496,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+          },
+          {
+            "kind": "rpc",
+            "startMs": 728,
+            "endMs": 820,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "SB/rest/v1/rpc/guest_entry"
+          },
+          {
+            "kind": "rpc",
+            "startMs": 835,
+            "endMs": 881,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "SB/rest/v1/rpc/guest_entry"
+          },
+          {
+            "kind": "font",
+            "startMs": 838,
+            "endMs": 853,
+            "transferBytes": 300,
+            "status": 200,
+            "url": "/fonts/autonym-hi.woff2"
+          },
+          {
+            "kind": "font",
+            "startMs": 839,
+            "endMs": 860,
+            "transferBytes": 300,
+            "status": 200,
+            "url": "/fonts/autonym-gu.woff2"
+          },
+          {
+            "kind": "rsc",
+            "startMs": 842,
+            "endMs": 857,
+            "transferBytes": 300,
+            "status": 200,
+            "url": "/?_rsc=lyK3DGMPVCZI2Gqi"
+          },
+          {
+            "kind": "script",
+            "startMs": 859,
+            "endMs": 859,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/5417-3d11dd8d347a618c.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 859,
+            "endMs": 859,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/510-46fef55f3efb2fa9.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 859,
+            "endMs": 859,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/4625-8b4d1ad13846b180.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 859,
+            "endMs": 859,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js"
+          },
+          {
+            "kind": "font",
+            "startMs": 859,
+            "endMs": 860,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/de9d9a7364b54d87-s.p.woff2"
+          },
+          {
+            "kind": "css",
+            "startMs": 859,
+            "endMs": 861,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/e0f84a7402fa7689.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 860,
+            "endMs": 862,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/5910493137c793c2.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 860,
+            "endMs": 862,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/79d69be3761821c1.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 860,
+            "endMs": 863,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/44dd98a91f2ebe99.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 860,
+            "endMs": 864,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/5417313bb92e6918.css"
+          },
+          {
+            "kind": "image",
+            "startMs": 884,
+            "endMs": 884,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+          },
+          {
+            "kind": "rsc",
+            "startMs": 890,
+            "endMs": 1170,
+            "transferBytes": 443,
+            "status": 200,
+            "url": "/r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi"
+          }
+        ],
+        "requests": 48,
+        "network": [
+          "    6ms GET     document   /r/raju?menu=v2&table=5",
+          "  337ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+          "  340ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+          "  340ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+          "  340ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+          "  340ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+          "  340ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+          "  340ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+          "  340ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+          "  345ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+          "  345ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+          "  345ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+          "  345ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+          "  345ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+          "  345ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+          "  345ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+          "  345ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+          "  346ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+          "  346ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+          "  346ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+          "  346ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+          "  346ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+          "  346ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+          "  346ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+          "  346ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+          "  346ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+          "  346ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+          "  346ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+          "  346ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+          "  346ms GET     font       /fonts/material-symbols-rounded.woff2",
+          "  503ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+          "  733ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+          "  840ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+          "  846ms GET     font       /fonts/autonym-hi.woff2",
+          "  846ms GET     font       /fonts/autonym-gu.woff2",
+          "  847ms GET     fetch      /?_rsc=lyK3DGMPVCZI2Gqi",
+          "  866ms GET     script     /_next/static/chunks/5417-3d11dd8d347a618c.js",
+          "  868ms GET     script     /_next/static/chunks/510-46fef55f3efb2fa9.js",
+          "  868ms GET     script     /_next/static/chunks/4625-8b4d1ad13846b180.js",
+          "  868ms GET     script     /_next/static/chunks/app/(site)/page-2cc3db741f34ff78.js",
+          "  869ms GET     font       /_next/static/media/de9d9a7364b54d87-s.p.woff2",
+          "  869ms GET     stylesheet /_next/static/css/e0f84a7402fa7689.css",
+          "  869ms GET     stylesheet /_next/static/css/5910493137c793c2.css",
+          "  870ms GET     stylesheet /_next/static/css/79d69be3761821c1.css",
+          "  870ms GET     stylesheet /_next/static/css/44dd98a91f2ebe99.css",
+          "  870ms GET     stylesheet /_next/static/css/5417313bb92e6918.css",
+          "  893ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+          "  895ms GET     fetch      /r/raju/menu?_rsc=lyK3DGMPVCZI2Gqi"
+        ]
+      }
+    }
+  ]
+}

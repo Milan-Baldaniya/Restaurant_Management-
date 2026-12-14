@@ -1,0 +1,28 @@
+{
+  "page": "demo-menu",
+  "createdAt": "2026-12-14T09:18:26.105Z",
+  "note": "every rendered <img>, in document order; boxes are page coordinates in whole pixels",
+  "viewports": {
+    "mobile": [],
+    "mobile/tab-1": [],
+    "mobile/tab-2": [],
+    "mobile/tab-3": [],
+    "mobile/tab-4": [],
+    "mobile/tab-5": [],
+    "mobile/tab-6": [],
+    "tablet": [],
+    "tablet/tab-1": [],
+    "tablet/tab-2": [],
+    "tablet/tab-3": [],
+    "tablet/tab-4": [],
+    "tablet/tab-5": [],
+    "tablet/tab-6": [],
+    "laptop": [],
+    "laptop/tab-1": [],
+    "laptop/tab-2": [],
+    "laptop/tab-3": [],
+    "laptop/tab-4": [],
+    "laptop/tab-5": [],
+    "laptop/tab-6": []
+  }
+}

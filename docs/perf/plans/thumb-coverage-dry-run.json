@@ -1,0 +1,487 @@
+{
+  "generatedAt": "2026-12-14T10:28:42.610Z",
+  "mode": "dry-run (nothing written)",
+  "bucket": "media",
+  "prefix": null,
+  "concurrency": 4,
+  "objectsInBucket": 188,
+  "originals": 49,
+  "derivativesCreated": 0,
+  "derivativesToCreate": 49,
+  "skipped": {
+    "total": 139,
+    "not-in-a-picture-folder": 90,
+    "is-a-derivative": 49,
+    "unsupported-name": 0,
+    "already-has-derivative": 0,
+    "appeared-meanwhile": 0
+  },
+  "failed": 0,
+  "failures": [],
+  "bytes": {
+    "originalsWithoutDerivative": 3643362
+  },
+  "maxAspectDriftPx": null,
+  "database": {
+    "menu_items_image_url": {
+      "addresses": 50,
+      "matchTheStoragePattern": 50,
+      "derivativeNow": 0,
+      "derivativeAfterThisRun": 50,
+      "missingAfterThisRun": [],
+      "otherAddresses": {}
+    },
+    "restaurants_logo_url": {
+      "addresses": 1,
+      "matchTheStoragePattern": 1,
+      "derivativeNow": 0,
+      "derivativeAfterThisRun": 1,
+      "missingAfterThisRun": [],
+      "otherAddresses": {}
+    }
+  },
+  "items": [
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/05618beb-9baf-4299-a076-e4052d4ad09e.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/05618beb-9baf-4299-a076-e4052d4ad09e.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/05945d9b-335f-41ce-a694-ce4efaa9d705.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/05945d9b-335f-41ce-a694-ce4efaa9d705.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/11c067b4-ff5c-4b56-bd8b-43df28214a9c.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/11c067b4-ff5c-4b56-bd8b-43df28214a9c.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/21a8eee0-819e-4196-aa21-03bb55e1eab5.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/21a8eee0-819e-4196-aa21-03bb55e1eab5.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/25cfc276-f795-4b0a-b10f-e0ae11425863.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/25cfc276-f795-4b0a-b10f-e0ae11425863.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/28c3ffcf-f7c3-43b9-a534-236f081ef431.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/28c3ffcf-f7c3-43b9-a534-236f081ef431.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/2d1bcde5-0175-44aa-ac59-63fd2b374075.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/2d1bcde5-0175-44aa-ac59-63fd2b374075.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/2ff52b4d-d196-4c82-be82-3f7a35a85ece.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/2ff52b4d-d196-4c82-be82-3f7a35a85ece.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/307ac461-6c54-4b87-8e27-414fe846ec17.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/307ac461-6c54-4b87-8e27-414fe846ec17.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/376cc29b-80ae-4623-b009-b0f79c125f6c.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/376cc29b-80ae-4623-b009-b0f79c125f6c.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/3cd4d95b-0b4e-43d2-805c-768420d592ca.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/3cd4d95b-0b4e-43d2-805c-768420d592ca.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/67288ccd-c004-4d20-b185-7b81647b55e7.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/67288ccd-c004-4d20-b185-7b81647b55e7.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/7cdd6a0b-31fe-400d-b5fa-91f1f3f2b16d.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/7cdd6a0b-31fe-400d-b5fa-91f1f3f2b16d.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/865714a4-0cf9-4538-a643-ef7dd2f6a1e7.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/865714a4-0cf9-4538-a643-ef7dd2f6a1e7.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/9b7c6342-4365-4576-b8f9-cbef34fa56cf.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/9b7c6342-4365-4576-b8f9-cbef34fa56cf.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/a3e2d6e1-b10c-4e9b-97e9-83db96a68c2c.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/a3e2d6e1-b10c-4e9b-97e9-83db96a68c2c.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/a48b4ed8-56d8-44a9-a443-b632665ea8b6.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/a48b4ed8-56d8-44a9-a443-b632665ea8b6.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/bb399981-32c9-44c4-96f0-f3689b919c44.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/bb399981-32c9-44c4-96f0-f3689b919c44.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/bbe666c9-9751-4f2f-a15f-0a78d28124a7.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/bbe666c9-9751-4f2f-a15f-0a78d28124a7.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/c5b45a32-36b5-43cc-bf54-562852e6168d.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/c5b45a32-36b5-43cc-bf54-562852e6168d.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/f51f0594-eb14-4536-8423-516cfea1138f.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/f51f0594-eb14-4536-8423-516cfea1138f.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "61874022-20d7-4988-905b-53ba269a0f87/dishes/fd12945c-2373-48c6-92f9-5f64966982ea.webp",
+      "derivative": "61874022-20d7-4988-905b-53ba269a0f87/dishes/fd12945c-2373-48c6-92f9-5f64966982ea.w480.webp",
+      "bytesBefore": 836,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/chole-bhature.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/chole-bhature.w480.webp",
+      "bytesBefore": 154474,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/cold-coffee.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/cold-coffee.w480.webp",
+      "bytesBefore": 82422,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/crispy-corn.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/crispy-corn.w480.webp",
+      "bytesBefore": 172278,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/dal-tadka.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/dal-tadka.w480.webp",
+      "bytesBefore": 110862,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/fresh-lime-soda.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/fresh-lime-soda.w480.webp",
+      "bytesBefore": 99392,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/garlic-naan.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/garlic-naan.w480.webp",
+      "bytesBefore": 181680,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.w480.webp",
+      "bytesBefore": 135170,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/hara-bhara-kabab.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/hara-bhara-kabab.w480.webp",
+      "bytesBefore": 170052,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/idli-sambar.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/idli-sambar.w480.webp",
+      "bytesBefore": 110722,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/jalebi.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/jalebi.w480.webp",
+      "bytesBefore": 144648,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/jeera-rice.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/jeera-rice.w480.webp",
+      "bytesBefore": 137844,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.w480.webp",
+      "bytesBefore": 167758,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/kutchi-dabeli.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/kutchi-dabeli.w480.webp",
+      "bytesBefore": 135548,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/mango-lassi.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/mango-lassi.w480.webp",
+      "bytesBefore": 55614,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-chai.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-chai.w480.webp",
+      "bytesBefore": 88140,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.w480.webp",
+      "bytesBefore": 170118,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-butter-masala.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-butter-masala.w480.webp",
+      "bytesBefore": 169154,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.w480.webp",
+      "bytesBefore": 195492,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pani-puri.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pani-puri.w480.webp",
+      "bytesBefore": 132380,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+      "bytesBefore": 145996,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/samosa-2-pieces.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/samosa-2-pieces.w480.webp",
+      "bytesBefore": 126776,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/shrikhand.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/shrikhand.w480.webp",
+      "bytesBefore": 84884,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/tandoori-roti.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/tandoori-roti.w480.webp",
+      "bytesBefore": 198096,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-biryani.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-biryani.w480.webp",
+      "bytesBefore": 188408,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.w480.webp",
+      "bytesBefore": 162966,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 480,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.w144.webp",
+      "bytesBefore": 40874,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 144,
+      "dry": true
+    },
+    {
+      "original": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/d229e741-aee2-4062-b3b4-1390ee314df5.webp",
+      "derivative": "ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/d229e741-aee2-4062-b3b4-1390ee314df5.w144.webp",
+      "bytesBefore": 63222,
+      "bytesAfter": null,
+      "widthBefore": null,
+      "widthAfter": 144,
+      "dry": true
+    }
+  ],
+  "seconds": 5.9
+}

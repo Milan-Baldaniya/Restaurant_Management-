@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "unit": "KiB, gzip level 9, first-load JavaScript (page entry + layout chain + framework)",
+  "createdAt": "2026-12-14T09:09:43.946Z",
+  "baselineCommit": "da7ccdf",
+  "rule": "budgetKb = baselineKb x 0.95 at creation; --ratchet only ever lowers it",
+  "routes": {
+    "/": {
+      "baselineKb": 138.8,
+      "budgetKb": 131.9
+    },
+    "/_not-found": {
+      "baselineKb": 101.2,
+      "budgetKb": 96.1
+    },
+    "/[...rest]": {
+      "baselineKb": 365.9,
+      "budgetKb": 347.6
+    },
+    "/admin": {
+      "baselineKb": 511.5,
+      "budgetKb": 485.9
+    },
+    "/admin/activity": {
+      "baselineKb": 513.2,
+      "budgetKb": 487.5
+    },
+    "/admin/forgot-password": {
+      "baselineKb": 511.3,
+      "budgetKb": 485.7
+    },
+    "/admin/invoices": {
+      "baselineKb": 532.1,
+      "budgetKb": 505.5
+    },
+    "/admin/login": {
+      "baselineKb": 507.2,
+      "budgetKb": 481.8
+    },
+    "/admin/menu": {
+      "baselineKb": 557.6,
+      "budgetKb": 529.7
+    },
+    "/admin/offers": {
+      "baselineKb": 521.5,
+      "budgetKb": 495.4
+    },
+    "/admin/orders": {
+      "baselineKb": 535.7,
+      "budgetKb": 508.9
+    },
+    "/admin/set-password": {
+      "baselineKb": 511.4,
+      "budgetKb": 485.8
+    },
+    "/admin/settings": {
+      "baselineKb": 524.1,
+      "budgetKb": 497.9
+    },
+    "/admin/staff": {
+      "baselineKb": 514.3,
+      "budgetKb": 488.6
+    },
+    "/admin/tables": {
+      "baselineKb": 520.2,
+      "budgetKb": 494.2
+    },
+    "/kitchen": {
+      "baselineKb": 515,
+      "budgetKb": 489.3
+    },
+    "/lab/counter": {
+      "baselineKb": 117.4,
+      "budgetKb": 111.5
+    },
+    "/lab/cta": {
+      "baselineKb": 111.1,
+      "budgetKb": 105.5
+    },
+    "/lab/jelly": {
+      "baselineKb": 106.4,
+      "budgetKb": 101.1
+    },
+    "/lab/shell": {
+      "baselineKb": 121.6,
+      "budgetKb": 115.5
+    },
+    "/platform": {
+      "baselineKb": 467.6,
+      "budgetKb": 444.2
+    },
+    "/platform/customers": {
+      "baselineKb": 474.8,
+      "budgetKb": 451.1
+    },
+    "/platform/customers/[id]": {
+      "baselineKb": 492.2,
+      "budgetKb": 467.6
+    },
+    "/platform/customers/new": {
+      "baselineKb": 488.6,
+      "budgetKb": 464.2
+    },
+    "/platform/forgot-password": {
+      "baselineKb": 472,
+      "budgetKb": 448.4
+    },
+    "/platform/leads": {
+      "baselineKb": 475.5,
+      "budgetKb": 451.7
+    },
+    "/platform/login": {
+      "baselineKb": 472,
+      "budgetKb": 448.4
+    },
+    "/platform/set-password": {
+      "baselineKb": 475.8,
+      "budgetKb": 452
+    },
+    "/platform/settings": {
+      "baselineKb": 475.4,
+      "budgetKb": 451.6
+    },
+    "/platform/team": {
+      "baselineKb": 475.1,
+      "budgetKb": 451.3
+    },
+    "/platform/translations": {
+      "baselineKb": 476.8,
+      "budgetKb": 453
+    },
+    "/privacy": {
+      "baselineKb": 109.7,
+      "budgetKb": 104.2
+    },
+    "/r/[slug]": {
+      "baselineKb": 502.7,
+      "budgetKb": 477.6
+    },
+    "/r/[slug]/cart": {
+      "baselineKb": 508.3,
+      "budgetKb": 482.9
+    },
+    "/r/[slug]/customer": {
+      "baselineKb": 498.5,
+      "budgetKb": 473.6
+    },
+    "/r/[slug]/menu": {
+      "baselineKb": 526.6,
+      "budgetKb": 500.3
+    },
+    "/r/[slug]/orders": {
+      "baselineKb": 507.3,
+      "budgetKb": 481.9
+    },
+    "/r/[slug]/success": {
+      "baselineKb": 507.6,
+      "budgetKb": 482.2
+    }
+  }
+}

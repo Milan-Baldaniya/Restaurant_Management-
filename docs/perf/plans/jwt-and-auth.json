@@ -1,0 +1,190 @@
+{
+  "capturedAt": "2026-12-14T08:20:16.423Z",
+  "projectRef": "kmqdezdtwlzwziajcpyg",
+  "anonKey": {
+    "header": {
+      "alg": "HS256",
+      "typ": "JWT"
+    },
+    "claimNames": [
+      "iss",
+      "ref",
+      "role",
+      "iat",
+      "exp"
+    ],
+    "role": "anon",
+    "hasSub": false,
+    "isAnonymousClaimPresent": false,
+    "lifetimeSeconds": 315576000,
+    "ref": "kmqdezdtwlzwziajcpyg",
+    "iss": "supabase",
+    "keyPrefix": "eyJ"
+  },
+  "signIn": {
+    "status": 200,
+    "ms": 1380,
+    "responseKeys": [
+      "access_token",
+      "token_type",
+      "expires_in",
+      "expires_at",
+      "refresh_token",
+      "user",
+      "weak_password"
+    ],
+    "expires_in": 3600,
+    "token_type": "bearer"
+  },
+  "staffToken": {
+    "header": {
+      "alg": "ES256",
+      "kid": "5cffdc60-c568-4b76-b871-2ac9f7bcb5a2",
+      "typ": "JWT"
+    },
+    "claimNames": [
+      "iss",
+      "sub",
+      "aud",
+      "exp",
+      "iat",
+      "email",
+      "phone",
+      "app_metadata",
+      "user_metadata",
+      "role",
+      "aal",
+      "amr",
+      "session_id",
+      "is_anonymous"
+    ],
+    "role": "authenticated",
+    "aud": "authenticated",
+    "aal": "aal1",
+    "is_anonymous": false,
+    "hasSub": true,
+    "hasSessionId": true,
+    "lifetimeSeconds": 3600,
+    "iss": "https://kmqdezdtwlzwziajcpyg.supabase.co/auth/v1",
+    "appMetadataKeys": [
+      "provider",
+      "providers"
+    ],
+    "userMetadataKeys": [
+      "email_verified"
+    ],
+    "amrMethods": [
+      "password"
+    ],
+    "tokenBytes": 800,
+    "signatureBytesB64": 86
+  },
+  "jwks": {
+    "status": 200,
+    "cacheControl": "public, max-age=600",
+    "keys": [
+      {
+        "kid": "5cffdc60-c568-4b76-b871-2ac9f7bcb5a2",
+        "kty": "EC",
+        "alg": "ES256",
+        "crv": "P-256",
+        "use": "sig",
+        "key_ops": [
+          "verify"
+        ],
+        "hasPrivateD": false
+      }
+    ],
+    "tokenKidPresentInJwks": true
+  },
+  "jwksAlt": {
+    "status": 404
+  },
+  "authConfig": {
+    "jwt_exp": 3600,
+    "disable_signup": false,
+    "external_anonymous_users_enabled": false,
+    "mailer_autoconfirm": false,
+    "site_url": "https://restaurant-management-ecru.vercel.app",
+    "refresh_token_rotation_enabled": true,
+    "security_refresh_token_reuse_interval": 10,
+    "sessions_timebox": 0,
+    "sessions_inactivity_timeout": 0,
+    "sessions_single_per_user": false,
+    "sessions_tags": null,
+    "password_min_length": 10,
+    "rate_limit_token_refresh": 150,
+    "rate_limit_anonymous_users": 30,
+    "rate_limit_email_sent": 2,
+    "external_email_enabled": true,
+    "mfa_max_enrolled_factors": 10,
+    "security_captcha_enabled": false,
+    "hook_custom_access_token_enabled": false
+  },
+  "authConfigAllKeysWithJwtOrSign": [
+    "disable_signup",
+    "external_anonymous_users_enabled",
+    "external_keycloak_client_id",
+    "external_keycloak_email_optional",
+    "external_keycloak_enabled",
+    "external_keycloak_secret",
+    "external_keycloak_url",
+    "jwt_exp",
+    "mailer_allow_unverified_email_sign_ins",
+    "passkey_enabled",
+    "rate_limit_anonymous_users",
+    "sms_messagebird_access_key",
+    "sms_textlocal_api_key",
+    "sms_vonage_api_key"
+  ],
+  "signingKeys": [
+    {
+      "id": "3f2597c7-fb74-4aef-a1ac-8179d22fa610",
+      "status": "previously_used",
+      "algorithm": "HS256",
+      "created_at": "2026-02-08T02:25:08.139613+00:00"
+    },
+    {
+      "id": "5cffdc60-c568-4b76-b871-2ac9f7bcb5a2",
+      "status": "in_use",
+      "algorithm": "ES256",
+      "public_jwk_kid": "5cffdc60-c568-4b76-b871-2ac9f7bcb5a2",
+      "kty": "EC",
+      "crv": "P-256",
+      "created_at": "2026-02-08T02:25:08.139613+00:00"
+    }
+  ],
+  "apiKeys": [
+    {
+      "name": "anon",
+      "type": "legacy",
+      "id_present": true,
+      "prefix": "…",
+      "description": "Legacy anon API key"
+    },
+    {
+      "name": "service_role",
+      "type": "legacy",
+      "id_present": true,
+      "prefix": "…",
+      "description": "Legacy service_role API key"
+    },
+    {
+      "name": "default",
+      "type": "publishable",
+      "id_present": true,
+      "prefix": "…",
+      "description": null
+    },
+    {
+      "name": "default",
+      "type": "secret",
+      "id_present": true,
+      "prefix": "…",
+      "description": null
+    }
+  ],
+  "apiKeysLegacy": {
+    "enabled": true
+  }
+}

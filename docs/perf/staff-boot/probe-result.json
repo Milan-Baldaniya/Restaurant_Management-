@@ -1,0 +1,27 @@
+{
+  "note": "ms from this PC, N=9 after a warm-up, median [min-max]; the legacy chain is the three requests the staff start makes in a row",
+  "bootQueryOk": true,
+  "rows": 1,
+  "modules": 10,
+  "bytes": 1224,
+  "bootQuery": {
+    "median": 65,
+    "min": 46,
+    "max": 75
+  },
+  "legacyChainOfThree": {
+    "median": 154,
+    "min": 113,
+    "max": 206
+  },
+  "getClaimsLocal": {
+    "median": 3,
+    "min": 2,
+    "max": 7
+  },
+  "getUserNetwork": {
+    "median": 39,
+    "min": 32,
+    "max": 53
+  }
+}

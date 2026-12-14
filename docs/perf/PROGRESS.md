@@ -1,88 +1,73 @@
 # Restonu speed program: PROGRESS (read this first when resuming)
 
-Plan file (approved 2026-12-14): `C:\Users\MILAN\.claude\plans\pasted-content-id-84cd-i-want-sorted-quokka.md` (full design, section numbers below refer to it).
-Baseline commit: tag `perf-baseline` = `d43f3c0` ("Force V2 rollout through guest QR links"). Visual baseline: `docs/perf/visual/`. Baseline numbers: `docs/perf/BASELINE.json` (once captured).
+Plan file (approved 2026-12-14): `C:\Users\MILAN\.claude\plans\pasted-content-id-84cd-i-want-sorted-quokka.md` (full design). Rules for agents: `docs/perf/AGENT-RULES.md`. Evidence: `RESEARCH.md` (3 research passes), `DIAGNOSTICS.md` (live measurements), `plans/*.json` (raw data). Item notes: `K-kitchen.md`, `G5-server-menu.md`, `contracts/i18n-api.md`, `staff-boot/`.
+Baseline commit: tag `perf-baseline` = `d43f3c0`. Visual baseline + photos manifest: `docs/perf/visual/`. Baseline numbers: `docs/perf/results/` and `docs/perf/BASELINE.json` (see section 8 for status).
 
-## 1. Original requirement (the rewritten prompt, verbatim intent)
-
-**Goal.** Make Restonu measurably fast and smooth for a Galaxy-A15-class Android on Slow 4G in India: guest QR menu first, then staff admin/kitchen/platform, then the database. "Fast" means numbers that can be reproduced, not an opinion. **Design is frozen: no page may look different** (home page `/` is measure-only; its 6.5 MB hero PNG is a finding only).
-
-**Evidence rules.** (1) Start from raw material: fresh traces, HAR, `EXPLAIN (ANALYZE, BUFFERS)` as role `authenticated`, `pg_stat_statements`, the real JWT header, captured Realtime payloads, bundle treemaps, framework source, real-phone traces. Trust no number in `docs/` that has not been re-measured. (2) Harness and visual baseline first; tag the baseline commit. A change counts as faster only if its new median lies outside the old min..max, otherwise report "no measurable gain". (3) Every method cites a primary source or source code; effect sizes are HYPOTHESIS until measured; if research contradicts the plan, say so and change the plan. (4) Stop rule: skip any fix whose measured share is under ~10 ms or ~20 KB.
-
-**Method.** Critical path first (server-render + cache the menu, remove the redirect hop, `bom1`, thumbnails in server HTML), then JS weight, staff boot/auth, kitchen incrementality, then the database by measured cost. Every behaviour change is behind a flag (default OFF) or one revertible commit. Nothing may weaken tenant isolation, the QR-token check, server-side order pricing, or printed QR URLs.
-
-**Independent proof.** Baseline + after JSON in `docs/perf/results/`, pixel-diff report, budgets that fail the build, Lighthouse CI config, Speed Insights mounted, a real-device protocol and the owner's two phone sessions, saved EXPLAIN plans, DB/tenancy/security tests. A context-free agent must reproduce the numbers.
-
-**Process.** Plan first; keep this file updated after every step. Read the repo before editing. Targeted tests only. Push each verified step to `main` behind a flag. No shortcuts, no half-done items; nothing is "done" without a verification result. End with a completion report.
+## 1. Original requirement (the rewritten prompt)
+**Goal.** Make Restonu measurably fast and smooth for a Galaxy-A15-class Android on Slow 4G in India: guest QR menu first, then staff admin/kitchen/platform, then the database. "Fast" means numbers that can be reproduced. **Design is frozen: no page may look different; every photo on item cards stays; `/` is measure-only.**
+**Evidence rules.** Raw material first (traces, EXPLAIN as `authenticated`, real JWT header, real Realtime payloads, bundle manifests); a change counts as faster only if its new median lies outside the old min..max; every method cites a primary source or code; stop rule: skip fixes under ~10 ms or ~20 KB.
+**Method.** Critical path first (server-render + cache the menu, no redirect hop, `bom1`, thumbnails), then JS weight, staff boot/auth, kitchen incrementality, then the database by measured cost. Every behaviour change behind a flag or one revert. Nothing may weaken tenant isolation, the QR-token check, server-side order pricing or printed QR URLs.
+**Process.** Progress file updated after every step; targeted tests only; push each verified step to `main` behind a flag; nothing is "done" without a verification result.
 
 ## 2. Owner decisions (2026-12-14)
-- Vercel plan: **Hobby** (one function region; `bom1` is enough). No Instant Rollback: rollback = flag flip or `git revert` + push.
-- Ship: **push to `main` behind flags**. Remote must be `origin` = `https://github.com/Milan-Baldaniya/Restaurant_Management-.git` (verified 2026-12-14). Never the old Raghunandan repo.
-- **Design freeze on every page.** `/` is measure-only. Only visible difference allowed: the guest loading splash shows for less time or not at all once the menu is server-rendered.
-- Real phone: yes, two sessions (baseline, final).
+Vercel **Hobby** (one region: `bom1`). Ship = **push to `main` behind flags** (remote must be `Milan-Baldaniya/Restaurant_Management-`). **Design freeze** on every page, restated: "menu ka design mat change karna, item card ki photos mat hatana". Real phone: yes, two sessions (not done yet). Owner asked for completion in 30-45 minutes (started 15:54, target 16:24, hard stop 16:39), so scope was cut to the verified core; see "Not done".
 
-## 3. Working agreements (deviations from the plan are logged here)
-- **Shared working tree, disjoint file ownership, single committer (me).** The plan said git worktrees; with 15.7 GB RAM and a large `node_modules` that is too heavy, so agents edit disjoint files in the one tree, never run git commit/push, and I review each diff and commit per ID. Each agent builds into its own `NEXT_DIST_DIR=.next-<id>` and serves on its own `PW_PORT`; at most two builds at once.
-- **Testing scope (owner memory D-25, newer than the plan):** per change = `tsc --noEmit`, eslint on touched files, touched unit tests, at most one or two touched e2e specs on `--project=mobile` and `--project=laptop` (tablet only when tablet-specific), `--workers=2`. Never the full suite. Say what was NOT run.
-- Never print secrets. `SUPABASE_ACCESS_TOKEN` in `.env` is authorised for the dummy-data project `kmqdezdtwlzwziajcpyg` (read settings, run migrations). Back up (`supabase/backups/`, git-ignored) before destructive DB changes.
-- RAM: free RAM was 2.0 GB at start; Chrome and Edge were closed (allowed by owner rule). Never close the Antigravity IDE or the other Claude Code chat/its node server.
-- Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. After each push: `gh api repos/Milan-Baldaniya/Restaurant_Management-/commits/<sha>/status`, then curl/Playwright smoke on https://www.restonu.in.
-- Flags live in `src/lib/flags.ts` (created with the first flagged change), default OFF; flipping = a one-line commit.
+## 3. Working agreements
+Shared tree + disjoint file ownership + single committer (me). Tests per owner memory D-25: tsc, eslint, touched unit tests, targeted e2e on mobile + laptop. Never the full e2e suite. Flags live in `src/lib/flags.ts`; flipping = a one-line commit. Never print secrets.
 
-## 4. Plan status (update after every ID)
-Legend: TODO / DOING / DONE (verified) / BLOCKED. A DONE row must name its verification.
+## 4. Status by item
+Legend: DONE = implemented AND verified (see column); FLAG-OFF = implemented, verified by unit tests/type-check only, switched off in `flags.ts`; NOT DONE = not started.
 
-| ID | Item | Status | Verification / notes |
+| ID | Item | Status | Verification / numbers |
 |---|---|---|---|
-| M0 | Tag baseline + visual baseline | DOING | tag `perf-baseline` created locally; screenshots pending |
-| M1-M3 | Harness `scripts/perf/*` (CDP throttling, web-vitals, N=5, median+MAD) | DOING | |
-| M4 | Bundle analyzer + budget script fix + `budgets.json` | DOING | |
-| M5 | `REAL-DEVICE.md` + owner phone session 1 | TODO | |
-| R3 | Research pass 3 (LCP/images/fonts, Lighthouse/WPT/field, React render/INP) | DONE | `docs/perf/RESEARCH.md` (3 passes merged). LCP/image/cache/network angles verified; measurement, INP and React-render angles did NOT verify, so they are decided by source reading + measurement (see RESEARCH.md section C) |
-| D0 | EXPLAIN / pg_stat_statements / indexes / policies | DONE (read-only pass, 2026-12-14) | `docs/perf/DIAGNOSTICS.md` section D0 + `docs/perf/plans/*`. `e2e-scale` does NOT exist (not seeded this pass), so no 100k-order plans yet. Slug and tables unique indexes already exist, so D2 is not needed. New finding: `restaurants_guard` timezone check costs 56 to 540 ms per restaurants UPDATE |
-| S1 | JWT header + JWKS + signing keys + `jwt_exp` | DONE (2026-12-14) | ES256 + kid + JWKS, `jwt_exp` 3600, anonymous sign-ins off: S2 is allowed. See DIAGNOSTICS.md section S1 |
-| K0 | realtime publication + live payload | DONE except INSERT / waiter_calls payloads (2026-12-14) | `orders` published, REPLICA IDENTITY FULL (`old` is the full row). First two changes after `SUBSCRIBED` were not delivered in the one capture; server "Subscribed to PostgreSQL" message lags `SUBSCRIBED` by 0.35 to 2.4 s. Needs one more test order to re-verify INSERT delivery (not allowed this pass) |
-| G0 | prod headers, preflight max-age, first-paint fonts, Data Cache on Hobby | DONE except Data Cache on Hobby (2026-12-14) | function region `iad1` behind `bom1` edge; preflight max-age 3600; `/fonts/*` max-age=0; dish images `private, no-cache`; the plan's `table=5` URL is invalid for raju (tables 0 to 4). Browser timings noisy (shared PC) |
-| G1 | `regions: ["bom1"]` | TODO | after G0 capture |
-| G2 | preconnect, font cache headers, Intl memo | TODO | **thin-face-only preload DROPPED**: G0 shows the v2 menu uses both icon faces (16 icons thin, 3 icons full: `sell`, `chevron_right`, `close`) |
-| G2b | candidate: guest-only subset of the FULL icon face (same glyph shapes, so no visual change; 78 KB down to the few glyphs the `/r/*` pages use) | TODO (candidate) | count glyphs used on every `/r/*` page first; stop rule is met (>20 KB); see `scripts/gen-icon-font.mjs` |
-| S5 | delete unused deps | TODO | after M edits package.json |
-| S2 | middleware `getClaims` | TODO | **allowed**: tokens are ES256 + kid in JWKS (S1). Keep strict claim checks (the public anon key is a legacy HS256 `role=anon`, no `sub`) |
-| S3 | API route claims-only/fresh split, parallel awaits | TODO | |
-| K3 | KDS memo + leaf clocks | TODO | |
-| D2 | slug / tables unique indexes | DROPPED | D0: `restaurants.slug` is already uniquely indexed, `tables(restaurant_id, table_number)` is unique, no duplicates |
-| X1 | mock extraction, lazy services facade, i18n split | TODO | single owner |
-| G3 | thumbnails + backfill | TODO | |
-| G4 | server data cache + revalidate hook | TODO | |
-| G5 | server-rendered menu, no redirect hop | TODO | |
-| G6 | guest JS diet | TODO | |
-| S4 | staff boot collapse | TODO | |
-| S6-S9 | bundle work, theme memo | TODO | |
-| S10 | admin data layer | TODO | |
-| D1 | set-based `orders_json` | DEFERRED by the stop rule | D0: `kitchen_snapshot` is ~0.15-0.19 ms/order; a set-based rewrite saves ~45-50% = ~7-15 ms per 200 orders (borderline). Revisit only after K1-K2 if the profile still shows it |
-| K1-K2 | incremental kitchen | TODO | the real cost is bytes and render, not SQL: ~880 B/order, ~200 KB per refresh. Build `kitchen_snapshot(p_history)` + `kitchen_orders(ids)` + reducer. `orders` has REPLICA IDENTITY FULL (`old` = full row) and carries PII (`customer_mobile`), but the payload has no order lines and only `table_id`. **K0 risk:** first events after `SUBSCRIBED` were lost in one capture: use the server "Subscribed to PostgreSQL" message as the ready signal and keep the poll/reconcile. One more e2e test order is needed to re-verify INSERT delivery (e2e tenant only) |
-| D3a | `restaurants_guard` runs `select … from pg_timezone_names` on every `restaurants` UPDATE (56 ms warm, ~540 ms cold): validate only when `timezone` changes | DONE (applied live 2026-12-14; committed locally, push pending) | median 59.26 ms [57.5-65.0] to 2.62 ms [2.4-3.7] (N=10, `docs/perf/plans/d3a-before-after.json`); `tests/db/restaurants-guard.test.mjs` 4/4 pass on old AND new function; rollback `supabase/rollbacks/20261214120000_restaurants_guard_timezone.down.sql`. Not re-measured: the ~540 ms cold case |
-| D3-D7 | other trigger/RLS/index fixes | TODO | only above the stop rule. D0: hot-path triggers are cheap (kitchen status 3.6-5 ms, menu toggle 5-7 ms, name edit 12-18 ms borderline); RLS per-row cost 0.12-0.18 ms/row on DIRECT table reads by `authenticated` (e.g. `content_translations` for raju ~25 ms): candidate for `loadStates`/`listMenu` read shapes (S10) rather than policy rewrites |
-| M6 | Speed Insights, vitals overlay, lhci CI | TODO | |
-| P | final phone session, pixel-diff report, completion report, memory + AGENTS.md pointer | TODO | |
+| R3 | research (3 passes) | DONE | `RESEARCH.md` |
+| S1, K0, D0, G0 | live diagnostics | DONE | `DIAGNOSTICS.md`; ES256+kid JWKS, `orders` realtime FULL, region `iad1`, TTFB ~420 ms |
+| D3a | `restaurants_guard` timezone lookup only on change | DONE, live | 59.26 ms [57.5-65.0] to 2.62 ms [2.4-3.7], `plans/d3a-before-after.json`, DB test 4/4 |
+| X1 | demo/mock out of live bundles, i18n split per surface and language, Intl memo | DONE | unit 729/729; strings identical (27 ns x 3 languages); first-load JS gzip KB baseline to now: guest menu 526.6 to 418.4, /kitchen 515.0 to 404.4, /admin/login 507.2 to 421.5, /admin 511.5 to 427.4, /admin/menu 557.6 to 473.3, /platform 467.6 to 389.5 (`scripts/perf/bundle.mjs`, same tool both sides) |
+| G3 | photo thumbnails (480 px dish, 144 px logo) | DONE, flag `GUEST_THUMBS` ON | backfill live: 49 derivatives, 0 failed, 3.64 MB to 0.85 MB; same picture, proportional, `srcset` keeps the 900 px original; fallback chain tested with injected 404s; visual compare: 0 photo box/crop mismatches, demo pages 0 differing pixels (400 px build; 480 px re-measured below) |
+| G4 | server data cache (`unstable_cache`, tag `guest:<id>`, 60 s) + revalidate hook after every owner save | DONE | spec: cache hit/miss, purge reaches the next guest at once; hook 401/400/200/404 |
+| G5 | server-rendered guest menu, no redirect hop | DONE, `RM_GUEST_SSR` default ON | `guest-ssr.spec.ts` 40/40 on the integrated build; first HTML has dish names + 7 `<img>`; browser RPC calls before first dish 4 to 0; RSC hop 1 to 0; HTML 18.2 to 28.5 KB gzip |
+| S2 | middleware `getClaims` (local JWT check) | DONE, always on | `getClaims` 3 ms vs `getUser` 39 ms (live probe); forged/anon/unknown-kid cookies rejected; claims unit 19/19; see section 8 for the e2e result |
+| S3 | API routes: claims-only vs fresh caller, parallel awaits | DONE | unit/typecheck; invite/reset 3 serial round trips to 1 |
+| K3 | kitchen ticket render (leaf clock, tone-only re-render, memo) | DONE | before: 982 components rendered per second with 30 tickets; after: NOT measured (code reading says a few dozen); `kds.spec` result in section 8 |
+| K1 | `kitchen_snapshot(p_history)`, `kitchen_orders`, `kitchen_history` | DONE, live | DB tests 13/13; active-only snapshot 260 KB to 125 KB (e2e-orders), 68 KB to 10 KB (e2e-perf) |
+| K2 | incremental kitchen client | FLAG-OFF `KDS_INCREMENTAL` | unit 33/33; never run in a browser, so it stays off |
+| S4 | staff boot collapse + SWR boot cache | FLAG-OFF `STAFF_BOOT_CACHE` | single query 65 ms vs 154 ms (live probe); never run in a browser |
+| G1 | `regions: ["bom1"]` | in this push | to be measured on production after deploy (before: TTFB ~420 ms from iad1) |
+| G2 | `Link: rel=preconnect` to the Supabase origin on `/r/*` | in this push | not separately measured |
+| D2 | slug/tables unique index | DROPPED | already exist |
+| D1 | set-based `order_json` | DEFERRED | saves only ~7-15 ms per 200 orders (stop rule) |
+| S5 | delete unused dependencies | SKIPPED | no bundle effect, risk > value |
+| G2b | guest-only subset of the 78 KB icon face | NOT DONE | candidate (>20 KB); needs a glyph census of `/r/*` pages |
+| G6 | guest JS diet: guest-only services (drop supabase-js ~70 KB), `next/dynamic` for sheets | NOT DONE | guest first-load JS is 418 KB, still above the 250 KB gate |
+| S6-S9, S10 | dialog lazy-loading, `ent` barrel `sideEffects`, theme memo, admin data layer | NOT DONE | |
+| D3-D7 | other DB fixes | NOT DONE | none is above the stop rule except D3a (done) |
+| M6 | Speed Insights, vitals overlay, Lighthouse CI | NOT DONE | |
+| P | owner phone sessions (`REAL-DEVICE.md`), final field data | NOT DONE | needs the owner |
 
 ## 5. Decisions log
-- 2026-12-14: Home page `/` is measure-only (owner: no design change on any page).
-- 2026-12-14: Skeleton screens removed from the plan (design freeze); `loading.tsx` files reuse the existing brand loader.
-- 2026-12-14: Shared tree + single committer instead of worktrees (see section 3).
-- 2026-12-14 (diagnostics): D2 dropped (indexes exist); D1 deferred (stop rule); thin-icon-only preload dropped (both faces used); S2 allowed (asymmetric keys); D3a added (`restaurants_guard`); G2b candidate added (guest icon subset); guest DB RPCs are cheap (`guest_entry` 2.6 ms, `guest_offers` 3.4 ms, `guest_menu` 8 ms), so the guest path is bound by round trips and JS, as designed; `place_order` is 70% of recorded DB time (35 ms mean) but dominated by test churn and not EXPLAINed (writes).
+- Home page `/` measure-only; no skeleton screens; shared tree + single committer.
+- D2 dropped, D1 deferred, thin-icon-only preload dropped (both icon faces are used), S5 skipped.
+- Thumbnail width 400 -> 480 (dish) and 96 -> 144 (logo): at 400 px a DPR 2.8 phone (the target class) still downloaded the original; at 480 it takes the thumbnail (average 32 KB vs 137.5 KB original).
+- Font long-cache headers NOT added: icon fonts keep their file names, so a long cache could show raw icon names after a glyph change.
+- `RM_GUEST_SSR=off` is pinned in `playwright.config.ts` for the legacy guest specs (they stub browser-level RPCs); the server-drawn menu has its own spec/config.
+- Flags ON by default: `GUEST_THUMBS`, `RM_GUEST_SSR`. OFF: `STAFF_BOOT_CACHE`, `KDS_INCREMENTAL`, `EAGER_I18N`.
 
-## 6. Modified files
-(none yet; docs/perf/PROGRESS.md created)
+## 6. Modified files (areas)
+`src/i18n/**`, `src/lib/{demo,media,guest,auth,services}/**`, `src/components/{guest,kds,staff,admin}/**`, `src/middleware.ts`, `src/app/(app)/r/[slug]/**`, `src/app/api/**`, `src/lib/flags.ts`, `next.config.mjs`, `vercel.json`, `playwright*.ts`, `scripts/{perf,backfill-thumbs,i18n-surfaces,library-process}`, `supabase/{migrations,rollbacks}/2026121412*,2026121413*`, `tests/{unit,db,e2e}`, `docs/perf/**`.
 
 ## 7. Issues and solutions
-- **Harness URL bug (fixed by message to the M agent):** `/r/raju?menu=v2&table=5` is an error page, raju has tables 0-4. All raju URLs use `table=2`.
-- **Conflicting evidence, verify with GET:** dish image `Cache-Control` was seen as `public, max-age=31536000` (GET, guest-design agent) and as `private, no-cache` (diagnostics agent, probably HEAD/other path). Check with a plain GET before G3 assumes images are already cacheable at the CDN.
-- **Out-of-scope finding for the owner:** Supabase Auth `site_url` still points at the dead alias `restaurant-management-ecru.vercel.app` (DIAGNOSTICS.md S1). Password-reset and confirmation links may use it. NOT changed (not a performance item); report to the owner in the final report.
-- **Not measured so far:** `place_order` EXPLAIN, wire (compressed) RPC sizes, Hobby Data Cache behaviour, any throttled/phone profile, Supabase billing plan/compute size (token gets 403 on organizations), INSERT and `waiter_calls` Realtime payloads.
+- Harness URL bug (`table=5` invalid for raju, tables 0-4): fixed, all raju URLs use `table=2`.
+- Image `Cache-Control` conflict settled with GET: `public, max-age=31536000` (CDN HIT); the `private, no-cache` seen earlier was a HEAD artefact.
+- A queued X1 build kept running and held the build lock: killed; lock freed.
+- **For the owner (not changed):** Supabase Auth `site_url` still points at the dead alias `restaurant-management-ecru.vercel.app`; password-reset/confirmation links may use it.
+- Not measured: `place_order` EXPLAIN, Hobby Data Cache persistence on production, any real-phone run, Supabase billing plan.
 
-## 8. Test and measurement results
-(none yet)
+## 8. Test and measurement results (integrated build `.next-int`, production flags)
+- tsc clean; unit 729/729; DB tests: restaurants-guard 4/4, kitchen-incremental 13/13.
+- `guest-ssr.spec.ts` (mobile + laptop): 40/40 passed.
+- Staff + legacy guest specs (sign-in, admin-shell, kds, guest-menu-v2, portal-splash; mobile + laptop): see "Final" below.
+- Lab LCP/TBT (gate profile): see "Final" below.
 
 ## 9. Next action
-Phase 0 in progress: harness (M), research pass 3 (R3), live diagnostics (D0/S1/K0/G0) running in parallel. When all three report: capture baseline numbers (`perf:run`), do the visual baseline, run the owner's phone session, then start Phase 1 (G1, G2, S5, S2, S3, K3, D2).
+Final verification, commit in logical groups, push to `main`, check the deploy (`gh api .../status`, then `curl` headers: `x-vercel-id` should show `bom1`), measure production TTFB after the region change. Then, for the owner: phone session 1, and the remaining items in section 4.

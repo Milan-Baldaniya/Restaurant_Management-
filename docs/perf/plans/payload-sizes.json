@@ -1,0 +1,162 @@
+{
+  "capturedAt": "2026-12-14T08:31:39.050Z",
+  "note": "bytes = octet_length of the function result ::text as PostgREST would serialise (uncompressed jsonb text; the wire size is smaller if gzip/brotli is applied by the Supabase edge, not measured here).",
+  "rows": [
+    {
+      "slug": "e2e-bistro",
+      "kitchenSnapshotBytes": 7266,
+      "activeOrders": 5,
+      "historyOrders": 2,
+      "kitchenNote": null,
+      "bytesPerOrder": 1038,
+      "guestMenuBytes": 2947,
+      "guestOffersBytes": 534,
+      "dishes": 5,
+      "contentTranslationsRows": 39
+    },
+    {
+      "slug": "e2e-books",
+      "kitchenSnapshotBytes": 70421,
+      "activeOrders": 0,
+      "historyOrders": 90,
+      "kitchenNote": null,
+      "bytesPerOrder": 782,
+      "guestMenuBytes": 2486,
+      "guestOffersBytes": 314,
+      "dishes": 6,
+      "contentTranslationsRows": 21
+    },
+    {
+      "slug": "e2e-free",
+      "kitchenSnapshotBytes": null,
+      "activeOrders": null,
+      "historyOrders": null,
+      "kitchenNote": "kitchen module disabled",
+      "bytesPerOrder": null,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 314,
+      "dishes": 5,
+      "contentTranslationsRows": 18
+    },
+    {
+      "slug": "e2e-i18n",
+      "kitchenSnapshotBytes": 48,
+      "activeOrders": 0,
+      "historyOrders": 0,
+      "kitchenNote": null,
+      "bytesPerOrder": null,
+      "guestMenuBytes": 2946,
+      "guestOffersBytes": 534,
+      "dishes": 5,
+      "contentTranslationsRows": 0
+    },
+    {
+      "slug": "e2e-live",
+      "kitchenSnapshotBytes": 15877,
+      "activeOrders": 17,
+      "historyOrders": 1,
+      "kitchenNote": null,
+      "bytesPerOrder": 882,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 314,
+      "dishes": 5,
+      "contentTranslationsRows": 18
+    },
+    {
+      "slug": "e2e-menu",
+      "kitchenSnapshotBytes": 14514,
+      "activeOrders": 21,
+      "historyOrders": 0,
+      "kitchenNote": null,
+      "bytesPerOrder": 691,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 2,
+      "dishes": 5,
+      "contentTranslationsRows": 16
+    },
+    {
+      "slug": "e2e-orders",
+      "kitchenSnapshotBytes": 260236,
+      "activeOrders": 147,
+      "historyOrders": 147,
+      "kitchenNote": null,
+      "bytesPerOrder": 885,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 534,
+      "dishes": 5,
+      "contentTranslationsRows": 22
+    },
+    {
+      "slug": "e2e-perf",
+      "kitchenSnapshotBytes": 67819,
+      "activeOrders": 7,
+      "historyOrders": 40,
+      "kitchenNote": null,
+      "bytesPerOrder": 1443,
+      "guestMenuBytes": 24677,
+      "guestOffersBytes": 534,
+      "dishes": 25,
+      "contentTranslationsRows": 177
+    },
+    {
+      "slug": "e2e-race",
+      "kitchenSnapshotBytes": 1771039,
+      "activeOrders": 1866,
+      "historyOrders": 0,
+      "kitchenNote": null,
+      "bytesPerOrder": 949,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 2040,
+      "dishes": 5,
+      "contentTranslationsRows": 36
+    },
+    {
+      "slug": "e2e-team",
+      "kitchenSnapshotBytes": 7147,
+      "activeOrders": 9,
+      "historyOrders": 0,
+      "kitchenNote": null,
+      "bytesPerOrder": 794,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 314,
+      "dishes": 5,
+      "contentTranslationsRows": 18
+    },
+    {
+      "slug": "e2e-team2",
+      "kitchenSnapshotBytes": 48,
+      "activeOrders": 0,
+      "historyOrders": 0,
+      "kitchenNote": null,
+      "bytesPerOrder": null,
+      "guestMenuBytes": 2135,
+      "guestOffersBytes": 314,
+      "dishes": 5,
+      "contentTranslationsRows": 18
+    },
+    {
+      "slug": "patel-fastfood",
+      "kitchenSnapshotBytes": null,
+      "activeOrders": null,
+      "historyOrders": null,
+      "kitchenNote": "error",
+      "bytesPerOrder": null,
+      "guestMenuBytes": 3221,
+      "guestOffersBytes": 2,
+      "dishes": 8,
+      "contentTranslationsRows": 20
+    },
+    {
+      "slug": "raju",
+      "kitchenSnapshotBytes": null,
+      "activeOrders": null,
+      "historyOrders": null,
+      "kitchenNote": "kitchen module disabled",
+      "bytesPerOrder": null,
+      "guestMenuBytes": 24677,
+      "guestOffersBytes": 375,
+      "dishes": 25,
+      "contentTranslationsRows": 174
+    }
+  ]
+}

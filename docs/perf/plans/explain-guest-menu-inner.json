@@ -1,0 +1,132 @@
+{
+  "capturedAt": "2026-12-14T08:39:06.079Z",
+  "note": "guest_menu inner pieces for raju (25 dishes, 7 categories) run as postgres (the definer), 3 runs each",
+  "cases": [
+    {
+      "label": "scan menu_items only (count)",
+      "query": "select count(*) from public.menu_items m where m.restaurant_id='ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b' and m.is_listed",
+      "runs": [
+        {
+          "execMs": 2.454,
+          "hit": 11,
+          "rows": 1
+        },
+        {
+          "execMs": 0.181,
+          "hit": 11,
+          "rows": 1
+        },
+        {
+          "execMs": 0.203,
+          "hit": 11,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "label": "app.i18n(name)+app.i18n(description) per dish",
+      "query": "select app.i18n(m.name, m.translations,'name'), app.i18n(m.description, m.translations,'description') from public.menu_items m where m.restaurant_id='ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b' and m.is_listed",
+      "runs": [
+        {
+          "execMs": 8.728,
+          "hit": 125,
+          "rows": 25
+        },
+        {
+          "execMs": 2.349,
+          "hit": 125,
+          "rows": 25
+        },
+        {
+          "execMs": 2.562,
+          "hit": 125,
+          "rows": 25
+        }
+      ]
+    },
+    {
+      "label": "app.options_with_links per dish",
+      "query": "select app.options_with_links(m.restaurant_id, m.options) from public.menu_items m where m.restaurant_id='ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b' and m.is_listed",
+      "runs": [
+        {
+          "execMs": 3.023,
+          "hit": 445,
+          "rows": 25
+        },
+        {
+          "execMs": 2.257,
+          "hit": 445,
+          "rows": 25
+        },
+        {
+          "execMs": 2.249,
+          "hit": 445,
+          "rows": 25
+        }
+      ]
+    },
+    {
+      "label": "full per-dish jsonb_build_object (as in guest_menu)",
+      "query": "select jsonb_build_object('id', m.id,'categoryId', m.category_id,'name', app.i18n(m.name, m.translations,'name'),'description', app.i18n(m.description, m.translations,'description'),'price', m.price,'imageUrl', m.image_url,'dietary', m.dietary,'isAvailable', m.is_available,'isPopular', m.is_popular,'spiceLevel', m.spice_level,'prepMinutes', m.prep_minutes,'options', app.options_with_links(m.restaurant_id, m.options),'badges', to_jsonb(m.badges)) from public.menu_items m where m.restaurant_id='ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b' and m.is_listed",
+      "runs": [
+        {
+          "execMs": 4.338,
+          "hit": 470,
+          "rows": 25
+        },
+        {
+          "execMs": 4.408,
+          "hit": 470,
+          "rows": 25
+        },
+        {
+          "execMs": 4.305,
+          "hit": 470,
+          "rows": 25
+        }
+      ]
+    },
+    {
+      "label": "guest_offers body as postgres",
+      "query": "select public.guest_offers('ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b')",
+      "runs": [
+        {
+          "execMs": 11.466,
+          "hit": 865,
+          "rows": 1
+        },
+        {
+          "execMs": 3.474,
+          "hit": 865,
+          "rows": 1
+        },
+        {
+          "execMs": 3.465,
+          "hit": 865,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "label": "guest_menu() as postgres (whole)",
+      "query": "select public.guest_menu('ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b')",
+      "runs": [
+        {
+          "execMs": 9.074,
+          "hit": 1347,
+          "rows": 1
+        },
+        {
+          "execMs": 7.943,
+          "hit": 1347,
+          "rows": 1
+        },
+        {
+          "execMs": 8.147,
+          "hit": 1347,
+          "rows": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "K1",
+  "change": "public.kitchen_snapshot(p_restaurant, p_history default 200) (old one-argument signature dropped), public.kitchen_orders(p_restaurant, p_ids), public.kitchen_history(p_restaurant, p_limit) - migration 20261214130000_kitchen_incremental.sql, rollback supabase/rollbacks/20261214130000_kitchen_incremental.down.sql",
+  "measuredOn": "2026-12-14, live Supabase project kmqdezdtwlzwziajcpyg, role authenticated with a real kitchen member of each e2e tenant, 1 warm-up + N=10 timed calls per function inside a DO block that always raises (nothing stored), via the Management API; DB execution time only (no network)",
+  "tenants": {
+    "e2e-orders": {
+      "before": {
+        "kitchen_snapshot_one_arg": {
+          "medianMs": 34.83,
+          "minMs": 31.25,
+          "maxMs": 35.77,
+          "bytes": 260236,
+          "orders": 294,
+          "samples": 10
+        }
+      },
+      "after": {
+        "snapshot_1arg_default": {
+          "medianMs": 33.43,
+          "minMs": 32.59,
+          "maxMs": 36.18,
+          "bytes": 260236,
+          "orders": 294,
+          "samples": 10
+        },
+        "snapshot_active_only": {
+          "medianMs": 15.7,
+          "minMs": 15.42,
+          "maxMs": 16.26,
+          "bytes": 125057,
+          "orders": 147,
+          "samples": 10
+        },
+        "history_200": {
+          "medianMs": 14.78,
+          "minMs": 14.53,
+          "maxMs": 15.28,
+          "bytes": 135181,
+          "orders": 147,
+          "samples": 10
+        },
+        "one_order": {
+          "medianMs": 0.88,
+          "minMs": 0.85,
+          "maxMs": 0.99,
+          "bytes": 1037,
+          "orders": 1,
+          "samples": 10
+        },
+        "ten_orders": {
+          "medianMs": 1.75,
+          "minMs": 1.6,
+          "maxMs": 2.11,
+          "bytes": 8676,
+          "orders": 10,
+          "samples": 10
+        }
+      }
+    },
+    "e2e-perf": {
+      "before": {
+        "kitchen_snapshot_one_arg": {
+          "medianMs": 7.47,
+          "minMs": 7.25,
+          "maxMs": 7.77,
+          "bytes": 67850,
+          "orders": 47,
+          "samples": 10
+        }
+      },
+      "after": {
+        "snapshot_1arg_default": {
+          "medianMs": 7.35,
+          "minMs": 7.19,
+          "maxMs": 7.65,
+          "bytes": 67850,
+          "orders": 47,
+          "samples": 10
+        },
+        "snapshot_active_only": {
+          "medianMs": 1.95,
+          "minMs": 1.9,
+          "maxMs": 2.3,
+          "bytes": 9855,
+          "orders": 7,
+          "samples": 10
+        },
+        "history_200": {
+          "medianMs": 5.09,
+          "minMs": 5.01,
+          "maxMs": 5.29,
+          "bytes": 57997,
+          "orders": 40,
+          "samples": 10
+        },
+        "one_order": {
+          "medianMs": 0.93,
+          "minMs": 0.86,
+          "maxMs": 1.04,
+          "bytes": 1408,
+          "orders": 1,
+          "samples": 10
+        },
+        "ten_orders": {
+          "medianMs": 1.77,
+          "minMs": 1.72,
+          "maxMs": 1.88,
+          "bytes": 9809,
+          "orders": 7,
+          "samples": 10
+        }
+      }
+    },
+    "e2e-live": {
+      "before": {
+        "kitchen_snapshot_one_arg": {
+          "medianMs": 3.25,
+          "minMs": 3.18,
+          "maxMs": 3.76,
+          "bytes": 15877,
+          "orders": 18,
+          "samples": 10
+        }
+      },
+      "after": {
+        "snapshot_1arg_default": {
+          "medianMs": 3.25,
+          "minMs": 3.14,
+          "maxMs": 3.67,
+          "bytes": 15877,
+          "orders": 18,
+          "samples": 10
+        },
+        "snapshot_active_only": {
+          "medianMs": 2.93,
+          "minMs": 2.77,
+          "maxMs": 3.28,
+          "bytes": 14996,
+          "orders": 17,
+          "samples": 10
+        },
+        "history_200": {
+          "medianMs": 0.8,
+          "minMs": 0.69,
+          "maxMs": 1.02,
+          "bytes": 883,
+          "orders": 1,
+          "samples": 10
+        },
+        "one_order": {
+          "medianMs": 0.91,
+          "minMs": 0.88,
+          "maxMs": 1.05,
+          "bytes": 1009,
+          "orders": 1,
+          "samples": 10
+        },
+        "ten_orders": {
+          "medianMs": 2.08,
+          "minMs": 2.02,
+          "maxMs": 2.23,
+          "bytes": 9017,
+          "orders": 10,
+          "samples": 10
+        }
+      }
+    }
+  },
+  "summary": {
+    "oldCallStillWorks": "kitchen_snapshot(restaurant) answers the identical JSON (tests/db/kitchen-incremental.test.mjs, test 2, against the old query rebuilt inline; the same oracle also passed against the OLD function before the migration)",
+    "bytesPerOrder": "about 880 B (e2e-orders: 260,236 B for 294 orders = 885 B)",
+    "initialSnapshotActiveOnly": "e2e-orders: 147 open orders 125,057 B (was 260,236 B with 147 + 147 closed); e2e-perf: 7 open 9,855 B (was 67,850 B with 47 orders); e2e-live: 17 open 14,996 B (was 15,877 B)",
+    "oneOrderRead": "kitchen_orders for 1 order: 0.88-0.93 ms in SQL, 883-1,408 B (a Realtime event used to cost a whole snapshot: 3.3 to 33 ms and 15.9 KB to 260 KB on these tenants)",
+    "extrapolatedRealBoard": "30 open + 200 closed = about 230 x 885 B = about 204 KB per refresh before; active-only about 27 KB, one order about 1 KB, history (on opening the History view, once) about 177 KB",
+    "note": "SQL ms are small on every tenant (stop rule: D1 stays deferred); the gain is bytes on the wire and the browser work to parse and compare them."
+  }
+}

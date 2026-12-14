@@ -1,0 +1,74 @@
+{
+  "realSession_cold": {
+    "verdict": "signed-in",
+    "via": "claims",
+    "signedIn": true,
+    "ms": 176,
+    "authCalls": [
+      "auth/.well-known/jwks.json"
+    ]
+  },
+  "realSession_warm": {
+    "verdict": "signed-in",
+    "via": "claims",
+    "signedIn": true,
+    "ms": 2,
+    "authCalls": []
+  },
+  "realSession_warm_again": {
+    "verdict": "signed-in",
+    "via": "claims",
+    "signedIn": true,
+    "ms": 2,
+    "authCalls": []
+  },
+  "noCookie": {
+    "verdict": "signed-out",
+    "via": "claims",
+    "signedIn": false,
+    "ms": 0,
+    "authCalls": []
+  },
+  "forgedES256_realKid_noiseSignature": {
+    "verdict": "signed-out",
+    "via": "claims",
+    "signedIn": false,
+    "ms": 1,
+    "authCalls": []
+  },
+  "forgedES256_unknownKid": {
+    "verdict": "signed-out",
+    "via": "claims",
+    "signedIn": false,
+    "ms": 215,
+    "authCalls": [
+      "auth/.well-known/jwks.json",
+      "auth/user"
+    ]
+  },
+  "forgedHS256": {
+    "verdict": "signed-out",
+    "via": "claims",
+    "signedIn": false,
+    "ms": 134,
+    "authCalls": [
+      "auth/user"
+    ]
+  },
+  "anonKeyOnly": {
+    "verdict": "signed-out",
+    "via": "claims",
+    "signedIn": false,
+    "ms": 72,
+    "authCalls": [
+      "auth/user"
+    ]
+  },
+  "notAToken": {
+    "verdict": "signed-out",
+    "via": "claims",
+    "signedIn": false,
+    "ms": 0,
+    "authCalls": []
+  }
+}

@@ -1,0 +1,646 @@
+[
+  {
+    "combo": "360x800 @2",
+    "plates": 6,
+    "loadedNow": 6,
+    "plateCssWidths": [
+      146
+    ],
+    "chosen": {
+      "thumb": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 212030,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 146,
+      "h": 146,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w400.webp",
+      "natural": [
+        160,
+        160
+      ],
+      "complete": true,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.w400.webp",
+        "status": 200,
+        "bytes": 35498,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.w400.webp",
+        "status": 200,
+        "bytes": 25332,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.w400.webp",
+        "status": 200,
+        "bytes": 27758,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.w400.webp",
+        "status": 200,
+        "bytes": 30788,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.w400.webp",
+        "status": 200,
+        "bytes": 20506,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.w400.webp",
+        "status": 200,
+        "bytes": 31274,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "375x812 @1",
+    "plates": 6,
+    "loadedNow": 6,
+    "plateCssWidths": [
+      154
+    ],
+    "chosen": {
+      "thumb": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 212030,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 153.5,
+      "h": 153.5,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w400.webp",
+      "natural": [
+        160,
+        160
+      ],
+      "complete": true,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.w400.webp",
+        "status": 200,
+        "bytes": 27758,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.w400.webp",
+        "status": 200,
+        "bytes": 30788,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.w400.webp",
+        "status": 200,
+        "bytes": 35498,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.w400.webp",
+        "status": 200,
+        "bytes": 25332,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.w400.webp",
+        "status": 200,
+        "bytes": 31274,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.w400.webp",
+        "status": 200,
+        "bytes": 20506,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "375x812 @2",
+    "plates": 6,
+    "loadedNow": 6,
+    "plateCssWidths": [
+      154
+    ],
+    "chosen": {
+      "thumb": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 212030,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 153.5,
+      "h": 153.5,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w400.webp",
+      "natural": [
+        160,
+        160
+      ],
+      "complete": true,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.w400.webp",
+        "status": 200,
+        "bytes": 25332,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.w400.webp",
+        "status": 200,
+        "bytes": 35498,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.w400.webp",
+        "status": 200,
+        "bytes": 27758,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.w400.webp",
+        "status": 200,
+        "bytes": 30788,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.w400.webp",
+        "status": 200,
+        "bytes": 31274,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.w400.webp",
+        "status": 200,
+        "bytes": 20506,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "384x832 @2.8125 (Galaxy A-class)",
+    "plates": 6,
+    "loadedNow": 0,
+    "plateCssWidths": [
+      158
+    ],
+    "chosen": {
+      "original": 4
+    },
+    "requestedFiles": 5,
+    "bytes": 720238,
+    "statuses": {
+      "200": 5
+    },
+    "first": {
+      "w": 158,
+      "h": 158,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+      "natural": [
+        160,
+        160
+      ],
+      "complete": false,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.webp",
+        "status": 200,
+        "bytes": 170118,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.webp",
+        "status": 200,
+        "bytes": 145996,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.webp",
+        "status": 200,
+        "bytes": 195492,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.webp",
+        "status": 200,
+        "bytes": 167758,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "412x915 @2.625 (Pixel-class)",
+    "plates": 6,
+    "loadedNow": 1,
+    "plateCssWidths": [
+      172
+    ],
+    "chosen": {
+      "original": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 1018374,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 172,
+      "h": 172,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+      "natural": [
+        160,
+        160
+      ],
+      "complete": false,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.webp",
+        "status": 200,
+        "bytes": 195492,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.webp",
+        "status": 200,
+        "bytes": 145996,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.webp",
+        "status": 200,
+        "bytes": 170118,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.webp",
+        "status": 200,
+        "bytes": 135170,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.webp",
+        "status": 200,
+        "bytes": 162966,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.webp",
+        "status": 200,
+        "bytes": 167758,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "393x852 @3 (iPhone-class)",
+    "plates": 6,
+    "loadedNow": 0,
+    "plateCssWidths": [
+      163
+    ],
+    "chosen": {
+      "original": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 1018374,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 162.5,
+      "h": 162.5,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+      "natural": [
+        160,
+        160
+      ],
+      "complete": false,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.webp",
+        "status": 200,
+        "bytes": 195492,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.webp",
+        "status": 200,
+        "bytes": 145996,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.webp",
+        "status": 200,
+        "bytes": 170118,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.webp",
+        "status": 200,
+        "bytes": 167758,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.webp",
+        "status": 200,
+        "bytes": 135170,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.webp",
+        "status": 200,
+        "bytes": 162966,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "768x1024 @2",
+    "plates": 6,
+    "loadedNow": 0,
+    "plateCssWidths": [
+      221
+    ],
+    "chosen": {
+      "original": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 1018374,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 221.33,
+      "h": 221.33,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+      "natural": [
+        210,
+        210
+      ],
+      "complete": false,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.webp",
+        "status": 200,
+        "bytes": 195492,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.webp",
+        "status": 200,
+        "bytes": 135170,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.webp",
+        "status": 200,
+        "bytes": 170118,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.webp",
+        "status": 200,
+        "bytes": 167758,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.webp",
+        "status": 200,
+        "bytes": 145996,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.webp",
+        "status": 200,
+        "bytes": 162966,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  },
+  {
+    "combo": "1280x800 @1",
+    "plates": 6,
+    "loadedNow": 6,
+    "plateCssWidths": [
+      244
+    ],
+    "chosen": {
+      "thumb": 6
+    },
+    "requestedFiles": 7,
+    "bytes": 212030,
+    "statuses": {
+      "200": 7
+    },
+    "first": {
+      "w": 244,
+      "h": 244,
+      "inView": true,
+      "loading": "eager",
+      "fetchpriority": "high",
+      "decoding": "async",
+      "sizes": "(min-width: 840px) 240px, (min-width: 600px) 210px, 160px",
+      "hasSrcset": true,
+      "currentSrc": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w400.webp",
+      "natural": [
+        240,
+        240
+      ],
+      "complete": true,
+      "objectFit": "cover",
+      "position": "absolute",
+      "style": "position: absolute; height: 100%; width: 100%; inset: 0px; color: transparent;",
+      "cls": "object-cover ",
+      "dataNimg": null
+    },
+    "consoleErrors": [],
+    "fileList": [
+      {
+        "file": "3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        "status": 200,
+        "bytes": 40874,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "khaman-dhokla.w400.webp",
+        "status": 200,
+        "bytes": 30788,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "veg-thali.w400.webp",
+        "status": 200,
+        "bytes": 31274,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "masala-dosa.w400.webp",
+        "status": 200,
+        "bytes": 27758,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "pav-bhaji.w400.webp",
+        "status": 200,
+        "bytes": 25332,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "gulab-jamun-2-pieces.w400.webp",
+        "status": 200,
+        "bytes": 20506,
+        "cache": "public, max-age=31536000"
+      },
+      {
+        "file": "paneer-tikka.w400.webp",
+        "status": 200,
+        "bytes": 35498,
+        "cache": "public, max-age=31536000"
+      }
+    ]
+  }
+]

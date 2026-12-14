@@ -1,0 +1,841 @@
+{
+  "capturedAt": "2026-12-14T08:33:26.511Z",
+  "project": {
+    "id": "kmqdezdtwlzwziajcpyg",
+    "ref": "kmqdezdtwlzwziajcpyg",
+    "organization_id": "xsreofsgtcwbvjhgdotc",
+    "organization_slug": "xsreofsgtcwbvjhgdotc",
+    "name": "Restaurant_Managment",
+    "region": "ap-south-1",
+    "created_at": "2026-02-08T02:25:08.124301Z",
+    "status": "ACTIVE_HEALTHY",
+    "database": {
+      "host": "db.kmqdezdtwlzwziajcpyg.supabase.co",
+      "version": "17.6.1.063",
+      "postgres_engine": "17",
+      "release_channel": "ga"
+    }
+  },
+  "billingAddons": {
+    "selected_addons": [],
+    "available_addons": [
+      {
+        "type": "custom_domain",
+        "name": "Custom Domain",
+        "variants": [
+          {
+            "id": "cd_default",
+            "name": "Custom Domain",
+            "price": {
+              "description": "$10/month",
+              "type": "fixed",
+              "interval": "monthly",
+              "amount": 10
+            }
+          }
+        ]
+      },
+      {
+        "type": "compute_instance",
+        "name": "Compute Instance",
+        "variants": [
+          {
+            "id": "ci_micro",
+            "name": "Micro",
+            "price": {
+              "description": "$0.01344/hour (~$10/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.01344
+            },
+            "meta": {
+              "cpu_cores": 2,
+              "cpu_dedicated": false,
+              "memory_gb": 1,
+              "baseline_disk_io_mbs": 87,
+              "max_disk_io_mbs": 2085,
+              "connections_direct": 60,
+              "connections_pooler": 200,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_small",
+            "name": "Small",
+            "price": {
+              "description": "$0.0206/hour (~$15/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.0206
+            },
+            "meta": {
+              "cpu_cores": 2,
+              "cpu_dedicated": false,
+              "memory_gb": 2,
+              "baseline_disk_io_mbs": 174,
+              "max_disk_io_mbs": 2085,
+              "connections_direct": 90,
+              "connections_pooler": 400,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_medium",
+            "name": "Medium",
+            "price": {
+              "description": "$0.0822/hour (~$60/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.0822
+            },
+            "meta": {
+              "cpu_cores": 2,
+              "cpu_dedicated": false,
+              "memory_gb": 4,
+              "baseline_disk_io_mbs": 347,
+              "max_disk_io_mbs": 2085,
+              "connections_direct": 120,
+              "connections_pooler": 600,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_large",
+            "name": "Large",
+            "price": {
+              "description": "$0.1517/hour (~$111/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.1517
+            },
+            "meta": {
+              "cpu_cores": 2,
+              "cpu_dedicated": true,
+              "memory_gb": 8,
+              "baseline_disk_io_mbs": 630,
+              "max_disk_io_mbs": 4750,
+              "connections_direct": 160,
+              "connections_pooler": 800,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_xlarge",
+            "name": "XL",
+            "price": {
+              "description": "$0.2877/hour (~$210/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.2877
+            },
+            "meta": {
+              "cpu_cores": 4,
+              "cpu_dedicated": true,
+              "memory_gb": 16,
+              "baseline_disk_io_mbs": 1048,
+              "max_disk_io_mbs": 4750,
+              "connections_direct": 240,
+              "connections_pooler": 1000,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_2xlarge",
+            "name": "2XL",
+            "price": {
+              "description": "$0.562/hour (~$410/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.562
+            },
+            "meta": {
+              "cpu_cores": 8,
+              "cpu_dedicated": true,
+              "memory_gb": 32,
+              "baseline_disk_io_mbs": 1048,
+              "max_disk_io_mbs": 4750,
+              "connections_direct": 380,
+              "connections_pooler": 1500,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_4xlarge",
+            "name": "4XL",
+            "price": {
+              "description": "$1.32/hour (~$964/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 1.32
+            },
+            "meta": {
+              "cpu_cores": 16,
+              "cpu_dedicated": true,
+              "memory_gb": 64,
+              "baseline_disk_io_mbs": 1048,
+              "max_disk_io_mbs": 4750,
+              "connections_direct": 480,
+              "connections_pooler": 3000,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_8xlarge",
+            "name": "8XL",
+            "price": {
+              "description": "$2.562/hour (~$1870/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 2.562
+            },
+            "meta": {
+              "cpu_cores": 32,
+              "cpu_dedicated": true,
+              "memory_gb": 128,
+              "baseline_disk_io_mbs": 1048,
+              "max_disk_io_mbs": 9500,
+              "connections_direct": 490,
+              "connections_pooler": 6000,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_12xlarge",
+            "name": "12XL",
+            "price": {
+              "description": "$3.836/hour (~$2800/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 3.836
+            },
+            "meta": {
+              "cpu_cores": 48,
+              "cpu_dedicated": true,
+              "memory_gb": 192,
+              "baseline_disk_io_mbs": 1048,
+              "max_disk_io_mbs": 14250,
+              "connections_direct": 500,
+              "connections_pooler": 9000,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_16xlarge",
+            "name": "16XL",
+            "price": {
+              "description": "$5.12/hour (~$3738/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 5.12
+            },
+            "meta": {
+              "cpu_cores": 64,
+              "cpu_dedicated": true,
+              "memory_gb": 256,
+              "baseline_disk_io_mbs": 1048,
+              "max_disk_io_mbs": 19000,
+              "connections_direct": 500,
+              "connections_pooler": 12000,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ]
+            }
+          },
+          {
+            "id": "ci_24xlarge",
+            "name": "24XL",
+            "price": {
+              "description": "$9.73/hour (~$7103/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 9.73
+            },
+            "meta": {
+              "cpu_cores": 96,
+              "cpu_dedicated": true,
+              "memory_gb": 384,
+              "baseline_disk_io_mbs": 30000,
+              "max_disk_io_mbs": 30000,
+              "connections_direct": 750,
+              "connections_pooler": 18000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ap-northeast-1",
+                  "ap-northeast-2",
+                  "eu-west-1",
+                  "eu-west-2",
+                  "eu-north-1",
+                  "eu-central-1",
+                  "ap-south-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_24xlarge_optimized_cpu",
+            "name": "24XL_OPTIMIZED_CPU",
+            "price": {
+              "description": "$8.9/hour (~$6497/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 8.9
+            },
+            "meta": {
+              "cpu_cores": 96,
+              "cpu_dedicated": true,
+              "memory_gb": 192,
+              "baseline_disk_io_mbs": 30000,
+              "max_disk_io_mbs": 30000,
+              "connections_direct": 750,
+              "connections_pooler": 18000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ap-northeast-1",
+                  "ap-northeast-2",
+                  "eu-west-1",
+                  "eu-west-2",
+                  "eu-north-1",
+                  "eu-central-1",
+                  "ap-south-1",
+                  "sa-east-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_24xlarge_optimized_memory",
+            "name": "24XL_OPTIMIZED_MEMORY",
+            "price": {
+              "description": "$13.84/hour (~$10103/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 13.84
+            },
+            "meta": {
+              "cpu_cores": 96,
+              "cpu_dedicated": true,
+              "memory_gb": 768,
+              "baseline_disk_io_mbs": 30000,
+              "max_disk_io_mbs": 30000,
+              "connections_direct": 750,
+              "connections_pooler": 18000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ap-northeast-1",
+                  "ap-southeast-1",
+                  "ap-southeast-2",
+                  "eu-west-1",
+                  "eu-north-1",
+                  "eu-central-1",
+                  "ap-south-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_24xlarge_high_memory",
+            "name": "24XL_HIGH_MEMORY",
+            "price": {
+              "description": "$21.92/hour (~$16002/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 21.92
+            },
+            "meta": {
+              "cpu_cores": 96,
+              "cpu_dedicated": true,
+              "memory_gb": 1536,
+              "baseline_disk_io_mbs": 30000,
+              "max_disk_io_mbs": 30000,
+              "connections_direct": 750,
+              "connections_pooler": 18000,
+              "supported_cloud_providers": [
+                "AWS",
+                "AWS_K8S",
+                "AWS_NIMBUS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-west-2",
+                  "eu-central-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_48xlarge",
+            "name": "48XL",
+            "price": {
+              "description": "$19.47/hour (~$14213/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 19.47
+            },
+            "meta": {
+              "cpu_cores": 192,
+              "cpu_dedicated": true,
+              "memory_gb": 768,
+              "baseline_disk_io_mbs": 40000,
+              "max_disk_io_mbs": 40000,
+              "connections_direct": 1500,
+              "connections_pooler": 36000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ap-northeast-1",
+                  "ap-southeast-2",
+                  "eu-west-1",
+                  "eu-west-2",
+                  "eu-north-1",
+                  "eu-central-1",
+                  "ap-south-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_48xlarge_optimized_cpu",
+            "name": "48XL_OPTIMIZED_CPU",
+            "price": {
+              "description": "$17.8/hour (~$12994/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 17.8
+            },
+            "meta": {
+              "cpu_cores": 192,
+              "cpu_dedicated": true,
+              "memory_gb": 384,
+              "baseline_disk_io_mbs": 40000,
+              "max_disk_io_mbs": 40000,
+              "connections_direct": 1500,
+              "connections_pooler": 36000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ap-northeast-1",
+                  "ap-southeast-2",
+                  "eu-west-1",
+                  "eu-west-2",
+                  "eu-north-1",
+                  "eu-central-1",
+                  "ap-south-1",
+                  "sa-east-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_48xlarge_optimized_memory",
+            "name": "48XL_OPTIMIZED_MEMORY",
+            "price": {
+              "description": "$27.68/hour (~$20206/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 27.68
+            },
+            "meta": {
+              "cpu_cores": 192,
+              "cpu_dedicated": true,
+              "memory_gb": 1536,
+              "baseline_disk_io_mbs": 40000,
+              "max_disk_io_mbs": 40000,
+              "connections_direct": 1500,
+              "connections_pooler": 36000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-east-2",
+                  "us-west-1",
+                  "us-west-2",
+                  "ap-northeast-1",
+                  "ap-southeast-2",
+                  "eu-west-1",
+                  "eu-north-1",
+                  "eu-central-1",
+                  "ap-south-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          },
+          {
+            "id": "ci_48xlarge_high_memory",
+            "name": "48XL_HIGH_MEMORY",
+            "price": {
+              "description": "$43.84/hour (~$32003/month)",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 43.84
+            },
+            "meta": {
+              "cpu_cores": 96,
+              "cpu_dedicated": true,
+              "memory_gb": 3072,
+              "baseline_disk_io_mbs": 40000,
+              "max_disk_io_mbs": 40000,
+              "connections_direct": 1500,
+              "connections_pooler": 36000,
+              "supported_cloud_providers": [
+                "AWS"
+              ],
+              "supported_regions": {
+                "AWS": [
+                  "us-east-1",
+                  "us-west-2",
+                  "eu-central-1"
+                ],
+                "AWS_K8S": [],
+                "AWS_NIMBUS": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "pitr",
+        "name": "Point-In-Time-Recovery",
+        "variants": [
+          {
+            "id": "pitr_7",
+            "name": "7 days",
+            "price": {
+              "description": "$100/month",
+              "type": "fixed",
+              "interval": "monthly",
+              "amount": 100
+            },
+            "meta": {
+              "backup_duration_days": 7
+            }
+          },
+          {
+            "id": "pitr_14",
+            "name": "14 days",
+            "price": {
+              "description": "$200/month",
+              "type": "fixed",
+              "interval": "monthly",
+              "amount": 200
+            },
+            "meta": {
+              "backup_duration_days": 14
+            }
+          },
+          {
+            "id": "pitr_28",
+            "name": "28 days",
+            "price": {
+              "description": "$400/month",
+              "type": "fixed",
+              "interval": "monthly",
+              "amount": 400
+            },
+            "meta": {
+              "backup_duration_days": 28
+            }
+          }
+        ]
+      },
+      {
+        "type": "ipv4",
+        "name": "IPv4",
+        "variants": [
+          {
+            "id": "ipv4_default",
+            "name": "IPv4",
+            "price": {
+              "description": "$4/month",
+              "type": "fixed",
+              "interval": "monthly",
+              "amount": 4
+            }
+          }
+        ]
+      },
+      {
+        "type": "auth_mfa_phone",
+        "name": "Advanced MFA - Phone",
+        "variants": [
+          {
+            "id": "auth_mfa_phone_default",
+            "name": "Advanced MFA - Phone",
+            "price": {
+              "description": "$75/month, then $10/month",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.1027
+            }
+          }
+        ]
+      },
+      {
+        "type": "auth_mfa_web_authn",
+        "name": "Advanced MFA - WebAuthn",
+        "variants": [
+          {
+            "id": "auth_mfa_web_authn_default",
+            "name": "Advanced MFA - WebAuthn",
+            "price": {
+              "description": "$75/month, then $10/month",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.1027
+            }
+          }
+        ]
+      },
+      {
+        "type": "log_drain",
+        "name": "Log Drain",
+        "variants": [
+          {
+            "id": "log_drain_default",
+            "name": "Log Drain",
+            "price": {
+              "description": "$60/month",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.0822
+            }
+          }
+        ]
+      },
+      {
+        "type": "etl_pipeline",
+        "name": "Pipeline",
+        "variants": [
+          {
+            "id": "etl_pipeline_default",
+            "name": "Pipeline",
+            "price": {
+              "description": "$39/month",
+              "type": "usage",
+              "interval": "hourly",
+              "amount": 0.053
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "diskConfig": {
+    "attributes": {
+      "iops": 3000,
+      "size_gb": 8,
+      "throughput_mibps": 125,
+      "type": "gp3"
+    }
+  },
+  "diskUtil": {
+    "timestamp": "2026-12-14T08:33:27Z",
+    "metrics": {
+      "fs_size_bytes": 8350298112,
+      "fs_avail_bytes": 7935373312,
+      "fs_used_bytes": 414924800
+    }
+  },
+  "postgresConfig": {},
+  "pooler": [
+    {
+      "identifier": "kmqdezdtwlzwziajcpyg",
+      "database_type": "PRIMARY",
+      "is_using_scram_auth": true,
+      "db_user": "postgres.kmqdezdtwlzwziajcpyg",
+      "db_host": "aws-1-ap-south-1.pooler.supabase.com",
+      "db_port": 6543,
+      "db_name": "postgres",
+      "connection_string": "postgresql://postgres.kmqdezdtwlzwziajcpyg:[YOUR-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:6543/postgres",
+      "connectionString": "postgresql://postgres.kmqdezdtwlzwziajcpyg:[YOUR-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:6543/postgres",
+      "default_pool_size": null,
+      "max_client_conn": null,
+      "pool_mode": "transaction"
+    }
+  ],
+  "postgrest": {
+    "db_schema": "public,graphql_public",
+    "max_rows": 1000,
+    "db_extra_search_path": "public, extensions",
+    "db_pool": null,
+    "db_pool_acquisition_timeout": 10,
+    "db_pool_max_lifetime": 1800,
+    "db_pool_max_idletime": 30,
+    "jwt_secret": "<omitted>"
+  },
+  "realtimeConfig": {
+    "private_only": null,
+    "connection_pool": null,
+    "postgres_changes_pool": null,
+    "max_concurrent_users": 200,
+    "max_events_per_second": 100,
+    "max_bytes_per_second": 100000,
+    "max_channels_per_client": 100,
+    "max_joins_per_second": 100,
+    "max_presence_events_per_second": 20,
+    "max_payload_size_in_kb": 256,
+    "suspend": false,
+    "presence_enabled": false,
+    "admin_suspended_at": null
+  },
+  "upgradeEligibility": {
+    "eligible": true,
+    "current_app_version": "supabase-postgres-17.6.1.063",
+    "current_app_version_release_channel": "ga",
+    "latest_app_version": "supabase-postgres-17.12.0.002",
+    "target_upgrade_versions": [
+      {
+        "postgres_version": "17",
+        "release_channel": "ga",
+        "app_version": "supabase-postgres-17.12.0.002"
+      }
+    ],
+    "duration_estimate_hours": 1,
+    "legacy_auth_custom_roles": [],
+    "objects_to_be_dropped": [],
+    "unsupported_extensions": [],
+    "user_defined_objects_in_internal_schemas": [],
+    "validation_errors": [],
+    "warnings": [
+      {
+        "type": "collation_reindex_required"
+      }
+    ]
+  },
+  "health": [
+    {
+      "name": "auth",
+      "healthy": true,
+      "status": "ACTIVE_HEALTHY",
+      "info": {
+        "name": "GoTrue",
+        "version": "v2.199.0",
+        "description": "GoTrue is a user registration and authentication API"
+      }
+    },
+    {
+      "name": "realtime",
+      "healthy": true,
+      "status": "ACTIVE_HEALTHY",
+      "info": {
+        "healthy": true,
+        "db_connected": false,
+        "replication_connected": false,
+        "connected_cluster": 0,
+        "node": "realtime@2406:da18:1b2:3601:d1f4:dc81:c907:4ebb",
+        "region": "ap-southeast-1"
+      }
+    },
+    {
+      "name": "rest",
+      "healthy": true,
+      "status": "ACTIVE_HEALTHY",
+      "info": {
+        "db_schema": "public,graphql_public"
+      }
+    },
+    {
+      "name": "storage",
+      "healthy": true,
+      "status": "ACTIVE_HEALTHY"
+    },
+    {
+      "name": "db",
+      "healthy": true,
+      "status": "ACTIVE_HEALTHY"
+    },
+    {
+      "name": "pooler",
+      "healthy": true,
+      "status": "ACTIVE_HEALTHY"
+    }
+  ],
+  "orgs": "unavailable: HTTP 403 {\"message\":\"Missing required permission(s): organizations_read\",\"error\":{\"missing_permissions\":[\"organizations_read\"]}}"
+}

@@ -1,0 +1,260 @@
+{
+  "createdAt": "2026-12-14T09:18:26.546Z",
+  "git": {
+    "sha": "da7ccdf9fe3a2261187df5af885a011ad39a6b46",
+    "shortSha": "da7ccdf",
+    "dirty": [
+      "M src/components/kds/KdsOrderDetailSheet.tsx",
+      " M src/components/kds/KdsTicketCard.tsx",
+      " M src/components/kds/useNow.ts",
+      " M vercel.json",
+      "?? src/lib/flags.ts"
+    ]
+  },
+  "browser": "159.0.8154.6",
+  "frozenTime": "2026-12-14T04:30:00.000Z",
+  "baseUrl": "http://localhost",
+  "shots": [
+    {
+      "id": "demo-menu",
+      "viewport": "mobile",
+      "file": "demo-menu-mobile.png",
+      "width": 375,
+      "height": 893,
+      "bytes": 170377
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet",
+      "file": "demo-menu-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 237609
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop",
+      "file": "demo-menu-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 219118
+    },
+    {
+      "id": "demo-menu-v1",
+      "viewport": "mobile",
+      "file": "demo-menu-v1-mobile.png",
+      "width": 375,
+      "height": 4492,
+      "bytes": 354334
+    },
+    {
+      "id": "demo-menu-v1",
+      "viewport": "tablet",
+      "file": "demo-menu-v1-tablet.png",
+      "width": 768,
+      "height": 4084,
+      "bytes": 390472
+    },
+    {
+      "id": "demo-menu-v1",
+      "viewport": "laptop",
+      "file": "demo-menu-v1-laptop.png",
+      "width": 1280,
+      "height": 4032,
+      "bytes": 420732
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile",
+      "file": "demo-free-menu-mobile.png",
+      "width": 375,
+      "height": 877,
+      "bytes": 170257
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet",
+      "file": "demo-free-menu-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 238998
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop",
+      "file": "demo-free-menu-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 264145
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile",
+      "file": "raju-menu-mobile.png",
+      "width": 375,
+      "height": 1125,
+      "bytes": 460506
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet",
+      "file": "raju-menu-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 785066
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop",
+      "file": "raju-menu-laptop.png",
+      "width": 1280,
+      "height": 1035,
+      "bytes": 997100
+    },
+    {
+      "id": "admin-login",
+      "viewport": "mobile",
+      "file": "admin-login-mobile.png",
+      "width": 375,
+      "height": 812,
+      "bytes": 39042
+    },
+    {
+      "id": "admin-login",
+      "viewport": "tablet",
+      "file": "admin-login-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 42108
+    },
+    {
+      "id": "admin-login",
+      "viewport": "laptop",
+      "file": "admin-login-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 85496
+    },
+    {
+      "id": "platform-login",
+      "viewport": "mobile",
+      "file": "platform-login-mobile.png",
+      "width": 375,
+      "height": 812,
+      "bytes": 40984
+    },
+    {
+      "id": "platform-login",
+      "viewport": "tablet",
+      "file": "platform-login-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 44920
+    },
+    {
+      "id": "platform-login",
+      "viewport": "laptop",
+      "file": "platform-login-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 102985
+    },
+    {
+      "id": "admin-overview",
+      "viewport": "mobile",
+      "file": "admin-overview-mobile.png",
+      "width": 375,
+      "height": 812,
+      "bytes": 63350
+    },
+    {
+      "id": "admin-overview",
+      "viewport": "tablet",
+      "file": "admin-overview-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 101372
+    },
+    {
+      "id": "admin-overview",
+      "viewport": "laptop",
+      "file": "admin-overview-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 97706
+    },
+    {
+      "id": "admin-menu",
+      "viewport": "mobile",
+      "file": "admin-menu-mobile.png",
+      "width": 375,
+      "height": 812,
+      "bytes": 68156
+    },
+    {
+      "id": "admin-menu",
+      "viewport": "tablet",
+      "file": "admin-menu-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 136250
+    },
+    {
+      "id": "admin-menu",
+      "viewport": "laptop",
+      "file": "admin-menu-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 108368
+    },
+    {
+      "id": "admin-orders",
+      "viewport": "mobile",
+      "file": "admin-orders-mobile.png",
+      "width": 375,
+      "height": 812,
+      "bytes": 71012
+    },
+    {
+      "id": "admin-orders",
+      "viewport": "tablet",
+      "file": "admin-orders-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 127778
+    },
+    {
+      "id": "admin-orders",
+      "viewport": "laptop",
+      "file": "admin-orders-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 178827
+    },
+    {
+      "id": "kitchen",
+      "viewport": "mobile",
+      "file": "kitchen-mobile.png",
+      "width": 375,
+      "height": 1503,
+      "bytes": 125093
+    },
+    {
+      "id": "kitchen",
+      "viewport": "tablet",
+      "file": "kitchen-tablet.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 126179
+    },
+    {
+      "id": "kitchen",
+      "viewport": "laptop",
+      "file": "kitchen-laptop.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 135052
+    }
+  ],
+  "failures": []
+}

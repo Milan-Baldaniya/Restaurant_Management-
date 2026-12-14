@@ -1,0 +1,633 @@
+{
+  "createdAt": "2026-12-14T09:57:35.420Z",
+  "baseline": "docs\\perf\\visual",
+  "baselineCommit": "da7ccdf",
+  "current": "da7ccdf",
+  "tolerance": 0.0005,
+  "pictures": 9,
+  "failed": 3,
+  "photoPages": 66,
+  "photoFailed": 0,
+  "rows": [
+    {
+      "id": "demo-menu",
+      "viewport": "mobile",
+      "file": "demo-menu-mobile.png",
+      "ok": true,
+      "diffPixels": 0,
+      "percent": 0,
+      "width": 375,
+      "height": 893
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet",
+      "file": "demo-menu-tablet.png",
+      "ok": true,
+      "diffPixels": 0,
+      "percent": 0,
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop",
+      "file": "demo-menu-laptop.png",
+      "ok": true,
+      "diffPixels": 0,
+      "percent": 0,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile",
+      "file": "demo-free-menu-mobile.png",
+      "ok": true,
+      "diffPixels": 0,
+      "percent": 0,
+      "width": 375,
+      "height": 877
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet",
+      "file": "demo-free-menu-tablet.png",
+      "ok": true,
+      "diffPixels": 0,
+      "percent": 0,
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop",
+      "file": "demo-free-menu-laptop.png",
+      "ok": true,
+      "diffPixels": 0,
+      "percent": 0,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile",
+      "file": "raju-menu-mobile.png",
+      "ok": false,
+      "diffPixels": 471,
+      "percent": 0.0011164444444444444,
+      "width": 375,
+      "height": 1125
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet",
+      "file": "raju-menu-tablet.png",
+      "ok": false,
+      "diffPixels": 3807,
+      "percent": 0.004840850830078125,
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop",
+      "file": "raju-menu-laptop.png",
+      "ok": false,
+      "diffPixels": 1309,
+      "percent": 0.0009880736714975844,
+      "width": 1280,
+      "height": 1035
+    }
+  ],
+  "photoRows": [
+    {
+      "id": "demo-menu",
+      "viewport": "mobile",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "mobile/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "mobile/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "mobile/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "mobile/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "mobile/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "mobile/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "tablet/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-menu",
+      "viewport": "laptop/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "mobile/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "tablet/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "demo-free-menu",
+      "viewport": "laptop/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 0,
+      "filesSwapped": 0
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile",
+      "ok": true,
+      "problems": [],
+      "photos": 7,
+      "filesSwapped": 6
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 6,
+      "filesSwapped": 5
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 4,
+      "filesSwapped": 3
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 3,
+      "filesSwapped": 2
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 4,
+      "filesSwapped": 3
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "mobile/tab-7",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet",
+      "ok": true,
+      "problems": [],
+      "photos": 7,
+      "filesSwapped": 6
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 6,
+      "filesSwapped": 5
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 4,
+      "filesSwapped": 3
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 3,
+      "filesSwapped": 2
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 4,
+      "filesSwapped": 3
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "tablet/tab-7",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop",
+      "ok": true,
+      "problems": [],
+      "photos": 7,
+      "filesSwapped": 6
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-1",
+      "ok": true,
+      "problems": [],
+      "photos": 6,
+      "filesSwapped": 5
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-2",
+      "ok": true,
+      "problems": [],
+      "photos": 4,
+      "filesSwapped": 3
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-3",
+      "ok": true,
+      "problems": [],
+      "photos": 3,
+      "filesSwapped": 2
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-4",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-5",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-6",
+      "ok": true,
+      "problems": [],
+      "photos": 4,
+      "filesSwapped": 3
+    },
+    {
+      "id": "raju-menu",
+      "viewport": "laptop/tab-7",
+      "ok": true,
+      "problems": [],
+      "photos": 5,
+      "filesSwapped": 4
+    }
+  ]
+}

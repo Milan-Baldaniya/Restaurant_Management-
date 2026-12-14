@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-12-14T08:23:55.796Z",
+  "log": [
+    {
+      "t": 407,
+      "status": "SUBSCRIBED"
+    },
+    {
+      "t": 759,
+      "system": {
+        "status": "ok",
+        "extension": "postgres_changes",
+        "message": "Subscribed to PostgreSQL",
+        "channel": "probe2:1d63a8b1-51d0-4ebe-b556-42c1ea8bc517:1797236624357"
+      }
+    },
+    {
+      "t": 11268,
+      "status": "CLOSED"
+    }
+  ],
+  "subscriptionRows": [
+    {
+      "entity": "waiter_calls",
+      "role": "authenticated",
+      "has_sub": true,
+      "claim_role": "authenticated",
+      "f": "{\"(restaurant_id,eq,<e2e-live id>,f)\"}",
+      "created_at": "2026-12-14 08:23:44.815534",
+      "total": 2
+    },
+    {
+      "entity": "orders",
+      "role": "authenticated",
+      "has_sub": true,
+      "claim_role": "authenticated",
+      "f": "{\"(restaurant_id,eq,<e2e-live id>,f)\"}",
+      "created_at": "2026-12-14 08:23:44.815534",
+      "total": 2
+    }
+  ],
+  "slots": [
+    {
+      "slot_name": "supabase_realtime_replication_slot_2_190_13_5886f73",
+      "plugin": "wal2json",
+      "active": true,
+      "has_restart": true,
+      "cf": true,
+      "retained_bytes": 57848
+    },
+    {
+      "slot_name": "supabase_realtime_messages_replication_slot_2_190_13_5886f73",
+      "plugin": "pgoutput",
+      "active": true,
+      "has_restart": true,
+      "cf": true,
+      "retained_bytes": 57848
+    }
+  ],
+  "repl": [
+    {
+      "application_name": "realtime_replication_connection",
+      "state": "streaming",
+      "sync_state": "async"
+    }
+  ]
+}

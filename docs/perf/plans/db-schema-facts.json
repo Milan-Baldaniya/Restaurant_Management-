@@ -1,0 +1,2053 @@
+{
+  "capturedAt": "2026-12-14T08:26:29.913Z",
+  "indexes": [
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_pkey",
+      "indexdef": "CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id)"
+    },
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_restaurant_idx",
+      "indexdef": "CREATE INDEX audit_log_restaurant_idx ON public.audit_log USING btree (restaurant_id, created_at DESC)"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_id_restaurant_key",
+      "indexdef": "CREATE UNIQUE INDEX categories_id_restaurant_key ON public.categories USING btree (id, restaurant_id)"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_pkey",
+      "indexdef": "CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (id)"
+    },
+    {
+      "tablename": "categories",
+      "indexname": "categories_restaurant_sort_idx",
+      "indexdef": "CREATE INDEX categories_restaurant_sort_idx ON public.categories USING btree (restaurant_id, sort_order)"
+    },
+    {
+      "tablename": "content_translations",
+      "indexname": "content_translations_memory_idx",
+      "indexdef": "CREATE INDEX content_translations_memory_idx ON public.content_translations USING btree (locale, source_locale, source_key) WHERE (origin = 'auto'::text)"
+    },
+    {
+      "tablename": "content_translations",
+      "indexname": "content_translations_pkey",
+      "indexdef": "CREATE UNIQUE INDEX content_translations_pkey ON public.content_translations USING btree (entity, entity_id, field, locale)"
+    },
+    {
+      "tablename": "content_translations",
+      "indexname": "content_translations_queue_idx",
+      "indexdef": "CREATE INDEX content_translations_queue_idx ON public.content_translations USING btree (status, not_before) WHERE (origin = 'auto'::text)"
+    },
+    {
+      "tablename": "content_translations",
+      "indexname": "content_translations_restaurant_idx",
+      "indexdef": "CREATE INDEX content_translations_restaurant_idx ON public.content_translations USING btree (restaurant_id)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_issued_by_idx",
+      "indexdef": "CREATE INDEX invoices_issued_by_idx ON public.invoices USING btree (issued_by)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_number_unique",
+      "indexdef": "CREATE UNIQUE INDEX invoices_number_unique ON public.invoices USING btree (restaurant_id, invoice_number)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_one_per_order",
+      "indexdef": "CREATE UNIQUE INDEX invoices_one_per_order ON public.invoices USING btree (restaurant_id, order_id)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_order_idx",
+      "indexdef": "CREATE INDEX invoices_order_idx ON public.invoices USING btree (order_id)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_pkey",
+      "indexdef": "CREATE UNIQUE INDEX invoices_pkey ON public.invoices USING btree (id)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_restaurant_issued_idx",
+      "indexdef": "CREATE INDEX invoices_restaurant_issued_idx ON public.invoices USING btree (restaurant_id, issued_at DESC)"
+    },
+    {
+      "tablename": "invoices",
+      "indexname": "invoices_sequence_unique",
+      "indexdef": "CREATE UNIQUE INDEX invoices_sequence_unique ON public.invoices USING btree (restaurant_id, fiscal_year, seq)"
+    },
+    {
+      "tablename": "menu_items",
+      "indexname": "menu_items_category_idx",
+      "indexdef": "CREATE INDEX menu_items_category_idx ON public.menu_items USING btree (category_id, restaurant_id)"
+    },
+    {
+      "tablename": "menu_items",
+      "indexname": "menu_items_pkey",
+      "indexdef": "CREATE UNIQUE INDEX menu_items_pkey ON public.menu_items USING btree (id)"
+    },
+    {
+      "tablename": "menu_items",
+      "indexname": "menu_items_restaurant_category_idx",
+      "indexdef": "CREATE INDEX menu_items_restaurant_category_idx ON public.menu_items USING btree (restaurant_id, category_id, sort_order)"
+    },
+    {
+      "tablename": "offers",
+      "indexname": "offers_code_per_restaurant",
+      "indexdef": "CREATE UNIQUE INDEX offers_code_per_restaurant ON public.offers USING btree (restaurant_id, code)"
+    },
+    {
+      "tablename": "offers",
+      "indexname": "offers_pkey",
+      "indexdef": "CREATE UNIQUE INDEX offers_pkey ON public.offers USING btree (id)"
+    },
+    {
+      "tablename": "order_items",
+      "indexname": "order_items_menu_item_idx",
+      "indexdef": "CREATE INDEX order_items_menu_item_idx ON public.order_items USING btree (menu_item_id) WHERE (menu_item_id IS NOT NULL)"
+    },
+    {
+      "tablename": "order_items",
+      "indexname": "order_items_name_trgm_idx",
+      "indexdef": "CREATE INDEX order_items_name_trgm_idx ON public.order_items USING gin (name gin_trgm_ops)"
+    },
+    {
+      "tablename": "order_items",
+      "indexname": "order_items_order_idx",
+      "indexdef": "CREATE INDEX order_items_order_idx ON public.order_items USING btree (order_id)"
+    },
+    {
+      "tablename": "order_items",
+      "indexname": "order_items_pkey",
+      "indexdef": "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (id)"
+    },
+    {
+      "tablename": "order_items",
+      "indexname": "order_items_restaurant_idx",
+      "indexdef": "CREATE INDEX order_items_restaurant_idx ON public.order_items USING btree (restaurant_id)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_active_idx",
+      "indexdef": "CREATE INDEX orders_active_idx ON public.orders USING btree (restaurant_id, created_at) WHERE (status <> ALL (ARRAY['completed'::order_status, 'cancelled'::order_status]))"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_customer_mobile_trgm_idx",
+      "indexdef": "CREATE INDEX orders_customer_mobile_trgm_idx ON public.orders USING gin (customer_mobile gin_trgm_ops)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_customer_name_trgm_idx",
+      "indexdef": "CREATE INDEX orders_customer_name_trgm_idx ON public.orders USING gin (customer_name gin_trgm_ops)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_guest_key_idx",
+      "indexdef": "CREATE INDEX orders_guest_key_idx ON public.orders USING btree (guest_key) WHERE (guest_key IS NOT NULL)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_idempotency_key_idx",
+      "indexdef": "CREATE UNIQUE INDEX orders_idempotency_key_idx ON public.orders USING btree (restaurant_id, idempotency_key) WHERE (idempotency_key IS NOT NULL)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_pkey",
+      "indexdef": "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_restaurant_created_idx",
+      "indexdef": "CREATE INDEX orders_restaurant_created_idx ON public.orders USING btree (restaurant_id, created_at DESC)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_restaurant_number_key",
+      "indexdef": "CREATE UNIQUE INDEX orders_restaurant_number_key ON public.orders USING btree (restaurant_id, order_number)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_table_fk_idx",
+      "indexdef": "CREATE INDEX orders_table_fk_idx ON public.orders USING btree (table_id, restaurant_id)"
+    },
+    {
+      "tablename": "restaurant_modules",
+      "indexname": "restaurant_modules_pkey",
+      "indexdef": "CREATE UNIQUE INDEX restaurant_modules_pkey ON public.restaurant_modules USING btree (restaurant_id, module_key)"
+    },
+    {
+      "tablename": "restaurant_users",
+      "indexname": "restaurant_users_invited_by_idx",
+      "indexdef": "CREATE INDEX restaurant_users_invited_by_idx ON public.restaurant_users USING btree (invited_by)"
+    },
+    {
+      "tablename": "restaurant_users",
+      "indexname": "restaurant_users_mobile_idx",
+      "indexdef": "CREATE INDEX restaurant_users_mobile_idx ON public.restaurant_users USING btree (mobile) WHERE (mobile IS NOT NULL)"
+    },
+    {
+      "tablename": "restaurant_users",
+      "indexname": "restaurant_users_mobile_unique",
+      "indexdef": "CREATE UNIQUE INDEX restaurant_users_mobile_unique ON public.restaurant_users USING btree (restaurant_id, mobile) WHERE (mobile IS NOT NULL)"
+    },
+    {
+      "tablename": "restaurant_users",
+      "indexname": "restaurant_users_one_row_per_user",
+      "indexdef": "CREATE UNIQUE INDEX restaurant_users_one_row_per_user ON public.restaurant_users USING btree (restaurant_id, user_id)"
+    },
+    {
+      "tablename": "restaurant_users",
+      "indexname": "restaurant_users_pkey",
+      "indexdef": "CREATE UNIQUE INDEX restaurant_users_pkey ON public.restaurant_users USING btree (id)"
+    },
+    {
+      "tablename": "restaurant_users",
+      "indexname": "restaurant_users_user_idx",
+      "indexdef": "CREATE INDEX restaurant_users_user_idx ON public.restaurant_users USING btree (user_id) WHERE is_active"
+    },
+    {
+      "tablename": "restaurants",
+      "indexname": "restaurants_pkey",
+      "indexdef": "CREATE UNIQUE INDEX restaurants_pkey ON public.restaurants USING btree (id)"
+    },
+    {
+      "tablename": "restaurants",
+      "indexname": "restaurants_slug_key",
+      "indexdef": "CREATE UNIQUE INDEX restaurants_slug_key ON public.restaurants USING btree (slug)"
+    },
+    {
+      "tablename": "tables",
+      "indexname": "tables_id_restaurant_key",
+      "indexdef": "CREATE UNIQUE INDEX tables_id_restaurant_key ON public.tables USING btree (id, restaurant_id)"
+    },
+    {
+      "tablename": "tables",
+      "indexname": "tables_pkey",
+      "indexdef": "CREATE UNIQUE INDEX tables_pkey ON public.tables USING btree (id)"
+    },
+    {
+      "tablename": "tables",
+      "indexname": "tables_restaurant_id_table_number_key",
+      "indexdef": "CREATE UNIQUE INDEX tables_restaurant_id_table_number_key ON public.tables USING btree (restaurant_id, table_number)"
+    },
+    {
+      "tablename": "waiter_calls",
+      "indexname": "waiter_calls_acknowledged_by_idx",
+      "indexdef": "CREATE INDEX waiter_calls_acknowledged_by_idx ON public.waiter_calls USING btree (acknowledged_by)"
+    },
+    {
+      "tablename": "waiter_calls",
+      "indexname": "waiter_calls_open_idx",
+      "indexdef": "CREATE INDEX waiter_calls_open_idx ON public.waiter_calls USING btree (restaurant_id, created_at) WHERE (acknowledged_at IS NULL)"
+    },
+    {
+      "tablename": "waiter_calls",
+      "indexname": "waiter_calls_pkey",
+      "indexdef": "CREATE UNIQUE INDEX waiter_calls_pkey ON public.waiter_calls USING btree (id)"
+    },
+    {
+      "tablename": "waiter_calls",
+      "indexname": "waiter_calls_recent_idx",
+      "indexdef": "CREATE INDEX waiter_calls_recent_idx ON public.waiter_calls USING btree (restaurant_id, table_number, created_at DESC)"
+    }
+  ],
+  "indexUsage": [
+    {
+      "relname": "audit_log",
+      "indexrelname": "audit_log_pkey",
+      "idx_scan": 1,
+      "idx_tup_read": 115478,
+      "size": "2544 kB"
+    },
+    {
+      "relname": "audit_log",
+      "indexrelname": "audit_log_restaurant_idx",
+      "idx_scan": 318,
+      "idx_tup_read": 48750,
+      "size": "7976 kB"
+    },
+    {
+      "relname": "categories",
+      "indexrelname": "categories_pkey",
+      "idx_scan": 0,
+      "idx_tup_read": 0,
+      "size": "16 kB"
+    },
+    {
+      "relname": "categories",
+      "indexrelname": "categories_restaurant_sort_idx",
+      "idx_scan": 933,
+      "idx_tup_read": 3072,
+      "size": "16 kB"
+    },
+    {
+      "relname": "categories",
+      "indexrelname": "categories_id_restaurant_key",
+      "idx_scan": 4064,
+      "idx_tup_read": 4068,
+      "size": "16 kB"
+    },
+    {
+      "relname": "content_translations",
+      "indexrelname": "content_translations_memory_idx",
+      "idx_scan": 152,
+      "idx_tup_read": 5437,
+      "size": "176 kB"
+    },
+    {
+      "relname": "content_translations",
+      "indexrelname": "content_translations_queue_idx",
+      "idx_scan": 1432,
+      "idx_tup_read": 115221,
+      "size": "48 kB"
+    },
+    {
+      "relname": "content_translations",
+      "indexrelname": "content_translations_restaurant_idx",
+      "idx_scan": 1600,
+      "idx_tup_read": 355999,
+      "size": "56 kB"
+    },
+    {
+      "relname": "content_translations",
+      "indexrelname": "content_translations_pkey",
+      "idx_scan": 168328,
+      "idx_tup_read": 59042,
+      "size": "336 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_sequence_unique",
+      "idx_scan": 0,
+      "idx_tup_read": 0,
+      "size": "16 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_number_unique",
+      "idx_scan": 0,
+      "idx_tup_read": 0,
+      "size": "16 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_one_per_order",
+      "idx_scan": 53,
+      "idx_tup_read": 117,
+      "size": "16 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_restaurant_issued_idx",
+      "idx_scan": 78,
+      "idx_tup_read": 58,
+      "size": "16 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_issued_by_idx",
+      "idx_scan": 125,
+      "idx_tup_read": 2,
+      "size": "16 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_pkey",
+      "idx_scan": 171,
+      "idx_tup_read": 171,
+      "size": "16 kB"
+    },
+    {
+      "relname": "invoices",
+      "indexrelname": "invoices_order_idx",
+      "idx_scan": 21852,
+      "idx_tup_read": 1270,
+      "size": "16 kB"
+    },
+    {
+      "relname": "menu_items",
+      "indexrelname": "menu_items_category_idx",
+      "idx_scan": 7481,
+      "idx_tup_read": 149028,
+      "size": "16 kB"
+    },
+    {
+      "relname": "menu_items",
+      "indexrelname": "menu_items_restaurant_category_idx",
+      "idx_scan": 23612,
+      "idx_tup_read": 575455,
+      "size": "96 kB"
+    },
+    {
+      "relname": "menu_items",
+      "indexrelname": "menu_items_pkey",
+      "idx_scan": 366966,
+      "idx_tup_read": 368404,
+      "size": "56 kB"
+    },
+    {
+      "relname": "offers",
+      "indexrelname": "offers_pkey",
+      "idx_scan": 95596,
+      "idx_tup_read": 98484,
+      "size": "16 kB"
+    },
+    {
+      "relname": "offers",
+      "indexrelname": "offers_code_per_restaurant",
+      "idx_scan": 102404,
+      "idx_tup_read": 548874,
+      "size": "16 kB"
+    },
+    {
+      "relname": "order_items",
+      "indexrelname": "order_items_pkey",
+      "idx_scan": 145,
+      "idx_tup_read": 112,
+      "size": "728 kB"
+    },
+    {
+      "relname": "order_items",
+      "indexrelname": "order_items_name_trgm_idx",
+      "idx_scan": 167,
+      "idx_tup_read": 240274,
+      "size": "5576 kB"
+    },
+    {
+      "relname": "order_items",
+      "indexrelname": "order_items_restaurant_idx",
+      "idx_scan": 598,
+      "idx_tup_read": 475390,
+      "size": "424 kB"
+    },
+    {
+      "relname": "order_items",
+      "indexrelname": "order_items_menu_item_idx",
+      "idx_scan": 13132,
+      "idx_tup_read": 243464,
+      "size": "128 kB"
+    },
+    {
+      "relname": "order_items",
+      "indexrelname": "order_items_order_idx",
+      "idx_scan": 340265,
+      "idx_tup_read": 1249197,
+      "size": "408 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_customer_mobile_trgm_idx",
+      "idx_scan": 161,
+      "idx_tup_read": 66,
+      "size": "168 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_customer_name_trgm_idx",
+      "idx_scan": 161,
+      "idx_tup_read": 5412,
+      "size": "160 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_restaurant_number_key",
+      "idx_scan": 668,
+      "idx_tup_read": 443315,
+      "size": "448 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_active_idx",
+      "idx_scan": 1318,
+      "idx_tup_read": 30890,
+      "size": "560 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_restaurant_created_idx",
+      "idx_scan": 6604,
+      "idx_tup_read": 919012,
+      "size": "584 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_guest_key_idx",
+      "idx_scan": 107966,
+      "idx_tup_read": 46525,
+      "size": "552 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_idempotency_key_idx",
+      "idx_scan": 108665,
+      "idx_tup_read": 1424,
+      "size": "744 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_table_fk_idx",
+      "idx_scan": 278573,
+      "idx_tup_read": 1263282,
+      "size": "136 kB"
+    },
+    {
+      "relname": "orders",
+      "indexrelname": "orders_pkey",
+      "idx_scan": 691217,
+      "idx_tup_read": 692468,
+      "size": "272 kB"
+    },
+    {
+      "relname": "restaurant_modules",
+      "indexrelname": "restaurant_modules_pkey",
+      "idx_scan": 178642,
+      "idx_tup_read": 193304,
+      "size": "40 kB"
+    },
+    {
+      "relname": "restaurant_users",
+      "indexrelname": "restaurant_users_mobile_unique",
+      "idx_scan": 141,
+      "idx_tup_read": 150,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurant_users",
+      "indexrelname": "restaurant_users_mobile_idx",
+      "idx_scan": 337,
+      "idx_tup_read": 303,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurant_users",
+      "indexrelname": "restaurant_users_pkey",
+      "idx_scan": 371,
+      "idx_tup_read": 437,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurant_users",
+      "indexrelname": "restaurant_users_invited_by_idx",
+      "idx_scan": 549,
+      "idx_tup_read": 24,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurant_users",
+      "indexrelname": "restaurant_users_one_row_per_user",
+      "idx_scan": 3715,
+      "idx_tup_read": 5359,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurant_users",
+      "indexrelname": "restaurant_users_user_idx",
+      "idx_scan": 332106,
+      "idx_tup_read": 333581,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurants",
+      "indexrelname": "restaurants_slug_key",
+      "idx_scan": 157,
+      "idx_tup_read": 136,
+      "size": "16 kB"
+    },
+    {
+      "relname": "restaurants",
+      "indexrelname": "restaurants_pkey",
+      "idx_scan": 7395,
+      "idx_tup_read": 7452,
+      "size": "16 kB"
+    },
+    {
+      "relname": "tables",
+      "indexrelname": "tables_restaurant_id_table_number_key",
+      "idx_scan": 3286,
+      "idx_tup_read": 7631,
+      "size": "16 kB"
+    },
+    {
+      "relname": "tables",
+      "indexrelname": "tables_pkey",
+      "idx_scan": 10611,
+      "idx_tup_read": 10611,
+      "size": "16 kB"
+    },
+    {
+      "relname": "tables",
+      "indexrelname": "tables_id_restaurant_key",
+      "idx_scan": 159562,
+      "idx_tup_read": 159580,
+      "size": "32 kB"
+    },
+    {
+      "relname": "waiter_calls",
+      "indexrelname": "waiter_calls_acknowledged_by_idx",
+      "idx_scan": 0,
+      "idx_tup_read": 0,
+      "size": "16 kB"
+    },
+    {
+      "relname": "waiter_calls",
+      "indexrelname": "waiter_calls_pkey",
+      "idx_scan": 14,
+      "idx_tup_read": 17,
+      "size": "16 kB"
+    },
+    {
+      "relname": "waiter_calls",
+      "indexrelname": "waiter_calls_open_idx",
+      "idx_scan": 34,
+      "idx_tup_read": 15,
+      "size": "16 kB"
+    },
+    {
+      "relname": "waiter_calls",
+      "indexrelname": "waiter_calls_recent_idx",
+      "idx_scan": 37,
+      "idx_tup_read": 18,
+      "size": "16 kB"
+    }
+  ],
+  "constraints": [
+    {
+      "tbl": "categories",
+      "conname": "categories_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "categories",
+      "conname": "categories_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "categories",
+      "conname": "categories_id_restaurant_key",
+      "contype": "u",
+      "def": "UNIQUE (id, restaurant_id)"
+    },
+    {
+      "tbl": "content_translations",
+      "conname": "content_translations_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "content_translations",
+      "conname": "content_translations_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (entity, entity_id, field, locale)"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_issued_by_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (issued_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_order_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_number_unique",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, invoice_number)"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_one_per_order",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, order_id)"
+    },
+    {
+      "tbl": "invoices",
+      "conname": "invoices_sequence_unique",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, fiscal_year, seq)"
+    },
+    {
+      "tbl": "menu_items",
+      "conname": "menu_items_category_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (category_id, restaurant_id) REFERENCES categories(id, restaurant_id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "menu_items",
+      "conname": "menu_items_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "menu_items",
+      "conname": "menu_items_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "offers",
+      "conname": "offers_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "offers",
+      "conname": "offers_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "offers",
+      "conname": "offers_code_per_restaurant",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, code)"
+    },
+    {
+      "tbl": "order_items",
+      "conname": "order_items_menu_item_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (menu_item_id) REFERENCES menu_items(id) ON DELETE SET NULL"
+    },
+    {
+      "tbl": "order_items",
+      "conname": "order_items_order_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "order_items",
+      "conname": "order_items_restaurant_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "order_items",
+      "conname": "order_items_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "orders",
+      "conname": "orders_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "orders",
+      "conname": "orders_table_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (table_id, restaurant_id) REFERENCES tables(id, restaurant_id) ON DELETE SET NULL (table_id)"
+    },
+    {
+      "tbl": "orders",
+      "conname": "orders_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "orders",
+      "conname": "orders_restaurant_number_key",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, order_number)"
+    },
+    {
+      "tbl": "restaurant_users",
+      "conname": "restaurant_users_invited_by_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "tbl": "restaurant_users",
+      "conname": "restaurant_users_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "restaurant_users",
+      "conname": "restaurant_users_user_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "restaurant_users",
+      "conname": "restaurant_users_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "restaurant_users",
+      "conname": "restaurant_users_one_row_per_user",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, user_id)"
+    },
+    {
+      "tbl": "restaurants",
+      "conname": "restaurants_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "restaurants",
+      "conname": "restaurants_slug_key",
+      "contype": "u",
+      "def": "UNIQUE (slug)"
+    },
+    {
+      "tbl": "tables",
+      "conname": "tables_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "tables",
+      "conname": "tables_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "tbl": "tables",
+      "conname": "tables_id_restaurant_key",
+      "contype": "u",
+      "def": "UNIQUE (id, restaurant_id)"
+    },
+    {
+      "tbl": "tables",
+      "conname": "tables_restaurant_id_table_number_key",
+      "contype": "u",
+      "def": "UNIQUE (restaurant_id, table_number)"
+    },
+    {
+      "tbl": "waiter_calls",
+      "conname": "waiter_calls_acknowledged_by_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (acknowledged_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "tbl": "waiter_calls",
+      "conname": "waiter_calls_restaurant_id_fkey",
+      "contype": "f",
+      "def": "FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE"
+    },
+    {
+      "tbl": "waiter_calls",
+      "conname": "waiter_calls_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    }
+  ],
+  "slugUnique": {
+    "restaurants_slug_unique_single": true,
+    "tables_has_multicol_unique": true
+  },
+  "dupSlug": [],
+  "dupTables": [],
+  "tablesCols": [
+    {
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "column_name": "restaurant_id",
+      "data_type": "uuid"
+    },
+    {
+      "column_name": "table_number",
+      "data_type": "integer"
+    },
+    {
+      "column_name": "is_active",
+      "data_type": "boolean"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "column_name": "qr_token",
+      "data_type": "text"
+    },
+    {
+      "column_name": "qr_rotated_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "column_name": "label",
+      "data_type": "text"
+    },
+    {
+      "column_name": "seats",
+      "data_type": "smallint"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone"
+    }
+  ],
+  "policies": [
+    {
+      "tablename": "audit_log",
+      "policyname": "audit_log_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'activity'::text))",
+      "with_check": null
+    },
+    {
+      "tablename": "categories",
+      "policyname": "categories_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))",
+      "with_check": null
+    },
+    {
+      "tablename": "categories",
+      "policyname": "categories_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": null,
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))"
+    },
+    {
+      "tablename": "categories",
+      "policyname": "categories_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "categories",
+      "policyname": "categories_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))",
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))"
+    },
+    {
+      "tablename": "content_translations",
+      "policyname": "content_translations_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_manager(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "invoices",
+      "policyname": "invoices_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'invoices'::text))",
+      "with_check": null
+    },
+    {
+      "tablename": "menu_items",
+      "policyname": "menu_items_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))",
+      "with_check": null
+    },
+    {
+      "tablename": "menu_items",
+      "policyname": "menu_items_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": null,
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))"
+    },
+    {
+      "tablename": "menu_items",
+      "policyname": "menu_items_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "menu_items",
+      "policyname": "menu_items_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))",
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'menu'::text))"
+    },
+    {
+      "tablename": "offers",
+      "policyname": "offers_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'offers'::text))",
+      "with_check": null
+    },
+    {
+      "tablename": "offers",
+      "policyname": "offers_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": null,
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'offers'::text))"
+    },
+    {
+      "tablename": "offers",
+      "policyname": "offers_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "offers",
+      "policyname": "offers_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'offers'::text))",
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'offers'::text))"
+    },
+    {
+      "tablename": "order_items",
+      "policyname": "order_items_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "orders",
+      "policyname": "orders_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "orders",
+      "policyname": "orders_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_member(restaurant_id) AND app.module_enabled(restaurant_id, 'kitchen'::text))",
+      "with_check": "(app.is_member(restaurant_id) AND app.module_enabled(restaurant_id, 'kitchen'::text))"
+    },
+    {
+      "tablename": "restaurant_modules",
+      "policyname": "restaurant_modules_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "restaurant_users",
+      "policyname": "restaurant_users_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) OR app.is_manager(restaurant_id))",
+      "with_check": null
+    },
+    {
+      "tablename": "restaurants",
+      "policyname": "restaurants_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(id)",
+      "with_check": null
+    },
+    {
+      "tablename": "restaurants",
+      "policyname": "restaurants_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(id) AND app.module_enabled(id, 'settings'::text))",
+      "with_check": "(app.is_manager(id) AND app.module_enabled(id, 'settings'::text))"
+    },
+    {
+      "tablename": "tables",
+      "policyname": "tables_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'tables'::text))",
+      "with_check": null
+    },
+    {
+      "tablename": "tables",
+      "policyname": "tables_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": null,
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'tables'::text))"
+    },
+    {
+      "tablename": "tables",
+      "policyname": "tables_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    },
+    {
+      "tablename": "tables",
+      "policyname": "tables_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'tables'::text))",
+      "with_check": "(app.is_manager(restaurant_id) AND app.module_enabled(restaurant_id, 'tables'::text))"
+    },
+    {
+      "tablename": "waiter_calls",
+      "policyname": "waiter_calls_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "permissive": "PERMISSIVE",
+      "qual": "app.is_member(restaurant_id)",
+      "with_check": null
+    }
+  ],
+  "rlsEnabled": [
+    {
+      "relname": "audit_log",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "categories",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "content_translations",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "invoice_counters",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "invoices",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "menu_items",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "offers",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "order_counters",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "order_items",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "orders",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "platform_accounts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "platform_leads",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "platform_staff",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "restaurant_modules",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "restaurant_users",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "restaurants",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "tables",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "translation_memory",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "translation_usage",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "waiter_calls",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    }
+  ],
+  "triggers": [
+    {
+      "tbl": "categories",
+      "tgname": "audit",
+      "def": "CREATE TRIGGER audit AFTER INSERT OR DELETE OR UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION app.audit_row()",
+      "fn": "audit_row",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "categories",
+      "tgname": "drop_translations",
+      "def": "CREATE TRIGGER drop_translations AFTER DELETE ON public.categories FOR EACH ROW EXECUTE FUNCTION app.drop_translations()",
+      "fn": "drop_translations",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "categories",
+      "tgname": "lock_restaurant",
+      "def": "CREATE TRIGGER lock_restaurant BEFORE UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION app.lock_restaurant()",
+      "fn": "lock_restaurant",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "categories",
+      "tgname": "queue_translations",
+      "def": "CREATE TRIGGER queue_translations BEFORE INSERT OR UPDATE OF name, translations ON public.categories FOR EACH ROW EXECUTE FUNCTION app.queue_translations()",
+      "fn": "queue_translations",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "categories",
+      "tgname": "touch",
+      "def": "CREATE TRIGGER touch BEFORE UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION app.touch_updated_at()",
+      "fn": "touch_updated_at",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "menu_items",
+      "tgname": "audit",
+      "def": "CREATE TRIGGER audit AFTER INSERT OR DELETE OR UPDATE ON public.menu_items FOR EACH ROW EXECUTE FUNCTION app.audit_row()",
+      "fn": "audit_row",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "menu_items",
+      "tgname": "drop_translations",
+      "def": "CREATE TRIGGER drop_translations AFTER DELETE ON public.menu_items FOR EACH ROW EXECUTE FUNCTION app.drop_translations()",
+      "fn": "drop_translations",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "menu_items",
+      "tgname": "links_guard",
+      "def": "CREATE TRIGGER links_guard BEFORE INSERT OR UPDATE OF options ON public.menu_items FOR EACH ROW EXECUTE FUNCTION app.menu_items_links_guard()",
+      "fn": "menu_items_links_guard",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "menu_items",
+      "tgname": "lock_restaurant",
+      "def": "CREATE TRIGGER lock_restaurant BEFORE UPDATE ON public.menu_items FOR EACH ROW EXECUTE FUNCTION app.lock_restaurant()",
+      "fn": "lock_restaurant",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "menu_items",
+      "tgname": "queue_translations",
+      "def": "CREATE TRIGGER queue_translations BEFORE INSERT OR UPDATE OF name, description, translations ON public.menu_items FOR EACH ROW EXECUTE FUNCTION app.queue_translations()",
+      "fn": "queue_translations",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "menu_items",
+      "tgname": "touch",
+      "def": "CREATE TRIGGER touch BEFORE UPDATE ON public.menu_items FOR EACH ROW EXECUTE FUNCTION app.touch_updated_at()",
+      "fn": "touch_updated_at",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "offers",
+      "tgname": "audit",
+      "def": "CREATE TRIGGER audit AFTER INSERT OR DELETE OR UPDATE ON public.offers FOR EACH ROW EXECUTE FUNCTION app.audit_row()",
+      "fn": "audit_row",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "offers",
+      "tgname": "drop_translations",
+      "def": "CREATE TRIGGER drop_translations AFTER DELETE ON public.offers FOR EACH ROW EXECUTE FUNCTION app.drop_translations()",
+      "fn": "drop_translations",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "offers",
+      "tgname": "lock_restaurant",
+      "def": "CREATE TRIGGER lock_restaurant BEFORE UPDATE ON public.offers FOR EACH ROW EXECUTE FUNCTION app.lock_restaurant()",
+      "fn": "lock_restaurant",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "offers",
+      "tgname": "queue_translations",
+      "def": "CREATE TRIGGER queue_translations BEFORE INSERT OR UPDATE OF title, description, translations ON public.offers FOR EACH ROW EXECUTE FUNCTION app.queue_translations()",
+      "fn": "queue_translations",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "offers",
+      "tgname": "touch",
+      "def": "CREATE TRIGGER touch BEFORE UPDATE ON public.offers FOR EACH ROW EXECUTE FUNCTION app.touch_updated_at()",
+      "fn": "touch_updated_at",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "orders",
+      "tgname": "orders_guard",
+      "def": "CREATE TRIGGER orders_guard BEFORE UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION app.orders_guard()",
+      "fn": "orders_guard",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "platform_accounts",
+      "tgname": "touch",
+      "def": "CREATE TRIGGER touch BEFORE UPDATE ON public.platform_accounts FOR EACH ROW EXECUTE FUNCTION app.touch_updated_at()",
+      "fn": "touch_updated_at",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurant_users",
+      "tgname": "audit",
+      "def": "CREATE TRIGGER audit AFTER INSERT OR DELETE OR UPDATE ON public.restaurant_users FOR EACH ROW EXECUTE FUNCTION app.audit_row()",
+      "fn": "audit_row",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurant_users",
+      "tgname": "lock_restaurant",
+      "def": "CREATE TRIGGER lock_restaurant BEFORE UPDATE ON public.restaurant_users FOR EACH ROW EXECUTE FUNCTION app.lock_restaurant()",
+      "fn": "lock_restaurant",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurant_users",
+      "tgname": "touch",
+      "def": "CREATE TRIGGER touch BEFORE UPDATE ON public.restaurant_users FOR EACH ROW EXECUTE FUNCTION app.touch_updated_at()",
+      "fn": "touch_updated_at",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurants",
+      "tgname": "audit",
+      "def": "CREATE TRIGGER audit AFTER INSERT OR DELETE OR UPDATE ON public.restaurants FOR EACH ROW EXECUTE FUNCTION app.audit_row()",
+      "fn": "audit_row",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurants",
+      "tgname": "restaurants_guard",
+      "def": "CREATE TRIGGER restaurants_guard BEFORE UPDATE ON public.restaurants FOR EACH ROW EXECUTE FUNCTION app.restaurants_guard()",
+      "fn": "restaurants_guard",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurants",
+      "tgname": "seed_modules",
+      "def": "CREATE TRIGGER seed_modules AFTER INSERT ON public.restaurants FOR EACH ROW EXECUTE FUNCTION app.seed_modules()",
+      "fn": "seed_modules",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "restaurants",
+      "tgname": "seed_platform_account",
+      "def": "CREATE TRIGGER seed_platform_account AFTER INSERT ON public.restaurants FOR EACH ROW EXECUTE FUNCTION app.seed_platform_account()",
+      "fn": "seed_platform_account",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "tables",
+      "tgname": "audit",
+      "def": "CREATE TRIGGER audit AFTER INSERT OR DELETE OR UPDATE ON public.tables FOR EACH ROW EXECUTE FUNCTION app.audit_row()",
+      "fn": "audit_row",
+      "secdef": true,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "tables",
+      "tgname": "lock_restaurant",
+      "def": "CREATE TRIGGER lock_restaurant BEFORE UPDATE ON public.tables FOR EACH ROW EXECUTE FUNCTION app.lock_restaurant()",
+      "fn": "lock_restaurant",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "tables",
+      "tgname": "touch",
+      "def": "CREATE TRIGGER touch BEFORE UPDATE ON public.tables FOR EACH ROW EXECUTE FUNCTION app.touch_updated_at()",
+      "fn": "touch_updated_at",
+      "secdef": false,
+      "tgenabled": "O"
+    },
+    {
+      "tbl": "waiter_calls",
+      "tgname": "lock_restaurant",
+      "def": "CREATE TRIGGER lock_restaurant BEFORE UPDATE ON public.waiter_calls FOR EACH ROW EXECUTE FUNCTION app.lock_restaurant()",
+      "fn": "lock_restaurant",
+      "secdef": false,
+      "tgenabled": "O"
+    }
+  ],
+  "policyFnVolatility": [
+    {
+      "nspname": "app",
+      "proname": "apply_plan",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_plan text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "audit_row",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "drop_translations",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "has_role",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_roles text[]",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "i18n",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p_base text, p_translations jsonb, p_field text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "invoice_json",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_invoice uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "is_manager",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "is_member",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "is_platform_staff",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "lead_json",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "l platform_leads",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "lock_restaurant",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "menu_badges_valid",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "b text[]",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "menu_items_links_guard",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "menu_options_valid",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p jsonb",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "module_enabled",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_key text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "offer_discount",
+      "provolatile": "s",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "o offers, p_lines jsonb, p_subtotal numeric",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "option_name_valid",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "n jsonb",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "options_with_links",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_options jsonb",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "order_json",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_order uuid, p_with_guest boolean",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "orders_guard",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "queue_translations",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "require_manager",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "require_member",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "require_module",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_key text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "require_platform",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "resolve_options",
+      "provolatile": "s",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p_item menu_items, p_choices text[]",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "restaurants_guard",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "seed_modules",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "seed_platform_account",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "table_json",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "t tables",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "touch_updated_at",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_hash",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p_locale text, p_text text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_max_length",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p_entity text, p_field text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_memory_hit",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_source_locale text, p_target_locale text, p_text text, p_max integer",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_memory_max_source",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_memory_set",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_source_locale text, p_target_locale text, p_source_text text, p_text text, p_verified boolean",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_norm",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p_text text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_put",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p jsonb, p_locale text, p_field text, p_text text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_remember",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_source_locale text, p_target_locale text, p_text text, p_result text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_source_text",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_entity text, p_id uuid, p_field text, p_locale text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_store",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_entity text, p_id uuid, p_field text, p_locale text, p_hash text, p_text text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "tr_strip",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "p jsonb, p_locale text, p_field text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "app",
+      "proname": "translation_daily_cap",
+      "provolatile": "i",
+      "prosecdef": false,
+      "proparallel": "u",
+      "args": "",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "admin_orders",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_filters jsonb",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "admin_overview",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "guest_entry",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_slug text, p_table integer, p_token text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "guest_menu",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "guest_offers",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "guest_orders",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_guest_key text, p_ids uuid[]",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "kitchen_snapshot",
+      "provolatile": "s",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    },
+    {
+      "nspname": "public",
+      "proname": "place_order",
+      "provolatile": "v",
+      "prosecdef": true,
+      "proparallel": "u",
+      "args": "p_restaurant uuid, p_table integer, p_lines jsonb, p_instructions text, p_promo text, p_payment text, p_guest_name text, p_guest_mobile text, p_idempotency text, p_guest_key text",
+      "proconfig": [
+        "search_path=\"\""
+      ]
+    }
+  ]
+}

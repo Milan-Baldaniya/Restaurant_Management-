@@ -20,7 +20,11 @@
     "tenants": "node scripts/tenants.mjs",
     "scale": "node scripts/scale-test.mjs",
     "art:stills": "node scripts/art/process-stills.mjs",
-    "art:clips": "node scripts/art/process-clips.mjs"
+    "art:clips": "node scripts/art/process-clips.mjs",
+    "perf:run": "node scripts/perf/run.mjs",
+    "perf:visual": "node scripts/perf/visual.mjs",
+    "perf:bundle": "node scripts/perf/bundle.mjs",
+    "perf:budget": "node scripts/perf/budget.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -45,6 +49,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
+    "@next/bundle-analyzer": "^15.5.29",
     "@playwright/test": "^1.49.1",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/forms": "^0.5.11",
@@ -56,10 +61,14 @@
     "eslint": "^8",
     "eslint-config-next": "^15.5.29",
     "lighthouse": "^12.8.2",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^5.0.0",
     "postcss": "^8.5.34",
+    "sharp": "^0.35.6",
     "tailwindcss": "~3.4.17",
     "tailwindcss-animate": "^1.0.7",
-    "typescript": "^5"
+    "typescript": "^5",
+    "web-vitals": "^6.2.3"
   },
   "overrides": {
     "next": {

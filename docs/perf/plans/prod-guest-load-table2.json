@@ -1,0 +1,3572 @@
+{
+  "capturedAt": "2026-12-14T08:37:52.497Z",
+  "localTime": "Mon Dec 14 2026 14:07:52 GMT+0530 (India Standard Time)",
+  "chromium": "159.0.8154.6",
+  "caveat": "Playwright Chromium (Pixel 7 emulation, no CPU/network throttling) on a desktop PC over a home connection; single machine. Resource Timing sizes for cross-origin responses may read 0 without Timing-Allow-Origin.",
+  "runs": [
+    {
+      "run": 1,
+      "finalUrl": "https://www.restonu.in/r/raju/menu",
+      "nav": {
+        "type": "navigate",
+        "ttfb": 102,
+        "domInteractive": 412,
+        "dcl": 413,
+        "load": 776,
+        "transfer": 16889,
+        "protocol": "h2"
+      },
+      "paint": {
+        "first-paint": 440,
+        "first-contentful-paint": 440
+      },
+      "lcpCandidates": [
+        {
+          "t": 440,
+          "renderTime": 440,
+          "loadTime": 0,
+          "size": 2888,
+          "tag": "P",
+          "id": null,
+          "cls": "absolute left-1/2 top-full m-0 mt-4 w-72 max-w-[80vw] -translate-x-1/2 text-cent",
+          "testid": null,
+          "url": null,
+          "text": "Opening the menu…"
+        },
+        {
+          "t": 1168,
+          "renderTime": 1168,
+          "loadTime": 419,
+          "size": 22950,
+          "tag": "SPAN",
+          "id": null,
+          "cls": null,
+          "testid": "brand-loader-steam",
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAIvCAMAAACsvvUqAAAALVBMVEVMaXH///////////////////",
+          "text": null
+        },
+        {
+          "t": 2880,
+          "renderTime": 2880,
+          "loadTime": 2805,
+          "size": 29530,
+          "tag": "IMG",
+          "id": null,
+          "cls": "object-cover ",
+          "testid": null,
+          "url": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+          "text": null
+        }
+      ],
+      "cls": 0.0004,
+      "longtasks": [
+        {
+          "t": 565,
+          "d": 206
+        },
+        {
+          "t": 864,
+          "d": 282
+        },
+        {
+          "t": 2492,
+          "d": 185
+        }
+      ],
+      "fontsFaces": [
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+902, U+926, U+928, U+939, U+"
+        },
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+A97, U+A9C, U+AA4, U+AB0, U+"
+        },
+        {
+          "family": "Material Symbols Rounded",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Material Symbols Rounded Light",
+          "weight": "300",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Flex Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Serif Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Oswald",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Montserrat",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        }
+      ],
+      "requestsTotal": 49,
+      "failed": [],
+      "requestsByType": {
+        "document": 1,
+        "font": 6,
+        "stylesheet": 5,
+        "script": 25,
+        "fetch": 5,
+        "image": 7
+      },
+      "methods": {
+        "GET": 45,
+        "POST": 4
+      },
+      "resourcesInOrder": [
+        {
+          "kind": "font",
+          "startMs": 336,
+          "endMs": 376,
+          "durMs": 40,
+          "transferBytes": 26136,
+          "bodyBytes": 25836,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 337,
+          "endMs": 372,
+          "durMs": 36,
+          "transferBytes": 84904,
+          "bodyBytes": 84604,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 342,
+          "endMs": 387,
+          "durMs": 45,
+          "transferBytes": 14234,
+          "bodyBytes": 13934,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5978b0a9ee794884.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 342,
+          "endMs": 379,
+          "durMs": 37,
+          "transferBytes": 2585,
+          "bodyBytes": 2285,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/ac94c2833df7b997.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 342,
+          "endMs": 379,
+          "durMs": 38,
+          "transferBytes": 5616,
+          "bodyBytes": 5316,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 342,
+          "endMs": 380,
+          "durMs": 38,
+          "transferBytes": 847,
+          "bodyBytes": 547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5ae6809175f717a7.css"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 381,
+          "durMs": 39,
+          "transferBytes": 2448,
+          "bodyBytes": 2148,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 560,
+          "durMs": 218,
+          "transferBytes": 55914,
+          "bodyBytes": 55614,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 505,
+          "durMs": 163,
+          "transferBytes": 46761,
+          "bodyBytes": 46461,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 382,
+          "durMs": 40,
+          "transferBytes": 872,
+          "bodyBytes": 572,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 529,
+          "durMs": 187,
+          "transferBytes": 127123,
+          "bodyBytes": 126823,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 385,
+          "durMs": 42,
+          "transferBytes": 13467,
+          "bodyBytes": 13167,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 386,
+          "durMs": 43,
+          "transferBytes": 14367,
+          "bodyBytes": 14067,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 493,
+          "durMs": 150,
+          "transferBytes": 114295,
+          "bodyBytes": 113995,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 342,
+          "endMs": 540,
+          "durMs": 197,
+          "transferBytes": 6854,
+          "bodyBytes": 6554,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 390,
+          "durMs": 48,
+          "transferBytes": 1681,
+          "bodyBytes": 1381,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 384,
+          "durMs": 41,
+          "transferBytes": 15551,
+          "bodyBytes": 15251,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/44530001-608230481555e316.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 415,
+          "durMs": 73,
+          "transferBytes": 57329,
+          "bodyBytes": 57029,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 388,
+          "durMs": 45,
+          "transferBytes": 5756,
+          "bodyBytes": 5456,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 537,
+          "durMs": 195,
+          "transferBytes": 3847,
+          "bodyBytes": 3547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 390,
+          "durMs": 47,
+          "transferBytes": 7584,
+          "bodyBytes": 7284,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 473,
+          "durMs": 130,
+          "transferBytes": 33343,
+          "bodyBytes": 33043,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 390,
+          "durMs": 48,
+          "transferBytes": 3987,
+          "bodyBytes": 3687,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 516,
+          "durMs": 174,
+          "transferBytes": 9732,
+          "bodyBytes": 9432,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 528,
+          "durMs": 185,
+          "transferBytes": 545,
+          "bodyBytes": 245,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 539,
+          "durMs": 196,
+          "transferBytes": 3030,
+          "bodyBytes": 2730,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 552,
+          "durMs": 210,
+          "transferBytes": 2065,
+          "bodyBytes": 1765,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 343,
+          "endMs": 551,
+          "durMs": 209,
+          "transferBytes": 4200,
+          "bodyBytes": 3900,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 343,
+          "endMs": 396,
+          "durMs": 53,
+          "transferBytes": 78648,
+          "bodyBytes": 78348,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded.woff2"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 1146,
+          "endMs": 1447,
+          "durMs": 302,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 1453,
+          "endMs": 1687,
+          "durMs": 234,
+          "transferBytes": 1620,
+          "bodyBytes": 1320,
+          "proto": "h2",
+          "status": 200,
+          "url": "/r/raju/menu?_rsc=OMXzIPS7kGfqstoJ"
+        },
+        {
+          "kind": "script",
+          "startMs": 1690,
+          "endMs": 2044,
+          "durMs": 355,
+          "transferBytes": 4667,
+          "bodyBytes": 4367,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1883-dd99122a84d577f0.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1690,
+          "endMs": 1704,
+          "durMs": 14,
+          "transferBytes": 3223,
+          "bodyBytes": 2923,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2391-79d4c69b161b1e3e.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 1691,
+          "endMs": 2015,
+          "durMs": 325,
+          "transferBytes": 23908,
+          "bodyBytes": 23608,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js"
+        },
+        {
+          "kind": "css",
+          "startMs": 2056,
+          "endMs": 2325,
+          "durMs": 269,
+          "transferBytes": 486,
+          "bodyBytes": 186,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/6b3dd94d225ca5a0.css"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 2331,
+          "endMs": 2401,
+          "durMs": 70,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "font",
+          "startMs": 2348,
+          "endMs": 2394,
+          "durMs": 46,
+          "transferBytes": 13228,
+          "bodyBytes": 12928,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded-light.woff2"
+        },
+        {
+          "kind": "image",
+          "startMs": 2368,
+          "endMs": 2716,
+          "durMs": 348,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 2372,
+          "endMs": 2488,
+          "durMs": 117,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_menu"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 2372,
+          "endMs": 2489,
+          "durMs": 116,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_offers"
+        },
+        {
+          "kind": "image",
+          "startMs": 2541,
+          "endMs": 2897,
+          "durMs": 357,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 2543,
+          "endMs": 2967,
+          "durMs": 423,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 2546,
+          "endMs": 2802,
+          "durMs": 257,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 2549,
+          "endMs": 2877,
+          "durMs": 328,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp"
+        },
+        {
+          "kind": "font",
+          "startMs": 2565,
+          "endMs": 3046,
+          "durMs": 481,
+          "transferBytes": 59460,
+          "bodyBytes": 59160,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 2666,
+          "endMs": 2708,
+          "durMs": 41,
+          "transferBytes": 33052,
+          "bodyBytes": 32752,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+        },
+        {
+          "kind": "image",
+          "startMs": 2683,
+          "endMs": 3118,
+          "durMs": 436,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 2683,
+          "endMs": 3049,
+          "durMs": 366,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+        }
+      ],
+      "fontsFetchedBeforeFcp": [
+        "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "/_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "/fonts/material-symbols-rounded.woff2"
+      ],
+      "fontsFetchedAfterFcp": [
+        {
+          "url": "/fonts/material-symbols-rounded-light.woff2",
+          "start": 2348,
+          "end": 2394
+        },
+        {
+          "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2",
+          "start": 2565,
+          "end": 3046
+        },
+        {
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2",
+          "start": 2666,
+          "end": 2708
+        }
+      ],
+      "scriptsBeforeFcp": 10,
+      "scriptsTotal": 25,
+      "scriptTransferBytes": 562549,
+      "imageCount": 7,
+      "imageTransferBytes": 0,
+      "networkOrder": [
+        "   16ms GET     document   /r/raju?menu=v2&table=2",
+        "  357ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "  357ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "  362ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+        "  362ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+        "  362ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+        "  362ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+        "  362ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+        "  363ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+        "  363ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+        "  363ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+        "  363ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+        "  363ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+        "  363ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+        "  363ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+        "  363ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+        "  363ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+        "  363ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+        "  363ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+        "  363ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+        "  363ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+        "  363ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+        "  363ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+        "  363ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+        "  363ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+        "  364ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+        "  364ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+        "  364ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+        "  364ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+        "  364ms GET     font       /fonts/material-symbols-rounded.woff2",
+        " 1159ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 1465ms GET     fetch      /r/raju/menu?_rsc=OMXzIPS7kGfqstoJ",
+        " 1705ms GET     script     /_next/static/chunks/1883-dd99122a84d577f0.js",
+        " 1705ms GET     script     /_next/static/chunks/2391-79d4c69b161b1e3e.js",
+        " 1705ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js",
+        " 2069ms GET     stylesheet /_next/static/css/6b3dd94d225ca5a0.css",
+        " 2343ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 2381ms GET     font       /fonts/material-symbols-rounded-light.woff2",
+        " 2381ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        " 2385ms POST    fetch      SB/rest/v1/rpc/guest_menu",
+        " 2385ms POST    fetch      SB/rest/v1/rpc/guest_offers",
+        " 2691ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+        " 2691ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp",
+        " 2691ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+        " 2691ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp",
+        " 2692ms GET     font       /_next/static/media/a2cb9c090e9651ae-s.woff2",
+        " 2692ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+        " 2697ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp",
+        " 2697ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+      ]
+    },
+    {
+      "run": 2,
+      "finalUrl": "https://www.restonu.in/r/raju/menu",
+      "nav": {
+        "type": "navigate",
+        "ttfb": 239,
+        "domInteractive": 1393,
+        "dcl": 1393,
+        "load": 2663,
+        "transfer": 16889,
+        "protocol": "h2"
+      },
+      "paint": {
+        "first-paint": 1432,
+        "first-contentful-paint": 1432
+      },
+      "lcpCandidates": [
+        {
+          "t": 1432,
+          "renderTime": 1432,
+          "loadTime": 1397,
+          "size": 22950,
+          "tag": "SPAN",
+          "id": null,
+          "cls": null,
+          "testid": "brand-loader-steam",
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAIvCAMAAACsvvUqAAAALVBMVEVMaXH///////////////////",
+          "text": null
+        },
+        {
+          "t": 4868,
+          "renderTime": 4868,
+          "loadTime": 4819,
+          "size": 29530,
+          "tag": "IMG",
+          "id": null,
+          "cls": "object-cover ",
+          "testid": null,
+          "url": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+          "text": null
+        }
+      ],
+      "cls": 0.0003,
+      "longtasks": [
+        {
+          "t": 1631,
+          "d": 62
+        },
+        {
+          "t": 2273,
+          "d": 70
+        },
+        {
+          "t": 2450,
+          "d": 211
+        },
+        {
+          "t": 3942,
+          "d": 78
+        }
+      ],
+      "fontsFaces": [
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+902, U+926, U+928, U+939, U+"
+        },
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+A97, U+A9C, U+AA4, U+AB0, U+"
+        },
+        {
+          "family": "Material Symbols Rounded",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Material Symbols Rounded Light",
+          "weight": "300",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Flex Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Serif Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Oswald",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Montserrat",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        }
+      ],
+      "requestsTotal": 49,
+      "failed": [],
+      "requestsByType": {
+        "document": 1,
+        "font": 6,
+        "stylesheet": 5,
+        "script": 25,
+        "fetch": 5,
+        "image": 7
+      },
+      "methods": {
+        "GET": 45,
+        "POST": 4
+      },
+      "resourcesInOrder": [
+        {
+          "kind": "font",
+          "startMs": 629,
+          "endMs": 1410,
+          "durMs": 781,
+          "transferBytes": 26136,
+          "bodyBytes": 25836,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 630,
+          "endMs": 1047,
+          "durMs": 417,
+          "transferBytes": 84904,
+          "bodyBytes": 84604,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 634,
+          "endMs": 1294,
+          "durMs": 660,
+          "transferBytes": 14234,
+          "bodyBytes": 13934,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5978b0a9ee794884.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 635,
+          "endMs": 1048,
+          "durMs": 414,
+          "transferBytes": 2585,
+          "bodyBytes": 2285,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/ac94c2833df7b997.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 635,
+          "endMs": 1390,
+          "durMs": 756,
+          "transferBytes": 5616,
+          "bodyBytes": 5316,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 635,
+          "endMs": 1391,
+          "durMs": 756,
+          "transferBytes": 847,
+          "bodyBytes": 547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5ae6809175f717a7.css"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1413,
+          "durMs": 778,
+          "transferBytes": 2448,
+          "bodyBytes": 2148,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1627,
+          "durMs": 992,
+          "transferBytes": 55914,
+          "bodyBytes": 55614,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1597,
+          "durMs": 962,
+          "transferBytes": 46761,
+          "bodyBytes": 46461,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1413,
+          "durMs": 778,
+          "transferBytes": 872,
+          "bodyBytes": 572,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1641,
+          "durMs": 1006,
+          "transferBytes": 14367,
+          "bodyBytes": 14067,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1945,
+          "durMs": 1310,
+          "transferBytes": 127123,
+          "bodyBytes": 126823,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 2269,
+          "durMs": 1634,
+          "transferBytes": 114295,
+          "bodyBytes": 113995,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1827,
+          "durMs": 1192,
+          "transferBytes": 6854,
+          "bodyBytes": 6554,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1828,
+          "durMs": 1193,
+          "transferBytes": 13467,
+          "bodyBytes": 13167,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1805,
+          "durMs": 1170,
+          "transferBytes": 15551,
+          "bodyBytes": 15251,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/44530001-608230481555e316.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 2000,
+          "durMs": 1364,
+          "transferBytes": 1681,
+          "bodyBytes": 1381,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 1998,
+          "durMs": 1363,
+          "transferBytes": 3847,
+          "bodyBytes": 3547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 2369,
+          "durMs": 1734,
+          "transferBytes": 5756,
+          "bodyBytes": 5456,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 635,
+          "endMs": 2371,
+          "durMs": 1736,
+          "transferBytes": 57329,
+          "bodyBytes": 57029,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2000,
+          "durMs": 1365,
+          "transferBytes": 7584,
+          "bodyBytes": 7284,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2067,
+          "durMs": 1431,
+          "transferBytes": 3987,
+          "bodyBytes": 3687,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2123,
+          "durMs": 1488,
+          "transferBytes": 33343,
+          "bodyBytes": 33043,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 1999,
+          "durMs": 1363,
+          "transferBytes": 545,
+          "bodyBytes": 245,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2262,
+          "durMs": 1626,
+          "transferBytes": 3030,
+          "bodyBytes": 2730,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2071,
+          "durMs": 1436,
+          "transferBytes": 9732,
+          "bodyBytes": 9432,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2122,
+          "durMs": 1487,
+          "transferBytes": 4200,
+          "bodyBytes": 3900,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 636,
+          "endMs": 2262,
+          "durMs": 1626,
+          "transferBytes": 2065,
+          "bodyBytes": 1765,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 636,
+          "endMs": 1279,
+          "durMs": 644,
+          "transferBytes": 78648,
+          "bodyBytes": 78348,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded.woff2"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 2661,
+          "endMs": 3125,
+          "durMs": 464,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 3131,
+          "endMs": 3419,
+          "durMs": 288,
+          "transferBytes": 1621,
+          "bodyBytes": 1321,
+          "proto": "h2",
+          "status": 200,
+          "url": "/r/raju/menu?_rsc=OMXzIPS7kGfqstoJ"
+        },
+        {
+          "kind": "script",
+          "startMs": 3421,
+          "endMs": 3526,
+          "durMs": 105,
+          "transferBytes": 4667,
+          "bodyBytes": 4367,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1883-dd99122a84d577f0.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3421,
+          "endMs": 3475,
+          "durMs": 54,
+          "transferBytes": 3223,
+          "bodyBytes": 2923,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2391-79d4c69b161b1e3e.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3422,
+          "endMs": 3486,
+          "durMs": 65,
+          "transferBytes": 23908,
+          "bodyBytes": 23608,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js"
+        },
+        {
+          "kind": "css",
+          "startMs": 3534,
+          "endMs": 3569,
+          "durMs": 35,
+          "transferBytes": 486,
+          "bodyBytes": 186,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/6b3dd94d225ca5a0.css"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 3731,
+          "endMs": 3801,
+          "durMs": 70,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "font",
+          "startMs": 3744,
+          "endMs": 3795,
+          "durMs": 50,
+          "transferBytes": 13228,
+          "bodyBytes": 12928,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded-light.woff2"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 3757,
+          "endMs": 3940,
+          "durMs": 182,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_menu"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 3758,
+          "endMs": 3940,
+          "durMs": 182,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_offers"
+        },
+        {
+          "kind": "image",
+          "startMs": 3759,
+          "endMs": 4205,
+          "durMs": 446,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 3962,
+          "endMs": 5089,
+          "durMs": 1128,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 3963,
+          "endMs": 5268,
+          "durMs": 1306,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 3964,
+          "endMs": 4818,
+          "durMs": 854,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 3964,
+          "endMs": 5278,
+          "durMs": 1314,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp"
+        },
+        {
+          "kind": "font",
+          "startMs": 3972,
+          "endMs": 4142,
+          "durMs": 169,
+          "transferBytes": 59460,
+          "bodyBytes": 59160,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 4015,
+          "endMs": 4078,
+          "durMs": 63,
+          "transferBytes": 33052,
+          "bodyBytes": 32752,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+        },
+        {
+          "kind": "image",
+          "startMs": 4024,
+          "endMs": 5274,
+          "durMs": 1250,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 4024,
+          "endMs": 4953,
+          "durMs": 929,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+        }
+      ],
+      "fontsFetchedBeforeFcp": [
+        "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "/_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "/fonts/material-symbols-rounded.woff2"
+      ],
+      "fontsFetchedAfterFcp": [
+        {
+          "url": "/fonts/material-symbols-rounded-light.woff2",
+          "start": 3744,
+          "end": 3795
+        },
+        {
+          "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2",
+          "start": 3972,
+          "end": 4142
+        },
+        {
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2",
+          "start": 4015,
+          "end": 4078
+        }
+      ],
+      "scriptsBeforeFcp": 2,
+      "scriptsTotal": 25,
+      "scriptTransferBytes": 562549,
+      "imageCount": 7,
+      "imageTransferBytes": 0,
+      "networkOrder": [
+        "    4ms GET     document   /r/raju?menu=v2&table=2",
+        "  642ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "  642ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "  645ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+        "  646ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+        "  646ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+        "  646ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+        "  646ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+        "  646ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+        "  646ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+        "  646ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+        "  646ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+        "  646ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+        "  646ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+        "  646ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+        "  646ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+        "  646ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+        "  646ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+        "  646ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+        "  646ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+        "  646ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+        "  646ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+        "  646ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+        "  646ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+        "  646ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+        "  646ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+        "  646ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+        "  646ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+        "  646ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+        "  646ms GET     font       /fonts/material-symbols-rounded.woff2",
+        " 2665ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 3136ms GET     fetch      /r/raju/menu?_rsc=OMXzIPS7kGfqstoJ",
+        " 3428ms GET     script     /_next/static/chunks/1883-dd99122a84d577f0.js",
+        " 3428ms GET     script     /_next/static/chunks/2391-79d4c69b161b1e3e.js",
+        " 3428ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js",
+        " 3538ms GET     stylesheet /_next/static/css/6b3dd94d225ca5a0.css",
+        " 3735ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 3762ms GET     font       /fonts/material-symbols-rounded-light.woff2",
+        " 3762ms POST    fetch      SB/rest/v1/rpc/guest_menu",
+        " 3762ms POST    fetch      SB/rest/v1/rpc/guest_offers",
+        " 3763ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        " 4025ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+        " 4025ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp",
+        " 4025ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+        " 4025ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp",
+        " 4025ms GET     font       /_next/static/media/a2cb9c090e9651ae-s.woff2",
+        " 4025ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+        " 4029ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp",
+        " 4030ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+      ]
+    },
+    {
+      "run": 3,
+      "finalUrl": "https://www.restonu.in/r/raju/menu",
+      "nav": {
+        "type": "navigate",
+        "ttfb": 475,
+        "domInteractive": 1088,
+        "dcl": 1088,
+        "load": 1961,
+        "transfer": 16889,
+        "protocol": "h2"
+      },
+      "paint": {
+        "first-paint": 1116,
+        "first-contentful-paint": 1116
+      },
+      "lcpCandidates": [
+        {
+          "t": 1116,
+          "renderTime": 1116,
+          "loadTime": 0,
+          "size": 2888,
+          "tag": "P",
+          "id": null,
+          "cls": "absolute left-1/2 top-full m-0 mt-4 w-72 max-w-[80vw] -translate-x-1/2 text-cent",
+          "testid": null,
+          "url": null,
+          "text": "Opening the menu…"
+        },
+        {
+          "t": 2164,
+          "renderTime": 2164,
+          "loadTime": 1092,
+          "size": 22950,
+          "tag": "SPAN",
+          "id": null,
+          "cls": null,
+          "testid": "brand-loader-steam",
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAIvCAMAAACsvvUqAAAALVBMVEVMaXH///////////////////",
+          "text": null
+        },
+        {
+          "t": 6532,
+          "renderTime": 6532,
+          "loadTime": 6516,
+          "size": 29530,
+          "tag": "IMG",
+          "id": null,
+          "cls": "object-cover ",
+          "testid": null,
+          "url": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp",
+          "text": null
+        }
+      ],
+      "cls": 0.0002,
+      "longtasks": [
+        {
+          "t": 1822,
+          "d": 63
+        },
+        {
+          "t": 1968,
+          "d": 178
+        },
+        {
+          "t": 4445,
+          "d": 102
+        }
+      ],
+      "fontsFaces": [
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+902, U+926, U+928, U+939, U+"
+        },
+        {
+          "family": "Restonu Language Names",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+A97, U+A9C, U+AA4, U+AB0, U+"
+        },
+        {
+          "family": "Material Symbols Rounded",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Material Symbols Rounded Light",
+          "weight": "300",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Flex",
+          "weight": "100 1000",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Flex Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Serif",
+          "weight": "400",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Serif Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+460-52F, U+1C80-1C8A, U+20B4"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+301, U+400-45F, U+490-491, U"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+370-377, U+37A-37F, U+384-38"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+102-103, U+110-111, U+128-12"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Roboto Mono",
+          "weight": "500",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Roboto Mono Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "loaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+900-97F, U+1CD0-1CF4, U+1CF7"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Devanagari",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Devanagari Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "400",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+951-952, U+964-965, U+A80-AF"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+302-303, U+305, U+307-308, U"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+1-C, U+E-1F, U+7F-9F, U+20DD"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+100-2BA, U+2BD-2C5, U+2C7-2C"
+        },
+        {
+          "family": "Noto Sans Gujarati",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-FF, U+131, U+152-153, U+2B"
+        },
+        {
+          "family": "Noto Sans Gujarati Fallback",
+          "weight": "normal",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Oswald",
+          "weight": "700",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        },
+        {
+          "family": "Standee Montserrat",
+          "weight": "500",
+          "style": "normal",
+          "status": "unloaded",
+          "unicodeRange": "U+0-10FFFF"
+        }
+      ],
+      "requestsTotal": 49,
+      "failed": [],
+      "requestsByType": {
+        "document": 1,
+        "font": 6,
+        "stylesheet": 5,
+        "script": 25,
+        "fetch": 5,
+        "image": 7
+      },
+      "methods": {
+        "GET": 45,
+        "POST": 4
+      },
+      "resourcesInOrder": [
+        {
+          "kind": "font",
+          "startMs": 692,
+          "endMs": 813,
+          "durMs": 121,
+          "transferBytes": 26136,
+          "bodyBytes": 25836,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 692,
+          "endMs": 992,
+          "durMs": 300,
+          "transferBytes": 84904,
+          "bodyBytes": 84604,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+        },
+        {
+          "kind": "css",
+          "startMs": 696,
+          "endMs": 1046,
+          "durMs": 350,
+          "transferBytes": 14234,
+          "bodyBytes": 13934,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5978b0a9ee794884.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 696,
+          "endMs": 1045,
+          "durMs": 348,
+          "transferBytes": 2585,
+          "bodyBytes": 2285,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/ac94c2833df7b997.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 696,
+          "endMs": 1045,
+          "durMs": 349,
+          "transferBytes": 5616,
+          "bodyBytes": 5316,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+        },
+        {
+          "kind": "css",
+          "startMs": 696,
+          "endMs": 1079,
+          "durMs": 383,
+          "transferBytes": 847,
+          "bodyBytes": 547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/5ae6809175f717a7.css"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1286,
+          "durMs": 590,
+          "transferBytes": 2448,
+          "bodyBytes": 2148,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1293,
+          "durMs": 596,
+          "transferBytes": 55914,
+          "bodyBytes": 55614,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1291,
+          "durMs": 594,
+          "transferBytes": 872,
+          "bodyBytes": 572,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1514,
+          "durMs": 818,
+          "transferBytes": 46761,
+          "bodyBytes": 46461,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1531,
+          "durMs": 834,
+          "transferBytes": 127123,
+          "bodyBytes": 126823,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1547,
+          "durMs": 850,
+          "transferBytes": 14367,
+          "bodyBytes": 14067,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1325,
+          "durMs": 628,
+          "transferBytes": 13467,
+          "bodyBytes": 13167,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1819,
+          "durMs": 1122,
+          "transferBytes": 114295,
+          "bodyBytes": 113995,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1515,
+          "durMs": 818,
+          "transferBytes": 1681,
+          "bodyBytes": 1381,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1576,
+          "durMs": 879,
+          "transferBytes": 6854,
+          "bodyBytes": 6554,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1555,
+          "durMs": 858,
+          "transferBytes": 15551,
+          "bodyBytes": 15251,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/44530001-608230481555e316.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1777,
+          "durMs": 1080,
+          "transferBytes": 57329,
+          "bodyBytes": 57029,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1529,
+          "durMs": 832,
+          "transferBytes": 3847,
+          "bodyBytes": 3547,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1547,
+          "durMs": 849,
+          "transferBytes": 7584,
+          "bodyBytes": 7284,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1560,
+          "durMs": 862,
+          "transferBytes": 5756,
+          "bodyBytes": 5456,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 697,
+          "endMs": 1844,
+          "durMs": 1147,
+          "transferBytes": 33343,
+          "bodyBytes": 33043,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 698,
+          "endMs": 1556,
+          "durMs": 859,
+          "transferBytes": 3987,
+          "bodyBytes": 3687,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 698,
+          "endMs": 1560,
+          "durMs": 862,
+          "transferBytes": 545,
+          "bodyBytes": 245,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 698,
+          "endMs": 1529,
+          "durMs": 831,
+          "transferBytes": 3030,
+          "bodyBytes": 2730,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 698,
+          "endMs": 1557,
+          "durMs": 859,
+          "transferBytes": 4200,
+          "bodyBytes": 3900,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 698,
+          "endMs": 1557,
+          "durMs": 859,
+          "transferBytes": 2065,
+          "bodyBytes": 1765,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 698,
+          "endMs": 1797,
+          "durMs": 1100,
+          "transferBytes": 9732,
+          "bodyBytes": 9432,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+        },
+        {
+          "kind": "font",
+          "startMs": 698,
+          "endMs": 1079,
+          "durMs": 381,
+          "transferBytes": 78648,
+          "bodyBytes": 78348,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded.woff2"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 2147,
+          "endMs": 3168,
+          "durMs": 1022,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "rsc",
+          "startMs": 3173,
+          "endMs": 3559,
+          "durMs": 386,
+          "transferBytes": 1621,
+          "bodyBytes": 1321,
+          "proto": "h2",
+          "status": 200,
+          "url": "/r/raju/menu?_rsc=OMXzIPS7kGfqstoJ"
+        },
+        {
+          "kind": "script",
+          "startMs": 3561,
+          "endMs": 3793,
+          "durMs": 232,
+          "transferBytes": 4667,
+          "bodyBytes": 4367,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/1883-dd99122a84d577f0.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3561,
+          "endMs": 3794,
+          "durMs": 233,
+          "transferBytes": 3223,
+          "bodyBytes": 2923,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/2391-79d4c69b161b1e3e.js"
+        },
+        {
+          "kind": "script",
+          "startMs": 3562,
+          "endMs": 3798,
+          "durMs": 237,
+          "transferBytes": 23908,
+          "bodyBytes": 23608,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js"
+        },
+        {
+          "kind": "css",
+          "startMs": 3808,
+          "endMs": 4000,
+          "durMs": 192,
+          "transferBytes": 486,
+          "bodyBytes": 186,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/css/6b3dd94d225ca5a0.css"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 4006,
+          "endMs": 4175,
+          "durMs": 169,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_entry"
+        },
+        {
+          "kind": "font",
+          "startMs": 4026,
+          "endMs": 4175,
+          "durMs": 149,
+          "transferBytes": 13228,
+          "bodyBytes": 12928,
+          "proto": "h2",
+          "status": 200,
+          "url": "/fonts/material-symbols-rounded-light.woff2"
+        },
+        {
+          "kind": "image",
+          "startMs": 4046,
+          "endMs": 4706,
+          "durMs": 660,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 4049,
+          "endMs": 4443,
+          "durMs": 395,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_menu"
+        },
+        {
+          "kind": "rpc",
+          "startMs": 4049,
+          "endMs": 4426,
+          "durMs": 377,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 200,
+          "url": "SB/rest/v1/rpc/guest_offers"
+        },
+        {
+          "kind": "image",
+          "startMs": 4475,
+          "endMs": 6692,
+          "durMs": 2217,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 4476,
+          "endMs": 6828,
+          "durMs": 2351,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 4477,
+          "endMs": 6806,
+          "durMs": 2329,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 4479,
+          "endMs": 6515,
+          "durMs": 2035,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp"
+        },
+        {
+          "kind": "font",
+          "startMs": 4488,
+          "endMs": 5080,
+          "durMs": 592,
+          "transferBytes": 59460,
+          "bodyBytes": 59160,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2"
+        },
+        {
+          "kind": "font",
+          "startMs": 4540,
+          "endMs": 4801,
+          "durMs": 261,
+          "transferBytes": 33052,
+          "bodyBytes": 32752,
+          "proto": "h2",
+          "status": 200,
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+        },
+        {
+          "kind": "image",
+          "startMs": 4551,
+          "endMs": 6842,
+          "durMs": 2291,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp"
+        },
+        {
+          "kind": "image",
+          "startMs": 4551,
+          "endMs": 6794,
+          "durMs": 2243,
+          "transferBytes": 0,
+          "bodyBytes": 0,
+          "proto": "",
+          "status": 0,
+          "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+        }
+      ],
+      "fontsFetchedBeforeFcp": [
+        "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "/_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "/fonts/material-symbols-rounded.woff2"
+      ],
+      "fontsFetchedAfterFcp": [
+        {
+          "url": "/fonts/material-symbols-rounded-light.woff2",
+          "start": 4026,
+          "end": 4175
+        },
+        {
+          "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2",
+          "start": 4488,
+          "end": 5080
+        },
+        {
+          "url": "/_next/static/media/739c2d8941231bb4-s.woff2",
+          "start": 4540,
+          "end": 4801
+        }
+      ],
+      "scriptsBeforeFcp": 0,
+      "scriptsTotal": 25,
+      "scriptTransferBytes": 562549,
+      "imageCount": 7,
+      "imageTransferBytes": 0,
+      "networkOrder": [
+        "    4ms GET     document   /r/raju?menu=v2&table=2",
+        "  703ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+        "  706ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+        "  706ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+        "  706ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+        "  706ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+        "  707ms GET     stylesheet /_next/static/css/5ae6809175f717a7.css",
+        "  707ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+        "  707ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+        "  707ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+        "  707ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+        "  707ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+        "  707ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+        "  707ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+        "  707ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+        "  707ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+        "  707ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+        "  707ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+        "  707ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+        "  707ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+        "  707ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+        "  707ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+        "  707ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+        "  707ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+        "  707ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+        "  707ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+        "  707ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+        "  707ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+        "  707ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+        "  707ms GET     font       /fonts/material-symbols-rounded.woff2",
+        " 2151ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 3177ms GET     fetch      /r/raju/menu?_rsc=OMXzIPS7kGfqstoJ",
+        " 3567ms GET     script     /_next/static/chunks/1883-dd99122a84d577f0.js",
+        " 3568ms GET     script     /_next/static/chunks/2391-79d4c69b161b1e3e.js",
+        " 3568ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js",
+        " 3812ms GET     stylesheet /_next/static/css/6b3dd94d225ca5a0.css",
+        " 4011ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+        " 4052ms GET     font       /fonts/material-symbols-rounded-light.woff2",
+        " 4052ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+        " 4055ms POST    fetch      SB/rest/v1/rpc/guest_menu",
+        " 4055ms POST    fetch      SB/rest/v1/rpc/guest_offers",
+        " 4551ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+        " 4551ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp",
+        " 4551ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+        " 4552ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp",
+        " 4552ms GET     font       /_next/static/media/a2cb9c090e9651ae-s.woff2",
+        " 4552ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+        " 4555ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp",
+        " 4555ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+      ],
+      "repeatView": {
+        "paint": {
+          "first-paint": 448,
+          "first-contentful-paint": 448
+        },
+        "nav": {
+          "type": "reload",
+          "ttfb": 27,
+          "domInteractive": 438,
+          "dcl": 438,
+          "load": 488,
+          "transfer": 16949,
+          "protocol": "h2"
+        },
+        "lcp": [
+          {
+            "t": 984,
+            "renderTime": 984,
+            "loadTime": 880,
+            "size": 29530,
+            "tag": "IMG",
+            "id": null,
+            "cls": "object-cover ",
+            "testid": null,
+            "url": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+            "text": null
+          }
+        ],
+        "resources": [
+          {
+            "kind": "font",
+            "startMs": 272,
+            "endMs": 272,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/b1eca4024ffe9f1f-s.p.woff2"
+          },
+          {
+            "kind": "font",
+            "startMs": 272,
+            "endMs": 272,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/d12d5252b9fba2de-s.p.woff2"
+          },
+          {
+            "kind": "css",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/5978b0a9ee794884.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/ac94c2833df7b997.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/e6d2b5009f4d3c72.css"
+          },
+          {
+            "kind": "css",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/css/6b3dd94d225ca5a0.css"
+          },
+          {
+            "kind": "script",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/webpack-f33dc6799fff2a2f.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1255-d8a1861c775d9bcc.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/main-app-75cc6aed6161149c.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 276,
+            "endMs": 276,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/5289-8b599a77fed9ddbd.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/2829-94dac313b00d56f6.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/3495-204e5c6ce8c3af30.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1693-ec5c22b8958ad003.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/3340-eb7d9babde7c44b1.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/44530001-608230481555e316.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/6140-dcf4b80301ad93d2.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/2619-04bc32f026a0d946.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1356-b1f982685cfcaf9f.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/7364-ba9a5828b0b3a984.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/5568-68cc9ae5e43decfb.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/6671-cecb156bf75e07a3.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/not-found-211347668fd6965d.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/8503-c23988e4712a684a.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 277,
+            "endMs": 277,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/6552-77afad2a9b230dda.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 278,
+            "endMs": 278,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/1883-dd99122a84d577f0.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 278,
+            "endMs": 278,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/2391-79d4c69b161b1e3e.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 278,
+            "endMs": 278,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js"
+          },
+          {
+            "kind": "script",
+            "startMs": 278,
+            "endMs": 278,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js"
+          },
+          {
+            "kind": "font",
+            "startMs": 278,
+            "endMs": 322,
+            "transferBytes": 300,
+            "status": 200,
+            "url": "/fonts/material-symbols-rounded.woff2"
+          },
+          {
+            "kind": "font",
+            "startMs": 438,
+            "endMs": 438,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/a2cb9c090e9651ae-s.woff2"
+          },
+          {
+            "kind": "font",
+            "startMs": 438,
+            "endMs": 438,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "/_next/static/media/739c2d8941231bb4-s.woff2"
+          },
+          {
+            "kind": "rpc",
+            "startMs": 741,
+            "endMs": 852,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "SB/rest/v1/rpc/guest_entry"
+          },
+          {
+            "kind": "image",
+            "startMs": 750,
+            "endMs": 750,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp"
+          },
+          {
+            "kind": "font",
+            "startMs": 765,
+            "endMs": 852,
+            "transferBytes": 300,
+            "status": 200,
+            "url": "/fonts/material-symbols-rounded-light.woff2"
+          },
+          {
+            "kind": "rpc",
+            "startMs": 770,
+            "endMs": 853,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "SB/rest/v1/rpc/guest_menu"
+          },
+          {
+            "kind": "rpc",
+            "startMs": 771,
+            "endMs": 853,
+            "transferBytes": 0,
+            "status": 200,
+            "url": "SB/rest/v1/rpc/guest_offers"
+          },
+          {
+            "kind": "image",
+            "startMs": 864,
+            "endMs": 864,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp"
+          },
+          {
+            "kind": "image",
+            "startMs": 865,
+            "endMs": 865,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp"
+          },
+          {
+            "kind": "image",
+            "startMs": 866,
+            "endMs": 866,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp"
+          },
+          {
+            "kind": "image",
+            "startMs": 867,
+            "endMs": 867,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp"
+          },
+          {
+            "kind": "image",
+            "startMs": 869,
+            "endMs": 869,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp"
+          },
+          {
+            "kind": "image",
+            "startMs": 870,
+            "endMs": 870,
+            "transferBytes": 0,
+            "status": 0,
+            "url": "SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+          }
+        ],
+        "requests": 46,
+        "network": [
+          "    6ms GET     document   /r/raju/menu",
+          "  284ms GET     font       /_next/static/media/b1eca4024ffe9f1f-s.p.woff2",
+          "  291ms GET     font       /_next/static/media/d12d5252b9fba2de-s.p.woff2",
+          "  291ms GET     stylesheet /_next/static/css/5978b0a9ee794884.css",
+          "  292ms GET     stylesheet /_next/static/css/ac94c2833df7b997.css",
+          "  297ms GET     stylesheet /_next/static/css/e6d2b5009f4d3c72.css",
+          "  297ms GET     stylesheet /_next/static/css/6b3dd94d225ca5a0.css",
+          "  297ms GET     script     /_next/static/chunks/webpack-f33dc6799fff2a2f.js",
+          "  297ms GET     script     /_next/static/chunks/4bd1b696-100b9d70ed4e49c1.js",
+          "  297ms GET     script     /_next/static/chunks/1255-d8a1861c775d9bcc.js",
+          "  297ms GET     script     /_next/static/chunks/main-app-75cc6aed6161149c.js",
+          "  297ms GET     script     /_next/static/chunks/5289-8b599a77fed9ddbd.js",
+          "  298ms GET     script     /_next/static/chunks/2829-94dac313b00d56f6.js",
+          "  298ms GET     script     /_next/static/chunks/3495-204e5c6ce8c3af30.js",
+          "  298ms GET     script     /_next/static/chunks/1693-ec5c22b8958ad003.js",
+          "  298ms GET     script     /_next/static/chunks/3340-eb7d9babde7c44b1.js",
+          "  298ms GET     script     /_next/static/chunks/app/(app)/layout-362facc7556f9a8f.js",
+          "  298ms GET     script     /_next/static/chunks/44530001-608230481555e316.js",
+          "  298ms GET     script     /_next/static/chunks/6140-dcf4b80301ad93d2.js",
+          "  298ms GET     script     /_next/static/chunks/2619-04bc32f026a0d946.js",
+          "  298ms GET     script     /_next/static/chunks/1356-b1f982685cfcaf9f.js",
+          "  298ms GET     script     /_next/static/chunks/7364-ba9a5828b0b3a984.js",
+          "  298ms GET     script     /_next/static/chunks/5568-68cc9ae5e43decfb.js",
+          "  298ms GET     script     /_next/static/chunks/6671-cecb156bf75e07a3.js",
+          "  298ms GET     script     /_next/static/chunks/app/(app)/not-found-211347668fd6965d.js",
+          "  298ms GET     script     /_next/static/chunks/8503-c23988e4712a684a.js",
+          "  298ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/layout-5e86537d281cb98d.js",
+          "  298ms GET     script     /_next/static/chunks/6552-77afad2a9b230dda.js",
+          "  300ms GET     script     /_next/static/chunks/1883-dd99122a84d577f0.js",
+          "  300ms GET     script     /_next/static/chunks/2391-79d4c69b161b1e3e.js",
+          "  300ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/menu/page-c3c83bf4081123fd.js",
+          "  300ms GET     script     /_next/static/chunks/app/(app)/r/%5Bslug%5D/page-91f91203e45413dc.js",
+          "  300ms GET     font       /fonts/material-symbols-rounded.woff2",
+          "  445ms GET     font       /_next/static/media/a2cb9c090e9651ae-s.woff2",
+          "  447ms GET     font       /_next/static/media/739c2d8941231bb4-s.woff2",
+          "  746ms POST    fetch      SB/rest/v1/rpc/guest_entry",
+          "  761ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/logo/3e883424-8eb9-41fb-a567-f0e84d1b2cbb.webp",
+          "  776ms GET     font       /fonts/material-symbols-rounded-light.woff2",
+          "  777ms POST    fetch      SB/rest/v1/rpc/guest_menu",
+          "  777ms POST    fetch      SB/rest/v1/rpc/guest_offers",
+          "  910ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.webp",
+          "  911ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/khaman-dhokla.webp",
+          "  911ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/paneer-tikka.webp",
+          "  911ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/masala-dosa.webp",
+          "  912ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/veg-thali.webp",
+          "  912ms GET     image      SB/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/gulab-jamun-2-pieces.webp"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-12-14T08:40:55.763Z",
+  "materialSymbolsLeafElementsByFamilyWeight": {
+    "\"Material Symbols Rounded Light\" / w300": 16,
+    "\"Material Symbols Rounded\" / w400": 3
+  },
+  "platformFontsGlyphCounts": {
+    "Roboto Flex | Roboto-Flex-Medium | custom=true": 124,
+    "Roboto Serif 20pt | RobotoSerif20pt-Regular | custom=true": 8,
+    "Material Symbols Rounded Light | Material-Symbols-Rounded-Light | custom=true": 32,
+    "Material Symbols Rounded | Material-Symbols-Rounded | custom=true": 6,
+    "Roboto Flex | Roboto-Flex-12pt-SemiBold | custom=true": 14,
+    "Roboto Flex | Roboto-Flex-12pt-Medium | custom=true": 172,
+    "Roboto Flex | Roboto-Flex-24pt | custom=true": 24,
+    "Roboto Flex | Roboto-Flex-SemiBold | custom=true": 44,
+    "Roboto Flex | Roboto-Flex-11pt-Medium | custom=true": 108,
+    "Roboto Flex | Roboto-Flex-20pt | custom=true": 150,
+    "Roboto Flex | Roboto-Flex-12pt | custom=true": 934,
+    "Roboto Mono | Roboto-Mono-Medium | custom=true": 18,
+    "Roboto Flex | Roboto-Flex | custom=true": 62
+  }
+}

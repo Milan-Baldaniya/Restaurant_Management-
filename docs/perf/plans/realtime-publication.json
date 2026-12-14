@@ -1,0 +1,256 @@
+{
+  "publication": [
+    {
+      "schemaname": "public",
+      "tablename": "order_items"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "orders"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "waiter_calls"
+    }
+  ],
+  "publicationDef": [
+    {
+      "pubname": "supabase_realtime",
+      "puballtables": false,
+      "pubinsert": true,
+      "pubupdate": true,
+      "pubdelete": true,
+      "pubtruncate": true,
+      "pubviaroot": false
+    },
+    {
+      "pubname": "supabase_realtime_messages_publication",
+      "puballtables": false,
+      "pubinsert": true,
+      "pubupdate": false,
+      "pubdelete": false,
+      "pubtruncate": false,
+      "pubviaroot": true
+    }
+  ],
+  "replident": [
+    {
+      "relname": "menu_items",
+      "relreplident": "d",
+      "pk": "id"
+    },
+    {
+      "relname": "order_items",
+      "relreplident": "d",
+      "pk": "id"
+    },
+    {
+      "relname": "orders",
+      "relreplident": "f",
+      "pk": "id"
+    },
+    {
+      "relname": "waiter_calls",
+      "relreplident": "d",
+      "pk": "id"
+    }
+  ],
+  "anonSelect": [
+    {
+      "anon_orders_select": false,
+      "anon_waiter_calls_select": false,
+      "auth_orders_select": true,
+      "auth_waiter_calls_select": true
+    }
+  ],
+  "realtimeConfig": [
+    {
+      "name": "max_replication_slots",
+      "setting": "5"
+    },
+    {
+      "name": "max_wal_senders",
+      "setting": "5"
+    },
+    {
+      "name": "wal_level",
+      "setting": "logical"
+    }
+  ],
+  "rlsOrders": [
+    {
+      "polname": "orders_select",
+      "polcmd": "r",
+      "qual": "app.is_member(restaurant_id)"
+    },
+    {
+      "polname": "orders_update",
+      "polcmd": "w",
+      "qual": "(app.is_member(restaurant_id) AND app.module_enabled(restaurant_id, 'kitchen'::text))"
+    }
+  ],
+  "rlsWaiter": [
+    {
+      "polname": "waiter_calls_select",
+      "polcmd": "r",
+      "qual": "app.is_member(restaurant_id)"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "orders",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "restaurant_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "customer_name",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "customer_mobile",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "status",
+      "data_type": "USER-DEFINED"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "total_amount",
+      "data_type": "numeric"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "payment_status",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "payment_method",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "table_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "order_number",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "subtotal",
+      "data_type": "numeric"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "discount_amount",
+      "data_type": "numeric"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "tax_amount",
+      "data_type": "numeric"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "tax_rate_bps",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "promo_code",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "instructions",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "accepted_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "closed_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "on_hold",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "prep_checked",
+      "data_type": "ARRAY"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "idempotency_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "guest_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "orders",
+      "column_name": "offer_snapshot",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "waiter_calls",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "waiter_calls",
+      "column_name": "restaurant_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "waiter_calls",
+      "column_name": "table_number",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "waiter_calls",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "waiter_calls",
+      "column_name": "acknowledged_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "waiter_calls",
+      "column_name": "acknowledged_by",
+      "data_type": "uuid"
+    }
+  ]
+}
