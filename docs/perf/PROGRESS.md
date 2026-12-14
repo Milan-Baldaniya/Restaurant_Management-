@@ -79,3 +79,9 @@ Legend: DONE = implemented AND verified (see column); FLAG-OFF = implemented, ve
 3. Finish the baseline (floor/typical profiles, scenarios, platform-customers) and run the kitchen cell after the change.
 4. Verify and flip STAFF_BOOT_CACHE and KDS_INCREMENTAL (each needs a browser run: docs/perf/staff-boot/count.mjs, live-smoke with the flag on).
 5. Remaining items in section 4: G6 (guest-only services, next/dynamic, target 250 KB), G2b icon subset, S6-S10, M6 (Speed Insights, Lighthouse CI).
+
+## 10. Second window (17:03-17:33) and what was deliberately NOT shipped
+- Production, measured with the harness against https://www.restonu.in (gate profile, N=9 after retries, benchmark 59 ms = machine busy, so pessimistic): guest menu cold LCP 19.0 s (before, bom1 edge + iad1 function) to 4.53 s, usable 14.6 s to 3.71 s, load delay 12.87 s to 0.32 s, Supabase calls before usable 4 to 0, JS 548 KB to 434 KB (brotli), requests 53 to 41. File `results/2026-12-14-3f28e72-gate-after-prod.json`. compare.mjs would refuse to diff it (benchmark 59 vs 31 ms), so read it as a conservative figure.
+- Repaired 5 outdated kitchen specs (`tests/e2e/kds.spec.ts`: guest helpers follow the V2 flow): 10/10 pass on mobile + laptop.
+- Added: Vercel Speed Insights (only on Vercel builds, `NEXT_PUBLIC_ON_VERCEL`; the owner must enable Speed Insights for the project in the Vercel dashboard before data appears), `lighthouserc.json` and a manual `perf.yml` workflow.
+- **Parked, not shipped, because the owner stopped the test runs and said no feature may break:** G6 (guest-only thin RPC client + lazy DishSheet/v1 menu) and S6 (lazy admin dialogs). Patch and instructions: `docs/perf/pending-unverified/`. They passed tsc/eslint/unit (738/738) but their e2e did not finish. `STAFF_BOOT_CACHE` and `KDS_INCREMENTAL` stay OFF (their real live paths were never run in a browser).

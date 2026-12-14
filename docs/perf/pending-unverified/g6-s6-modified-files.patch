@@ -1,0 +1,741 @@
+diff --git a/src/components/admin/MenuAdminPage.tsx b/src/components/admin/MenuAdminPage.tsx
+index 6643e9f..b5b2f66 100644
+--- a/src/components/admin/MenuAdminPage.tsx
++++ b/src/components/admin/MenuAdminPage.tsx
+@@ -14,15 +14,14 @@ import { CategoryEditorDialog } from './catalog/CategoryEditorDialog';
+ import { CategoryManagerDialog } from './catalog/CategoryManagerDialog';
+ import { ConfirmDialog } from './catalog/ConfirmDialog';
+ import { DeleteBlockedDialog, type BlockedPart } from './catalog/DeleteBlockedDialog';
+-import { DishEditorDialog } from './catalog/DishEditorDialog';
+ import { DishList } from './catalog/DishList';
+ import type { RowHandlers } from './catalog/DishRow';
+ import { FilterPanel } from './catalog/FilterPanel';
+-import { ImportDialog } from './catalog/ImportDialog';
+ import { downloadCsv, menuToCsv } from './catalog/csv';
+ import { NO_FILTERS, buildView, filtersFromParams, isChanged, isFiltering, panelCount, queryWith, searchIndex, type MenuFilters } from './catalog/menu-view';
+ import { anyPendingTranslation, px44, withFreshWords } from './catalog/catalog-utils';
+ import { useCatalogSnackbar } from './catalog/useCatalogSnackbar';
++import { lazyOnOpen, useIdlePreload } from '@/lib/lazy';
+ import { useDialogTarget } from './catalog/useDialogTarget';
+ import { useTranslationPolling, useTranslationStatus } from './catalog/useTranslationStatus';
+ 
+@@ -35,8 +34,16 @@ const COPY_PREFIX = 'Copy of ';
+ 
+ const FILTERS_PANEL_ID = 'menu-filters-panel';
+ 
++// The dish form and the import dialog are big and only open on a tap: each is its own chunk, fetched when the page is idle (or at the first tap).
++const dishEditorChunk = lazyOnOpen(() => import('./catalog/DishEditorDialog').then((m) => m.DishEditorDialog));
++const importChunk = lazyOnOpen(() => import('./catalog/ImportDialog').then((m) => m.ImportDialog));
++const DishEditorDialog = dishEditorChunk.Component;
++const ImportDialog = importChunk.Component;
++const MENU_PRELOADS = [dishEditorChunk.preload, importChunk.preload];
++
+ /** Dishes and categories: search, filter and sort, bulk edits, quick price and availability changes, ordering, and CSV in and out. */
+ export function MenuAdminPage() {
++  useIdlePreload(MENU_PRELOADS);
+   // `useSearchParams` needs a Suspense boundary above it for the page to be built ahead of time.
+   return (
+     <React.Suspense fallback={null}>
+diff --git a/src/components/admin/OffersAdminPage.tsx b/src/components/admin/OffersAdminPage.tsx
+index 23e745b..2307a12 100644
+--- a/src/components/admin/OffersAdminPage.tsx
++++ b/src/components/admin/OffersAdminPage.tsx
+@@ -8,7 +8,7 @@ import { FoodLoader } from '@/components/ui/FoodLoader';
+ import { useStaff } from '@/components/staff/StaffProvider';
+ import { AdminPage } from './AdminPage';
+ import { ConfirmDialog } from './catalog/ConfirmDialog';
+-import { OfferEditorDialog } from './catalog/OfferEditorDialog';
++import { lazyOnOpen, useIdlePreload } from '@/lib/lazy';
+ import { OfferStatusChip } from './catalog/OfferStatusChip';
+ import { OfferTags } from './catalog/OfferTags';
+ import { TranslationHint } from './catalog/LanguageTabs';
+@@ -18,8 +18,14 @@ import { useCatalogSnackbar } from './catalog/useCatalogSnackbar';
+ import { useDialogTarget } from './catalog/useDialogTarget';
+ import { useTranslationPolling, useTranslationStatus } from './catalog/useTranslationStatus';
+ 
++// The offer form is big and only opens on a tap: its own chunk, fetched when the page is idle (or at the first tap).
++const offerEditorChunk = lazyOnOpen(() => import('./catalog/OfferEditorDialog').then((m) => m.OfferEditorDialog));
++const OfferEditorDialog = offerEditorChunk.Component;
++const OFFER_PRELOADS = [offerEditorChunk.preload];
++
+ /** Promo codes: the list as guests would read it, with each offer's state, and the builder to add, change and delete them. */
+ export function OffersAdminPage() {
++  useIdlePreload(OFFER_PRELOADS);
+   const { t, locale, currency, number, date, time } = useLocale();
+   const { restaurant, services } = useStaff();
+   const admin = services?.admin ?? null;
+diff --git a/src/components/guest/CartPage.tsx b/src/components/guest/CartPage.tsx
+index 3f04532..c14f3b4 100644
+--- a/src/components/guest/CartPage.tsx
++++ b/src/components/guest/CartPage.tsx
+@@ -8,7 +8,8 @@ import { resolveLocalizedText, useLocale } from '@/i18n';
+ import { lineOptionsText, type RemovedLine } from '@/lib/ordering/cart-lines';
+ import { formatMobile, isValidMobile, normaliseMobile, readGuest, rememberOrder, saveGuest } from '@/lib/guest-session';
+ import { pickNudge } from '@/lib/ordering/offer-text';
+-import { getServices, type MenuCategory, type Offer, type PaymentMethod, type PlaceOrderResult } from '@/lib/services';
++import { getGuestServices, guestCapabilities } from '@/lib/services/guest';
++import type { MenuCategory, Offer, PaymentMethod, PlaceOrderResult } from '@/lib/services/types';
+ import { useCart, useCartPricing } from '@/store/cart.store';
+ import { CartLines } from '@/components/restaurant/CartLines';
+ import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
+@@ -68,8 +69,8 @@ export function CartPage() {
+   const { t, currency } = useLocale();
+   const cart = useCart();
+ 
+-  const service = getServices(slug);
+-  const caps = service.capabilities;
++  const service = getGuestServices(slug);
++  const caps = guestCapabilities(slug);
+   const [offers, setOffers] = React.useState<Offer[]>([]);
+   // The live offers and the menu are loaded once the page is up; until then a saved code is not judged (it could be a good one).
+   const [offersLoaded, setOffersLoaded] = React.useState(false);
+diff --git a/src/components/guest/CustomerDetailsPage.tsx b/src/components/guest/CustomerDetailsPage.tsx
+index 4aff83d..a696f1e 100644
+--- a/src/components/guest/CustomerDetailsPage.tsx
++++ b/src/components/guest/CustomerDetailsPage.tsx
+@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
+ import { EntButton, EntTextField } from '@/design-system/ent';
+ import { useLocale } from '@/i18n';
+ import { formatMobile, isValidMobile, normaliseMobile, readEntry, readGuest, saveGuest, type GuestEntry } from '@/lib/guest-session';
+-import { guestDetailsRequired } from '@/lib/services';
++import { guestDetailsRequired } from '@/lib/services/guest';
+ import { GuestShell } from './GuestShell';
+ import { GuestTicket } from './GuestTicket';
+ import { PortalSplash } from './PortalSplash';
+diff --git a/src/components/guest/EntryPage.tsx b/src/components/guest/EntryPage.tsx
+index a6948ae..9bb5f29 100644
+--- a/src/components/guest/EntryPage.tsx
++++ b/src/components/guest/EntryPage.tsx
+@@ -6,7 +6,8 @@ import { EntButton } from '@/design-system/ent';
+ import { useLocale } from '@/i18n';
+ import { readGuest, saveEntry } from '@/lib/guest-session';
+ import { cleanQrToken } from '@/lib/qr-token';
+-import { getServices, guestDetailsRequired, type EntryResult, type RestaurantInfo } from '@/lib/services';
++import { getGuestServices, guestDetailsRequired } from '@/lib/services/guest';
++import type { EntryResult, RestaurantInfo } from '@/lib/services/types';
+ import { NotFoundPage } from '@/components/not-found/NotFoundPage';
+ import { GuestShell } from './GuestShell';
+ import { PortalSplash } from './PortalSplash';
+@@ -62,7 +63,7 @@ export function EntryPage({ initial }: { initial?: Exclude<EntryResult, { status
+     let cancelled = false;
+     setState({ kind: 'loading' });
+ 
+-    getServices(slug)
++    getGuestServices(slug)
+       .menu.resolveEntry(slug, tableParam, cleanQrToken(searchParams.get('t')))
+       .then((result) => {
+         if (cancelled) return;
+diff --git a/src/components/guest/MenuOnlyPage.tsx b/src/components/guest/MenuOnlyPage.tsx
+index 876313d..85cd0e6 100644
+--- a/src/components/guest/MenuOnlyPage.tsx
++++ b/src/components/guest/MenuOnlyPage.tsx
+@@ -4,7 +4,7 @@ import * as React from 'react';
+ import { useParams } from 'next/navigation';
+ import { EntButton, EntChip, EntIcon, EntSearch } from '@/design-system/ent';
+ import { resolveLocalizedText, useLocale } from '@/i18n';
+-import type { Dietary } from '@/lib/services';
++import type { Dietary } from '@/lib/services/types';
+ import type { GuestEntry } from '@/lib/guest-session';
+ import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
+ import { MenuDishRow } from '@/components/restaurant/MenuDishRow';
+diff --git a/src/components/guest/MenuPage.tsx b/src/components/guest/MenuPage.tsx
+index cb5f5fe..68dee58 100644
+--- a/src/components/guest/MenuPage.tsx
++++ b/src/components/guest/MenuPage.tsx
+@@ -1,43 +1,14 @@
+ 'use client';
+ 
+-import * as React from 'react';
+-import Link from 'next/link';
+-import { useParams, useRouter } from 'next/navigation';
+-import { EntButton, EntChip, EntSearch, useWindowSizeClass } from '@/design-system/ent';
+-import { resolveLocalizedText, useLocale } from '@/i18n';
+-import { readGuest, type GuestEntry } from '@/lib/guest-session';
+-import { canOrder } from '@/lib/ordering/cart-lines';
+-import { guestDetailsRequired, type Dietary, type MenuItem } from '@/lib/services';
+-import { useCart, useCartPricing } from '@/store/cart.store';
+-import { CallWaiterControl } from '@/components/restaurant/CallWaiterControl';
+-import { CartLines } from '@/components/restaurant/CartLines';
+-import { DishOptionsSheet } from '@/components/restaurant/DishOptionsSheet';
+-import { isCustomisable } from '@/components/restaurant/DishOptionsInfo';
+-import { MenuDishRow } from '@/components/restaurant/MenuDishRow';
+-import { MenuItemCard } from '@/components/restaurant/MenuItemCard';
+-import { MenuSection } from '@/components/restaurant/MenuSection';
+-import { OfferChips } from '@/components/restaurant/OfferChips';
+-import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
+-import { AddButton, QuantityStepper } from '@/components/restaurant/QuantityStepper';
+-import { StickyCartBar } from '@/components/restaurant/StickyCartBar';
+-import { FoodLoader } from '@/components/ui/FoodLoader';
++import dynamic from 'next/dynamic';
+ import { MenuOnlyPage } from './MenuOnlyPage';
+-import { OrderingShell, TableBadge } from './OrderingShell';
+ import { PortalSplash } from './PortalSplash';
+ import { useGuestEntry } from './useGuestEntry';
+-import { useMenuBrowse } from './useMenuBrowse';
+ import { GuestMenuV2 } from './v2/GuestMenuV2';
+ import { useMenuVersion } from './v2/menu-version';
+ 
+-const DIETS: { value: Dietary; key: 'menu.vegShort' | 'menu.nonVegShort' | 'menu.eggShort'; icon: string }[] = [
+-  { value: 'veg', key: 'menu.vegShort', icon: 'eco' },
+-  { value: 'non_veg', key: 'menu.nonVegShort', icon: 'kebab_dining' },
+-  { value: 'egg', key: 'menu.eggShort', icon: 'egg_alt' },
+-];
+-
+-const px44 = (theme: any) => theme.spacing(11);
+-/** The category bar sticks under the 64px header; a section counts as current once it passes both. */
+-const STICKY_OFFSET = 140;
++// The v1 menu is only the `?menu=v1` rollback path: its own chunk, fetched only when that version is asked for (no loading UI: nothing is drawn until it arrives).
++const OrderingMenu = dynamic(() => import('./OrderingMenu').then((m) => m.OrderingMenu), { loading: () => null });
+ 
+ /**
+  * The menu behind a table's QR code. A restaurant on the Free plan (`features.ordering` false) gets the menu and nothing else:
+@@ -51,208 +22,3 @@ export function MenuPage() {
+   if (entry.restaurant.features?.ordering === false) return <MenuOnlyPage entry={entry} version={version} />;
+   return version === 'v2' ? <GuestMenuV2 entry={entry} /> : <OrderingMenu entry={entry} />;
+ }
+-
+-function OrderingMenu({ entry }: { entry: GuestEntry }) {
+-  const { slug } = useParams<{ slug: string }>();
+-  const router = useRouter();
+-  const { t, locale, currency } = useLocale();
+-  const cart = useCart();
+-  const sizeClass = useWindowSizeClass();
+-  const { restaurant, table } = entry;
+-
+-  // Where the backend still identifies a guest by mobile number, they leave their details before the menu.
+-  const needsDetails = guestDetailsRequired(slug) && !readGuest();
+-  React.useEffect(() => {
+-    if (needsDetails) router.replace(`/r/${slug}/customer`);
+-  }, [needsDetails, router, slug]);
+-
+-  const { load, retry, categories, offers, visible, popular, filtering, search, setSearch, diets, toggleDiet, clearFilters, activeId, goToCategory } = useMenuBrowse(slug, restaurant.id, STICKY_OFFSET);
+-
+-  // The header only has room for the table badge and waiter button from 840px; below that they sit at the top of the menu.
+-  const compact = sizeClass === 'compact' || sizeClass === 'medium';
+-  // What the order will cost: an offer that applies by itself is already in it, and so is a code the guest typed on the cart page.
+-  const pricing = useCartPricing(restaurant.taxRateBps, offers);
+-  const totals = pricing.totals;
+-  const cartHref = `/r/${slug}/cart`;
+-
+-  // A dish with sizes or extras never goes straight into the order: its Add button, and the plus of its stepper, open the sheet where the guest
+-  // chooses. The dish stays set after the sheet closes so the sheet can slide away with its content; only `sheetOpen` says whether it shows.
+-  const [sheetItem, setSheetItem] = React.useState<MenuItem | null>(null);
+-  const [sheetOpen, setSheetOpen] = React.useState(false);
+-  const openSheet = (item: MenuItem) => {
+-    setSheetItem(item);
+-    setSheetOpen(true);
+-  };
+-  const addDish = (item: MenuItem) => (isCustomisable(item) ? openSheet(item) : void cart.add(item));
+-  // The stepper of a dish with several lines (a Half and a Full) shows the total. Its plus opens the sheet for another; its minus takes one off the
+-  // dish's last line, and the guest manages the individual lines in the order itself.
+-  const changeDish = (item: MenuItem, quantity: number) => {
+-    if (!isCustomisable(item)) return cart.setQuantity(item.id, quantity);
+-    if (quantity > cart.quantityOf(item.id)) return openSheet(item);
+-    const last = cart.lastLineOf(item.id);
+-    if (last) cart.setQuantity(last.itemId, last.quantity - 1);
+-  };
+-
+-  const idContext = (
+-    <>
+-      <TableBadge table={table} />
+-      <CallWaiterControl restaurant={restaurant} table={table} />
+-    </>
+-  );
+-
+-  const card = (item: MenuItem, prefix = 'dish') => (
+-    <MenuItemCard
+-      key={`${prefix}-${item.id}`}
+-      item={item}
+-      testIdPrefix={prefix}
+-      quantity={cart.quantityOf(item.id)}
+-      onAdd={() => addDish(item)}
+-      onSetQuantity={(q) => changeDish(item, q)}
+-    />
+-  );
+-
+-  // A dish in the list: the same row as the menu-only page, with what a guest can do with it at the end of the price line. A dish that is sold out, or that
+-  // cannot be completed because a part it needs is (a combo whose only chips are gone), has nothing to press.
+-  const row = (item: MenuItem) => {
+-    const name = resolveLocalizedText(item.name, locale);
+-    const quantity = cart.quantityOf(item.id);
+-    return (
+-      <MenuDishRow
+-        item={item}
+-        action={
+-          !canOrder(item) ? null : quantity > 0 ? (
+-            <QuantityStepper name={name} quantity={quantity} onChange={(q) => changeDish(item, q)} plusOpensSheet={isCustomisable(item)} />
+-          ) : (
+-            <AddButton name={name} onAdd={() => addDish(item)} opensSheet={isCustomisable(item)} />
+-          )
+-        }
+-      />
+-    );
+-  };
+-
+-  return (
+-    <OrderingShell entry={entry} headerExtra={idContext} reserveBottom={cart.count > 0}>
+-      <div className="grid gap-6 m3-large:grid-cols-[minmax(0,1fr)_22rem] m3-large:gap-8">
+-        <div className="flex min-w-0 flex-col gap-4">
+-          {compact ? <div className="flex flex-wrap items-center gap-3">{idContext}</div> : null}
+-
+-          <OfferChips offers={offers} categories={categories} label={t('guestPortal.offersTitle')} />
+-
+-
+-          <div className="flex flex-col gap-3">
+-            <EntSearch label={t('menu.searchLabel')} value={search} onChange={(e: any) => setSearch(e.target.value)} onClear={() => setSearch('')} width="100%" />
+-            <div role="group" aria-label={t('menu.dietFilter')} className="flex flex-wrap gap-2" data-testid="diet-filters">
+-              {DIETS.map((d) => (
+-                <EntChip
+-                  key={d.value}
+-                  type="filter"
+-                  label={t(d.key)}
+-                  icon={d.icon}
+-                  selected={diets.has(d.value)}
+-                  onClick={() => toggleDiet(d.value)}
+-                  data-testid={`diet-${d.value}`}
+-                  sx={{ minHeight: px44, height: px44 }}
+-                />
+-              ))}
+-            </div>
+-          </div>
+-
+-          {load.kind === 'ready' && visible.length > 0 ? (
+-            <nav aria-label={t('menu.categories')} className="sticky top-16 z-sticky -mx-4 bg-surface px-4 py-2 m3-medium:-mx-6 m3-medium:px-6" data-testid="category-nav">
+-              <div className="no-scrollbar relative flex gap-2 overflow-x-auto">
+-                {visible.map((c) => {
+-                  const active = c.id === activeId;
+-                  return (
+-                    <span key={c.id} data-category-active={active ? 'true' : undefined} className="shrink-0">
+-                      <EntChip
+-                        type="filter"
+-                        label={resolveLocalizedText(c.name, locale)}
+-                        selected={active}
+-                        aria-current={active ? 'true' : undefined}
+-                        data-testid={`category-${c.id}`}
+-                        sx={{ minHeight: px44, height: px44 }}
+-                        onClick={() => goToCategory(c.id)}
+-                      />
+-                    </span>
+-                  );
+-                })}
+-              </div>
+-            </nav>
+-          ) : null}
+-
+-          {load.kind === 'loading' ? <FoodLoader fullScreen={false} text={t('common.loading')} /> : null}
+-
+-          {load.kind === 'error' ? (
+-            <section className="flex flex-col items-start gap-3 py-6" data-testid="menu-error">
+-              <h2 className="m-0 text-m3-title-large">{t('menu.loadError')}</h2>
+-              <EntButton icon="refresh" onClick={retry} sx={{ minHeight: px44 }}>{t('common.retry')}</EntButton>
+-            </section>
+-          ) : null}
+-
+-          {load.kind === 'ready' && categories.length === 0 ? <p className="m-0 py-6 text-m3-body-large text-on-surface-variant">{t('menu.empty')}</p> : null}
+-
+-          {load.kind === 'ready' && categories.length > 0 && visible.length === 0 ? (
+-            <section className="flex flex-col items-start gap-3 py-6" data-testid="no-results">
+-              <h2 className="m-0 text-m3-title-large">{t('menu.noResults')}</h2>
+-              <EntButton variant="tonal" onClick={clearFilters} sx={{ minHeight: px44 }}>{t('menu.clearFilters')}</EntButton>
+-            </section>
+-          ) : null}
+-
+-          {load.kind === 'ready' && !filtering && popular.length >= 2 ? (
+-            <section aria-labelledby="popular-title" data-testid="popular">
+-              <h2 id="popular-title" className="mb-3 mt-0 text-m3-title-large">{t('menu.popular')}</h2>
+-              <ul className="no-scrollbar relative m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-1">
+-                {popular.map((item) => (
+-                  <li key={item.id} className="w-72 shrink-0 snap-start">{card(item, 'popular')}</li>
+-                ))}
+-              </ul>
+-            </section>
+-          ) : null}
+-
+-          {visible.map((c) => (
+-            <MenuSection key={c.id} id={c.id} title={resolveLocalizedText(c.name, locale)} count={c.items.length} className="scroll-mt-32">
+-              <ul className="m-0 grid list-none grid-cols-1 p-0 m3-xlarge:grid-cols-2 m3-xlarge:[&>li:nth-child(odd)]:border-e m3-xlarge:[&>li:nth-child(odd)]:border-outline-variant">
+-                {c.items.map((item) => (
+-                  <li key={item.id} className="min-w-0 border-t border-outline-variant">
+-                    {row(item)}
+-                  </li>
+-                ))}
+-              </ul>
+-            </MenuSection>
+-          ))}
+-        </div>
+-
+-        {/* Wide screens: the order is docked beside the menu instead of a bar over it. */}
+-        <aside aria-label={t('menu.summary')} className="hidden m3-large:block" data-testid="order-panel">
+-          <div className="sticky top-24 flex flex-col gap-4 rounded-m3-xl bg-surface-container p-5">
+-            <h2 className="m-0 text-m3-title-large">{t('menu.summary')}</h2>
+-            {cart.lines.length === 0 ? (
+-              <p className="m-0 text-m3-body-medium text-on-surface-variant">{t('cart.emptyBody')}</p>
+-            ) : (
+-              <>
+-                <CartLines lines={cart.lines} onSetQuantity={cart.setQuantity} />
+-                <PriceBreakdown totals={totals} offer={pricing.applied} className="border-t border-outline-variant pt-4" />
+-                <EntButton component={Link} href={cartHref} size="medium" fullWidth data-testid="panel-checkout" sx={{ height: 'auto', minHeight: (theme: any) => theme.spacing(14) }}>
+-                    {t('menu.checkout')} · {currency(totals.total)}
+-                  </EntButton>
+-              </>
+-            )}
+-          </div>
+-        </aside>
+-      </div>
+-
+-      <StickyCartBar href={cartHref} count={cart.count} total={totals.total} />
+-
+-      <DishOptionsSheet
+-        item={sheetItem}
+-        open={sheetOpen}
+-        onClose={() => setSheetOpen(false)}
+-        onAdd={(item, choiceIds) => {
+-          const added = cart.add(item, choiceIds);
+-          if (added) setSheetOpen(false);
+-          return added;
+-        }}
+-      />
+-    </OrderingShell>
+-  );
+-}
+diff --git a/src/components/guest/OrdersPage.tsx b/src/components/guest/OrdersPage.tsx
+index 7250090..93d9c0c 100644
+--- a/src/components/guest/OrdersPage.tsx
++++ b/src/components/guest/OrdersPage.tsx
+@@ -7,7 +7,8 @@ import { EntButton, EntIcon, EntTabs } from '@/design-system/ent';
+ import { resolveLocalizedText, useLocale } from '@/i18n';
+ import { readOrders } from '@/lib/guest-session';
+ import { optionsText } from '@/lib/menu/options-text';
+-import { getServices, type Order } from '@/lib/services';
++import { getGuestServices } from '@/lib/services/guest';
++import type { Order } from '@/lib/services/types';
+ import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
+ import { STATUS_TONE, tableLabelOf } from '@/components/restaurant/OrderSlip';
+ import { FoodLoader } from '@/components/ui/FoodLoader';
+@@ -68,7 +69,7 @@ export function OrdersPage() {
+     if (!restaurant) return;
+     const known = readOrders(slug);
+     if (known.length === 0) return setLoaded(true);
+-    return getServices(slug).orders.watchOrders(restaurant, known, (next) => {
++    return getGuestServices(slug).orders.watchOrders(restaurant, known, (next) => {
+       setOrders(next);
+       setLoaded(true);
+     });
+diff --git a/src/components/guest/SuccessPage.tsx b/src/components/guest/SuccessPage.tsx
+index 4c8e4c5..9a8c6d5 100644
+--- a/src/components/guest/SuccessPage.tsx
++++ b/src/components/guest/SuccessPage.tsx
+@@ -6,7 +6,8 @@ import { useParams, useSearchParams } from 'next/navigation';
+ import { EntButton } from '@/design-system/ent';
+ import { useLocale } from '@/i18n';
+ import { readOrders } from '@/lib/guest-session';
+-import { getServices, type Order } from '@/lib/services';
++import { getGuestServices } from '@/lib/services/guest';
++import type { Order } from '@/lib/services/types';
+ import { OrderSlip, tableLabelOf } from '@/components/restaurant/OrderSlip';
+ import { OrderStatusStepper } from '@/components/restaurant/OrderStatusStepper';
+ import { ReceiptDialog } from '@/components/restaurant/ReceiptDialog';
+@@ -37,7 +38,7 @@ export function SuccessPage() {
+     if (!restaurant) return;
+     if (!orderId) return setSettled(true);
+     const known = readOrders(slug).find((o) => o.id === orderId) ?? { id: orderId, tableNumber: null, placedAt: '' };
+-    return getServices(slug).orders.watchOrders(restaurant, [known], (orders) => {
++    return getGuestServices(slug).orders.watchOrders(restaurant, [known], (orders) => {
+       setOrder(orders[0] ?? null);
+       setSettled(true);
+     });
+diff --git a/src/components/guest/useGuestEntry.ts b/src/components/guest/useGuestEntry.ts
+index d6d1566..6c3f322 100644
+--- a/src/components/guest/useGuestEntry.ts
++++ b/src/components/guest/useGuestEntry.ts
+@@ -3,7 +3,7 @@
+ import * as React from 'react';
+ import { useParams, useRouter } from 'next/navigation';
+ import { readEntry, readGuest, refreshEntryRestaurant, type GuestEntry } from '@/lib/guest-session';
+-import { getServices, guestDetailsRequired } from '@/lib/services';
++import { getGuestServices, guestDetailsRequired } from '@/lib/services/guest';
+ import { useGuestBootstrap } from './GuestBootstrap';
+ 
+ /** A guest who comes back to a tab left open (the phone was in a pocket) gets fresh restaurant details once this much time has passed. */
+@@ -44,7 +44,7 @@ export function useGuestEntry({ requireDetails = false }: { requireDetails?: boo
+     const refresh = () => {
+       lastChecked = Date.now();
+       // No table asked for: this is only about the restaurant, which every kind of answer carries, and the table stays what it was.
+-      getServices(slug)
++      getGuestServices(slug)
+         .menu.resolveEntry(slug, null)
+         .then((result) => {
+           if (cancelled || result.status === 'not-found') return;
+diff --git a/src/components/guest/useMenuBrowse.ts b/src/components/guest/useMenuBrowse.ts
+index 5883c69..ea1e5d3 100644
+--- a/src/components/guest/useMenuBrowse.ts
++++ b/src/components/guest/useMenuBrowse.ts
+@@ -4,7 +4,8 @@ import * as React from 'react';
+ import { resolveLocalizedText, useLocale } from '@/i18n';
+ import { isEqualJson } from '@/lib/guest/structural';
+ import { canOrder } from '@/lib/ordering/cart-lines';
+-import { getServices, type Dietary, type MenuCategory, type MenuItem, type Offer } from '@/lib/services';
++import { getGuestServices } from '@/lib/services/guest';
++import type { Dietary, MenuCategory, MenuItem, Offer } from '@/lib/services/types';
+ import { useGuestBootstrap } from './GuestBootstrap';
+ 
+ export type MenuLoad = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; categories: MenuCategory[]; offers: Offer[] };
+@@ -46,7 +47,7 @@ export function useMenuBrowse(slug: string, restaurantId: string | undefined, st
+     if (!restaurantId || (seeded && attempt === 0)) return;
+     let cancelled = false;
+     setLoad({ kind: 'loading' });
+-    const { menu } = getServices(slug);
++    const { menu } = getGuestServices(slug);
+     Promise.all([menu.getMenu(restaurantId), menu.getOffers(restaurantId)])
+       .then(([categories, offers]) => !cancelled && setLoad({ kind: 'ready', categories, offers }))
+       .catch(() => !cancelled && setLoad({ kind: 'error' }));
+@@ -67,7 +68,7 @@ export function useMenuBrowse(slug: string, restaurantId: string | undefined, st
+ 
+     const refresh = () => {
+       lastRefresh = Date.now();
+-      const { menu } = getServices(slug);
++      const { menu } = getGuestServices(slug);
+       Promise.all([menu.getMenu(restaurantId), menu.getOffers(restaurantId)])
+         .then(([categories, offers]) => {
+           if (cancelled) return;
+diff --git a/src/components/guest/v2/GuestMenuV2.tsx b/src/components/guest/v2/GuestMenuV2.tsx
+index 9d5e050..4494c2b 100644
+--- a/src/components/guest/v2/GuestMenuV2.tsx
++++ b/src/components/guest/v2/GuestMenuV2.tsx
+@@ -1,13 +1,15 @@
+ 'use client';
+ 
+ import * as React from 'react';
++import dynamic from 'next/dynamic';
+ import Link from 'next/link';
+ import { useParams, useRouter } from 'next/navigation';
+ import { EntButton } from '@/design-system/ent';
+ import { resolveLocalizedText, useLocale } from '@/i18n';
+ import { readGuest, type GuestEntry } from '@/lib/guest-session';
+ import { categoryIconOf } from '@/lib/menu/category-icons';
+-import { guestDetailsRequired, type MenuItem } from '@/lib/services';
++import { guestDetailsRequired } from '@/lib/services/guest';
++import type { MenuItem } from '@/lib/services/types';
+ import { useCart, useCartPricing } from '@/store/cart.store';
+ import { CartLines } from '@/components/restaurant/CartLines';
+ import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
+@@ -18,7 +20,6 @@ import { useRestaurantTheming } from '../useRestaurantTheming';
+ import { CategoryBand } from './CategoryBand';
+ import { DietTabs } from './DietTabs';
+ import { DishSection } from './DishSection';
+-import { DishSheet } from './DishSheet';
+ import { PAGE_X, pageWidth } from './layout';
+ import { MenuButton } from './MenuButton';
+ import { POPULAR_ID, dietKinds, pageView, showsDietTabs, showsLibraryNote, showsPopular } from './menu-model';
+@@ -27,6 +28,9 @@ import { SearchRow } from './SearchRow';
+ import { TopBar } from './TopBar';
+ import { useMenuTheme } from './useMenuTheme';
+ 
++// The drawer (MUI Dialog, Slide, Fade) is only needed after a tap, so it is its own chunk: fetched right after hydration, off the first-load JS. Nothing is drawn until it arrives.
++const DishSheet = dynamic(() => import('./DishSheet').then((m) => m.DishSheet), { ssr: false, loading: () => null });
++
+ /** The band's height before it has been measured: 56 px. */
+ const BAND_HEIGHT = 56;
+ 
+diff --git a/src/components/guest/v2/MoreMenu.tsx b/src/components/guest/v2/MoreMenu.tsx
+index 19089a8..1112fa4 100644
+--- a/src/components/guest/v2/MoreMenu.tsx
++++ b/src/components/guest/v2/MoreMenu.tsx
+@@ -7,7 +7,7 @@ import Link from 'next/link';
+ import { Divider, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+ import { EntIcon } from '@/design-system/ent';
+ import { LOCALES, LOCALE_META, useLocale } from '@/i18n';
+-import type { RestaurantInfo, TableRef } from '@/lib/services';
++import type { RestaurantInfo, TableRef } from '@/lib/services/types';
+ import { useAppTheme, type Appearance } from '@/providers/AppThemeProvider';
+ import { LANGUAGE_NAME_FONT } from '@/components/restaurant/LanguageSwitcher';
+ import { ICON_BUTTON } from './layout';
+diff --git a/src/components/guest/v2/WaiterButton.tsx b/src/components/guest/v2/WaiterButton.tsx
+index 8a86314..87fe9ce 100644
+--- a/src/components/guest/v2/WaiterButton.tsx
++++ b/src/components/guest/v2/WaiterButton.tsx
+@@ -4,7 +4,8 @@ import * as React from 'react';
+ import { EntSnackbar } from '@/design-system/ent';
+ import { useLocale } from '@/i18n';
+ import { readWaiterUntil, writeWaiterUntil } from '@/lib/guest-session';
+-import { getServices, type RestaurantInfo, type TableRef } from '@/lib/services';
++import { getGuestServices, guestCapabilities } from '@/lib/services/guest';
++import type { RestaurantInfo, TableRef } from '@/lib/services/types';
+ 
+ // The same call, with the same 45 second wait, as `CallWaiterControl` (the current menu's button); only the face differs: a row of the top bar's "more" menu. Keep the
+ // two in step.
+@@ -37,7 +38,7 @@ export interface WaiterCall {
+  * `WaiterNotices` next to the menu: the menu closes when the row is pressed, and what the call did is told outside it.
+  */
+ export function useWaiterCall(restaurant: RestaurantInfo, table: TableRef | null): WaiterCall {
+-  const service = getServices(restaurant.slug);
++  const service = getGuestServices(restaurant.slug);
+   const [until, setUntil] = React.useState(0);
+   const [now, setNow] = React.useState(0);
+   const [sending, setSending] = React.useState(false);
+@@ -58,7 +59,7 @@ export function useWaiterCall(restaurant: RestaurantInfo, table: TableRef | null
+     return () => window.clearInterval(id);
+   }, [until]);
+ 
+-  const available = Boolean(service.capabilities.waiterCalls && service.waiter && table && tableNumber !== null);
++  const available = Boolean(guestCapabilities(restaurant.slug).waiterCalls && service.waiter && table && tableNumber !== null);
+   const remaining = until - now;
+ 
+   const call = async () => {
+diff --git a/src/components/kds/KdsPage.tsx b/src/components/kds/KdsPage.tsx
+index 990e4ac..24104b4 100644
+--- a/src/components/kds/KdsPage.tsx
++++ b/src/components/kds/KdsPage.tsx
+@@ -9,15 +9,21 @@ import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
+ import { tableLabelOf } from '@/components/restaurant/OrderSlip';
+ import { useRestaurantTheming } from '@/components/guest/useRestaurantTheming';
+ import { useStaff } from '@/components/staff/StaffProvider';
++import { lazyOnOpen, useIdlePreload } from '@/lib/lazy';
+ import { KdsBoard } from './KdsBoard';
+ import { KdsHeader, type KdsView } from './KdsHeader';
+-import { KdsHistoryAnalytics } from './KdsHistoryAnalytics';
+-import { KdsOrderDetailSheet } from './KdsOrderDetailSheet';
+ import { WaiterAlertBanner } from './WaiterAlertBanner';
+ import { NEXT_STEP, columnOf, matchesQuery, type KdsFilter } from './kds-utils';
+ import { useArrivalChime, useChimePreference } from './useChime';
+ import { useStableCallback } from './useStableCallback';
+ 
++// The history view and the order sheet are not on the board's first paint: each is its own chunk, fetched when the page is idle (or at the first tap).
++const historyChunk = lazyOnOpen(() => import('./KdsHistoryAnalytics').then((m) => m.KdsHistoryAnalytics));
++const sheetChunk = lazyOnOpen(() => import('./KdsOrderDetailSheet').then((m) => m.KdsOrderDetailSheet));
++const KdsHistoryAnalytics = historyChunk.Component;
++const KdsOrderDetailSheet = sheetChunk.Component;
++const KDS_PRELOADS = [historyChunk.preload, sheetChunk.preload];
++
+ /** Without a first snapshot after this long the screen says it cannot reach the kitchen service. */
+ const LOAD_TIMEOUT_MS = 12_000;
+ 
+@@ -39,6 +45,7 @@ export function KdsPage() {
+   const { t, locale } = useLocale();
+   const { session, restaurant, services, signOut } = useStaff();
+   useRestaurantTheming(restaurant);
++  useIdlePreload(KDS_PRELOADS);
+   const compact = useWindowSizeClass() === 'compact';
+ 
+   const [snapshot, setSnapshot] = React.useState<KitchenSnapshot | null>(null);
+@@ -48,6 +55,8 @@ export function KdsPage() {
+   const [query, setQuery] = React.useState('');
+   const [filter, setFilter] = React.useState<KdsFilter>('all');
+   const [selectedId, setSelectedId] = React.useState<string | null>(null);
++  // The order sheet is mounted from the first time an order is opened and then stays (it fades out after `order` goes back to null).
++  const [sheetUsed, setSheetUsed] = React.useState(false);
+   const [busyIds, setBusyIds] = React.useState<ReadonlySet<string>>(new Set());
+   const [snack, setSnack] = React.useState({ open: false, message: '' });
+   const [chime, setChime] = useChimePreference();
+@@ -115,6 +124,7 @@ export function KdsPage() {
+     () => (selectedId && snapshot ? [...snapshot.active, ...snapshot.history].find((o) => o.id === selectedId) ?? null : null),
+     [selectedId, snapshot],
+   );
++  if (selected && !sheetUsed) setSheetUsed(true);
+ 
+   const work = React.useCallback(async (id: string, job: () => Promise<void>, onDone?: string, onFail?: string) => {
+     setBusyIds((ids) => new Set(ids).add(id));
+@@ -261,16 +271,18 @@ export function KdsPage() {
+         </footer>
+       ) : null}
+ 
+-      <KdsOrderDetailSheet
+-        order={selected}
+-        restaurantName={restaurant.name}
+-        busy={selected ? busyIds.has(selected.id) : false}
+-        onClose={closeSheet}
+-        onAdvance={advance}
+-        onHold={hold}
+-        onToggle={toggle}
+-        onCancel={cancel}
+-      />
++      {sheetUsed || selected ? (
++        <KdsOrderDetailSheet
++          order={selected}
++          restaurantName={restaurant.name}
++          busy={selected ? busyIds.has(selected.id) : false}
++          onClose={closeSheet}
++          onAdvance={advance}
++          onHold={hold}
++          onToggle={toggle}
++          onCancel={cancel}
++        />
++      ) : null}
+ 
+       <EntSnackbar open={snack.open} message={snack.message} />
+     </div>
+diff --git a/src/components/not-found/useRestaurantFromPath.ts b/src/components/not-found/useRestaurantFromPath.ts
+index 09ca6f1..62d3862 100644
+--- a/src/components/not-found/useRestaurantFromPath.ts
++++ b/src/components/not-found/useRestaurantFromPath.ts
+@@ -1,7 +1,8 @@
+ 'use client';
+ 
+ import * as React from 'react';
+-import { getServices, type RestaurantInfo } from '@/lib/services';
++import { getGuestServices } from '@/lib/services/guest';
++import type { RestaurantInfo } from '@/lib/services/types';
+ 
+ const RESTAURANT_PATH = /^\/r\/([^/?#]+)/;
+ 
+@@ -19,7 +20,7 @@ export function useRestaurantFromPath(pathname: string): RestaurantInfo | null {
+       return;
+     }
+     let cancelled = false;
+-    getServices(slug)
++    getGuestServices(slug)
+       .menu.resolveEntry(slug, null)
+       .then((result) => {
+         if (!cancelled) setRestaurant(result.status === 'ok' || result.status === 'invalid-table' ? result.restaurant : null);
+diff --git a/src/components/restaurant/CallWaiterControl.tsx b/src/components/restaurant/CallWaiterControl.tsx
+index 045dd7a..073de2a 100644
+--- a/src/components/restaurant/CallWaiterControl.tsx
++++ b/src/components/restaurant/CallWaiterControl.tsx
+@@ -4,7 +4,8 @@ import * as React from 'react';
+ import { EntButton, EntSnackbar } from '@/design-system/ent';
+ import { useLocale } from '@/i18n';
+ import { readWaiterUntil, writeWaiterUntil } from '@/lib/guest-session';
+-import { getServices, type RestaurantInfo, type TableRef } from '@/lib/services';
++import { getGuestServices, guestCapabilities } from '@/lib/services/guest';
++import type { RestaurantInfo, TableRef } from '@/lib/services/types';
+ 
+ const COOLDOWN_MS = 45_000;
+ 
+@@ -20,7 +21,7 @@ const mmss = (ms: number) => {
+  */
+ export function CallWaiterControl({ restaurant, table }: { restaurant: RestaurantInfo; table: TableRef | null }) {
+   const { t } = useLocale();
+-  const service = getServices(restaurant.slug);
++  const service = getGuestServices(restaurant.slug);
+   const [until, setUntil] = React.useState(0);
+   const [now, setNow] = React.useState(0);
+   const [sending, setSending] = React.useState(false);
+@@ -40,7 +41,7 @@ export function CallWaiterControl({ restaurant, table }: { restaurant: Restauran
+     return () => window.clearInterval(id);
+   }, [until]);
+ 
+-  if (!service.capabilities.waiterCalls || !service.waiter || !table || tableNumber === null) return null;
++  if (!guestCapabilities(restaurant.slug).waiterCalls || !service.waiter || !table || tableNumber === null) return null;
+ 
+   const remaining = until - now;
+   const waiting = remaining > 0;
+diff --git a/src/lib/services/supabase/rpc.ts b/src/lib/services/supabase/rpc.ts
+index b849852..425cf18 100644
+--- a/src/lib/services/supabase/rpc.ts
++++ b/src/lib/services/supabase/rpc.ts
+@@ -2,12 +2,9 @@
+ // "slug-taken", "forbidden") that the screens translate, so the message is kept exactly and the Postgres code rides along.
+ import { supabase } from '@/lib/supabase/client';
+ 
+-export class ServiceError extends Error {
+-  constructor(message: string, readonly code: string | null = null) {
+-    super(message);
+-    this.name = 'ServiceError';
+-  }
+-}
++import { ServiceError } from '../service-error';
++
++export { ServiceError };
+ 
+ export async function callRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+   const { data, error } = await supabase.rpc(fn, args);

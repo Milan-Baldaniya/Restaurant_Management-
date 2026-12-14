@@ -1,0 +1,22 @@
+# Speed budget check (docs/perf/README.md). Manual on purpose (workflow_dispatch): it builds the app and runs Lighthouse (mobile, simulated Slow 4G)
+# against the home page and the demo guest menu with the repo's gates (LCP 3.0 s, TBT 200 ms, CLS 0.02, score 85) as WARNINGS, then the JS size budget.
+# It never blocks a deploy. The real proof is scripts/perf (throttled real-browser runs) and Vercel Speed Insights.
+name: perf
+on: workflow_dispatch
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      - run: node scripts/perf/bundle.mjs --no-write && PERF_BUDGET=warn node scripts/perf/budget.mjs
+        continue-on-error: true
+      - run: npx --yes @lhci/cli@0.14.0 autorun
+        continue-on-error: true

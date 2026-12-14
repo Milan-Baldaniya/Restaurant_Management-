@@ -1,0 +1,2047 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-14T11:34:16.363Z",
+  "git": {
+    "sha": "3f28e72a25c161024add456b6eda1cb1ca627b98",
+    "shortSha": "3f28e72",
+    "branch": "main",
+    "tags": [],
+    "dirty": [],
+    "configChanged": [],
+    "appChangedSinceBaseline": [
+      "public/food-library/masala_dosa.w480.webp",
+      "src/app/(app)/admin/layout.tsx",
+      "src/app/(app)/kitchen/layout.tsx",
+      "src/app/(app)/platform/layout.tsx",
+      "src/app/(app)/r/[slug]/layout.tsx",
+      "src/app/(app)/r/[slug]/menu/page.tsx",
+      "src/app/(app)/r/[slug]/page.tsx",
+      "src/app/api/admin/revalidate-menu/route.ts",
+      "src/app/api/admin/staff/_shared.ts",
+      "src/app/api/admin/staff/invite/route.ts",
+      "src/app/api/admin/staff/reset-password/route.ts",
+      "src/app/api/admin/translate/route.ts",
+      "src/app/api/platform/_shared.ts",
+      "src/components/admin/OverviewPage.tsx",
+      "src/components/admin/SettingsAdminPage.tsx",
+      "src/components/admin/invoices/hooks.ts",
+      "src/components/admin/orders/hooks.ts",
+      "src/components/admin/shell/useAdminModules.ts",
+      "src/components/admin/venue/InviteDialog.tsx",
+      "src/components/admin/venue/SettingsSections.tsx",
+      "src/components/admin/venue/useVenue.ts",
+      "src/components/admin/venue/venueErrors.ts",
+      "src/components/auth/SignInPage.tsx",
+      "src/components/guest/EntryPage.tsx",
+      "src/components/guest/GuestBootstrap.tsx",
+      "src/components/guest/GuestLocaleFrame.tsx",
+      "src/components/guest/useGuestEntry.ts",
+      "src/components/guest/useMenuBrowse.ts",
+      "src/components/guest/v2/GuestImg.tsx",
+      "src/components/guest/v2/PlateImage.tsx",
+      "src/components/guest/v2/TopBar.tsx",
+      "src/components/kds/KdsOrderDetailSheet.tsx",
+      "src/components/kds/KdsPage.tsx",
+      "src/components/kds/KdsTicketCard.tsx",
+      "src/components/kds/useNow.ts",
+      "src/components/kds/useStableCallback.ts",
+      "src/components/staff/StaffProvider.tsx",
+      "src/components/staff/bootCache.ts",
+      "src/i18n/browser.ts",
+      "src/i18n/catalog.ts",
+      "src/i18n/format.ts",
+      "src/i18n/index.tsx",
+      "src/i18n/locale-detect.ts",
+      "src/i18n/messages/en.ts",
+      "src/i18n/messages/gu.ts",
+      "src/i18n/messages/hi.ts",
+      "src/i18n/messages/modules/account.ts",
+      "src/i18n/messages/modules/adminCatalog.ts",
+      "src/i18n/messages/modules/adminInvoices.ts",
+      "src/i18n/messages/modules/adminLibrary.ts",
+      "src/i18n/messages/modules/adminOrders.ts",
+      "src/i18n/messages/modules/adminShell.ts",
+      "src/i18n/messages/modules/adminVenue.ts",
+      "src/i18n/messages/modules/credentials.ts",
+      "src/i18n/messages/modules/guestDishSheet.ts",
+      "src/i18n/messages/modules/guestMenuV2.ts",
+      "src/i18n/messages/modules/guestPortal.ts",
+      "src/i18n/messages/modules/kds.ts",
+      "src/i18n/messages/modules/platform.ts",
+      "src/i18n/messages/ns/account/en.ts",
+      "src/i18n/messages/ns/account/gu.ts",
+      "src/i18n/messages/ns/account/hi.ts",
+      "src/i18n/messages/ns/adminCatalog/en.ts",
+      "src/i18n/messages/ns/adminCatalog/gu.ts",
+      "src/i18n/messages/ns/adminCatalog/hi.ts",
+      "src/i18n/messages/ns/adminInvoices/en.ts",
+      "src/i18n/messages/ns/adminInvoices/gu.ts",
+      "src/i18n/messages/ns/adminInvoices/hi.ts",
+      "src/i18n/messages/ns/adminLibrary/en.ts",
+      "src/i18n/messages/ns/adminLibrary/gu.ts",
+      "src/i18n/messages/ns/adminLibrary/hi.ts",
+      "src/i18n/messages/ns/adminOrders/en.ts",
+      "src/i18n/messages/ns/adminOrders/gu.ts",
+      "src/i18n/messages/ns/adminOrders/hi.ts",
+      "src/i18n/messages/ns/adminShell/en.ts",
+      "src/i18n/messages/ns/adminShell/gu.ts",
+      "src/i18n/messages/ns/adminShell/hi.ts",
+      "src/i18n/messages/ns/adminVenue/en.ts",
+      "src/i18n/messages/ns/adminVenue/gu.ts",
+      "src/i18n/messages/ns/adminVenue/hi.ts",
+      "src/i18n/messages/ns/cart/en.ts",
+      "src/i18n/messages/ns/cart/gu.ts",
+      "src/i18n/messages/ns/cart/hi.ts",
+      "src/i18n/messages/ns/common/en.ts",
+      "src/i18n/messages/ns/common/gu.ts",
+      "src/i18n/messages/ns/common/hi.ts",
+      "src/i18n/messages/ns/credentials/en.ts",
+      "src/i18n/messages/ns/credentials/gu.ts",
+      "src/i18n/messages/ns/credentials/hi.ts",
+      "src/i18n/messages/ns/customer/en.ts",
+      "src/i18n/messages/ns/customer/gu.ts",
+      "src/i18n/messages/ns/customer/hi.ts",
+      "src/i18n/messages/ns/dietary/en.ts",
+      "src/i18n/messages/ns/dietary/gu.ts",
+      "src/i18n/messages/ns/dietary/hi.ts",
+      "src/i18n/messages/ns/entry/en.ts",
+      "src/i18n/messages/ns/entry/gu.ts",
+      "src/i18n/messages/ns/entry/hi.ts",
+      "src/i18n/messages/ns/guestDishSheet/en.ts",
+      "src/i18n/messages/ns/guestDishSheet/gu.ts",
+      "src/i18n/messages/ns/guestDishSheet/hi.ts",
+      "src/i18n/messages/ns/guestMenuV2/en.ts",
+      "src/i18n/messages/ns/guestMenuV2/gu.ts",
+      "src/i18n/messages/ns/guestMenuV2/hi.ts",
+      "src/i18n/messages/ns/guestPortal/en.ts",
+      "src/i18n/messages/ns/guestPortal/gu.ts",
+      "src/i18n/messages/ns/guestPortal/hi.ts",
+      "src/i18n/messages/ns/hub/en.ts",
+      "src/i18n/messages/ns/hub/gu.ts",
+      "src/i18n/messages/ns/hub/hi.ts",
+      "src/i18n/messages/ns/kds/en.ts",
+      "src/i18n/messages/ns/kds/gu.ts",
+      "src/i18n/messages/ns/kds/hi.ts",
+      "src/i18n/messages/ns/menu/en.ts",
+      "src/i18n/messages/ns/menu/gu.ts",
+      "src/i18n/messages/ns/menu/hi.ts",
+      "src/i18n/messages/ns/notFound/en.ts",
+      "src/i18n/messages/ns/notFound/gu.ts",
+      "src/i18n/messages/ns/notFound/hi.ts",
+      "src/i18n/messages/ns/order/en.ts",
+      "src/i18n/messages/ns/order/gu.ts",
+      "src/i18n/messages/ns/order/hi.ts",
+      "src/i18n/messages/ns/orders/en.ts",
+      "src/i18n/messages/ns/orders/gu.ts",
+      "src/i18n/messages/ns/orders/hi.ts",
+      "src/i18n/messages/ns/platform/en.ts",
+      "src/i18n/messages/ns/platform/gu.ts",
+      "src/i18n/messages/ns/platform/hi.ts",
+      "src/i18n/messages/ns/signIn/en.ts",
+      "src/i18n/messages/ns/signIn/gu.ts",
+      "src/i18n/messages/ns/signIn/hi.ts",
+      "src/i18n/messages/ns/theme/en.ts",
+      "src/i18n/messages/ns/theme/gu.ts",
+      "src/i18n/messages/ns/theme/hi.ts",
+      "src/i18n/messages/ns/ticket/en.ts",
+      "src/i18n/messages/ns/ticket/gu.ts",
+      "src/i18n/messages/ns/ticket/hi.ts",
+      "src/i18n/messages/ns/waiter/en.ts",
+      "src/i18n/messages/ns/waiter/gu.ts",
+      "src/i18n/messages/ns/waiter/hi.ts",
+      "src/i18n/messages/types.ts",
+      "src/i18n/registry.ts",
+      "src/i18n/server.ts",
+      "src/i18n/surfaces/admin.en.ts",
+      "src/i18n/surfaces/admin.gu.ts",
+      "src/i18n/surfaces/admin.hi.ts",
+      "src/i18n/surfaces/admin.ts",
+      "src/i18n/surfaces/auth.en.ts",
+      "src/i18n/surfaces/auth.gu.ts",
+      "src/i18n/surfaces/auth.hi.ts",
+      "src/i18n/surfaces/auth.ts",
+      "src/i18n/surfaces/base.en.ts",
+      "src/i18n/surfaces/base.gu.ts",
+      "src/i18n/surfaces/base.hi.ts",
+      "src/i18n/surfaces/base.ts",
+      "src/i18n/surfaces/guest.en.ts",
+      "src/i18n/surfaces/guest.gu.ts",
+      "src/i18n/surfaces/guest.hi.ts",
+      "src/i18n/surfaces/guest.ts",
+      "src/i18n/surfaces/keys.generated.ts",
+      "src/i18n/surfaces/kitchen.en.ts",
+      "src/i18n/surfaces/kitchen.gu.ts",
+      "src/i18n/surfaces/kitchen.hi.ts",
+      "src/i18n/surfaces/kitchen.ts",
+      "src/i18n/surfaces/loaders.ts",
+      "src/i18n/surfaces/meta.ts",
+      "src/i18n/surfaces/platform.en.ts",
+      "src/i18n/surfaces/platform.gu.ts",
+      "src/i18n/surfaces/platform.hi.ts",
+      "src/i18n/surfaces/platform.ts",
+      "src/lib/auth/claims.ts",
+      "src/lib/demo/events.ts",
+      "src/lib/demo/sign-in-dishes.ts",
+      "src/lib/demo/slugs.ts",
+      "src/lib/flags.ts",
+      "src/lib/food-library/host-picture.ts",
+      "src/lib/guest/render.tsx",
+      "src/lib/guest/server-data.ts",
+      "src/lib/guest/ssr-optout.ts",
+      "src/lib/guest/structural.ts",
+      "src/lib/guest/theme-css.ts",
+      "src/lib/media/make-thumb.ts",
+      "src/lib/media/thumb.ts",
+      "src/lib/services/auth.ts",
+      "src/lib/services/demo-facade.ts",
+      "src/lib/services/index.ts",
+      "src/lib/services/mock/admin-invoices.ts",
+      "src/lib/services/mock/admin-venue.ts",
+      "src/lib/services/mock/db.ts",
+      "src/lib/services/mock/demo-data.ts",
+      "src/lib/services/mock/index.ts",
+      "src/lib/services/supabase/admin.ts",
+      "src/lib/services/supabase/index.ts",
+      "src/lib/services/supabase/kitchen-state.ts",
+      "src/lib/services/supabase/kitchen.ts",
+      "src/lib/services/supabase/revalidate.ts",
+      "src/lib/services/types.ts",
+      "src/lib/table-param.ts",
+      "src/lib/venue-errors.ts",
+      "src/middleware.ts",
+      "vercel.json"
+    ],
+    "baselineTag": "d43f3c0"
+  },
+  "target": {
+    "baseUrl": "https://www.restonu.in",
+    "remote": true,
+    "distDir": null,
+    "buildId": "8UG3L60_83VjCiRZJlNpr",
+    "buildNote": null
+  },
+  "machine": {
+    "os": "Windows_NT 10.0.26300",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "cores": 12,
+    "ramGb": 16,
+    "node": "v22.14.0",
+    "browser": "chromium 159.0.8154.6",
+    "playwright": "1.65.1",
+    "channel": "bundled-or-chrome",
+    "note": null
+  },
+  "device": {
+    "viewport": {
+      "width": 412,
+      "height": 823
+    },
+    "deviceScaleFactor": 1.75,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+    "locale": "en-IN",
+    "timezoneId": "Asia/Kolkata"
+  },
+  "profile": {
+    "name": "gate",
+    "cpuRate": 4,
+    "network": {
+      "label": "Slow 4G (Lighthouse mobileSlow4G, devtools-applied)",
+      "latency": 562.5,
+      "downloadThroughput": 188743,
+      "uploadThroughput": 86400
+    }
+  },
+  "settings": {
+    "n": 3,
+    "maxN": 9,
+    "extend": true
+  },
+  "bench": {
+    "median": 59.4,
+    "min": 48.3,
+    "max": 82.8,
+    "n": 9
+  },
+  "cells": {
+    "guest-qr|cold": {
+      "id": "guest-qr",
+      "title": "/r/raju QR entry (v2 menu)",
+      "route": "/r/raju?menu=v2&table=2&t=<token>",
+      "cache": "cold",
+      "extended": true,
+      "samples": [
+        {
+          "ok": true,
+          "benchMs": 82.8,
+          "wallMs": 12206,
+          "metrics": {
+            "usableMs": 2624.8,
+            "ttfbMs": 612.3,
+            "fcp": 1868,
+            "lcp": 2956,
+            "lcpTtfb": 612.3,
+            "lcpLoadDelay": 525.1,
+            "lcpLoadDuration": 1782.4,
+            "lcpRenderDelay": 36.2,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 5562,
+            "longTaskCount": 10,
+            "longTaskMaxMs": 1695,
+            "domContentLoadedMs": 1995.3,
+            "loadEventMs": 8459.1,
+            "documents": 1,
+            "requests": 42,
+            "transferKb": 977.14,
+            "jsTransferBytes": 444713,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000589,
+              "Document": 27943,
+              "Font": 262250,
+              "Stylesheet": 22787,
+              "Script": 444713,
+              "Image": 242896
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 6,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 1742.7,
+              "menuShellMs": 2624.2
+            },
+            "cdp": {
+              "scriptMs": 3824.1,
+              "layoutMs": 1399.4,
+              "styleMs": 270.5,
+              "taskMs": 8556.3,
+              "heapMb": 11.1,
+              "nodes": 467
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27943,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::bcm6g-1797248068256-bc5b64ce9850",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 63.6,
+          "wallMs": 9228,
+          "metrics": {
+            "usableMs": 3591,
+            "ttfbMs": 619.4,
+            "fcp": 2876,
+            "lcp": 4648,
+            "lcpTtfb": 619.4,
+            "lcpLoadDelay": 490.8,
+            "lcpLoadDuration": 3519.7,
+            "lcpRenderDelay": 18.1,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 2517,
+            "longTaskCount": 5,
+            "longTaskMaxMs": 1621,
+            "domContentLoadedMs": 3029.8,
+            "loadEventMs": 8591.5,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.87,
+            "jsTransferBytes": 444853,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000310,
+              "Document": 27937,
+              "Font": 262108,
+              "Stylesheet": 22786,
+              "Script": 444853,
+              "Image": 242626
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2747.5,
+              "menuShellMs": 3589.7
+            },
+            "cdp": {
+              "scriptMs": 753.4,
+              "layoutMs": 1003.7,
+              "styleMs": 91.1,
+              "taskMs": 4579.9,
+              "heapMb": 8.7,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27937,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::fmmnm-1797248081222-fdcb012a495e",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 49.2,
+          "wallMs": 8692,
+          "metrics": {
+            "usableMs": 3789,
+            "ttfbMs": 604.5,
+            "fcp": 2904,
+            "lcp": 4528,
+            "lcpTtfb": 604.5,
+            "lcpLoadDelay": 323.9,
+            "lcpLoadDuration": 3586.1,
+            "lcpRenderDelay": 13.5,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 1964,
+            "longTaskCount": 4,
+            "longTaskMaxMs": 1103,
+            "domContentLoadedMs": 3047.1,
+            "loadEventMs": 7853,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.96,
+            "jsTransferBytes": 444858,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000404,
+              "Document": 27964,
+              "Font": 262143,
+              "Stylesheet": 22786,
+              "Script": 444858,
+              "Image": 242653
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2813.3,
+              "menuShellMs": 3788.8
+            },
+            "cdp": {
+              "scriptMs": 1160.7,
+              "layoutMs": 938.1,
+              "styleMs": 144.9,
+              "taskMs": 4277.8,
+              "heapMb": 9.9,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27964,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::m7ws6-1797248091464-7b09c39b399c",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 63.7,
+          "wallMs": 10114,
+          "metrics": {
+            "usableMs": 3657.1,
+            "ttfbMs": 601.2,
+            "fcp": 2876,
+            "lcp": 4572,
+            "lcpTtfb": 601.2,
+            "lcpLoadDelay": 342.6,
+            "lcpLoadDuration": 3603.8,
+            "lcpRenderDelay": 24.4,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 3276,
+            "longTaskCount": 4,
+            "longTaskMaxMs": 2166,
+            "domContentLoadedMs": 3051.3,
+            "loadEventMs": 9182,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 977.16,
+            "jsTransferBytes": 444827,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000608,
+              "Document": 27969,
+              "Font": 262149,
+              "Stylesheet": 22786,
+              "Script": 444827,
+              "Image": 242877
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2755.3,
+              "menuShellMs": 3657
+            },
+            "cdp": {
+              "scriptMs": 1372.9,
+              "layoutMs": 968.5,
+              "styleMs": 130.6,
+              "taskMs": 5638.5,
+              "heapMb": 9.4,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27969,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::fvm7x-1797248101319-b3d3bf470ddb",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": false,
+          "benchMs": 72.1,
+          "wallMs": 9451,
+          "metrics": {
+            "usableMs": 3938.3,
+            "ttfbMs": 609.5,
+            "fcp": 2956,
+            "lcp": 4596,
+            "lcpTtfb": 609.5,
+            "lcpLoadDelay": 250.3,
+            "lcpLoadDuration": 3711.3,
+            "lcpRenderDelay": 24.9,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 2971,
+            "longTaskCount": 5,
+            "longTaskMaxMs": 1530,
+            "domContentLoadedMs": 3097.5,
+            "loadEventMs": 8949.1,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.96,
+            "jsTransferBytes": 444859,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000406,
+              "Document": 27956,
+              "Font": 262166,
+              "Stylesheet": 22785,
+              "Script": 444859,
+              "Image": 242640
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2810.1,
+              "menuShellMs": 3938
+            },
+            "cdp": {
+              "scriptMs": 960.4,
+              "layoutMs": 1208,
+              "styleMs": 158.6,
+              "taskMs": 5045.5,
+              "heapMb": 8.2,
+              "nodes": 407
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27956,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::sxkvb-1797248112550-7a4b064f46d2",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 72.1 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": false,
+          "benchMs": 82.6,
+          "wallMs": 10431,
+          "metrics": {
+            "usableMs": 4517,
+            "ttfbMs": 614.2,
+            "fcp": 3220,
+            "lcp": 4688,
+            "lcpTtfb": 614.2,
+            "lcpLoadDelay": 313.3,
+            "lcpLoadDuration": 3544.2,
+            "lcpRenderDelay": 216.3,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 3628,
+            "longTaskCount": 5,
+            "longTaskMaxMs": 1861,
+            "domContentLoadedMs": 3463.3,
+            "loadEventMs": 8853.6,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 977.2,
+            "jsTransferBytes": 444861,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000652,
+              "Document": 27937,
+              "Font": 262153,
+              "Stylesheet": 22786,
+              "Script": 444861,
+              "Image": 242915
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2938.4,
+              "menuShellMs": 4516.1
+            },
+            "cdp": {
+              "scriptMs": 889,
+              "layoutMs": 1528.5,
+              "styleMs": 348.9,
+              "taskMs": 6172.9,
+              "heapMb": 8.7,
+              "nodes": 407
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27937,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::5f76s-1797248133318-f186dd11eae4",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 82.6 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": false,
+          "benchMs": 91.4,
+          "wallMs": 10026,
+          "metrics": {
+            "usableMs": 4352.6,
+            "ttfbMs": 612,
+            "fcp": 3300,
+            "lcp": 4556,
+            "lcpTtfb": 612,
+            "lcpLoadDelay": 344,
+            "lcpLoadDuration": 3579.9,
+            "lcpRenderDelay": 20.1,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 2937,
+            "longTaskCount": 6,
+            "longTaskMaxMs": 1564,
+            "domContentLoadedMs": 3614.9,
+            "loadEventMs": 8658.1,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.99,
+            "jsTransferBytes": 444855,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000435,
+              "Document": 27993,
+              "Font": 262135,
+              "Stylesheet": 22786,
+              "Script": 444855,
+              "Image": 242666
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 3002.7,
+              "menuShellMs": 4351.7
+            },
+            "cdp": {
+              "scriptMs": 870.4,
+              "layoutMs": 1289.6,
+              "styleMs": 329.8,
+              "taskMs": 5501.3,
+              "heapMb": 9.9,
+              "nodes": 407
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27993,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::h2wl4-1797248153823-f4c9592a1556",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 91.4 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": false,
+          "benchMs": 93,
+          "wallMs": 9874,
+          "metrics": {
+            "usableMs": 5102.4,
+            "ttfbMs": 663.6,
+            "fcp": 2956,
+            "lcp": 5168,
+            "lcpTtfb": 663.6,
+            "lcpLoadDelay": 914,
+            "lcpLoadDuration": 3309.4,
+            "lcpRenderDelay": 281,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 3060,
+            "longTaskCount": 11,
+            "longTaskMaxMs": 1595,
+            "domContentLoadedMs": 3718,
+            "loadEventMs": 8923.9,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 977.28,
+            "jsTransferBytes": 444860,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000735,
+              "Document": 27966,
+              "Font": 262152,
+              "Stylesheet": 22794,
+              "Script": 444860,
+              "Image": 242963
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2677.2,
+              "menuShellMs": 5102.2
+            },
+            "cdp": {
+              "scriptMs": 692.7,
+              "layoutMs": 2111.1,
+              "styleMs": 230.1,
+              "taskMs": 6783.5,
+              "heapMb": 9.4,
+              "nodes": 407
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27966,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::cxqsj-1797248173600-73b1ff408a46",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 93 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": false,
+          "benchMs": 85.5,
+          "wallMs": 10596,
+          "metrics": {
+            "usableMs": 4662.2,
+            "ttfbMs": 617.7,
+            "fcp": 3176,
+            "lcp": 5088,
+            "lcpTtfb": 617.7,
+            "lcpLoadDelay": 265.4,
+            "lcpLoadDuration": 3644.6,
+            "lcpRenderDelay": 560.3,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 3814,
+            "longTaskCount": 6,
+            "longTaskMaxMs": 2174,
+            "domContentLoadedMs": 3355.3,
+            "loadEventMs": 9765.6,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.89,
+            "jsTransferBytes": 444856,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000340,
+              "Document": 27923,
+              "Font": 262131,
+              "Stylesheet": 22786,
+              "Script": 444856,
+              "Image": 242644
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2976.4,
+              "menuShellMs": 4662
+            },
+            "cdp": {
+              "scriptMs": 801.1,
+              "layoutMs": 2257.1,
+              "styleMs": 193.4,
+              "taskMs": 7354,
+              "heapMb": 11,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27923,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::62glr-1797248193568-716b95aaadb0",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 85.5 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": false,
+          "benchMs": 78.5,
+          "wallMs": 10021,
+          "metrics": {
+            "usableMs": 3882.9,
+            "ttfbMs": 607.7,
+            "fcp": 2056,
+            "lcp": 4608,
+            "lcpTtfb": 607.7,
+            "lcpLoadDelay": 360.6,
+            "lcpLoadDuration": 3517,
+            "lcpRenderDelay": 122.7,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 4624,
+            "longTaskCount": 5,
+            "longTaskMaxMs": 1933,
+            "domContentLoadedMs": 2298.1,
+            "loadEventMs": 9564.4,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.91,
+            "jsTransferBytes": 444862,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000354,
+              "Document": 27899,
+              "Font": 262148,
+              "Stylesheet": 22786,
+              "Script": 444862,
+              "Image": 242659
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 1895.5,
+              "menuShellMs": 3879.9
+            },
+            "cdp": {
+              "scriptMs": 1091.6,
+              "layoutMs": 2083.2,
+              "styleMs": 276.7,
+              "taskMs": 7249.2,
+              "heapMb": 8.2,
+              "nodes": 407
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27899,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::72j7s-1797248214426-f31ec83d07d6",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 78.5 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": false,
+          "benchMs": 84.7,
+          "wallMs": 9889,
+          "metrics": {
+            "usableMs": 3826.4,
+            "ttfbMs": 610.3,
+            "fcp": 2776,
+            "lcp": 4824,
+            "lcpTtfb": 610.3,
+            "lcpLoadDelay": 517.9,
+            "lcpLoadDuration": 3532.3,
+            "lcpRenderDelay": 163.5,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 3547,
+            "longTaskCount": 4,
+            "longTaskMaxMs": 1676,
+            "domContentLoadedMs": 2959,
+            "loadEventMs": 9295.7,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.96,
+            "jsTransferBytes": 444855,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000412,
+              "Document": 27964,
+              "Font": 262130,
+              "Stylesheet": 22786,
+              "Script": 444855,
+              "Image": 242677
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2637.6,
+              "menuShellMs": 3825.1
+            },
+            "cdp": {
+              "scriptMs": 1164.2,
+              "layoutMs": 1426.7,
+              "styleMs": 248.2,
+              "taskMs": 6006.9,
+              "heapMb": 8.6,
+              "nodes": 407
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27964,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::2kqqr-1797248234707-f3973d5f4529",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          },
+          "discarded": "CPU benchmark 84.7 ms vs 49.2 ms at best: the machine was busy"
+        },
+        {
+          "ok": true,
+          "benchMs": 59.4,
+          "wallMs": 8845,
+          "metrics": {
+            "usableMs": 3983.2,
+            "ttfbMs": 606.2,
+            "fcp": 2976,
+            "lcp": 4508,
+            "lcpTtfb": 606.2,
+            "lcpLoadDelay": 217.9,
+            "lcpLoadDuration": 3659.8,
+            "lcpRenderDelay": 24.1,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 2276,
+            "longTaskCount": 4,
+            "longTaskMaxMs": 1031,
+            "domContentLoadedMs": 3157.4,
+            "loadEventMs": 7994.4,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.88,
+            "jsTransferBytes": 444863,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000324,
+              "Document": 27896,
+              "Font": 262149,
+              "Stylesheet": 22786,
+              "Script": 444863,
+              "Image": 242630
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2842.8,
+              "menuShellMs": 3982.4
+            },
+            "cdp": {
+              "scriptMs": 1185.6,
+              "layoutMs": 1141.9,
+              "styleMs": 172.5,
+              "taskMs": 4922.2,
+              "heapMb": 12.7,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27896,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::7hxfw-1797248254608-b528e91cdf39",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 50.3,
+          "wallMs": 8416,
+          "metrics": {
+            "usableMs": 3336.9,
+            "ttfbMs": 629.2,
+            "fcp": 2788,
+            "lcp": 4692,
+            "lcpTtfb": 629.2,
+            "lcpLoadDelay": 349.3,
+            "lcpLoadDuration": 3700,
+            "lcpRenderDelay": 13.5,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 1609,
+            "longTaskCount": 8,
+            "longTaskMaxMs": 605,
+            "domContentLoadedMs": 2803.9,
+            "loadEventMs": 7175.7,
+            "documents": 1,
+            "requests": 42,
+            "transferKb": 976.92,
+            "jsTransferBytes": 444853,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000365,
+              "Document": 27974,
+              "Font": 262124,
+              "Stylesheet": 22786,
+              "Script": 444853,
+              "Image": 242628
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 6,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2736.3,
+              "menuShellMs": 3336.5
+            },
+            "cdp": {
+              "scriptMs": 1303.2,
+              "layoutMs": 482.9,
+              "styleMs": 172.5,
+              "taskMs": 3422,
+              "heapMb": 11.3,
+              "nodes": 467
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju/menu",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27974,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::mk65h-1797248264412-7fc470dd7fb7",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 49.2,
+          "wallMs": 8734,
+          "metrics": {
+            "usableMs": 4024.2,
+            "ttfbMs": 599.3,
+            "fcp": 2992,
+            "lcp": 4476,
+            "lcpTtfb": 599.3,
+            "lcpLoadDelay": 198.2,
+            "lcpLoadDuration": 3659.5,
+            "lcpRenderDelay": 19,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 2563,
+            "longTaskCount": 4,
+            "longTaskMaxMs": 1184,
+            "domContentLoadedMs": 3075.4,
+            "loadEventMs": 7944.9,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.93,
+            "jsTransferBytes": 444856,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000379,
+              "Document": 27964,
+              "Font": 262130,
+              "Stylesheet": 22789,
+              "Script": 444856,
+              "Image": 242640
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2894.5,
+              "menuShellMs": 4015.9
+            },
+            "cdp": {
+              "scriptMs": 1183.8,
+              "layoutMs": 1215,
+              "styleMs": 163.2,
+              "taskMs": 4735.5,
+              "heapMb": 10.7,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27964,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::m7ws6-1797248273763-9e9cd0d1aa8c",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 48.3,
+          "wallMs": 8669,
+          "metrics": {
+            "usableMs": 3922.6,
+            "ttfbMs": 604.5,
+            "fcp": 3008,
+            "lcp": 4464,
+            "lcpTtfb": 604.5,
+            "lcpLoadDelay": 290.1,
+            "lcpLoadDuration": 3552.9,
+            "lcpRenderDelay": 16.5,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 1916,
+            "longTaskCount": 4,
+            "longTaskMaxMs": 859,
+            "domContentLoadedMs": 3138.6,
+            "loadEventMs": 7607.2,
+            "documents": 1,
+            "requests": 41,
+            "transferKb": 976.91,
+            "jsTransferBytes": 444852,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000360,
+              "Document": 27942,
+              "Font": 262129,
+              "Stylesheet": 22785,
+              "Script": 444852,
+              "Image": 242652
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 5,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2880.1,
+              "menuShellMs": 3921.4
+            },
+            "cdp": {
+              "scriptMs": 1339.2,
+              "layoutMs": 1064.6,
+              "styleMs": 131.3,
+              "taskMs": 4434.2,
+              "heapMb": 12.8,
+              "nodes": 409
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27942,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::tjtlh-1797248283518-aa41dadb8376",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        },
+        {
+          "ok": true,
+          "benchMs": 63.3,
+          "wallMs": 9326,
+          "metrics": {
+            "usableMs": 3709.5,
+            "ttfbMs": 704,
+            "fcp": 2948,
+            "lcp": 4740,
+            "lcpTtfb": 704,
+            "lcpLoadDelay": 300.5,
+            "lcpLoadDuration": 3723.8,
+            "lcpRenderDelay": 11.7,
+            "cls": 0,
+            "inp": null,
+            "tbtProxy": 2717,
+            "longTaskCount": 6,
+            "longTaskMaxMs": 789,
+            "domContentLoadedMs": 3032.9,
+            "loadEventMs": 7604.2,
+            "documents": 1,
+            "requests": 42,
+            "transferKb": 976.88,
+            "jsTransferBytes": 444860,
+            "jsRequests": 24,
+            "jsDecodedBytes": 1423131,
+            "cachedResponses": 0,
+            "bytes": {
+              "total": 1000327,
+              "Document": 27911,
+              "Font": 262131,
+              "Stylesheet": 22786,
+              "Script": 444860,
+              "Image": 242639
+            },
+            "requestsByType": {
+              "Document": 1,
+              "Font": 6,
+              "Stylesheet": 4,
+              "Script": 24,
+              "Image": 7
+            },
+            "supabase": {
+              "requests": 0,
+              "preflights": 0,
+              "beforeUsable": 0,
+              "serialDepth": 0,
+              "serialDepthBeforeUsable": 0,
+              "rpcCalls": 0,
+              "rpcResponseBytes": 0,
+              "rpcResponseDecodedBytes": 0,
+              "websockets": 0
+            },
+            "firsts": {
+              "splashMs": 2848.1,
+              "menuShellMs": 3708.7
+            },
+            "cdp": {
+              "scriptMs": 1681.1,
+              "layoutMs": 925,
+              "styleMs": 202.4,
+              "taskMs": 4428,
+              "heapMb": 11.4,
+              "nodes": 467
+            }
+          },
+          "info": {
+            "finalUrl": "/r/raju?menu=v2&table=2&t=<token>",
+            "lcpTarget": "img.object-cover",
+            "lcpUrl": "https://kmqdezdtwlzwziajcpyg.supabase.co/storage/v1/object/public/media/ab7ae61d-7896-4d1d-a57d-9d2838bb0c2b/dishes/raju-black-plates/pav-bhaji.w480.webp",
+            "lcpTag": "IMG",
+            "document": {
+              "status": 200,
+              "encoded": 27911,
+              "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+              "vercelId": "bom1::bom1::5tvst-1797248293610-bb28f7fc8fdd",
+              "vercelCache": "MISS",
+              "serverTiming": null
+            },
+            "supabaseByName": {},
+            "calls": [],
+            "pageErrors": [],
+            "path": "/r/raju?menu=v2&table=2&t=<token>"
+          }
+        }
+      ],
+      "n": 9,
+      "failed": 0,
+      "discarded": 7,
+      "noisy": 0,
+      "summary": {
+        "usableMs": {
+          "n": 9,
+          "median": 3709.5,
+          "p75": 3922.6,
+          "min": 2624.8,
+          "max": 4024.2,
+          "mad": 213.0999999999999
+        },
+        "ttfbMs": {
+          "n": 9,
+          "median": 606.2,
+          "p75": 619.4,
+          "min": 599.3,
+          "max": 704,
+          "mad": 6.099999999999909
+        },
+        "fcp": {
+          "n": 9,
+          "median": 2904,
+          "p75": 2976,
+          "min": 1868,
+          "max": 3008,
+          "mad": 72
+        },
+        "lcp": {
+          "n": 9,
+          "median": 4528,
+          "p75": 4648,
+          "min": 2956,
+          "max": 4740,
+          "mad": 64
+        },
+        "lcpTtfb": {
+          "n": 9,
+          "median": 606.2,
+          "p75": 619.4,
+          "min": 599.3,
+          "max": 704,
+          "mad": 6.099999999999909
+        },
+        "lcpLoadDelay": {
+          "n": 9,
+          "median": 323.9,
+          "p75": 349.3,
+          "min": 198.2,
+          "max": 525.1,
+          "mad": 33.799999999999955
+        },
+        "lcpLoadDuration": {
+          "n": 9,
+          "median": 3603.8,
+          "p75": 3659.8,
+          "min": 1782.4,
+          "max": 3723.8,
+          "mad": 56
+        },
+        "lcpRenderDelay": {
+          "n": 9,
+          "median": 18.1,
+          "p75": 24.1,
+          "min": 11.7,
+          "max": 36.2,
+          "mad": 4.600000000000001
+        },
+        "cls": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "tbtProxy": {
+          "n": 9,
+          "median": 2517,
+          "p75": 2717,
+          "min": 1609,
+          "max": 5562,
+          "mad": 553
+        },
+        "longTaskCount": {
+          "n": 9,
+          "median": 4,
+          "p75": 6,
+          "min": 4,
+          "max": 10,
+          "mad": 0
+        },
+        "longTaskMaxMs": {
+          "n": 9,
+          "median": 1103,
+          "p75": 1621,
+          "min": 605,
+          "max": 2166,
+          "mad": 314
+        },
+        "domContentLoadedMs": {
+          "n": 9,
+          "median": 3047.1,
+          "p75": 3075.4,
+          "min": 1995.3,
+          "max": 3157.4,
+          "mad": 28.300000000000182
+        },
+        "loadEventMs": {
+          "n": 9,
+          "median": 7944.9,
+          "p75": 8459.1,
+          "min": 7175.7,
+          "max": 9182,
+          "mad": 340.6999999999998
+        },
+        "documents": {
+          "n": 9,
+          "median": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "mad": 0
+        },
+        "requests": {
+          "n": 9,
+          "median": 41,
+          "p75": 42,
+          "min": 41,
+          "max": 42,
+          "mad": 0
+        },
+        "transferKb": {
+          "n": 9,
+          "median": 976.92,
+          "p75": 976.96,
+          "min": 976.87,
+          "max": 977.16,
+          "mad": 0.03999999999996362
+        },
+        "jsTransferBytes": {
+          "n": 9,
+          "median": 444853,
+          "p75": 444858,
+          "min": 444713,
+          "max": 444863,
+          "mad": 5
+        },
+        "jsRequests": {
+          "n": 9,
+          "median": 24,
+          "p75": 24,
+          "min": 24,
+          "max": 24,
+          "mad": 0
+        },
+        "jsDecodedBytes": {
+          "n": 9,
+          "median": 1423131,
+          "p75": 1423131,
+          "min": 1423131,
+          "max": 1423131,
+          "mad": 0
+        },
+        "cachedResponses": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "bytes.total": {
+          "n": 9,
+          "median": 1000365,
+          "p75": 1000404,
+          "min": 1000310,
+          "max": 1000608,
+          "mad": 39
+        },
+        "bytes.Document": {
+          "n": 9,
+          "median": 27943,
+          "p75": 27964,
+          "min": 27896,
+          "max": 27974,
+          "mad": 21
+        },
+        "bytes.Font": {
+          "n": 9,
+          "median": 262131,
+          "p75": 262149,
+          "min": 262108,
+          "max": 262250,
+          "mad": 12
+        },
+        "bytes.Stylesheet": {
+          "n": 9,
+          "median": 22786,
+          "p75": 22786,
+          "min": 22785,
+          "max": 22789,
+          "mad": 0
+        },
+        "bytes.Script": {
+          "n": 9,
+          "median": 444853,
+          "p75": 444858,
+          "min": 444713,
+          "max": 444863,
+          "mad": 5
+        },
+        "bytes.Image": {
+          "n": 9,
+          "median": 242640,
+          "p75": 242653,
+          "min": 242626,
+          "max": 242896,
+          "mad": 12
+        },
+        "requestsByType.Document": {
+          "n": 9,
+          "median": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "mad": 0
+        },
+        "requestsByType.Font": {
+          "n": 9,
+          "median": 5,
+          "p75": 6,
+          "min": 5,
+          "max": 6,
+          "mad": 0
+        },
+        "requestsByType.Stylesheet": {
+          "n": 9,
+          "median": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "mad": 0
+        },
+        "requestsByType.Script": {
+          "n": 9,
+          "median": 24,
+          "p75": 24,
+          "min": 24,
+          "max": 24,
+          "mad": 0
+        },
+        "requestsByType.Image": {
+          "n": 9,
+          "median": 7,
+          "p75": 7,
+          "min": 7,
+          "max": 7,
+          "mad": 0
+        },
+        "supabase.requests": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.preflights": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.beforeUsable": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.serialDepth": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.serialDepthBeforeUsable": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.rpcCalls": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.rpcResponseBytes": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.rpcResponseDecodedBytes": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "supabase.websockets": {
+          "n": 9,
+          "median": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "mad": 0
+        },
+        "firsts.splashMs": {
+          "n": 9,
+          "median": 2813.3,
+          "p75": 2848.1,
+          "min": 1742.7,
+          "max": 2894.5,
+          "mad": 65.80000000000018
+        },
+        "firsts.menuShellMs": {
+          "n": 9,
+          "median": 3708.7,
+          "p75": 3921.4,
+          "min": 2624.2,
+          "max": 4015.9,
+          "mad": 212.70000000000027
+        },
+        "cdp.scriptMs": {
+          "n": 9,
+          "median": 1303.2,
+          "p75": 1372.9,
+          "min": 753.4,
+          "max": 3824.1,
+          "mad": 119.40000000000009
+        },
+        "cdp.layoutMs": {
+          "n": 9,
+          "median": 1003.7,
+          "p75": 1141.9,
+          "min": 482.9,
+          "max": 1399.4,
+          "mad": 78.70000000000005
+        },
+        "cdp.styleMs": {
+          "n": 9,
+          "median": 163.2,
+          "p75": 172.5,
+          "min": 91.1,
+          "max": 270.5,
+          "mad": 31.899999999999977
+        },
+        "cdp.taskMs": {
+          "n": 9,
+          "median": 4579.9,
+          "p75": 4922.2,
+          "min": 3422,
+          "max": 8556.3,
+          "mad": 302.09999999999945
+        },
+        "cdp.heapMb": {
+          "n": 9,
+          "median": 11.1,
+          "p75": 11.4,
+          "min": 8.7,
+          "max": 12.8,
+          "mad": 1.1999999999999993
+        },
+        "cdp.nodes": {
+          "n": 9,
+          "median": 409,
+          "p75": 467,
+          "min": 409,
+          "max": 467,
+          "mad": 0
+        }
+      },
+      "spread": {
+        "usableMs": 0.3772476074942714,
+        "lcp": 0.39399293286219084
+      }
+    }
+  }
+}

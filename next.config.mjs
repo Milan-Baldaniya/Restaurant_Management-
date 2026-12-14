@@ -35,6 +35,8 @@ const nextConfig = (phase) => ({
   // leave a half-built .next behind. NEXT_DIST_DIR still overrides both.
   distDir: process.env.NEXT_DIST_DIR || (phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next'),
   poweredByHeader: false,
+  // Set only when the build runs on Vercel (it sets VERCEL=1): the real-user speed script is mounted only there.
+  env: { NEXT_PUBLIC_ON_VERCEL: process.env.VERCEL ? '1' : '' },
   // A stray package-lock.json higher up the disk made Next guess the wrong project root; this pins it to the folder this file is in.
   outputFileTracingRoot: path.dirname(fileURLToPath(import.meta.url)),
   async headers() {

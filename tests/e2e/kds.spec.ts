@@ -39,24 +39,43 @@ async function openHistory(page: Page) {
   await settle(page);
 }
 
-/** A guest at table 5 orders one dish, in a second page of the same browser context. */
-async function guestOrders(guest: Page, dish = 'dal-makhani') {
+// A guest uses the new guest menu (the default since the V2 rollout): the page shows ONE category at a time, chosen in the band; a dish card
+// opens the dish drawer, whose Order pill adds it; "Call waiter" is a row of the top bar's more menu. The demo dishes below live in these categories.
+const GUEST_CATEGORY: Record<string, string> = { 'dal-makhani': 'cat-mains', 'sweet-lassi': 'cat-drinks' };
+
+/** A guest at table 5 opens the demo menu, in a second page of the same browser context. */
+async function guestOpensMenu(guest: Page) {
   await guest.goto('/r/demo?table=5');
   await guest.waitForURL('**/r/demo/menu');
-  await guest.getByTestId(`dish-${dish}`).getByTestId('add').click();
-  const bar = guest.getByTestId('sticky-cart');
-  if (await bar.isVisible()) await bar.click();
-  else await guest.getByTestId('panel-checkout').click();
+  await expect(guest.getByTestId('menu-v2')).toBeVisible();
+}
+
+/** A guest at table 5 orders one dish, in a second page of the same browser context. */
+async function guestOrders(guest: Page, dish = 'dal-makhani') {
+  await guestOpensMenu(guest);
+  const tab = guest.getByTestId(`category-${GUEST_CATEGORY[dish]}`);
+  await tab.scrollIntoViewIfNeeded();
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-current', 'true');
+  const card = guest.getByTestId(`dish-photo-${dish}`);
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+  await guest.getByTestId('option-add').click();
+  await expect(guest.getByTestId('option-sheet')).toHaveCount(0);
+  // A phone and a tablet have the bar over the menu; from 1200 px the order is docked beside it.
+  await guest.getByTestId('sticky-cart').or(guest.getByTestId('panel-checkout')).filter({ visible: true }).click();
   await guest.waitForURL('**/r/demo/cart');
   await guest.getByTestId('place-order').click();
   await guest.waitForURL('**/r/demo/success?order=*');
 }
 
 async function guestCallsWaiter(guest: Page) {
-  await guest.goto('/r/demo?table=5');
-  await guest.waitForURL('**/r/demo/menu');
-  await guest.getByTestId('call-waiter').filter({ visible: true }).click();
-  await expect(guest.getByTestId('waiter-countdown').filter({ visible: true })).toBeVisible();
+  await guestOpensMenu(guest);
+  await guest.getByTestId('more-menu').click();
+  await expect(guest.getByRole('menu')).toBeVisible();
+  await guest.getByTestId('call-waiter').click();
+  // The menu closes, and the call is told once it has been delivered.
+  await expect(guest.locator('.MuiSnackbar-root')).toContainText('Waiter notified');
 }
 
 test.describe('Board', () => {

@@ -4,6 +4,7 @@ import '@/styles/print.css';
 import type { Metadata } from 'next';
 import { Noto_Sans_Devanagari, Noto_Sans_Gujarati, Roboto_Flex, Roboto_Mono, Roboto_Serif } from 'next/font/google';
 import { BRAND_FIRST_PAINT_CSS } from '@/design-system/theme/brand-css';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import EmotionRegistry from './EmotionRegistry';
 
 // Every face is served from this site (next/font), so no request waits on fonts.googleapis.com, and each is fetched only when text in
