@@ -39,10 +39,15 @@ type Callable = (...args: unknown[]) => unknown;
 type Group = { [name: string]: Callable | Group };
 
 let mockPromise: Promise<Services> | null = null;
+/** The demo services once they have arrived: from then on a call goes straight to them, in the same tick as the click that made it (see lazyMethod). */
+let loadedMock: Services | null = null;
 /** The one load of the demo services; every method shares it. A failed load is forgotten so the next call tries again. */
 function loadMock(): Promise<Services> {
   mockPromise ??= import('./mock').then(
-    (m) => m.mockServices,
+    (m) => {
+      loadedMock = m.mockServices;
+      return m.mockServices;
+    },
     (error: unknown) => {
       mockPromise = null;
       throw error;
@@ -59,9 +64,21 @@ function targetOf(mock: Services, path: string[]): { fn: Callable; owner: unknow
 
 function lazyMethod(path: string[], kind: MethodKind): Callable {
   if (kind === 'async') {
-    return async (...args) => {
-      const { fn, owner } = targetOf(await loadMock(), path);
-      return fn.apply(owner, args);
+    return (...args) => {
+      // Already loaded: call at once, NOT after an await. The demo then changes its data inside the same event handler that asked (a tick on a checklist, a status
+      // button), exactly as the in-memory services did before they were loaded on demand, so the screen updates in that event and not a frame later.
+      if (loadedMock) {
+        try {
+          const { fn, owner } = targetOf(loadedMock, path);
+          return Promise.resolve(fn.apply(owner, args));
+        } catch (error) {
+          return Promise.reject(error);
+        }
+      }
+      return loadMock().then((mock) => {
+        const { fn, owner } = targetOf(mock, path);
+        return fn.apply(owner, args);
+      });
     };
   }
   // A subscription answers at once with its unsubscribe function, so it cannot wait for the load: it starts after it, and a cancel that comes
