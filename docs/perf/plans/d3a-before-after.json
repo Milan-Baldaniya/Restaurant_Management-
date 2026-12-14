@@ -1,0 +1,10 @@
+{
+  "id": "D3a",
+  "change": "app.restaurants_guard(): look the timezone up in pg_timezone_names only when the timezone changes (migration 20261214120000_restaurants_guard_timezone.sql; rollback in supabase/rollbacks/)",
+  "measuredOn": "2026-12-14, live Supabase project kmqdezdtwlzwziajcpyg, e2e-* test restaurant, one `update restaurants set name = name` per sample inside a DO block that always raises (nothing stored), N=10 each, via the Management API",
+  "before": { "medianMs": 59.26, "minMs": 57.53, "maxMs": 64.96, "samples": [57.53, 57.66, 57.9, 58.92, 59.03, 59.26, 59.31, 59.57, 64.82, 64.96] },
+  "after": { "medianMs": 2.62, "minMs": 2.39, "maxMs": 3.68, "samples": [2.39, 2.41, 2.42, 2.55, 2.58, 2.62, 2.74, 2.9, 3.19, 3.68] },
+  "verdict": "gain: new median is outside the old min..max range (2.62 ms vs 57.5-65.0 ms). Cold-cache cost (about 540 ms in the diagnostics run) was not re-measured.",
+  "behaviourChecks": "tests/db/restaurants-guard.test.mjs (4 tests) passed against the OLD function and against the NEW function: unchanged timezone accepted and updated_at stamped; real zone accepted; unknown zone refused with timezone-invalid; slug still locked.",
+  "residual": "The 2.6 ms that remains is the other triggers (audit_row, touch) and the update itself."
+}
