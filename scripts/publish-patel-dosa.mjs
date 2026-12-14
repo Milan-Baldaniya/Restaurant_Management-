@@ -24,13 +24,22 @@ const RESTAURANT = {
 const assets = [
   'logo-generated.png',
   'college-bhel.png', 'kachori-bhel.png',
-  'ghughra-regular.png', 'ghughra-schezwan.png', 'ghughra-cheese.png',
-  'masala-pav.png', 'cheese-masala-pav.png', 'green-chili-pav.png',
+  'green-chili-pav.png',
   'sev-alupuri.png', 'schezwan-alupuri.png', 'cheese-alupuri.png',
   'masala-dosa.png', 'garlic-paper-dosa.png', 'cheese-paper-dosa.png', 'chocolate-paper-dosa.png',
   'mysore-dosa.png', 'paneer-mysore-dosa.png', 'cheese-mysore-dosa.png', 'gotalo-dosa.png',
   'palak-paneer-masala-dosa.png', 'paneer-dosa.png',
 ];
+
+// These overlap with the reusable black-dish assets already generated for the first restaurant.
+// Keep one shared copy instead of uploading a second tenant-scoped copy.
+const sharedAssets = {
+  'ghughra-regular.png': 'shared/menu/ghughra-regular.webp',
+  'ghughra-schezwan.png': 'shared/menu/ghughra-schezwan.webp',
+  'ghughra-cheese.png': 'shared/menu/ghughra-cheese.webp',
+  'masala-pav.png': 'shared/menu/masala-pav.webp',
+  'cheese-masala-pav.png': 'shared/menu/cheese-masala-pav.webp',
+};
 
 const categories = [
   { key: 'bhel', name: 'Bhel', gu: 'ભેલ', hi: 'भेल', icon: 'restaurant' },
@@ -206,7 +215,10 @@ try {
   }))).select('id, name'), 'create categories');
   const categoryId = (name) => categoryRows.find((category) => category.name === name).id;
 
-  const imageUrls = {};
+  const imageUrls = Object.fromEntries(Object.entries(sharedAssets).map(([filename, storagePath]) => [
+    filename,
+    db.storage.from('media').getPublicUrl(storagePath).data.publicUrl,
+  ]));
   for (const filename of assets.filter((filename) => filename !== 'logo-generated.png')) {
     const input = path.join(ASSETS, filename);
     const buffer = await sharp(input).resize(960, 960, { fit: 'cover' }).webp({ quality: 84 }).toBuffer();
