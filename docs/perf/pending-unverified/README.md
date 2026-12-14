@@ -9,6 +9,6 @@ were stopped before they finished, so they were taken out of the code and parked
   full services barrel.
 * **S6** (lazy admin dialogs via `src/lib/lazy.tsx`): /admin/menu 473.3 to 447.6 KB gzip in that build.
 
-To apply: `git apply docs/perf/pending-unverified/g6-s6-modified-files.patch`, copy `new-files/*` back to their paths (the file name is the path with
+To apply: `git apply docs/perf/pending-unverified/g6-s6-modified-files.patch`, copy `new-files/*.txt` back to their paths (drop the `.txt`; the file name is the path with
 `/` replaced by `__`), then run: tsc, unit tests, and e2e on mobile + laptop: ordering, guest-menu-v2, guest-dish-sheet-v2, guest-entry, portal-splash,
 guest-ssr (playwright.ssr.config.ts), admin-catalog (dish editor / import / offer editor dialogs), admin-library, kds. Ship only if all pass.
