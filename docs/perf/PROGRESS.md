@@ -66,8 +66,16 @@ Legend: DONE = implemented AND verified (see column); FLAG-OFF = implemented, ve
 ## 8. Test and measurement results (integrated build `.next-int`, production flags)
 - tsc clean; unit 729/729; DB tests: restaurants-guard 4/4, kitchen-incremental 13/13.
 - `guest-ssr.spec.ts` (mobile + laptop): 40/40 passed.
-- Staff + legacy guest specs (sign-in, admin-shell, kds, guest-menu-v2, portal-splash; mobile + laptop): see "Final" below.
-- Lab LCP/TBT (gate profile): see "Final" below.
+- Staff + legacy guest specs (sign-in, admin-shell, kds, guest-menu-v2, portal-splash; mobile + laptop), first run: 319 passed, 8 skipped, 15 failed (all in kds.spec). Classified: (a) 12 failures use the guest demo page and fail the same way on the BASELINE build (V2 rollout moved the waiter/add buttons; the spec is outdated): kds.spec lines 834, 864, 892, 1062, 1099 (checked on baseline for 834 and 892); (b) 3 failures (276, 481, 698, checklist ticks) were MY regression: the lazy demo facade awaited its module on every call, so the demo updated a frame after the click. Fixed in d8bbef6; baseline 12/12 and fixed build 18/18 on the three specs. Not re-run after the fix: the other guest-driven kds specs and guest-menu-v2/portal-splash/sign-in/admin-shell (they passed in the first run).
+- Forged-cookie probe on the real Edge build (curl): no cookie, garbage cookie and a forged ES256 token with a noise signature all redirect to /admin/login (/platform/login for /platform); the login page stays open (200).
+- Lab, gate profile (4x CPU, Slow 4G), local build d8bbef6 vs baseline da7ccdf, same machine, benchmark 29.8 vs 30.8 ms, guest menu /r/raju?menu=v2&table=2 cold, median of 9 vs 5 (compare.mjs rule: new median outside the old min..max):
+  usable 14.31 s [13.49-16.43] to 2.11 s (-85%); LCP 18.44 s [17.71-19.64] to 2.74 s (-85%); LCP load delay 12.99 s to 0.17 s; LCP load duration 4.87 s to 1.99 s; TBT proxy 5.64 s to 1.55 s; JS transferred 549 KB to 439 KB; requests 53 to 42; Supabase calls before usable 4 to 0; serial depth 2 to 0. admin-login cold: usable 1.58 s to 1.51 s (not significant), JS 571 KB to 487 KB, requests 45 to 48 (the lazy language/namespace chunks; under the regression bar). Kitchen cell: NOT saved (run stopped at the deadline). Absolute gate numbers run about 2.3x Lighthouse's simulated figures; use them only to compare.
+- Production after deploy (commit 4d70cb5, Vercel success 16:17): x-vercel-id bom1::bom1 (was bom1::iad1); Link preconnect header present; first HTML of /r/raju/menu has 7 img tags and 10 .w480 references (it had 0 img); TTFB 0.31-0.79 s over 5 requests from this PC (median ~0.44 s, about the same as before: the page now carries the whole menu in that response, which is the point). A production LCP run (PERF_BASE_URL) was NOT done: out of time.
+- Unit 729/729 at the integrated build; guest-ssr.spec 40/40.
 
 ## 9. Next action
-Final verification, commit in logical groups, push to `main`, check the deploy (`gh api .../status`, then `curl` headers: `x-vercel-id` should show `bom1`), measure production TTFB after the region change. Then, for the owner: phone session 1, and the remaining items in section 4.
+1. Owner: phone session 1 and 2 (docs/perf/REAL-DEVICE.md); fix Supabase Auth site_url (dead alias).
+2. Production LCP run: `$env:PERF_BASE_URL='https://www.restonu.in'; npm run perf:run -- --profiles gate --cells guest-qr --label after-prod` then `node scripts/perf/compare.mjs <file>`.
+3. Finish the baseline (floor/typical profiles, scenarios, platform-customers) and run the kitchen cell after the change.
+4. Verify and flip STAFF_BOOT_CACHE and KDS_INCREMENTAL (each needs a browser run: docs/perf/staff-boot/count.mjs, live-smoke with the flag on).
+5. Remaining items in section 4: G6 (guest-only services, next/dynamic, target 250 KB), G2b icon subset, S6-S10, M6 (Speed Insights, Lighthouse CI).
