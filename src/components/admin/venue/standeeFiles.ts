@@ -1,6 +1,7 @@
 'use client';
 
 import { STANDEE, standeeSvg, type StandeeAssets } from './standee';
+import { venueLogoForFile } from './venueLogo';
 
 // The standee as a file: the SVG with its logo and its two fonts written into it (so it opens the same anywhere, a print shop's computer included), and the PNG
 // drawn from that SVG at 1200 x 1800 pixels, which is exactly 4 x 6 inches at 300 dpi.
@@ -16,10 +17,10 @@ async function dataUri(path: string, type: string): Promise<string> {
 
 let assets: Promise<StandeeAssets> | null = null;
 
-/** The logo and the two fonts as data, read once (about 50 KB). */
+/** The logo and the three fonts as data, read once (about 170 KB). */
 export function standeeAssets(): Promise<StandeeAssets> {
-  assets ??= Promise.all([dataUri('/brand/restonu-logo.png', 'image/png'), dataUri('/fonts/standee/oswald-700.woff2', 'font/woff2'), dataUri('/fonts/standee/montserrat-500.woff2', 'font/woff2')])
-    .then(([logo, oswald, montserrat]) => ({ logo, oswald, montserrat }))
+  assets ??= Promise.all([dataUri('/brand/restonu-logo.png', 'image/png'), dataUri('/fonts/standee/oswald-700.woff2', 'font/woff2'), dataUri('/fonts/standee/montserrat-500.woff2', 'font/woff2'), dataUri('/fonts/standee/baloo-bhai-2-gujarati.woff2', 'font/woff2')])
+    .then(([logo, oswald, montserrat, baloo]) => ({ logo, oswald, montserrat, baloo }))
     .catch((error) => {
       assets = null;
       throw error;
@@ -28,8 +29,9 @@ export function standeeAssets(): Promise<StandeeAssets> {
 }
 
 /** The standee's SVG file text. */
-export async function standeeFileMarkup(url: string, label: string): Promise<string> {
-  return standeeSvg({ url, label, mode: 'file', assets: await standeeAssets() });
+export async function standeeFileMarkup(url: string, label: string, venue?: { name: string; logoUrl?: string | null }): Promise<string> {
+  const [assets, logo] = await Promise.all([standeeAssets(), venueLogoForFile(venue?.logoUrl)]);
+  return standeeSvg({ url, label, venue: venue ? { name: venue.name, logo } : undefined, mode: 'file', assets });
 }
 
 export const standeeSvgBlob = (markup: string) => new Blob([markup], { type: 'image/svg+xml' });

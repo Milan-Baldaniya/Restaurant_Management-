@@ -6,7 +6,7 @@ import { useLocale } from '@/i18n';
 import type { AdminTable } from '@/lib/services/types';
 import { CatalogDialog } from '../catalog/CatalogDialog';
 import { tableUrl } from './qr';
-import { MAX_LABEL_LENGTH, standeeLabel, standeeSvg } from './standee';
+import { MAX_LABEL_LENGTH, standeeLabel, standeeSvg, type StandeeVenue } from './standee';
 import { useTableName } from './TableQrCard';
 
 const px44 = (theme: any) => theme.spacing(11);
@@ -19,12 +19,14 @@ export function TableNameDialog({
   table,
   origin,
   slug,
+  venue,
   onClose,
   onSave,
 }: {
   table: AdminTable;
   origin: string;
   slug: string;
+  venue?: StandeeVenue;
   onClose: () => void;
   onSave: (label: string) => void | Promise<void>;
 }) {
@@ -33,7 +35,7 @@ export function TableNameDialog({
   const [value, setValue] = React.useState(table.label ?? '');
   const [saving, setSaving] = React.useState(false);
   const url = tableUrl(origin, slug, table);
-  const markup = React.useMemo(() => standeeSvg({ url, label: standeeLabel({ number: table.number, label: value }) }), [url, table.number, value]);
+  const markup = React.useMemo(() => standeeSvg({ url, label: standeeLabel({ number: table.number, label: value }), venue }), [url, table.number, value, venue]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();

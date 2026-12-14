@@ -147,9 +147,9 @@ test.describe('Tables', () => {
     // The card is 2:3 (4 x 6 inches) and says what is on the plate: "TABLE NO.05", and "PARCEL" for the parcel counter.
     const box = (await five.getByTestId('qr').boundingBox())!;
     expect(box.width / box.height).toBeCloseTo(2 / 3, 1);
-    await expect(five.getByTestId('qr').locator('text').last()).toHaveText('www.restonu.in');
-    await expect(five.getByTestId('qr').locator('text').nth(2)).toHaveText('TABLE NO.05');
-    await expect(card(page, 0).getByTestId('qr').locator('text').nth(2)).toHaveText('PARCEL');
+    await expect(five.getByTestId('qr').locator('[data-part="url"]')).toHaveText('www.restonu.in');
+    await expect(five.getByTestId('qr').locator('[data-part="label"]')).toHaveText('TABLE NO.05');
+    await expect(card(page, 0).getByTestId('qr').locator('[data-part="label"]')).toHaveText('PARCEL');
     expect(await urlOf(five)).toMatch(/\/r\/demo\?menu=v2&table=5&t=\w{3,}$/);
     expect(await urlOf(card(page, 0))).toMatch(/\/r\/demo\?menu=v2&table=parcel&t=\w{3,}$/);
     await expect(card(page, 0).getByRole('heading', { name: 'Parcel' })).toBeVisible();
@@ -326,23 +326,23 @@ test.describe('Tables', () => {
     await expect(dialog).toContainText('Name on the standee for Table 4');
     await expect(dialog).toContainText('TABLE NO.04');
     await dialog.getByRole('textbox', { name: 'Name on the standee' }).fill('Garden 2');
-    await expect(dialog.getByTestId('name-preview').locator('text').nth(2)).toHaveText('GARDEN 2');
+    await expect(dialog.getByTestId('name-preview').locator('[data-part="label"]')).toHaveText('GARDEN 2');
     // The number and the link are not touched.
     const before = await urlOf(four);
     await dialog.getByTestId('name-save').click();
     await expect(dialog).toBeHidden();
     await expect(page.getByTestId('venue-toast')).toContainText('Name saved for Table 4');
-    await expect(four.getByTestId('qr').locator('text').nth(2)).toHaveText('GARDEN 2');
+    await expect(four.getByTestId('qr').locator('[data-part="label"]')).toHaveText('GARDEN 2');
     expect(await urlOf(four)).toBe(before);
     await expect(four.getByRole('heading', { name: 'Table 4' })).toBeVisible();
 
     await page.reload();
-    await expect(card(page, 4).getByTestId('qr').locator('text').nth(2)).toHaveText('GARDEN 2');
+    await expect(card(page, 4).getByTestId('qr').locator('[data-part="label"]')).toHaveText('GARDEN 2');
 
     await card(page, 4).getByTestId('edit-name').click();
     await page.getByRole('textbox', { name: 'Name on the standee' }).fill('');
     await page.getByTestId('name-save').click();
-    await expect(card(page, 4).getByTestId('qr').locator('text').nth(2)).toHaveText('TABLE NO.04');
+    await expect(card(page, 4).getByTestId('qr').locator('[data-part="label"]')).toHaveText('TABLE NO.04');
   });
 
   test('prints one standee per 4 x 6 inch page, or all of them, with the app hidden', async ({ page }) => {

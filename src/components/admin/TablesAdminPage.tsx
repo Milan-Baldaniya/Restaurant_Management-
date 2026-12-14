@@ -14,6 +14,7 @@ import { saveFile, tableFilename, tableUrl } from './venue/qr';
 import { standeeLabel } from './venue/standee';
 import { standeeFileMarkup, standeePngBlob, standeeSvgBlob } from './venue/standeeFiles';
 import { useResource, useVenue } from './venue/useVenue';
+import { useVenueLogo } from './venue/venueLogo';
 import { changeErrorText } from './venue/venueErrors';
 
 const px44 = (theme: any) => theme.spacing(11);
@@ -30,6 +31,9 @@ export function TablesAdminPage() {
   const nameOf = useTableName();
   const { restaurant, admin } = useVenue();
   const { data, failed, reload, set } = useResource<AdminTable[]>(() => admin.tables.list(restaurant));
+  // The header of every standee reads "restonu x <this restaurant>": its logo when that is a wide mark, otherwise its name.
+  const venueLogo = useVenueLogo(restaurant.logoUrl);
+  const venue = React.useMemo(() => ({ name: restaurant.name, logo: venueLogo }), [restaurant.name, venueLogo]);
   const [origin, setOrigin] = React.useState('');
   const [toast, setToast] = React.useState<string | null>(null);
   const [rotating, setRotating] = React.useState<number | null>(null);
@@ -79,7 +83,7 @@ export function TablesAdminPage() {
   const download = async (number: number, kind: 'svg' | 'png') => {
     try {
       const table = find(number);
-      const markup = await standeeFileMarkup(tableUrl(origin, restaurant.slug, table), standeeLabel(table));
+      const markup = await standeeFileMarkup(tableUrl(origin, restaurant.slug, table), standeeLabel(table), { name: restaurant.name, logoUrl: restaurant.logoUrl });
       saveFile(kind === 'svg' ? standeeSvgBlob(markup) : await standeePngBlob(markup), tableFilename(restaurant.slug, number, kind));
     } catch {
       setToast(t('adminVenue.tables.downloadFailed'));
@@ -137,6 +141,7 @@ export function TablesAdminPage() {
               table={table}
               origin={origin}
               slug={restaurant.slug}
+              venue={venue}
               onActiveChange={(n, on) => void setActive(n, on)}
               onEditName={setEditing}
               onDownload={(n, kind) => void download(n, kind)}
@@ -148,7 +153,7 @@ export function TablesAdminPage() {
         ))}
       </ul>
 
-      {editing !== null ? <TableNameDialog key={editing} table={find(editing)} origin={origin} slug={restaurant.slug} onClose={() => setEditing(null)} onSave={saveName} /> : null}
+      {editing !== null ? <TableNameDialog key={editing} table={find(editing)} origin={origin} slug={restaurant.slug} venue={venue} onClose={() => setEditing(null)} onSave={saveName} /> : null}
 
       <EntDialog
         open={rotating !== null}
@@ -191,7 +196,7 @@ export function TablesAdminPage() {
         {t('adminVenue.tables.deleteBody', { name: deleting === null ? '' : nameOf(deleting) })}
       </EntDialog>
 
-      <QrPrintSheet run={printRun} tables={data} origin={origin} slug={restaurant.slug} onDone={endPrint} />
+      <QrPrintSheet run={printRun} tables={data} origin={origin} slug={restaurant.slug} venue={venue} onDone={endPrint} />
       <VenueToast message={toast} onClose={closeToast} />
     </AdminPage>
   );

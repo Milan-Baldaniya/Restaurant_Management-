@@ -5,7 +5,7 @@ import { EntButton, EntIcon, EntSwitch } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import type { AdminTable } from '@/lib/services/types';
 import { tableUrl } from './qr';
-import { standeeLabel, standeeSvg } from './standee';
+import { standeeLabel, standeeSvg, type StandeeVenue } from './standee';
 
 const px44 = (theme: any) => theme.spacing(11);
 const action = { minHeight: px44, flexGrow: 1 };
@@ -24,6 +24,7 @@ export function TableQrCard({
   table,
   origin,
   slug,
+  venue,
   onActiveChange,
   onEditName,
   onDownload,
@@ -34,6 +35,8 @@ export function TableQrCard({
   table: AdminTable;
   origin: string;
   slug: string;
+  /** The restaurant shown after "restonu x" on the card. */
+  venue?: StandeeVenue;
   onActiveChange: (number: number, isActive: boolean) => void;
   onEditName: (number: number) => void;
   onDownload: (number: number, kind: 'svg' | 'png') => void;
@@ -46,7 +49,7 @@ export function TableQrCard({
   const name = nameOf(table.number);
   const url = tableUrl(origin, slug, table);
   const label = standeeLabel(table);
-  const markup = React.useMemo(() => standeeSvg({ url, label }), [url, label]);
+  const markup = React.useMemo(() => standeeSvg({ url, label, venue }), [url, label, venue]);
   const titleId = `table-${table.number}-title`;
 
   return (

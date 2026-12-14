@@ -1,8 +1,9 @@
 import QRCode from 'qrcode';
 
-// The printable QR standee: the owner's Canva template ("SCAN HERE / ORDER HERE", an orange frame around the code, a yellow plate with the table's name,
-// the Restonu logo, a checker band), redrawn as one SVG at the size of a 4 x 6 inch standee card (1200 x 1800 units = 300 dpi). Every table of every
-// restaurant gets this same design; the only things that change are the QR code (the table's own link) and the name on the yellow plate.
+// The printable QR standee: the owner's Canva template (a header "restonu x <the restaurant>", the Gujarati headline "ભૂખ લાગી છે? / સ્કેન કરો અને મેનુ જુઓ!", an orange
+// frame around the code, a yellow plate with the table's name, a checker band), redrawn as one SVG at the size of a 4 x 6 inch standee card (1200 x 1800 units = 300 dpi).
+// Every table of every restaurant gets this same design; what changes is the QR code (the table's own link), the name on the yellow plate and, in the header, the
+// restaurant itself: its logo when that is a wide mark that reads well beside "restonu x", otherwise its name, sized or broken into two lines to fit. No box is drawn.
 //
 // It is plain markup built by a pure function, so the same drawing serves the preview on the Tables page, the print sheet, the SVG file and the PNG file.
 //   mode 'page'  for a page of the app: the logo and the two fonts come from the app's own files (print.css declares the fonts).
@@ -33,6 +34,9 @@ const TEMPLATE_WIDTH = 1624;
 const K = STANDEE.width / TEMPLATE_WIDTH;
 
 const DISPLAY_FONT = "'Standee Oswald','Noto Sans Devanagari','Noto Sans Gujarati','Oswald',Impact,sans-serif";
+/** The headline's face (rounded and heavy, like the template's) and the stack of a restaurant name: Latin letters use Oswald, Gujarati falls through to Baloo. */
+const GUJARATI_FONT = "'Standee Baloo','Noto Sans Gujarati','Noto Sans Devanagari',sans-serif";
+const NAME_FONT = "'Standee Oswald','Standee Baloo','Noto Sans Gujarati','Noto Sans Devanagari',Impact,sans-serif";
 const TEXT_FONT = "'Standee Montserrat','Montserrat','Noto Sans Devanagari','Noto Sans Gujarati',Arial,sans-serif";
 
 /** Advance widths of Oswald Bold, in em, for the characters a name is usually made of (the name is upper case; from the font file). Any other character is estimated at 0.62 em. */
@@ -117,6 +121,82 @@ export function labelFit(text: string): {
   const fitted = MAX_WIDTH / em;
   if (fitted >= MIN) return { fontSize: Math.floor(fitted), textLength: null };
   return { fontSize: MIN, textLength: MAX_WIDTH };
+}
+
+/** The restaurant's logo as a picture the card can draw: `href` is its address (a data URI in a file), with its real size so the card can tell whether it fits. */
+export interface VenueLogo {
+  href: string;
+  width: number;
+  height: number;
+}
+export interface StandeeVenue {
+  name: string;
+  logo?: VenueLogo | null;
+}
+/** The longest restaurant name the header uses (a longer one is cut). */
+export const MAX_VENUE_NAME = 60;
+/** The header's mark is at most this wide and this tall (template units, 1624 wide); no box is drawn around it. */
+const MARK = { w: 469, h: 150 } as const;
+/** A logo is used in the header when it is at least this much wider than tall (a name-and-symbol logo); a squarish mark would be small and would not say the name. */
+export const LOGO_MIN_ASPECT = 1.7;
+
+export function logoFitsHeader(logo?: VenueLogo | null): logo is VenueLogo {
+  return !!logo && logo.width > 0 && logo.height > 0 && logo.width / logo.height >= LOGO_MIN_ASPECT;
+}
+
+const NAME_FULL = 86;
+const NAME_TWO_LINES = 62;
+const NAME_THREE_LINES = 46;
+/** The smallest the name is drawn: below this a name is squeezed sideways instead of getting smaller. */
+const NAME_MIN = 26;
+
+const emOf = (text: string) => [...text].reduce((sum, ch) => sum + (OSWALD_ADVANCE[ch] ?? OSWALD_ADVANCE[ch.toUpperCase()] ?? 0.62), 0);
+
+/** The words split into `n` lines so that the widest line is as narrow as it can be (every split of up to 3 lines is tried). */
+function balancedLines(words: string[], n: number): string[] {
+  const join = (from: number, to: number) => words.slice(from, to).join(' ');
+  if (n === 1 || words.length < 2) return [words.join(' ')];
+  let best: string[] = [words.join(' ')];
+  let bestEm = Infinity;
+  const consider = (lines: string[]) => {
+    const em = Math.max(...lines.map(emOf));
+    if (em < bestEm) {
+      best = lines;
+      bestEm = em;
+    }
+  };
+  for (let i = 1; i < words.length; i += 1) {
+    if (n === 2) consider([join(0, i), join(i, words.length)]);
+    else for (let j = i + 1; j < words.length; j += 1) consider([join(0, i), join(i, j), join(j, words.length)]);
+  }
+  return best;
+}
+
+export interface VenueNameLine {
+  text: string;
+  /** Set only for a line that is still wider than the space at the smallest size: it is squeezed to this width. */
+  textLength: number | null;
+}
+
+/**
+ * The restaurant's name in the header, in the largest letters that fit: one line when the name is short, otherwise two or three lines (split at the spaces that make
+ * the lines most even), whichever gives bigger letters (fewer lines win unless more lines make the letters at least 12 percent bigger). Only a name that cannot fit even
+ * at the smallest size is squeezed sideways. Letters are upper case, like the plate; other scripts keep their own shape.
+ */
+export function venueNameFit(name: string, width: number = MARK.w): { lines: VenueNameLine[]; fontSize: number; width: number } {
+  const text = name.trim().replace(/\s+/g, ' ').slice(0, MAX_VENUE_NAME).toUpperCase();
+  if (!text) return { lines: [], fontSize: NAME_FULL, width: 0 };
+  const words = text.split(' ');
+  const largest = [0, NAME_FULL, NAME_TWO_LINES, NAME_THREE_LINES];
+  let best: { lines: string[]; font: number } | null = null;
+  for (let n = 1; n <= Math.min(3, words.length); n += 1) {
+    const lines = balancedLines(words, n);
+    const font = Math.min(largest[n], width / Math.max(...lines.map(emOf)));
+    if (!best || font > best.font * 1.12) best = { lines, font };
+  }
+  const fontSize = Math.max(NAME_MIN, Math.floor(best!.font));
+  const lines = best!.lines.map((line) => ({ text: line, textLength: emOf(line) * fontSize > width ? width : null }));
+  return { lines, fontSize, width: Math.max(...best!.lines.map((line) => Math.min(width, emOf(line) * fontSize))) };
 }
 
 const escapeXml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -227,11 +307,68 @@ function checker(): string {
   return parts.join('');
 }
 
+/** The "x" between the two names, drawn as two heavy strokes (the template's own letter is a heavy sans x). */
+function times(x: number, cy: number): string {
+  const w = 48;
+  const h = 58;
+  return `<path d="M${x} ${num(cy - h / 2)}L${x + w} ${num(cy + h / 2)}M${x + w} ${num(cy - h / 2)}L${x} ${num(cy + h / 2)}" fill="none" stroke="${C.ink}" stroke-width="17" stroke-linecap="butt"/>`;
+}
+
+/**
+ * The header row, "restonu x <restaurant>", laid out as one line and centred on the card, so a short name and a long one both look right. With no restaurant (or one with
+ * neither a fitting logo nor a name) only the Restonu logo is drawn, centred. Template units (1624 wide).
+ */
+function headerRow(venue: StandeeVenue | undefined, logoHref: string): string {
+  const LOGO_W = 440;
+  const LOGO_H = 155;
+  const cy = 152;
+  const useLogo = venue ? logoFitsHeader(venue.logo) : false;
+  const name = venue && !useLogo ? venueNameFit(venue.name) : null;
+  const hasMark = useLogo || (name !== null && name.lines.length > 0);
+  if (!venue || !hasMark) {
+    return `<image href="${logoHref}" xlink:href="${logoHref}" x="${812 - LOGO_W / 2}" y="${cy - LOGO_H / 2}" width="${LOGO_W}" height="${LOGO_H}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+
+  const logo = useLogo ? venue.logo! : null;
+  const markWidth = logo ? Math.min(MARK.w, MARK.h * (logo.width / logo.height)) : name!.width;
+  const GAP_A = 105; // the Restonu logo to the x
+  const GAP_B = 95; // the x to the restaurant
+  const X_W = 48;
+  const total = LOGO_W + GAP_A + X_W + GAP_B + markWidth;
+  const left = Math.max(60, 812 - total / 2);
+  const xAt = left + LOGO_W + GAP_A;
+  const markAt = xAt + X_W + GAP_B;
+  const markCx = markAt + markWidth / 2;
+
+  let mark: string;
+  if (logo) {
+    const href = escapeXml(logo.href);
+    mark = `<image href="${href}" xlink:href="${href}" x="${num(markAt)}" y="${num(cy - MARK.h / 2)}" width="${num(markWidth)}" height="${MARK.h}" preserveAspectRatio="xMidYMid meet"/>`;
+  } else {
+    const fit = name!;
+    const lineHeight = fit.fontSize * 1.08;
+    const first = cy - (lineHeight * (fit.lines.length - 1)) / 2 + (OSWALD_CAP_HEIGHT * fit.fontSize) / 2;
+    mark = fit.lines
+      .map((line, i) => {
+        const tracking = line.textLength ? ` textLength="${num(line.textLength)}" lengthAdjust="spacingAndGlyphs"` : '';
+        return `<text x="${num(markCx)}" y="${num(first + i * lineHeight)}" text-anchor="middle" font-family="${NAME_FONT}" font-weight="700" font-size="${fit.fontSize}"${tracking} fill="${C.ink}" data-part="venue">${escapeXml(line.text)}</text>`;
+      })
+      .join('');
+  }
+  return (
+    `<image href="${logoHref}" xlink:href="${logoHref}" x="${num(left)}" y="${cy - LOGO_H / 2}" width="${LOGO_W}" height="${LOGO_H}" preserveAspectRatio="xMidYMid meet"/>` +
+    times(xAt, cy + 4) +
+    mark
+  );
+}
+
 export interface StandeeInput {
   /** The link the QR code opens. */
   url: string;
   /** The name on the yellow plate (see `standeeLabel`). */
   label: string;
+  /** The restaurant shown after "restonu x" in the header. Without it the header shows only the Restonu logo. */
+  venue?: StandeeVenue;
   mode?: 'page' | 'file';
   /** The data the file mode writes into the picture (`standeeAssets`). */
   assets?: StandeeAssets;
@@ -241,10 +378,12 @@ export interface StandeeAssets {
   logo: string;
   oswald: string;
   montserrat: string;
+  /** Baloo Bhai 2 (Gujarati), for the headline and for Gujarati restaurant names. */
+  baloo: string;
 }
 
 /** The standee as SVG markup. */
-export function standeeSvg({ url, label, mode = 'page', assets }: StandeeInput): string {
+export function standeeSvg({ url, label, venue, mode = 'page', assets }: StandeeInput): string {
   const text = label.trim() || ' ';
   const fit = labelFit(text);
   const labelBaseline = 1815 + OSWALD_CAP_HEIGHT * fit.fontSize * 0.5;
@@ -254,7 +393,7 @@ export function standeeSvg({ url, label, mode = 'page', assets }: StandeeInput):
   const size = mode === 'file' ? ` width="${STANDEE.inches.width}in" height="${STANDEE.inches.height}in"` : '';
   const fonts =
     mode === 'file' && assets
-      ? `<defs><style>@font-face{font-family:'Standee Oswald';font-weight:700;src:url(${assets.oswald}) format('woff2');}@font-face{font-family:'Standee Montserrat';font-weight:500;src:url(${assets.montserrat}) format('woff2');}</style></defs>`
+      ? `<defs><style>@font-face{font-family:'Standee Oswald';font-weight:700;src:url(${assets.oswald}) format('woff2');}@font-face{font-family:'Standee Montserrat';font-weight:500;src:url(${assets.montserrat}) format('woff2');}@font-face{font-family:'Standee Baloo';font-weight:400 800;unicode-range:U+0951-0952,U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC,U+A830-A839;src:url(${assets.baloo}) format('woff2');}</style></defs>`
       : '';
   const tracking = fit.textLength ? ` textLength="${fit.textLength}" lengthAdjust="spacingAndGlyphs"` : '';
 
@@ -262,11 +401,11 @@ export function standeeSvg({ url, label, mode = 'page', assets }: StandeeInput):
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${STANDEE.width} ${STANDEE.height}"${size} data-standee="true" overflow="hidden">` +
     fonts +
     `<rect width="${STANDEE.width}" height="${STANDEE.height}" fill="${C.cream}"/>` +
-    // Header: the logo, "SCAN HERE", "ORDER HERE".
+    // Header: "restonu x <the restaurant>" and the two-line Gujarati headline.
     `<g transform="translate(0 24) scale(${K})">` +
-    `<image href="${logo}" xlink:href="${logo}" x="470" y="14" width="683" height="241" preserveAspectRatio="xMidYMid meet"/>` +
-    `<text x="812" y="520" text-anchor="middle" font-family="${DISPLAY_FONT}" font-weight="700" font-size="222" textLength="980" lengthAdjust="spacingAndGlyphs" fill="${C.ink}">SCAN HERE</text>` +
-    `<text x="812" y="618" text-anchor="middle" font-family="${TEXT_FONT}" font-weight="500" font-size="68" textLength="461" lengthAdjust="spacing" fill="${C.ink}">ORDER HERE</text>` +
+    headerRow(venue, logo) +
+    `<text x="812" y="452" text-anchor="middle" font-family="${GUJARATI_FONT}" font-weight="800" font-size="232" textLength="931" lengthAdjust="spacingAndGlyphs" fill="${C.ink}">ભૂખ લાગી છે?</text>` +
+    `<text x="810" y="604" text-anchor="middle" font-family="${GUJARATI_FONT}" font-weight="500" font-size="90" textLength="626" lengthAdjust="spacingAndGlyphs" fill="${C.ink}">સ્કેન કરો અને મેનુ જુઓ!</text>` +
     `</g>` +
     // Frame: the orange frame with its two sparkles, the code, the corner brackets, the plate with the table's name, and the stickers.
     `<g transform="translate(0 56) scale(${K})">` +
@@ -276,13 +415,13 @@ export function standeeSvg({ url, label, mode = 'page', assets }: StandeeInput):
     `<rect x="462.5" y="927.5" width="700" height="700" fill="${C.white}" stroke="${C.ink}" stroke-width="15"/>` +
     `<g transform="translate(${qrOrigin.x} ${qrOrigin.y})"><path d="${qrPathFor(url, boxSide)}" fill="${C.qr}" shape-rendering="crispEdges"/></g>` +
     `<rect x="439" y="1719" width="747" height="192" rx="22" fill="${C.yellow}" stroke="${C.ink}" stroke-width="18"/>` +
-    `<text x="812.5" y="${num(labelBaseline)}" text-anchor="middle" font-family="${DISPLAY_FONT}" font-weight="700" font-size="${fit.fontSize}"${tracking} fill="${C.ink}">${escapeXml(text)}</text>` +
+    `<text x="812.5" y="${num(labelBaseline)}" text-anchor="middle" font-family="${DISPLAY_FONT}" font-weight="700" font-size="${fit.fontSize}"${tracking} fill="${C.ink}" data-part="label">${escapeXml(text)}</text>` +
     flower() +
     squiggle() +
     `</g>` +
     // Footer: the web address and the checker band.
     `<g transform="translate(0 108) scale(${K})">` +
-    `<text x="812" y="2038" text-anchor="middle" font-family="${TEXT_FONT}" font-weight="500" font-size="54" textLength="470" lengthAdjust="spacing" fill="${C.ink}">www.restonu.in</text>` +
+    `<text x="812" y="2038" text-anchor="middle" font-family="${TEXT_FONT}" font-weight="500" font-size="54" textLength="470" lengthAdjust="spacing" fill="${C.ink}" data-part="url">www.restonu.in</text>` +
     checker() +
     `</g>` +
     `</svg>`
