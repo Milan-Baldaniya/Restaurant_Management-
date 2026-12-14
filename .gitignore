@@ -70,9 +70,11 @@ docs/website/references/_*/
 
 # generated Raju migration sources are copied here only while the WebP upload runs
 /tmp/raju-black-plates/
+/tmp/magic-bite-assets/
 
 # real customer onboarding sheet may contain generated credentials
 /onboarding/customer-onboarding.csv
+/onboarding/customer-onboarding.xlsx
 
 # food image library (docs/12-food-image-library.md): the full-size source pictures from the image tools stay on the owner PC; the small WebP files in public/food-library/ ARE committed
 /library-source/
