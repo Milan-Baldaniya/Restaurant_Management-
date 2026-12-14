@@ -18,11 +18,11 @@ function RoundLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) 
   const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() ?? '';
   if (logoUrl && FLAGS.GUEST_THUMBS && thumbOf(logoUrl)) {
     // Speed program G3: the same logo from its small file (srcset keeps the original for dense screens); same box, same classes.
-    return <GuestImg src={logoUrl} alt="" width={48} height={48} sizes="48px" data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full object-cover" />;
+    return <GuestImg src={logoUrl} alt="" width={48} height={48} sizes="48px" data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full bg-[var(--menu-ground-raised)] p-1 object-contain" />;
   }
   return logoUrl ? (
     // Not optimised because logos live in the restaurant's own storage.
-    <Image src={logoUrl} alt="" width={48} height={48} unoptimized data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+    <Image src={logoUrl} alt="" width={48} height={48} unoptimized data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full bg-[var(--menu-ground-raised)] p-1 object-contain" />
   ) : (
     <span
       aria-hidden="true"

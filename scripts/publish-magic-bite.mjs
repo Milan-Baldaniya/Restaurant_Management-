@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-time onboarding for Magic Bite Food Zone. Run only after the generated
+// One-time onboarding for Mr. Ghughra Wala. Run only after the generated
 // assets exist under tmp/magic-bite-assets/; it writes credentials locally and
 // never prints the service key.
 import crypto from 'node:crypto';
@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(ROOT, 'tmp', 'magic-bite-assets');
 const MOBILE = '7069308486';
 const RESTAURANT = {
-  name: 'Magic Bite Food Zone',
+  name: 'Mr. Ghughra Wala',
   slug: 'magic-bite-food-zone',
   plan: 'free',
   address: 'BRTS station, Vesu Canal Rd, near Setubandh Hills, Hight, Yoginagar Society, Puna, Surat, Gujarat 395011',

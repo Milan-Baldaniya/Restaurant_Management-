@@ -14,7 +14,7 @@ export function RestaurantMark({ name, logoUrl, size = 'sm' }: { name: string; l
   const m = MARK[size];
   return logoUrl ? (
     // Not optimised because logos live in the restaurant's own storage.
-    <Image src={logoUrl} alt="" width={m.px} height={m.px} unoptimized className={`${m.box} shrink-0 object-cover`} />
+    <Image src={logoUrl} alt="" width={m.px} height={m.px} unoptimized className={`${m.box} shrink-0 bg-surface-container object-contain p-1`} />
   ) : (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center bg-primary font-medium text-on-primary ${m.box} ${m.letter}`}>
       {initial}
