@@ -57,7 +57,9 @@ export default defineConfig({
     // The tests must never reach a real translation engine (they would spend the free allowance and teach the shared memory their test
     // text): a key in .env.local does not switch translation on for them. The one test that exercises translation starts its own server
     // against a fake engine (tests/e2e/live-translation.spec.ts).
-    env: { TRANSLATE_ENABLED: 'false' },
+    // The server-drawn guest menu (RM_GUEST_SSR, on by default in src/lib/flags.ts) is off here: the older guest specs stub the BROWSER's guest_* calls, which a server-side fetch
+    // would bypass, so they keep guarding the client path (the fallback for demo slugs, ?menu=v1 and ?ssr=0). The server-drawn menu has its own spec and config: playwright.ssr.config.ts.
+    env: { TRANSLATE_ENABLED: 'false', RM_GUEST_SSR: 'off' },
     port: PORT,
     reuseExistingServer: true,
     timeout: 120000,

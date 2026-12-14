@@ -1,5 +1,5 @@
 import type { MessageKey } from '@/i18n';
-import { VENUE_ERRORS, venueErrorCode } from '@/lib/services/mock/admin-venue';
+import { VENUE_ERRORS, venueErrorCode } from '@/lib/venue-errors';
 
 /** What the team and settings screens turn an error code into: the key of the sentence, in the person's language. */
 type Translate = (key: MessageKey) => string;

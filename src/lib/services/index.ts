@@ -1,16 +1,17 @@
 import type { Services } from './types';
-import { isDemoSlug, mockServices } from './mock';
+import { isDemoSlug } from '@/lib/demo/slugs';
+import { demoServices } from './demo-facade';
 import { supabaseServices } from './supabase';
 
 export * from './types';
-export { DEMO_MENU_SLUG, DEMO_SLUG } from './mock';
+export { DEMO_MENU_SLUG, DEMO_SLUG } from '@/lib/demo/slugs';
 
 /**
- * The demo restaurants (`/r/demo`, and `/r/demo-menu`, the Free plan's menu-only page) are always served from deterministic
- * in-memory data, so every screen can be reviewed, tested and demoed without a database. Every other slug uses the live adapter.
+ * The demo restaurants are always served from deterministic in-memory data (loaded on first use); every other slug uses the live adapter.
+ * The result is synchronous and stable: the same object for the same kind of restaurant on every call.
  */
 export function getServices(slug: string): Services {
-  return isDemoSlug(slug) ? mockServices : supabaseServices;
+  return isDemoSlug(slug) ? demoServices : supabaseServices;
 }
 
 /**

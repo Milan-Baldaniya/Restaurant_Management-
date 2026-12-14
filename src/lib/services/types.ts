@@ -378,6 +378,11 @@ export interface KitchenSnapshot {
   history: Order[];
   /** Calls nobody has acknowledged yet, oldest first. */
   waiterCalls: WaiterCall[];
+  /**
+   * `false` while a service that keeps closed orders out of the live board (the incremental kitchen) has not yet loaded them: `history` then only holds what
+   * closed while the screen was open, and the History view waits for the real list (see `loadHistory`). Absent or `true`: `history` is complete.
+   */
+  historyLoaded?: boolean;
 }
 
 export interface KitchenService {
@@ -387,6 +392,15 @@ export interface KitchenService {
   setHold(restaurant: RestaurantInfo, orderId: string, onHold: boolean): Promise<void>;
   toggleChecked(restaurant: RestaurantInfo, orderId: string, itemId: string): Promise<void>;
   acknowledgeWaiter(restaurant: RestaurantInfo, callId: string): Promise<void>;
+}
+
+/**
+ * What a kitchen service has when it keeps closed orders out of the live board (the incremental kitchen): the History view calls `loadHistory` when it opens, the
+ * closed orders are then loaded and kept current, and the snapshot given to `watch`'s `onChange` says `historyLoaded: true`. It is deliberately NOT a method of
+ * `KitchenService`: the demo and every service that always sends the history have no such method, and callers ask for it with `Partial<KitchenHistoryService>`.
+ */
+export interface KitchenHistoryService {
+  loadHistory(restaurant: RestaurantInfo): Promise<void>;
 }
 
 // ── Admin ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

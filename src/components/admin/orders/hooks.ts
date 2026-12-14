@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { subscribeDb } from '@/lib/services/mock/db';
+import { useStaff } from '@/components/staff/StaffProvider';
+import { subscribeDb } from '@/lib/demo/events';
 import type { AdminTable, AuditEntry, Order, OrderFilters, OrderPage, RestaurantInfo, StaffMember, AdminService } from '@/lib/services/types';
 import { browserZone, usableZone } from './time';
 
@@ -30,22 +31,25 @@ export function useVenueFacts(admin: AdminService, restaurant: RestaurantInfo, w
   const [facts, setFacts] = React.useState<VenueFacts | null>(null);
   const wantTables = wanted.tables ?? false;
   const wantStaff = wanted.staff ?? false;
+  // The time zone the staff start-up already read (STAFF_BOOT_CACHE); null when it is not known or may be out of date, and then it is asked for here as always.
+  const { knownTimezone } = useStaff();
 
   React.useEffect(() => {
     let cancelled = false;
     setFacts(null);
+    const known = knownTimezone();
     void (async () => {
       const [settings, tables, staff] = await Promise.all([
-        admin.settings.get(restaurant).catch(() => null),
+        known ? Promise.resolve(null) : admin.settings.get(restaurant).catch(() => null),
         wantTables ? admin.tables.list(restaurant).catch(() => []) : Promise.resolve([] as AdminTable[]),
         wantStaff ? admin.staff.list(restaurant).catch(() => []) : Promise.resolve([] as StaffMember[]),
       ]);
-      if (!cancelled) setFacts({ zone: usableZone(settings?.timezone ?? browserZone()), tables, staff });
+      if (!cancelled) setFacts({ zone: usableZone(known ?? settings?.timezone ?? browserZone()), tables, staff });
     })();
     return () => {
       cancelled = true;
     };
-  }, [admin, restaurant, wantTables, wantStaff]);
+  }, [admin, restaurant, wantTables, wantStaff, knownTimezone]);
 
   return facts;
 }

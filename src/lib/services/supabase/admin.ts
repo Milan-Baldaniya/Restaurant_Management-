@@ -7,6 +7,8 @@ import { LOCALES, type LocalizedText } from '@/i18n/types';
 import { hostLibraryPicture } from '@/lib/food-library/host-picture';
 import { keyOfLibraryPath } from '@/lib/food-library/library-image';
 import { isCategoryIcon } from '@/lib/menu/category-icons';
+import { makeThumbBlob } from '@/lib/media/make-thumb';
+import { thumbPathOf } from '@/lib/media/thumb';
 import { DISH_BADGES } from '@/lib/menu/options';
 import { supabase } from '@/lib/supabase/client';
 import type {
@@ -17,6 +19,7 @@ import { aggregateStates, type StateRow } from '@/lib/translate/states';
 import { offerRuleFields, offerRuleFieldsOfRow, ruleColumns } from '../offer-fields';
 import { toOrder } from './guest-mappers';
 import { callRpc, ServiceError, unwrap } from './rpc';
+import { kickRevalidate } from './revalidate';
 import { RESTAURANT_COLUMNS, toSettings, type RestaurantRow } from './restaurant';
 
 // ── Translations ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -112,6 +115,7 @@ async function hostLibraryImage(restaurantId: string, key: string): Promise<stri
       fetchFile: (path) => fetch(path),
       upload: async (path, file, options) => ({ error: (await supabase.storage.from('media').upload(path, file, options)).error }),
       publicUrl: (path) => supabase.storage.from('media').getPublicUrl(path).data.publicUrl,
+      thumbs: true,
     });
   } catch (error) {
     const failure = error as { message?: string; code?: string | null };
@@ -129,8 +133,19 @@ async function hostImage(restaurantId: string, url: string | null | undefined, f
   const extension = EXTENSION[blob.type];
   if (!extension) throw new ServiceError('image-type', null);
   const path = `${restaurantId}/${folder}/${window.crypto.randomUUID()}.${extension}`;
+  // Speed program, G3: the smaller file of the same picture (src/lib/media/thumb.ts) is made while the original uploads and stored next to it. It never fails the save.
+  const rule = thumbPathOf(path);
+  const thumb = rule ? makeThumbBlob(blob, rule.width) : Promise.resolve(null);
   const { error } = await supabase.storage.from('media').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
   if (error) throw new ServiceError(/size|exceed/i.test(error.message) ? 'image-too-large' : error.message, null);
+  const small = rule ? await thumb : null;
+  if (rule && small) {
+    try {
+      await supabase.storage.from('media').upload(rule.path, small, { contentType: 'image/webp', cacheControl: '31536000' });
+    } catch {
+      // The guest menu falls back to the original.
+    }
+  }
   return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 
@@ -304,6 +319,7 @@ const menu: AdminService['menu'] = {
       ids.splice(Math.min(Math.max(category.sortOrder - 1, 0), ids.length), 0, id);
       await callRpc('categories_reorder', { p_restaurant: restaurant.id, p_ids: ids });
     }
+    kickRevalidate(restaurant.id);
     const saved = unwrap(await supabase.from('categories').select(CATEGORY_SELECT).eq('id', id).single()) as any;
     const states = await loadStates(restaurant.id, [id, ...(saved.menu_items ?? []).map((item: any) => item.id)]).catch(() => undefined);
     return toCategory(saved, states);
@@ -311,6 +327,7 @@ const menu: AdminService['menu'] = {
 
   async deleteCategory(restaurant, categoryId) {
     unwrap(await supabase.from('categories').delete().eq('id', categoryId).eq('restaurant_id', restaurant.id));
+    kickRevalidate(restaurant.id);
   },
 
   async saveItem(restaurant, item) {
@@ -351,20 +368,24 @@ const menu: AdminService['menu'] = {
       );
     }
     kickTranslation(restaurant.id);
+    kickRevalidate(restaurant.id);
     const states = await loadStates(restaurant.id, [saved.id]).catch(() => undefined);
     return toItem(saved, states);
   },
 
   async deleteItem(restaurant, itemId) {
     unwrap(await supabase.from('menu_items').delete().eq('id', itemId).eq('restaurant_id', restaurant.id));
+    kickRevalidate(restaurant.id);
   },
 
   async reorderCategories(restaurant, categoryIds) {
     await callRpc('categories_reorder', { p_restaurant: restaurant.id, p_ids: categoryIds });
+    kickRevalidate(restaurant.id);
   },
 
   async reorderItems(restaurant, categoryId, itemIds) {
     await callRpc('items_reorder', { p_restaurant: restaurant.id, p_category: categoryId, p_ids: itemIds });
+    kickRevalidate(restaurant.id);
   },
 
   // `patch` may carry options and badges too: copying sizes and extras to many dishes is one update, like every other bulk change.
@@ -378,16 +399,19 @@ const menu: AdminService['menu'] = {
     if (patch.badges !== undefined) values.badges = writeBadges(patch.badges);
     if (Object.keys(values).length === 0) return;
     unwrap(await supabase.from('menu_items').update(values).in('id', itemIds).eq('restaurant_id', restaurant.id));
+    kickRevalidate(restaurant.id);
   },
 
   async bulkDelete(restaurant, itemIds) {
     if (itemIds.length === 0) return;
     unwrap(await supabase.from('menu_items').delete().in('id', itemIds).eq('restaurant_id', restaurant.id));
+    kickRevalidate(restaurant.id);
   },
 
   async importRows(restaurant, rows): Promise<MenuImportResult> {
     const result = await callRpc<MenuImportResult>('menu_import', { p_restaurant: restaurant.id, p_rows: rows });
     kickTranslation(restaurant.id);
+    kickRevalidate(restaurant.id);
     return result;
   },
 };
@@ -478,11 +502,13 @@ const offers: AdminService['offers'] = {
       throw new ServiceError(result.error.message, result.error.code ?? null);
     }
     kickTranslation(restaurant.id);
+    kickRevalidate(restaurant.id);
     return listOffers(restaurant);
   },
 
   async delete(restaurant, code) {
     unwrap(await supabase.from('offers').delete().eq('restaurant_id', restaurant.id).eq('code', code.trim().toUpperCase()));
+    kickRevalidate(restaurant.id);
     return listOffers(restaurant);
   },
 };
@@ -572,6 +598,7 @@ const settings: AdminService['settings'] = {
       const known = SETTINGS_ERRORS.find(([needle]) => error.message.includes(needle));
       throw new ServiceError(known ? known[1] : error.message, error.code ?? null);
     }
+    kickRevalidate(restaurant.id);
     return toSettings(data as RestaurantRow);
   },
 };

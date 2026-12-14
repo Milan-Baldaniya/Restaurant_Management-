@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { AdminShell, AdminUnavailable } from '@/components/admin/AdminShell';
 import { StaffProvider, useStaff } from '@/components/staff/StaffProvider';
+import '@/i18n/surfaces/admin';
 
 const BARE = new Set(['/admin/login', '/admin/set-password', '/admin/forgot-password']);
 

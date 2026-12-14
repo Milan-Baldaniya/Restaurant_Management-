@@ -1,7 +1,8 @@
 'use client';
 
 import { useLocale } from '@/i18n';
-import type { AdminOverview, RestaurantSettings } from '@/lib/services/types';
+import type { AdminOverview } from '@/lib/services/types';
+import { useStaff } from '@/components/staff/StaffProvider';
 import { AdminPage } from './AdminPage';
 import { PageState } from './venue/PageState';
 import { RecentOrders } from './venue/RecentOrders';
@@ -17,8 +18,11 @@ export function OverviewPage() {
   // is worth doing every so often for a screen left open on the counter, not every few seconds.
   const { data, failed, reload } = useResource<AdminOverview>(() => admin.overview(restaurant), { pollMs: session.isDemo ? 5000 : 30000 });
   // The restaurant's own time zone: its "today" is the dashboard's, so the orders below are dated by it too. The demo keeps the browser's day.
-  const settings = useResource<RestaurantSettings>(() => admin.settings.get(restaurant), { live: false });
-  const timeZone = session.isDemo ? undefined : settings.data?.timezone;
+  // The staff start-up already read it (STAFF_BOOT_CACHE); when it did not, or it may be out of date, the database is asked as always.
+  const { knownTimezone } = useStaff();
+  const known = knownTimezone();
+  const fetched = useResource<string | null>(() => (known ? Promise.resolve(null) : admin.settings.get(restaurant).then((settings) => settings.timezone)), { live: false });
+  const timeZone = session.isDemo ? undefined : (known ?? fetched.data ?? undefined);
 
   if (!data) {
     return (

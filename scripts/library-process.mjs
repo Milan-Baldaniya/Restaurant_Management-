@@ -3,6 +3,7 @@
 // For every <key>.png (or .jpg, .webp) in the source folder whose key is in the catalogue (src/lib/food-library/catalog.ts): the QA measures it (the Python helper
 // scripts/lib/plate_qa.py, opencv), and a picture that passes is written as a 512 x 512 WebP (quality 80, stepped down if it is over 36 KB) to <out>/<key>.webp, ROUND: everything outside the vessel is transparent, so the
 // picture lays on any colour (the guest menu's deep tile) with no ring of the shooting background around the plate.
+// Next to each one: <out>/<key>.w480.webp, the same picture 480 px wide (speed program G3: the small file the guest menu and the dish editor use).
 // Also written: <out>/manifest.json (every picture in <out>, sorted by key) and <source>/contact-sheet.png (every picture of this run in one image, for the owner to
 // approve). The report says how many passed, failed and are missing, and why each failure failed. Exit code 0 when nothing failed (a missing picture is reported
 // but is not a failure), 1 when a picture failed, 2 when the script could not run (no Python or opencv, a bad option, no source folder).
@@ -40,7 +41,11 @@ export const QA = {
  * outer `band` of the circle (from `band` times its radius outwards) a pixel that is the background's colour is made transparent too, softly between `from` and `to`
  * grey levels of difference from the background (the pictures have a flat dark background; the QA enforces it).
  */
-export const OUTPUT = { size: 512, quality: 80, alphaQuality: 90, minQuality: 60, maxBytes: 36 * 1024, edge: 0.001, band: 0.96, from: 10, to: 34 };
+export const OUTPUT = { size: 512, quality: 80, alphaQuality: 90, minQuality: 60, maxBytes: 36 * 1024, edge: 0.001, band: 0.96, from: 10, to: 34, thumbWidth: 480, thumbQuality: 80 };
+// Speed program, G3: next to every <key>.webp the run also writes <key>.w480.webp, the same picture scaled to `thumbWidth` px (proportional, so 400 x 400; WebP, alpha kept).
+// The guest menu draws a plate about 150 px wide, and the dish editor uploads this file beside the restaurant's copy of the picture (src/lib/food-library/host-picture.ts).
+// `thumbWidth` must equal DISH_THUMB_WIDTH of src/lib/media/thumb.ts (tests/unit/thumb.test.mjs checks that). It is made from the pixels before they are encoded, not from the
+// master WebP, so the small file is not a copy of a copy.
 const SHEET = { tile: 200, label: 28, gap: 8, columns: 8 };
 const MISSING_SHOWN = 40; // a long list of missing keys is cut in the report
 
@@ -173,10 +178,22 @@ export async function encode(file, m) {
   let quality = OUTPUT.quality;
   for (;;) {
     const buffer = await square.clone().webp({ quality, alphaQuality: OUTPUT.alphaQuality, effort: 5, smartSubsample: true }).toBuffer();
-    if (buffer.length <= OUTPUT.maxBytes || quality <= OUTPUT.minQuality) return { buffer, quality };
+    if (buffer.length <= OUTPUT.maxBytes || quality <= OUTPUT.minQuality) {
+      const thumb = await encodeThumb(square);
+      return { buffer, quality, thumb };
+    }
     quality -= 5;
   }
 }
+
+/** The small file of a picture: `source` is a sharp pipeline (or a WebP buffer); scaled to OUTPUT.thumbWidth px wide, never enlarged, proportional (no crop), WebP with its alpha. */
+export async function encodeThumb(source) {
+  const input = Buffer.isBuffer(source) ? sharp(source) : source.clone();
+  return input.resize({ width: OUTPUT.thumbWidth, withoutEnlargement: true }).webp({ quality: OUTPUT.thumbQuality, alphaQuality: OUTPUT.alphaQuality, effort: 5, smartSubsample: true }).toBuffer();
+}
+
+/** The file name of a picture's small file: <key>.w480.webp. */
+export const thumbFileName = (key) => `${key}.w${OUTPUT.thumbWidth}.webp`;
 
 /** Every picture of the run in one grid, the key under each; a failed one has a red frame and its label says so. Items are in catalogue order. */
 export async function writeContactSheet(items, file) {
@@ -246,9 +263,10 @@ export async function runPipeline({ source, out, only = null, log = () => {} }) 
       sheetItems.push({ key, status: 'failed', thumbnail: file });
       continue;
     }
-    const { buffer, quality } = await encode(file, m);
+    const { buffer, quality, thumb } = await encode(file, m);
     fs.writeFileSync(path.join(out, `${key}.webp`), buffer);
-    passed.push({ key, bytes: buffer.length, quality });
+    fs.writeFileSync(path.join(out, thumbFileName(key)), thumb);
+    passed.push({ key, bytes: buffer.length, quality, thumbBytes: thumb.length });
     sheetItems.push({ key, status: 'passed', thumbnail: buffer });
   }
 
@@ -284,6 +302,8 @@ export function formatReport(result, { out }) {
   if (passed.length) {
     const total = passed.reduce((sum, p) => sum + p.bytes, 0);
     lines.push('', `Wrote ${passed.length} picture(s) to ${shown(out)}, ${kb(total / passed.length)} each on average.`);
+    const thumbs = passed.filter((p) => p.thumbBytes);
+    if (thumbs.length) lines.push(`Wrote ${thumbs.length} small file(s) (${OUTPUT.thumbWidth} px wide, <key>.w${OUTPUT.thumbWidth}.webp), ${kb(thumbs.reduce((sum, p) => sum + p.thumbBytes, 0) / thumbs.length)} each on average.`);
   }
   lines.push(`Manifest: ${shown(result.manifest)} (${result.manifestCount} pictures)`);
   if (result.sheet) lines.push(`Contact sheet: ${shown(result.sheet)}`);

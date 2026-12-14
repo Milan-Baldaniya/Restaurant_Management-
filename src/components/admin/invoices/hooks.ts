@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { subscribeInvoices } from '@/lib/services/mock/admin-invoices';
+import { subscribeInvoices } from '@/lib/demo/events';
 import type { AdminService, Invoice, InvoiceFilters, InvoicePage, Order, OrderFilters, RestaurantInfo, RestaurantSettings } from '@/lib/services/types';
 import { browserZone, usableZone } from '../orders/time';
 

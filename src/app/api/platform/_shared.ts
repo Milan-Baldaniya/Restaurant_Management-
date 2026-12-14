@@ -3,19 +3,22 @@
 // do (creating an account, setting a temporary password, attaching the owner). Nothing here logs a password.
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { caller, fail } from '../admin/staff/_shared';
+import { fail, openCaller } from '../admin/staff/_shared';
 
 export {
   accountLookup,
   addMember,
   assertNoAccountConflict,
   caller,
+  callerClaims,
+  callerFresh,
   createServiceSupabase,
   discardAccount,
   EMAIL,
   fail,
   failFromAccount,
   isCompanyUser,
+  openCaller,
   provisionMember,
   resetCompanyPassword,
   resetMemberPassword,
@@ -49,12 +52,16 @@ export type CompanyRole = 'owner' | 'support';
 
 /** The signed-in company person making this request, or the response to send instead. */
 export async function companyCaller(): Promise<{ me: SupabaseClient; userId: string; role: CompanyRole } | Response> {
-  const who = await caller();
+  const who = await openCaller();
   if (!who) return fail('unauthorized', 401);
-  const { data, error } = await who.me.rpc('platform_whoami');
+  // The Auth server's confirmation of the session (these routes use the service key afterwards) and the company-staff check run together.
+  // The confirmation is checked first; if it fails the answer of platform_whoami is thrown away. Nothing acts on either before both passed.
+  const [alive, whoami] = await Promise.all([who.fresh, who.me.rpc('platform_whoami')]);
+  if (!alive) return fail('unauthorized', 401);
+  const { data, error } = whoami;
   const found = data as { isStaff?: boolean; role?: CompanyRole } | null;
   if (error || !found?.isStaff) return fail('forbidden', 403);
-  return { ...who, role: found.role === 'owner' ? 'owner' : 'support' };
+  return { me: who.me, userId: who.userId, role: found.role === 'owner' ? 'owner' : 'support' };
 }
 
 /** The same, for the few things only a company OWNER may do (adding or resetting the company's own people). */

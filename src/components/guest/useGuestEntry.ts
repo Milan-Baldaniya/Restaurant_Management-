@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { readEntry, readGuest, refreshEntryRestaurant, type GuestEntry } from '@/lib/guest-session';
 import { getServices, guestDetailsRequired } from '@/lib/services';
+import { useGuestBootstrap } from './GuestBootstrap';
 
 /** A guest who comes back to a tab left open (the phone was in a pocket) gets fresh restaurant details once this much time has passed. */
 const RECHECK_AFTER_MS = 60_000;
@@ -17,17 +18,25 @@ const RECHECK_AFTER_MS = 60_000;
  * to the front) the restaurant is asked for again in the background: if the owner has since changed the colour, name, logo, languages
  * or plan, the stored copy and the returned entry are updated and the screen follows, with the table untouched. The copy is used at
  * once, so the page never waits on this; if the call fails (offline, a blip) the copy keeps working.
+ *
+ * On a page the server drew (`GuestBootstrap`, docs/perf G5) the entry is known at once, on the server too: it is the server's own answer, a moment old, so the first
+ * check on page load is skipped; only the check when a tab left open comes back remains. The table may be unknown until the bootstrap has read it from storage; it is
+ * `null` (takeaway) meanwhile, and the top bar says nothing about it (`useTableKnown`).
  */
 export function useGuestEntry({ requireDetails = false }: { requireDetails?: boolean } = {}): GuestEntry | null {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
-  const [entry, setEntry] = React.useState<GuestEntry | null>(null);
+  const boot = useGuestBootstrap();
+  const [entry, setEntry] = React.useState<GuestEntry | null>(() => (boot ? { restaurant: boot.restaurant, table: boot.table ?? null } : null));
+  const seeded = boot !== null;
 
   React.useEffect(() => {
-    const known = readEntry(slug);
-    if (!known) return router.replace(`/r/${slug}`);
-    if (requireDetails && guestDetailsRequired(slug) && !readGuest()) return router.replace(`/r/${slug}/customer`);
-    setEntry(known);
+    if (!seeded) {
+      const known = readEntry(slug);
+      if (!known) return router.replace(`/r/${slug}`);
+      if (requireDetails && guestDetailsRequired(slug) && !readGuest()) return router.replace(`/r/${slug}/customer`);
+      setEntry(known);
+    }
 
     let cancelled = false;
     let lastChecked = Date.now();
@@ -51,13 +60,15 @@ export function useGuestEntry({ requireDetails = false }: { requireDetails?: boo
       if (document.visibilityState === 'visible' && Date.now() - lastChecked > RECHECK_AFTER_MS) refresh();
     };
 
-    refresh();
+    if (!seeded) refresh();
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [slug, router, requireDetails]);
+  }, [slug, router, requireDetails, seeded]);
 
-  return entry;
+  // The bootstrap learns the table after mount (from session storage); the entry follows it.
+  const table = boot ? (boot.table ?? null) : undefined;
+  return React.useMemo(() => (entry && boot && entry.table !== table ? { ...entry, table: table ?? null } : entry), [entry, boot, table]);
 }

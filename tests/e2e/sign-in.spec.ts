@@ -1,4 +1,6 @@
 // Staff sign-in at /admin/login. The demo account is resolved locally, so these tests never need the database.
+import fs from 'node:fs';
+import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { LANGUAGES, expectNoHorizontalOverflow, seriousViolations, settle, setTheme, smallTouchTargets, watchErrors, waitForMode } from './helpers/app';
 
@@ -112,5 +114,121 @@ test.describe('Sign in /admin/login', () => {
     await page.getByTestId('sign-in-submit').click();
     await page.waitForURL('**/admin');
     expect(new URL(page.url()).hostname).toBe('localhost');
+  });
+});
+
+// The route guard (src/middleware.ts) decides from the session cookie alone, with no browser: these talk to it over plain HTTP and look at
+// the redirect. A cookie that merely LOOKS like a session must never open the staff areas, whatever it is signed with.
+function readEnvFiles(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const file of ['.env', '.env.local']) {
+    const full = path.join(process.cwd(), file);
+    if (!fs.existsSync(full)) continue;
+    for (const line of fs.readFileSync(full, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^([A-Za-z_]\w*)=(.*)$/);
+      if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+  return out;
+}
+
+const b64url = (value: string | Buffer) => Buffer.from(value).toString('base64url');
+
+test.describe('Route guard: forged and anonymous sessions', () => {
+  const env = readEnvFiles();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  test.skip(!supabaseUrl || !anonKey, 'needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see .env.example)');
+  // Only one viewport: the guard has no layout.
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== 'laptop', 'HTTP only, no viewport');
+  });
+
+  /** The cookie Supabase's server client would read: `sb-<project ref>-auth-token`, the session as base64url JSON. */
+  const sessionCookie = (accessToken: string) => {
+    const ref = new URL(supabaseUrl!).hostname.split('.')[0];
+    const now = Math.floor(Date.now() / 1000);
+    const session = {
+      access_token: accessToken,
+      refresh_token: 'forged-refresh-token',
+      token_type: 'bearer',
+      expires_in: 3600,
+      expires_at: now + 3600,
+      user: { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'forged@example.test' },
+    };
+    return `sb-${ref}-auth-token=base64-${b64url(JSON.stringify(session))}`;
+  };
+
+  /** A token in the shape of a staff token, with the project's real key id, signed with nothing but noise. */
+  const forgedStaffToken = (header: Record<string, unknown>) => {
+    const now = Math.floor(Date.now() / 1000);
+    const payload = {
+      iss: `${supabaseUrl}/auth/v1`,
+      sub: '00000000-0000-4000-8000-000000000001',
+      aud: 'authenticated',
+      role: 'authenticated',
+      exp: now + 3600,
+      iat: now,
+      is_anonymous: false,
+    };
+    return `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(payload))}.${b64url(Buffer.alloc(64, 7))}`;
+  };
+
+  const redirectOf = async (request: import('@playwright/test').APIRequestContext, route: string, cookie?: string) => {
+    const response = await request.get(route, { headers: cookie ? { cookie } : {}, maxRedirects: 0 });
+    const location = response.headers()['location'];
+    return { status: response.status(), to: location ? new URL(location, 'http://localhost') : null };
+  };
+
+  const expectToLogin = (result: Awaited<ReturnType<typeof redirectOf>>, login: string, next: string) => {
+    expect(result.status, 'a redirect').toBe(307);
+    expect(result.to?.pathname).toBe(login);
+    expect(result.to?.searchParams.get('next')).toBe(next);
+  };
+
+  test('no session at all goes to the sign-in page and remembers where it was going', async ({ request }) => {
+    expectToLogin(await redirectOf(request, '/admin/menu?q=dal'), '/admin/login', '/admin/menu?q=dal');
+    expectToLogin(await redirectOf(request, '/kitchen'), '/admin/login', '/kitchen');
+    expectToLogin(await redirectOf(request, '/platform/customers'), '/platform/login', '/platform/customers');
+  });
+
+  test('the sign-in pages are open without a session', async ({ request }) => {
+    for (const route of ['/admin/login', '/platform/login', '/admin/forgot-password', '/platform/forgot-password']) {
+      expect((await request.get(route, { maxRedirects: 0 })).status(), route).toBe(200);
+    }
+  });
+
+  test('the demo marker opens the back office and the kitchen, never the company portal', async ({ request }) => {
+    expect((await request.get('/admin', { headers: { cookie: 'rm-demo=1' }, maxRedirects: 0 })).status()).toBe(200);
+    expect((await request.get('/kitchen', { headers: { cookie: 'rm-demo=1' }, maxRedirects: 0 })).status()).toBe(200);
+    expectToLogin(await redirectOf(request, '/platform', 'rm-demo=1'), '/platform/login', '/platform');
+  });
+
+  test('a forged session cookie signed with noise (the real key id) is sent to sign in', async ({ request }) => {
+    let kid = '00000000-0000-4000-8000-0000000000aa';
+    const keys = await request.get(`${supabaseUrl}/auth/v1/.well-known/jwks.json`).then((r) => r.json()).catch(() => null);
+    if (keys?.keys?.[0]?.kid) kid = keys.keys[0].kid;
+    const cookie = sessionCookie(forgedStaffToken({ alg: 'ES256', typ: 'JWT', kid }));
+    expectToLogin(await redirectOf(request, '/admin', cookie), '/admin/login', '/admin');
+    expectToLogin(await redirectOf(request, '/kitchen', cookie), '/admin/login', '/kitchen');
+    expectToLogin(await redirectOf(request, '/platform', cookie), '/platform/login', '/platform');
+  });
+
+  test('a forged symmetric (HS256) session cookie is sent to sign in', async ({ request }) => {
+    const cookie = sessionCookie(forgedStaffToken({ alg: 'HS256', typ: 'JWT' }));
+    expectToLogin(await redirectOf(request, '/admin/orders', cookie), '/admin/login', '/admin/orders');
+    expectToLogin(await redirectOf(request, '/platform', cookie), '/platform/login', '/platform');
+  });
+
+  test('a session cookie holding only the public anon key is sent to sign in', async ({ request }) => {
+    const cookie = sessionCookie(anonKey!);
+    expectToLogin(await redirectOf(request, '/admin', cookie), '/admin/login', '/admin');
+    expectToLogin(await redirectOf(request, '/kitchen', cookie), '/admin/login', '/kitchen');
+    expectToLogin(await redirectOf(request, '/platform', cookie), '/platform/login', '/platform');
+  });
+
+  test('a cookie that is not even a token is sent to sign in', async ({ request }) => {
+    const cookie = sessionCookie('not-a-jwt');
+    expectToLogin(await redirectOf(request, '/admin', cookie), '/admin/login', '/admin');
   });
 });

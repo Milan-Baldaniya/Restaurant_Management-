@@ -2,13 +2,20 @@
 
 import * as React from 'react';
 import { resolveLocalizedText, useLocale } from '@/i18n';
+import { isEqualJson } from '@/lib/guest/structural';
 import { canOrder } from '@/lib/ordering/cart-lines';
 import { getServices, type Dietary, type MenuCategory, type MenuItem, type Offer } from '@/lib/services';
+import { useGuestBootstrap } from './GuestBootstrap';
 
 export type MenuLoad = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; categories: MenuCategory[]; offers: Offer[] };
 
 const NO_CATEGORIES: MenuCategory[] = [];
 const NO_OFFERS: Offer[] = [];
+
+/** A menu the server drew may be up to a minute old (it is cached), so the browser asks again this long after the page is up (once the browser is idle)... */
+const FIRST_REFRESH_MS = 3500;
+/** ...and again when a tab left open comes back to the front after this long. */
+const RECHECK_AFTER_MS = 60_000;
 
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,14 +32,18 @@ export const reducedMotion = () => typeof window !== 'undefined' && window.match
  */
 export function useMenuBrowse(slug: string, restaurantId: string | undefined, stickyOffset: number, { single = false }: { single?: boolean } = {}) {
   const { locale } = useLocale();
-  const [load, setLoad] = React.useState<MenuLoad>({ kind: 'loading' });
+  // On a page the server drew (GuestBootstrap) the menu is already here: the page starts `ready`, with no first fetch, and keeps itself fresh quietly.
+  const boot = useGuestBootstrap();
+  const seeded = boot !== null && restaurantId !== undefined && boot.restaurant.id === restaurantId;
+  const [load, setLoad] = React.useState<MenuLoad>(() => (seeded ? { kind: 'ready', categories: boot.categories, offers: boot.offers } : { kind: 'loading' }));
   const [attempt, setAttempt] = React.useState(0);
   const [search, setSearch] = React.useState('');
   const [diets, setDiets] = React.useState<Set<Dietary>>(new Set());
   const [activeCategory, setActiveCategory] = React.useState<string | null>(null);
 
+  // The first load, and a retry after an error. The seeded page has neither: nothing to wait for, and a failed refresh below never reaches the error state.
   React.useEffect(() => {
-    if (!restaurantId) return;
+    if (!restaurantId || (seeded && attempt === 0)) return;
     let cancelled = false;
     setLoad({ kind: 'loading' });
     const { menu } = getServices(slug);
@@ -42,7 +53,49 @@ export function useMenuBrowse(slug: string, restaurantId: string | undefined, st
     return () => {
       cancelled = true;
     };
-  }, [slug, restaurantId, attempt]);
+  }, [slug, restaurantId, attempt, seeded]);
+
+  // The seeded page asks for the menu again, quietly: once a few seconds after it is up (the server's copy may be a minute old) and when a tab left open comes back. What
+  // arrives replaces the page's menu only if it MEANS something different (a price, a sold-out dish, a new offer), so a refresh that finds nothing re-renders nothing; a
+  // failed one changes nothing at all.
+  React.useEffect(() => {
+    if (!restaurantId || !seeded) return;
+    let cancelled = false;
+    let lastRefresh = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let idle: number | undefined;
+
+    const refresh = () => {
+      lastRefresh = Date.now();
+      const { menu } = getServices(slug);
+      Promise.all([menu.getMenu(restaurantId), menu.getOffers(restaurantId)])
+        .then(([categories, offers]) => {
+          if (cancelled) return;
+          setLoad((previous) =>
+            previous.kind === 'ready' && isEqualJson(previous.categories, categories) && isEqualJson(previous.offers, offers) ? previous : { kind: 'ready', categories, offers },
+          );
+        })
+        .catch(() => {
+          /* offline or a blip: the menu on screen is still right enough, and place_order prices everything again */
+        });
+    };
+    const whenIdle = () => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(refresh, { timeout: 2000 });
+      else refresh();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastRefresh > RECHECK_AFTER_MS) refresh();
+    };
+
+    timer = setTimeout(whenIdle, FIRST_REFRESH_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) clearTimeout(timer);
+      if (idle !== undefined && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [slug, restaurantId, seeded]);
 
   const categories = load.kind === 'ready' ? load.categories : NO_CATEGORIES;
   const offers = load.kind === 'ready' ? load.offers : NO_OFFERS;

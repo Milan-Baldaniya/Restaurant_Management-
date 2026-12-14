@@ -4,7 +4,6 @@ import * as React from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { EntButton, EntDialog, EntIcon } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import { resetDb } from '@/lib/services/mock/db';
 import type { RestaurantSettings } from '@/lib/services/types';
 import { APP_DEFAULT_SEED, useAppTheme } from '@/providers/AppThemeProvider';
 import { AdminPage } from './AdminPage';
@@ -150,7 +149,8 @@ function SettingsScreen() {
 
   const confirmReset = async () => {
     setResetting(false);
-    resetDb();
+    // Only the demo has a database to reset; its code (and seed data) is loaded here, on the press, not with the page.
+    (await import('@/lib/services/mock/db')).resetDb();
     const fresh = await admin.settings.get(restaurant);
     set(fresh);
     applyToApp(fresh);

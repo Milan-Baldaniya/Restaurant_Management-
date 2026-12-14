@@ -2,6 +2,7 @@
 // (`/food-library/KEY.webp`), put in the restaurant's own folder of the `media` bucket at `<restaurantId>/library/KEY.webp` and its public https address is
 // what the dish stores (the database wants https). PURE: the three things that touch the outside world (reading the app's file, uploading, the public address) are
 // handed in, so tests/unit/library-host.test.mjs proves the rules without a network; src/lib/services/supabase/admin.ts wires them to fetch and Supabase.
+import { DISH_THUMB_WIDTH, withThumbSuffix } from '../media/thumb.ts';
 import { hostedLibraryPath, libraryAppPath } from './library-image.ts';
 
 /** What an upload to storage reports when it fails. The storage client's error carries these fields (`statusCode` is a string there, `status` a number). */
@@ -14,7 +15,16 @@ export type HostDeps = {
   upload: (path: string, file: Blob, options: { contentType: string; cacheControl: string; upsert: boolean }) => Promise<{ error: UploadError }>;
   /** The public https address of a stored path. */
   publicUrl: (path: string) => string;
+  /**
+   * Speed program, G3: also store the picture's 480 px derivative next to the copy (`library/KEY.w480.webp`), read from the app's own `/food-library/KEY.w480.webp` that
+   * scripts/library-process.mjs writes beside each picture. Best effort: a missing file, a refusal or a dropped connection never fails the save (the guest menu then
+   * uses the original). Left out, nothing but the copy is stored.
+   */
+  thumbs?: boolean;
 };
+
+/** Where the app keeps the 480 px derivative of library picture `key`: `/food-library/KEY.w480.webp`. */
+export const libraryThumbAppPath = (key: string): string => withThumbSuffix(libraryAppPath(key), DISH_THUMB_WIDTH);
 
 /**
  * True when storage says the file is already there. The storage service answers a second upload to a path with HTTP 400 and `statusCode: "409"` (error name
@@ -46,5 +56,19 @@ export async function hostLibraryPicture(restaurantId: string, key: string, deps
   if (file.size === 0) throw failure(`library-image-missing: ${libraryAppPath(key)} is empty`, 'library-image-missing');
   const { error } = await deps.upload(path, file, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
   if (error && !isAlreadyStored(error)) throw failure(error.message ?? 'upload failed', error.code ?? null);
+  if (deps.thumbs) await hostLibraryThumb(restaurantId, key, deps);
   return deps.publicUrl(path);
+}
+
+/** The derivative of a library picture: read from the app, uploaded next to the copy, `already there` counts as done. Never throws. */
+async function hostLibraryThumb(restaurantId: string, key: string, deps: HostDeps): Promise<void> {
+  try {
+    const response = await deps.fetchFile(libraryThumbAppPath(key));
+    if (!response.ok) return;
+    const file = await response.blob();
+    if (file.size === 0) return;
+    await deps.upload(withThumbSuffix(hostedLibraryPath(restaurantId, key), DISH_THUMB_WIDTH), file, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+  } catch {
+    // The original is stored; the guest menu falls back to it.
+  }
 }

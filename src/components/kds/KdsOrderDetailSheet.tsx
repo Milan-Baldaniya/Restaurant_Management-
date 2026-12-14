@@ -10,9 +10,9 @@ import { LineOptions } from '@/components/restaurant/LineOptions';
 import { tableLabelOf } from '@/components/restaurant/OrderSlip';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { PriceBreakdown } from '@/components/restaurant/PriceBreakdown';
-import { AGE_STYLE, NEXT_STEP, ageTone, formatClock, isClosed, prepProgress } from './kds-utils';
-import { HoldBadge, InstructionsBlock, StatusPill } from './KdsTicketCard';
-import { useNow } from './useNow';
+import { AGE_STYLE, NEXT_STEP, isClosed, prepProgress } from './kds-utils';
+import { HoldBadge, InstructionsBlock, StatusPill, TicketClock } from './KdsTicketCard';
+import { useAgeTone } from './useNow';
 
 const px = (steps: number) => (theme: any) => theme.spacing(steps);
 
@@ -36,6 +36,19 @@ function TimelineRow({ icon, label, value }: { icon: string; label: string; valu
       <span className="min-w-0 flex-1 text-m3-body-large">{label}</span>
       <span className="font-mono text-m3-body-large tabular-nums text-on-surface-variant">{value}</span>
     </li>
+  );
+}
+
+/** How long ago the order was placed: the tone chip and its clock. It is its own component, so the sheet around it is not redrawn once a second. */
+function SheetAge({ createdAt }: { createdAt: string }) {
+  const { t } = useLocale();
+  const age = AGE_STYLE[useAgeTone(createdAt)];
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-m3-sm px-2 py-1 text-m3-label-large font-medium ${age.tone}`}>
+      <EntIcon name={age.icon} size={20} />
+      {t(age.labelKey)}
+      <TicketClock createdAt={createdAt} className="font-mono tabular-nums" />
+    </span>
   );
 }
 
@@ -86,9 +99,8 @@ interface Props {
  * Everything about one order: the prep checklist (each tick is saved at once), the note, the timeline, the bill and the
  * actions the order's status allows. Cancelling asks first in a confirmation dialog, because it cannot be undone.
  */
-export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAdvance, onHold, onToggle, onCancel }: Props) {
+function OrderDetailSheet({ order, restaurantName, busy, onClose, onAdvance, onHold, onToggle, onCancel }: Props) {
   const { t, locale, number, time, date } = useLocale();
-  const now = useNow();
   const [confirming, setConfirming] = React.useState(false);
 
   // The sheet fades out after `order` goes back to null, so it keeps showing the last order until it has gone.
@@ -103,9 +115,9 @@ export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAd
   const table = tableLabelOf(t, shown);
   const checked = shown.prepChecked ?? [];
   const { done, total } = prepProgress(shown);
-  const age = AGE_STYLE[ageTone(shown.createdAt, now)];
 
-  const sameDay = (iso: string) => new Date(iso).toDateString() === new Date(now).toDateString();
+  const today = new Date().toDateString();
+  const sameDay = (iso: string) => new Date(iso).toDateString() === today;
   const when = (iso: string | null | undefined) => (iso ? (sameDay(iso) ? time(iso) : `${date(iso)}, ${time(iso)}`) : t('kds.sheet.notYet'));
 
   const confirmCancel = () => {
@@ -144,15 +156,7 @@ export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAd
         <div className="flex flex-col gap-6 text-on-surface">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill order={shown} />
-            {!closed ? (
-              <span className={`inline-flex items-center gap-1 rounded-m3-sm px-2 py-1 text-m3-label-large font-medium ${age.tone}`}>
-                <EntIcon name={age.icon} size={20} />
-                {t(age.labelKey)}
-                <span role="timer" aria-label={t('kds.ticket.elapsed')} className="font-mono tabular-nums">
-                  {formatClock(now - new Date(shown.createdAt).getTime())}
-                </span>
-              </span>
-            ) : null}
+            {!closed ? <SheetAge createdAt={shown.createdAt} /> : null}
             {shown.onHold ? <HoldBadge /> : null}
           </div>
 
@@ -276,3 +280,6 @@ export function KdsOrderDetailSheet({ order, restaurantName, busy, onClose, onAd
     </>
   );
 }
+
+/** Memoised: a page redraw for another ticket (or a keystroke in the search) leaves the sheet alone while its order and handlers are the same. */
+export const KdsOrderDetailSheet = React.memo(OrderDetailSheet);

@@ -13,6 +13,7 @@ import {
   resolveLoginId,
   syntheticAuthEmail,
 } from '@/lib/credentials';
+import { classifyClaimsResult, userIdFromClaims } from '@/lib/auth/claims';
 import { createServerSupabase, createServiceSupabase } from '@/lib/supabase/server';
 import { generatePassword } from '@/lib/temporaryPassword';
 
@@ -38,11 +39,55 @@ export function sameOrigin(request: NextRequest): boolean {
   }
 }
 
-/** The signed-in person making this request, and a client that acts as them. */
-export async function caller(): Promise<{ me: SupabaseClient; userId: string } | null> {
+/**
+ * The signed-in person making this request, and a client that acts as them, FRESHLY CONFIRMED: the Auth server is asked (`getUser()`), so a
+ * session that was revoked or a user who was deleted is refused at once. Use this for every route that goes on to use the service-role key
+ * (invite, reset-password, the company routes): nothing in the database can notice a revoked session, because it checks the token's signature
+ * and expiry only.
+ */
+export async function callerFresh(): Promise<{ me: SupabaseClient; userId: string } | null> {
   const me = await createServerSupabase();
   const { data } = await me.auth.getUser();
   return data.user ? { me, userId: data.user.id } : null;
+}
+
+/** The previous name of `callerFresh`, kept so a route that has not chosen explicitly gets the safe (Auth-server) check. */
+export const caller = callerFresh;
+
+/**
+ * The signed-in person making this request from the token alone: its signature is checked LOCALLY against the project's public keys (no
+ * Auth-server round trip), see `getClaims()` and src/lib/auth/claims.ts. Use it ONLY where everything the route then does is authorised by the
+ * database under the person's own token (an RPC that checks membership, row-level security): a session revoked in the last hour (at most
+ * `jwt_exp`) still passes here, exactly as it would pass to the database. If the keys cannot be reached it asks the Auth server once.
+ */
+export async function callerClaims(): Promise<{ me: SupabaseClient; userId: string } | null> {
+  const me = await createServerSupabase();
+  try {
+    const result = await me.auth.getClaims();
+    const verdict = classifyClaimsResult(result);
+    if (verdict === 'signed-in') return { me, userId: userIdFromClaims(result.data?.claims) as string };
+    if (verdict === 'signed-out') return null;
+  } catch {
+    /* fall through to the Auth server */
+  }
+  const { data } = await me.auth.getUser();
+  return data.user ? { me, userId: data.user.id } : null;
+}
+
+/**
+ * For a route that wants to overlap the Auth-server confirmation with its first database READS. The local check (`callerClaims`) already
+ * refused anyone with no valid token, so an anonymous request costs no network; `fresh` then resolves to whether the Auth server still knows
+ * this very session's user (never rejects). The route must `await` it before it ACTS on anything (a write, the service-role key) and answer
+ * 401 when it is false; reads that ran meanwhile are discarded, so nothing leaks to a revoked session.
+ */
+export async function openCaller(): Promise<{ me: SupabaseClient; userId: string; fresh: Promise<boolean> } | null> {
+  const first = await callerClaims();
+  if (!first) return null;
+  const fresh = first.me.auth.getUser().then(
+    ({ data }) => data.user?.id === first.userId,
+    () => false,
+  );
+  return { ...first, fresh };
 }
 
 /** The address of this site: the configured one, else the one this request came to (used for the guest link of a new customer). */

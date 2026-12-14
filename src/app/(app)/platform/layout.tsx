@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { PlatformProvider, usePlatformTheme } from '@/components/platform/PlatformProvider';
 import { PlatformShell } from '@/components/platform/PlatformShell';
+import '@/i18n/surfaces/platform';
 
 const BARE = new Set(['/platform/login', '/platform/forgot-password', '/platform/set-password']);
 

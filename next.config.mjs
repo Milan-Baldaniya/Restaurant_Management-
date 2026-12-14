@@ -14,6 +14,20 @@ const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
 ];
 
+// The guest pages talk to Supabase (menu data) and show photos from its storage, both on this one origin. A `Link: rel=preconnect` header on
+// the document response lets the phone open that connection (DNS, TCP, TLS) while the page itself is still downloading. It is sent twice on
+// purpose: the data calls are CORS requests (`crossorigin`) and photos are not, and the browser keeps separate connection pools for them.
+const SUPABASE_ORIGIN = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : null;
+  } catch {
+    return null;
+  }
+})();
+const GUEST_PRECONNECT = SUPABASE_ORIGIN
+  ? [{ key: 'Link', value: `<${SUPABASE_ORIGIN}>; rel=preconnect; crossorigin, <${SUPABASE_ORIGIN}>; rel=preconnect` }]
+  : [];
+
 /** @type {(phase: string) => import('next').NextConfig} */
 const nextConfig = (phase) => ({
   // `npm run dev` writes to .next-dev; `npm run build` and `npm start` use .next. Keeping them apart means a build (or a
@@ -32,6 +46,7 @@ const nextConfig = (phase) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       })),
+      ...(GUEST_PRECONNECT.length > 0 ? [{ source: '/r/:path*', headers: GUEST_PRECONNECT }] : []),
     ];
   },
   images: {
@@ -42,4 +57,8 @@ const nextConfig = (phase) => ({
   },
 });
 
-export default nextConfig;
+// Bundle treemap: `ANALYZE=true npm run build` (PowerShell: `$env:ANALYZE='true'; npm run build`) writes <distDir>/analyze/client.html. Without
+// ANALYZE=true the analyzer is never imported, so a normal build and Vercel are unaffected (docs/perf/README.md).
+const withBundleAnalyzer = process.env.ANALYZE === 'true' ? (await import('@next/bundle-analyzer')).default({ enabled: true }) : (config) => config;
+
+export default (phase) => withBundleAnalyzer(nextConfig(phase));

@@ -11,14 +11,10 @@
 // combo or the papad (db.ts).
 import { cachedName, choiceFromDish } from '@/lib/menu/links';
 import type { ItemOptionGroup, MenuCategory, MenuItem, Offer, RestaurantInfo, TableRef } from '../types';
-
-export const DEMO_SLUG = 'demo';
-/** The same demo kitchen on the Free plan: a menu and nothing else. Shares the demo's dishes and offers (one demo database). */
-export const DEMO_MENU_SLUG = 'demo-menu';
+// The demo's slugs live in lib/demo/slugs.ts (the app asks "is this a demo?" without loading this file); re-exported for this file's own importers.
+import { DEMO_MENU_SLUG, DEMO_SLUG, isDemoSlug } from '@/lib/demo/slugs';
+export { DEMO_MENU_SLUG, DEMO_SLUG, isDemoSlug };
 export const DEMO_TABLE_COUNT = 12;
-
-/** True for either demo restaurant: both are served from the in-browser demo database, never from Supabase. */
-export const isDemoSlug = (slug: string): boolean => slug === DEMO_SLUG || slug === DEMO_MENU_SLUG;
 
 export const DEMO_RESTAURANT: RestaurantInfo = {
   id: 'demo-restaurant',

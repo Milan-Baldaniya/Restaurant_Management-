@@ -6,7 +6,7 @@ import { EntButton } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import { readGuest, saveEntry } from '@/lib/guest-session';
 import { cleanQrToken } from '@/lib/qr-token';
-import { getServices, guestDetailsRequired, type RestaurantInfo } from '@/lib/services';
+import { getServices, guestDetailsRequired, type EntryResult, type RestaurantInfo } from '@/lib/services';
 import { NotFoundPage } from '@/components/not-found/NotFoundPage';
 import { GuestShell } from './GuestShell';
 import { PortalSplash } from './PortalSplash';
@@ -40,17 +40,23 @@ function Message({ restaurant, title, body, onRetry }: { restaurant: RestaurantI
 /**
  * The page behind a table's QR code. It is almost always on screen for a moment: it works out which restaurant and table
  * the link means, remembers them for the visit, and moves the guest on. It only becomes a screen when something is wrong.
+ *
+ * `initial` (docs/perf G5): when the server has already looked the link up and found something wrong (no such restaurant, a table that does not exist, a restaurant that
+ * is switched off), it says so and the page starts on that screen: no lookup in the browser, no splash first. A link that worked never gets here (the server draws the menu).
  */
-export function EntryPage() {
+export function EntryPage({ initial }: { initial?: Exclude<EntryResult, { status: 'ok' }> } = {}) {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
-  const [state, setState] = React.useState<State>({ kind: 'loading' });
+  const [state, setState] = React.useState<State>(() =>
+    !initial ? { kind: 'loading' } : initial.status === 'inactive' ? { kind: 'inactive', restaurant: initial.restaurant } : { kind: 'missing' },
+  );
   const [attempt, setAttempt] = React.useState(0);
   const tableParam = searchParams.get('table');
 
   React.useEffect(() => {
+    if (initial && attempt === 0) return;
     // A table's QR link with `?menu=v2` (the preview of the new menu) is redirected to /menu, which drops the address's query: remember the choice first.
     rememberMenuVersion();
     let cancelled = false;
@@ -78,6 +84,8 @@ export function EntryPage() {
     return () => {
       cancelled = true;
     };
+    // `initial` is only the starting screen: it is not a reason to look the link up again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, tableParam, searchParams, attempt, router]);
 
   if (state.kind === 'missing') return <NotFoundPage />;

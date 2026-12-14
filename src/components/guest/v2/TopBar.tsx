@@ -4,14 +4,22 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLocale } from '@/i18n';
+import { FLAGS } from '@/lib/flags';
+import { thumbOf } from '@/lib/media/thumb';
 import type { GuestEntry } from '@/lib/guest-session';
+import { useTableKnown } from '../GuestBootstrap';
 import { ICON_BUTTON, PAGE_X } from './layout';
+import { GuestImg } from './GuestImg';
 import { MoreMenu } from './MoreMenu';
 import { ThinIcon } from './ThinIcon';
 
 /** The restaurant's round logo mark, 48 px: its logo picture, else its first letter on the menu's deep colour. Decorative: the name is written beside it. */
 function RoundLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() ?? '';
+  if (logoUrl && FLAGS.GUEST_THUMBS && thumbOf(logoUrl)) {
+    // Speed program G3: the same logo from its small file (srcset keeps the original for dense screens); same box, same classes.
+    return <GuestImg src={logoUrl} alt="" width={48} height={48} sizes="48px" data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full object-cover" />;
+  }
   return logoUrl ? (
     // Not optimised because logos live in the restaurant's own storage.
     <Image src={logoUrl} alt="" width={48} height={48} unoptimized data-testid="restaurant-logo" className="h-12 w-12 shrink-0 rounded-full object-cover" />
@@ -60,8 +68,10 @@ export function TopBar({
 }) {
   const { t, number } = useLocale();
   const { restaurant, table } = entry;
-  // No table in the link means takeaway: the same reading as the current menu's table badge.
-  const tableLine = !table || table.isParcel ? t('ticket.parcel') : t('ticket.table', { n: table.number });
+  // No table in the link means takeaway: the same reading as the current menu's table badge. On a page the server drew at /menu the table is not known until the browser has
+  // read it from storage: the line keeps its height and says nothing meanwhile (a "Parcel" that becomes "Table 5" would be wrong for a moment).
+  const tableKnown = useTableKnown();
+  const tableLine = !tableKnown ? '\u00a0' : !table || table.isParcel ? t('ticket.parcel') : t('ticket.table', { n: table.number });
   const cartLabel = cartCount > 0 ? `${t('guestMenuV2.cart')}, ${cartCount === 1 ? t('cart.itemOne') : t('cart.itemMany', { count: cartCount })}` : t('guestMenuV2.cart');
 
   return (

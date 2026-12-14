@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntSnackbar, useWindowSizeClass } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
-import type { KitchenSnapshot, Order, WaiterCall } from '@/lib/services/types';
+import type { KitchenHistoryService, KitchenSnapshot, Order, WaiterCall } from '@/lib/services/types';
 import { FoodLoader } from '@/components/ui/FoodLoader';
 import { LanguageSwitcher } from '@/components/restaurant/LanguageSwitcher';
 import { tableLabelOf } from '@/components/restaurant/OrderSlip';
@@ -16,6 +16,7 @@ import { KdsOrderDetailSheet } from './KdsOrderDetailSheet';
 import { WaiterAlertBanner } from './WaiterAlertBanner';
 import { NEXT_STEP, columnOf, matchesQuery, type KdsFilter } from './kds-utils';
 import { useArrivalChime, useChimePreference } from './useChime';
+import { useStableCallback } from './useStableCallback';
 
 /** Without a first snapshot after this long the screen says it cannot reach the kitchen service. */
 const LOAD_TIMEOUT_MS = 12_000;
@@ -73,6 +74,14 @@ export function KdsPage() {
 
   useArrivalChime(snapshot, chime);
 
+  // A kitchen service that keeps closed orders out of the live board (the incremental one) loads them when the History view opens; the others have no such method.
+  const historyLoader = (kitchen as Partial<KitchenHistoryService> | undefined)?.loadHistory;
+  React.useEffect(() => {
+    if (view !== 'history' || !restaurant || !kitchen || !historyLoader) return;
+    void historyLoader.call(kitchen, restaurant);
+    // `attempt` starts a new subscription, which has to be asked again.
+  }, [view, restaurant, kitchen, historyLoader, attempt]);
+
   // A message that names the order, shown for a few seconds. The snackbar's own dismiss button is a 24px target, so the page
   // closes it on a timer instead and passes no close handler.
   const say = React.useCallback((message: string) => {
@@ -123,6 +132,49 @@ export function KdsPage() {
     }
   }, [say]);
 
+  // The handlers the tickets and the sheet receive keep one identity for the life of the page (they always run the latest code), so a ticket
+  // that did not change is not redrawn when the page is: its memo holds.
+  const setStatus = (order: Order, status: keyof typeof SNACK_STATUS) => {
+    if (!restaurant || !kitchen) return;
+    void work(
+      order.id,
+      () => kitchen.setStatus(restaurant, order.id, status),
+      t(SNACK_STATUS[status], { number: order.number }),
+      t('kds.snack.failed', { number: order.number }),
+    );
+  };
+
+  const advance = useStableCallback((order: Order) => {
+    const step = NEXT_STEP[order.status];
+    if (!step || busyIds.has(order.id)) return;
+    setStatus(order, step.to);
+    if (step.to === 'completed') setSelectedId(null);
+  });
+
+  const cancel = useStableCallback((order: Order) => {
+    setStatus(order, 'cancelled');
+    setSelectedId(null);
+  });
+
+  const acknowledge = useStableCallback((call: WaiterCall) => {
+    if (restaurant && kitchen) void kitchen.acknowledgeWaiter(restaurant, call.id);
+  });
+
+  const hold = useStableCallback((order: Order, onHold: boolean) => {
+    if (restaurant && kitchen) void work(order.id, () => kitchen.setHold(restaurant, order.id, onHold));
+  });
+
+  const toggle = useStableCallback((order: Order, itemId: string) => {
+    if (restaurant && kitchen) void kitchen.toggleChecked(restaurant, order.id, itemId);
+  });
+
+  const open = React.useCallback((order: Order) => setSelectedId(order.id), []);
+  const closeSheet = React.useCallback(() => setSelectedId(null), []);
+  const clearFilters = React.useCallback(() => {
+    setQuery('');
+    setFilter('all');
+  }, []);
+
   if (!restaurant || !kitchen) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 bg-surface p-6 text-on-surface" data-testid="kds-no-restaurant">
@@ -134,34 +186,6 @@ export function KdsPage() {
       </main>
     );
   }
-
-  const setStatus = (order: Order, status: keyof typeof SNACK_STATUS) => {
-    void work(
-      order.id,
-      () => kitchen.setStatus(restaurant, order.id, status),
-      t(SNACK_STATUS[status], { number: order.number }),
-      t('kds.snack.failed', { number: order.number }),
-    );
-  };
-
-  const advance = (order: Order) => {
-    const step = NEXT_STEP[order.status];
-    if (!step || busyIds.has(order.id)) return;
-    setStatus(order, step.to);
-    if (step.to === 'completed') setSelectedId(null);
-  };
-
-  const cancel = (order: Order) => {
-    setStatus(order, 'cancelled');
-    setSelectedId(null);
-  };
-
-  const acknowledge = (call: WaiterCall) => void kitchen.acknowledgeWaiter(restaurant, call.id);
-
-  const clearFilters = () => {
-    setQuery('');
-    setFilter('all');
-  };
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface text-on-surface" data-testid="kds-page">
@@ -214,7 +238,7 @@ export function KdsPage() {
               filter={filter}
               busyIds={busyIds}
               onAdvance={advance}
-              onOpen={(order) => setSelectedId(order.id)}
+              onOpen={open}
               onClearFilters={clearFilters}
             />
           </div>
@@ -222,7 +246,11 @@ export function KdsPage() {
 
         {phase === 'ready' && snapshot && view === 'history' ? (
           <div role="tabpanel" aria-label={t('kds.header.history')}>
-            <KdsHistoryAnalytics history={snapshot.history} shown={closedShown} query={query} onOpen={(order) => setSelectedId(order.id)} />
+            {snapshot.historyLoaded === false ? (
+              <FoodLoader fullScreen={false} text={t('common.loading')} />
+            ) : (
+              <KdsHistoryAnalytics history={snapshot.history} shown={closedShown} query={query} onOpen={open} />
+            )}
           </div>
         ) : null}
       </main>
@@ -237,10 +265,10 @@ export function KdsPage() {
         order={selected}
         restaurantName={restaurant.name}
         busy={selected ? busyIds.has(selected.id) : false}
-        onClose={() => setSelectedId(null)}
+        onClose={closeSheet}
         onAdvance={advance}
-        onHold={(order, hold) => void work(order.id, () => kitchen.setHold(restaurant, order.id, hold))}
-        onToggle={(order, itemId) => void kitchen.toggleChecked(restaurant, order.id, itemId)}
+        onHold={hold}
+        onToggle={toggle}
         onCancel={cancel}
       />
 

@@ -2,6 +2,9 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { FLAGS } from '@/lib/flags';
+import { thumbOf } from '@/lib/media/thumb';
+import { GuestImg } from './GuestImg';
 import { ThinIcon } from './ThinIcon';
 
 /** The plate's shadow: soft, falling to the right and down, in the shadow token (never a black literal). */
@@ -17,6 +20,10 @@ const EMPTY_PLATE_SHADOW =
  *
  * It takes the width of its parent (`w-full`, always square): the caller sizes the box. `sizes` tells the browser how wide the circle is drawn, so it does not fetch
  * more than it needs. The picture is decorative when the dish name is written next to it (`alt` empty); pass `alt` where it is the only name (the drawer).
+ * Speed program, G3 (flag `GUEST_THUMBS`, off): with it on, a picture of the `media` bucket that has a small file next to it (`thumbOf`) is drawn through
+ * `GuestImg` (a plain `<img>` with a `srcset` of the 480 px file and the original: the same picture in a smaller file, the browser takes the original on a dense screen);
+ * a missing small file falls back to the original and then to the icon plate. The drawer (the picture with an `alt`) always keeps the original. With the flag off, or
+ * for any other picture, this draws exactly what it drew before.
  * The colours are the menu's variables (`--menu-deep-raised`, `--menu-on-deep`), set on the page root and on the drawer; where they are not set (the back office's
  * picture library draws plates too) the brand's container roles stand in.
  */
@@ -48,6 +55,8 @@ export function PlateImage({
 }) {
   const [failed, setFailed] = React.useState(false);
   const shown = Boolean(src) && !failed;
+  // The drawer is the only caller with an `alt` (the cards are decorative): it keeps the original file.
+  const small = FLAGS.GUEST_THUMBS && shown && alt === '' && thumbOf(src) !== null;
   const iconPlate = shown
     ? ''
     : `bg-[color-mix(in_srgb,var(--menu-deep,rgb(var(--md-sys-color-primary-container-rgb)))_62%,rgb(var(--md-sys-color-shadow-rgb)))] text-[color:var(--menu-on-deep-muted,rgb(var(--md-sys-color-on-primary-container-rgb)))] ${dimmed ? 'opacity-60 grayscale' : ''}`;
@@ -57,7 +66,17 @@ export function PlateImage({
       data-testid="plate"
       data-plate={shown ? 'photo' : 'icon'}
     >
-      {shown ? (
+      {shown && small ? (
+        <GuestImg
+          src={src as string}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          onFailed={() => setFailed(true)}
+          className={`object-cover ${dimmed ? 'grayscale' : ''}`}
+        />
+      ) : shown ? (
         <Image
           src={src as string}
           alt={alt}

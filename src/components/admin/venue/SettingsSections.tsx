@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { EntButton, EntCheckbox, EntIcon, EntSwitch, EntTextField } from '@/design-system/ent';
 import { LOCALES, LOCALE_META, useLocale, type Locale } from '@/i18n';
-import { CURRENCIES } from '@/lib/services/mock/admin-venue';
+import { CURRENCIES } from '@/lib/venue-errors';
 import type { Plan } from '@/lib/services/types';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { FileUploadDropzone } from '@/components/ui/FileUploadDropzone';

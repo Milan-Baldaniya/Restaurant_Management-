@@ -14,12 +14,14 @@ const cache = new Map<string, ModuleConfig[]>();
  * database still refuses what it was not given, so nothing is exposed, and the person is not locked out by a bad connection.
  */
 export function useAdminModules(): { modules: ModuleConfig[] | null; failed: boolean } {
-  const { restaurant, services } = useStaff();
+  const { restaurant, services, modules: booted } = useStaff();
   const id = restaurant?.id ?? null;
   const [modules, setModules] = React.useState<ModuleConfig[] | null>(id ? (cache.get(id) ?? null) : null);
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
+    // The staff start-up (STAFF_BOOT_CACHE) already read the modules in its one query: nothing to ask. Only the demo, and the flag off, ask here.
+    if (booted) return;
     if (!restaurant || !services?.admin) return;
     let cancelled = false;
     setModules(cache.get(restaurant.id) ?? null);
@@ -40,7 +42,7 @@ export function useAdminModules(): { modules: ModuleConfig[] | null; failed: boo
     return () => {
       cancelled = true;
     };
-  }, [restaurant, services]);
+  }, [restaurant, services, booted]);
 
-  return { modules, failed };
+  return booted ? { modules: booted, failed: false } : { modules, failed };
 }

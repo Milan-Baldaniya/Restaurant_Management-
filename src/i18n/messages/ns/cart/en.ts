@@ -1,0 +1,37 @@
+// English strings of "cart". English is the source of truth: hi.ts and gu.ts in this folder must give every key (their type comes from this file).
+
+const en = {
+  title: 'Your order',
+  back: 'Back to menu',
+  empty: 'Your cart is empty',
+  emptyBody: 'Add dishes from the menu to start your order.',
+  browse: 'Browse the menu',
+  instructions: 'Notes for the kitchen',
+  instructionsHint: 'Allergies, spice level, anything the cook should know',
+  details: 'Your details (optional)',
+  payment: 'How will you pay?',
+  cash: 'Cash',
+  upi: 'UPI',
+  paymentNote: 'You pay at the counter. Nothing is charged online.',
+  promo: 'Promo code',
+  apply: 'Apply',
+  removePromo: 'Remove code',
+  promoApplied: '{code} applied',
+  promoInvalid: "That code isn't valid",
+  promoMin: 'Add {amount} more to use this code',
+  subtotal: 'Subtotal',
+  discount: 'Discount',
+  tax: 'GST ({rate}%)',
+  total: 'Total',
+  place: 'Place order',
+  placing: 'Placing order…',
+  errorPlace: "We couldn't place your order. Check your connection and try again.",
+  errorUnavailable: 'Some dishes are no longer available. Update your cart and try again.',
+  errorRejected: "This restaurant couldn't accept the order. Ask the staff for help.",
+  removeLine: 'Remove {name}',
+  itemOne: '1 item',
+  itemMany: '{count} items',
+  orderFor: 'Order for {table}',
+};
+
+export default en;

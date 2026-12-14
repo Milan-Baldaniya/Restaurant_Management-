@@ -3,7 +3,7 @@
 // everyone except an owner, since the password signs the holder in as that person. Refused (`shared-account`) when the person also
 // belongs to another restaurant: they reset their own password with "Forgot password" instead.
 import { NextResponse, type NextRequest } from 'next/server';
-import { caller, createServiceSupabase, fail, failFromAccount, resetMemberPassword, sameOrigin, UUID } from '../_shared';
+import { createServiceSupabase, fail, failFromAccount, openCaller, resetMemberPassword, sameOrigin, UUID } from '../_shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,10 +14,13 @@ export async function POST(request: NextRequest) {
   const memberId = body?.memberId ?? '';
   if (!UUID.test(restaurantId) || !UUID.test(memberId)) return fail('invalid', 400);
 
-  const who = await caller();
+  const who = await openCaller();
   if (!who) return fail('unauthorized', 401);
 
-  const { data: team, error } = await who.me.rpc('staff_list', { p_restaurant: restaurantId });
+  // The Auth server's confirmation of the session and the team read (under the person's own token) run together; the confirmation is
+  // checked first and, if it fails, the team is thrown away. Nothing is written before both have passed.
+  const [alive, { data: team, error }] = await Promise.all([who.fresh, who.me.rpc('staff_list', { p_restaurant: restaurantId })]);
+  if (!alive) return fail('unauthorized', 401);
   if (error) return fail('forbidden', 403);
   const member = (
     team as {

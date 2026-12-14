@@ -7,6 +7,10 @@ import { computeTotals } from '@/lib/pricing';
 import type { AdminTable, MenuCategory, MenuItem, Offer, Order, OrderLine, OrderStatus, RestaurantSettings, StaffMember, WaiterCall } from '../types';
 import { DEMO_COMBO_CATEGORY, DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
 import { UNDATED } from './offers';
+import { DEMO_DB_EVENT, DEMO_DB_KEY, subscribeDb } from '@/lib/demo/events';
+
+// The subscription lives in lib/demo/events.ts (the back-office hooks use it without loading this file); re-exported for this file's own importers.
+export { subscribeDb };
 
 export interface StoredOrder {
   order: Order;
@@ -36,8 +40,8 @@ export interface DemoDb {
   waiterCalls: WaiterCall[];
 }
 
-const KEY = 'rm:v1:demo-db';
-const EVENT = 'rm:demo-db-changed';
+const KEY = DEMO_DB_KEY;
+const EVENT = DEMO_DB_EVENT;
 const MAX_ORDERS = 120;
 
 /** Highest order number the seed data uses; guest orders continue from the next one. */
@@ -276,19 +280,6 @@ export function updateDb(change: (db: DemoDb) => void): DemoDb {
   change(db);
   writeDb(db);
   return db;
-}
-
-/** Fires for changes in this tab and in other tabs of the same browser. */
-export function subscribeDb(onChange: () => void): () => void {
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY || e.key === null) onChange();
-  };
-  window.addEventListener(EVENT, onChange);
-  window.addEventListener('storage', onStorage);
-  return () => {
-    window.removeEventListener(EVENT, onChange);
-    window.removeEventListener('storage', onStorage);
-  };
 }
 
 /** Back to the seeded demo: for the "Reset demo data" button in admin settings. */

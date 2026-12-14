@@ -1,0 +1,51 @@
+// Hindi strings of "menu". The same keys as ./en (the type is taken from it, so a missing key fails tsc).
+import type en from './en';
+
+const hi: typeof en = {
+  searchLabel: 'मेन्यू में खोजें',
+  dietFilter: 'भोजन के प्रकार से छाँटें',
+  vegShort: 'शाकाहारी',
+  nonVegShort: 'मांसाहारी',
+  eggShort: 'अंडा',
+  categories: 'श्रेणियाँ',
+  popular: 'लोकप्रिय',
+  add: 'जोड़ें',
+  addLabel: 'अपने ऑर्डर में {name} जोड़ें',
+  decrease: '{name} की मात्रा घटाएँ',
+  increase: '{name} की मात्रा बढ़ाएँ',
+  soldOut: 'खत्म',
+  noResults: 'कोई व्यंजन नहीं मिला',
+  clearFilters: 'फ़िल्टर हटाएँ',
+  loadError: 'मेन्यू लोड नहीं हो सका',
+  empty: 'यह मेन्यू अभी खाली है',
+  viewCart: 'कार्ट देखें',
+  myOrders: 'मेरे ऑर्डर',
+  offerCode: 'कोड {code}',
+  summary: 'आपका ऑर्डर',
+  checkout: 'चेकआउट',
+  badges: {
+    bestSeller: 'बेस्ट सेलर',
+    chefSpecial: 'शेफ़ स्पेशल',
+    mustTry: 'ज़रूर चखें',
+    todaysSpecial: 'आज का स्पेशल',
+    new: 'नया',
+    combo: 'कॉम्बो',
+    thali: 'थाली',
+  },
+  options: {
+    sheetTitle: '{name} अपने हिसाब से चुनें',
+    required: 'ज़रूरी',
+    optional: 'वैकल्पिक',
+    chooseOne: '1 चुनें',
+    chooseUpTo: 'ज़्यादा से ज़्यादा {max} चुनें',
+    chooseBetween: '{min} से {max} चुनें',
+    addWithPrice: 'जोड़ें · {price}',
+    customisable: 'अपने हिसाब से',
+    from: '{price} से',
+    changed: 'यह डिश बदल गई है। कृपया दोबारा चुनें।',
+    close: 'बंद करें',
+    choicePrice: '+{price}',
+  },
+};
+
+export default hi;

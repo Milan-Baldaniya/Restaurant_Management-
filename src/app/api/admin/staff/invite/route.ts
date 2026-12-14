@@ -6,7 +6,7 @@
 // Order matters: caller & rights are checked before field validation so unauthorized requests never leak validation details.
 import { NextResponse, type NextRequest } from 'next/server';
 import { parseMobile10, parseOptionalEmail } from '@/lib/credentials';
-import { addMember, caller, createServiceSupabase, fail, failFromAccount, ROLES, sameOrigin, UUID } from '../_shared';
+import { addMember, createServiceSupabase, fail, failFromAccount, openCaller, ROLES, sameOrigin, UUID } from '../_shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,11 +24,19 @@ export async function POST(request: NextRequest) {
   const role = typeof body?.role === 'string' ? body.role : '';
   if (!UUID.test(restaurantId) || !(ROLES as readonly string[]).includes(role)) return fail('invalid', 400);
 
-  const who = await caller();
+  const who = await openCaller();
   if (!who) return fail('unauthorized', 401);
 
-  const { data: allowed } = await who.me.rpc('staff_can_invite', { p_restaurant: restaurantId, p_role: role });
-  if (!allowed) return fail(role === 'owner' ? 'manager-cannot-change-owner' : 'forbidden', 403);
+  // Three independent answers asked together: the Auth server's confirmation of the session, the right to invite, and the current team (read
+  // under the person's own token, so row-level security decides what it holds). The confirmation is checked FIRST, then the right, in the
+  // same order as before; if either fails, what the other two returned is thrown away. Nothing is written until all of that has passed.
+  const [alive, allowedResult, teamResult] = await Promise.all([
+    who.fresh,
+    who.me.rpc('staff_can_invite', { p_restaurant: restaurantId, p_role: role }),
+    who.me.rpc('staff_list', { p_restaurant: restaurantId }),
+  ]);
+  if (!alive) return fail('unauthorized', 401);
+  if (!allowedResult.data) return fail(role === 'owner' ? 'manager-cannot-change-owner' : 'forbidden', 403);
 
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
   if (!name || name.length > 80) return fail('name-required', 400);
@@ -42,9 +50,8 @@ export async function POST(request: NextRequest) {
   if (!emailParsed.ok) return fail(emailParsed.error, 400);
   const email = emailParsed.email;
 
-  const { data: team, error: teamError } = await who.me.rpc('staff_list', { p_restaurant: restaurantId });
-  if (teamError) return fail('forbidden', 403);
-  const existing = (team ?? []) as { email?: string | null; mobile?: string | null }[];
+  if (teamResult.error) return fail('forbidden', 403);
+  const existing = (teamResult.data ?? []) as { email?: string | null; mobile?: string | null }[];
   if (existing.some((member) => member.mobile === mobile10)) return fail('mobile-duplicate', 409);
   if (email && existing.some((member) => member.email?.toLowerCase() === email)) return fail('email-duplicate', 409);
 

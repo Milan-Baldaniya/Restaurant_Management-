@@ -5,7 +5,10 @@
 import { isSyntheticAuthEmail } from '@/lib/credentials';
 import { signInWithIdentifier } from '@/lib/auth/signInWithIdentifier';
 import { supabase } from '@/lib/supabase/client';
-import type { Membership, SignInResult, StaffRole, StaffSession } from './types';
+import { FLAGS } from '@/lib/flags';
+import { clearBootCopy, readBootCopy, writeBootCopy, type BootRestaurant } from '@/components/staff/bootCache';
+import { RESTAURANT_COLUMNS, toRestaurantFromRow, type RestaurantRow } from './supabase/restaurant';
+import type { Membership, ModuleConfig, RestaurantInfo, SignInResult, StaffRole, StaffSession } from './types';
 
 const DEMO_PASSWORD = 'demo1234';
 const DEMO_ACCOUNTS: Record<string, StaffRole> = {
@@ -71,6 +74,13 @@ export async function signInStaff(identifier: string, password: string): Promise
 
   const signedIn = await signInWithIdentifier(identifier, password);
   if (!signedIn.ok) return { ok: false, reason: signedIn.reason };
+
+  // STAFF_BOOT_CACHE: the session has just been written, so reading it is local (no getUser round trip), and ONE query returns the person's
+  // restaurants with their modules, which also primes the copy the staff screens start from.
+  if (FLAGS.STAFF_BOOT_CACHE) {
+    const booted = await finishSignInBooted();
+    if (booted) return booted;
+  }
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) {
@@ -143,8 +153,8 @@ function buildSession(userId: string, loginId: string, memberships: Membership[]
   };
 }
 
-/** Who is signed in on this device, or null. Reads the demo session first, then the Supabase session. */
-export async function getStaffSession(): Promise<StaffSession | null> {
+/** The demo visitor's session kept in this browser, or null. */
+function readDemoSession(): StaffSession | null {
   try {
     const demo = window.localStorage.getItem(DEMO_SESSION_KEY);
     if (demo && demoLoginEnabled()) {
@@ -154,6 +164,13 @@ export async function getStaffSession(): Promise<StaffSession | null> {
   } catch {
     /* ignore a corrupt demo session */
   }
+  return null;
+}
+
+/** Who is signed in on this device, or null. Reads the demo session first, then the Supabase session. */
+export async function getStaffSession(): Promise<StaffSession | null> {
+  const demo = readDemoSession();
+  if (demo) return demo;
   const { data } = await supabase.auth.getSession();
   const user = data.session?.user;
   if (!user) return null;
@@ -171,5 +188,118 @@ export async function signOutStaff(): Promise<void> {
     /* ignore */
   }
   setDemoCookie(false);
+  // The saved start-up copy (STAFF_BOOT_CACHE) belongs to whoever was signed in; nobody after them on this device may see it.
+  clearBootCopy();
   await supabase.auth.signOut();
+}
+
+// ── The single start-up query (STAFF_BOOT_CACHE) ─────────────────────────────────────────────────────────────────────────
+
+/** What a staff screen needs to start, put together from the boot query or from its saved copy. */
+export interface StaffBoot {
+  session: StaffSession;
+  restaurant: RestaurantInfo | null;
+  /** The restaurant's modules in sidebar order; null for the demo, whose own service answers. */
+  modules: ModuleConfig[] | null;
+  /** The restaurant's time zone as that read saw it; null for the demo. */
+  timezone: string | null;
+}
+
+/** The parts of a Supabase user that the boot needs. */
+export interface BootUser {
+  id: string;
+  email?: string | null;
+  user_metadata?: Record<string, unknown>;
+}
+
+/**
+ * ONE request instead of three in a row: the person's active memberships with each restaurant (the columns the app reads) and each
+ * restaurant's modules, all under row-level security. `null` when the read itself failed (so a blip is not read as "no access"),
+ * an empty list when the person belongs to no restaurant.
+ */
+export async function fetchBootRows(userId: string): Promise<BootRestaurant[] | null> {
+  const { data, error } = await supabase
+    .from('restaurant_users')
+    .select(`role, restaurant_id, restaurants ( ${RESTAURANT_COLUMNS}, restaurant_modules ( module_key, is_enabled, sort_order, label ) )`)
+    .eq('user_id', userId)
+    .eq('is_active', true);
+  if (error || !Array.isArray(data)) return null;
+  const rows: BootRestaurant[] = [];
+  for (const row of data as any[]) {
+    const r = Array.isArray(row.restaurants) ? row.restaurants[0] : row.restaurants;
+    if (!r) continue;
+    const modules: ModuleConfig[] = (Array.isArray(r.restaurant_modules) ? r.restaurant_modules : [])
+      .map((m: any) => ({ key: m.module_key, isEnabled: m.is_enabled === true, sortOrder: m.sort_order, label: m.label ?? {} }))
+      .sort((a: ModuleConfig, b: ModuleConfig) => a.sortOrder - b.sortOrder);
+    rows.push({
+      restaurantId: row.restaurant_id as string,
+      slug: r.slug as string,
+      name: r.name as string,
+      role: row.role as StaffRole,
+      restaurant: toRestaurantFromRow(r as RestaurantRow),
+      timezone: r.timezone as string,
+      modules,
+    });
+  }
+  return rows;
+}
+
+/** The session, restaurant, modules and time zone for this person, from the rows of the boot query (or of its saved copy). */
+export function assembleBoot(user: BootUser, rows: BootRestaurant[]): StaffBoot {
+  const memberships: Membership[] = rows
+    .map((r) => ({ restaurantId: r.restaurantId, slug: r.slug, name: r.name, role: r.role }))
+    .sort((a, b) => ROLE_RANK[a.role] - ROLE_RANK[b.role] || a.name.localeCompare(b.name));
+  const mobile = typeof user.user_metadata?.mobile === 'string' ? user.user_metadata.mobile : null;
+  const session = buildSession(user.id, displayLoginFromUser(user), memberships, mobile);
+  const active = rows.find((r) => r.restaurantId === session.restaurantId) ?? rows[0];
+  return { session, restaurant: active?.restaurant ?? null, modules: active?.modules ?? null, timezone: active?.timezone ?? null };
+}
+
+export type BootStart =
+  | { kind: 'none' }
+  | { kind: 'demo'; session: StaffSession }
+  | { kind: 'live'; user: BootUser; cached: StaffBoot | null; cachedAt: number | null };
+
+/**
+ * The first, local step of a staff screen's start: the demo visitor, or the signed-in person read from the stored session (no network
+ * unless the access token has to be renewed), with the saved copy of their start-up data when there is a fresh enough one.
+ */
+export async function startStaffBoot(): Promise<BootStart> {
+  const demo = readDemoSession();
+  if (demo) return { kind: 'demo', session: demo };
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return { kind: 'none' };
+  const copy = readBootCopy(user.id);
+  return { kind: 'live', user, cached: copy ? assembleBoot(user, copy.rows) : null, cachedAt: copy ? copy.savedAt : null };
+}
+
+/** Asks the boot query again and keeps the answer as the new saved copy. `'failed'` when the read failed, `null` when the person belongs to no restaurant. */
+export async function refreshStaffBoot(user: BootUser): Promise<StaffBoot | 'failed' | null> {
+  const rows = await fetchBootRows(user.id);
+  if (rows === null) return 'failed';
+  if (rows.length === 0) {
+    clearBootCopy(user.id);
+    return null;
+  }
+  writeBootCopy(user.id, rows);
+  return assembleBoot(user, rows);
+}
+
+/** Sign-in, second half: the person from the stored session (just written, so no round trip) and the one boot query. `null` when no session can be read (the caller then does it the long way). */
+async function finishSignInBooted(): Promise<SignInResult | null> {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return null;
+  const booted = await refreshStaffBoot(user);
+  if (booted === 'failed') {
+    await supabase.auth.signOut();
+    return { ok: false, reason: 'network' };
+  }
+  // Signed in, but a member of no restaurant: nothing in the staff screens is theirs.
+  if (booted === null) {
+    await supabase.auth.signOut();
+    return { ok: false, reason: 'not-staff' };
+  }
+  return { ok: true, session: booted.session };
 }

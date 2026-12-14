@@ -1,0 +1,51 @@
+// Gujarati strings of "menu". The same keys as ./en (the type is taken from it, so a missing key fails tsc).
+import type en from './en';
+
+const gu: typeof en = {
+  searchLabel: 'મેનુમાં શોધો',
+  dietFilter: 'ભોજનના પ્રકાર પ્રમાણે ફિલ્ટર કરો',
+  vegShort: 'શાકાહારી',
+  nonVegShort: 'માંસાહારી',
+  eggShort: 'ઈંડા',
+  categories: 'શ્રેણીઓ',
+  popular: 'લોકપ્રિય',
+  add: 'ઉમેરો',
+  addLabel: 'તમારા ઓર્ડરમાં {name} ઉમેરો',
+  decrease: '{name} ની સંખ્યા ઘટાડો',
+  increase: '{name} ની સંખ્યા વધારો',
+  soldOut: 'ખતમ',
+  noResults: 'કોઈ વાનગી મળી નથી',
+  clearFilters: 'ફિલ્ટર હટાવો',
+  loadError: 'મેનુ લોડ થઈ શક્યું નથી',
+  empty: 'આ મેનુ હમણાં ખાલી છે',
+  viewCart: 'કાર્ટ જુઓ',
+  myOrders: 'મારા ઓર્ડર',
+  offerCode: 'કોડ {code}',
+  summary: 'તમારો ઓર્ડર',
+  checkout: 'ચેકઆઉટ',
+  badges: {
+    bestSeller: 'બેસ્ટ સેલર',
+    chefSpecial: 'શેફ સ્પેશિયલ',
+    mustTry: 'જરૂર ચાખો',
+    todaysSpecial: 'આજનું સ્પેશિયલ',
+    new: 'નવું',
+    combo: 'કોમ્બો',
+    thali: 'થાળી',
+  },
+  options: {
+    sheetTitle: '{name} પસંદ કરો',
+    required: 'જરૂરી',
+    optional: 'વૈકલ્પિક',
+    chooseOne: '1 પસંદ કરો',
+    chooseUpTo: 'વધુમાં વધુ {max} પસંદ કરો',
+    chooseBetween: '{min} થી {max} પસંદ કરો',
+    addWithPrice: 'ઉમેરો · {price}',
+    customisable: 'તમારી પસંદગી મુજબ',
+    from: '{price} થી',
+    changed: 'આ વાનગી બદલાઈ છે. કૃપા કરીને ફરી પસંદ કરો.',
+    close: 'બંધ કરો',
+    choicePrice: '+{price}',
+  },
+};
+
+export default gu;

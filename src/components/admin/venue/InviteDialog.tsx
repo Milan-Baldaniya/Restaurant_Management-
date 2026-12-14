@@ -5,7 +5,7 @@ import { EntButton, EntDialog, EntTextField } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import { parseMobile10, parseOptionalEmail } from '@/lib/credentials';
 import type { StaffRole } from '@/lib/services/types';
-import { VENUE_ERRORS, venueErrorCode } from '@/lib/services/mock/admin-venue';
+import { VENUE_ERRORS, venueErrorCode } from '@/lib/venue-errors';
 import { VenueSelect } from './VenueSelect';
 import { staffErrorText } from './venueErrors';
 

@@ -10,9 +10,13 @@ import type { AdminService, Invoice, InvoiceFilters, InvoicePage, Order, Restaur
 import { demoGuest } from './admin-orders';
 import { readDb } from './db';
 import { orderNow } from './orders';
+import { DEMO_INVOICES_EVENT, DEMO_INVOICES_KEY, subscribeInvoices } from '@/lib/demo/events';
 
-const KEY = 'rm:v1:demo-invoices';
-const EVENT = 'rm:demo-invoices-changed';
+// The subscription lives in lib/demo/events.ts (the invoices screens use it without loading this file); re-exported for this file's own importers.
+export { subscribeInvoices };
+
+const KEY = DEMO_INVOICES_KEY;
+const EVENT = DEMO_INVOICES_EVENT;
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
 const SAC = '996331';
@@ -185,19 +189,6 @@ function read(): Store {
   const fresh = seedStore();
   persist(fresh, false);
   return fresh;
-}
-
-/** Fires when an invoice is issued or cancelled in this tab or in another tab of the same browser. */
-export function subscribeInvoices(onChange: () => void): () => void {
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY || e.key === null) onChange();
-  };
-  window.addEventListener(EVENT, onChange);
-  window.addEventListener('storage', onStorage);
-  return () => {
-    window.removeEventListener(EVENT, onChange);
-    window.removeEventListener('storage', onStorage);
-  };
 }
 
 // ── The contract ───────────────────────────────────────────────────────────────────────────────────────────────────────────────

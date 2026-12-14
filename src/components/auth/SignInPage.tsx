@@ -7,7 +7,7 @@ import { EntButton, EntIcon, EntTextField } from '@/design-system/ent';
 import { resolveLocalizedText, useLocale } from '@/i18n';
 import { classifyLoginIdentifier } from '@/lib/credentials';
 import { DEMO_EMAIL, DEMO_PASSWORD, demoLoginEnabled, signInStaff } from '@/lib/services/auth';
-import { DEMO_MENU } from '@/lib/services/mock/demo-data';
+import { SIGN_IN_TICKET_DISHES } from '@/lib/demo/sign-in-dishes';
 import type { SignInFailure } from '@/lib/services/types';
 import { safeNext, staffLanding } from '@/lib/staff-routes';
 import { KitchenTicket, type TicketLine } from '@/components/restaurant/KitchenTicket';
@@ -18,7 +18,7 @@ import { mustChoosePassword } from './firstSignIn';
 import { Wordmark } from '@/components/ui/Wordmark';
 import styles from '@/components/hub/hub.module.css';
 
-const DISHES = new Map(DEMO_MENU.flatMap((category) => category.items).map((item) => [item.id, item]));
+const DISHES = new Map(Object.entries(SIGN_IN_TICKET_DISHES));
 
 const FAILURE_KEY = {
   'invalid-credentials': 'signIn.errorInvalid',

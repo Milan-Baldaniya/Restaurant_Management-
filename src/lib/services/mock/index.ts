@@ -1,3 +1,4 @@
+import { parseTableParam } from '@/lib/table-param';
 import type { EntryResult, MenuService, Services } from '../types';
 import { DEMO_MENU_SLUG, DEMO_SLUG, demoTable, isDemoSlug } from './demo-data';
 import { readDb } from './db';
@@ -8,12 +9,8 @@ import { guestOffers } from './offers';
 import { mockOrders, mockWaiter } from './orders';
 import { getDemoRestaurant } from './restaurant';
 
-/** `?table=` is a table number, the word "parcel", or absent. Anything else is not a table. */
-export function parseTableParam(param: string | null): number | 'none' | 'invalid' {
-  if (param === null || param === '') return 'none';
-  if (param.toLowerCase() === 'parcel') return 0;
-  return /^\d{1,3}$/.test(param) ? Number(param) : 'invalid';
-}
+// `parseTableParam` lives in lib/table-param.ts (the live service uses it without loading the demo); re-exported for this file's own importers.
+export { parseTableParam };
 
 const menu: MenuService = {
   async resolveEntry(slug, tableParam, token): Promise<EntryResult> {

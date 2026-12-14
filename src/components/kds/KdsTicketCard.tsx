@@ -9,8 +9,8 @@ import { LineOptions } from '@/components/restaurant/LineOptions';
 import { tableLabelOf } from '@/components/restaurant/OrderSlip';
 import { STATUS_ICON } from '@/components/restaurant/OrderStatusStepper';
 import { TicketShell, TicketTear } from '@/components/restaurant/TicketShell';
-import { AGE_STYLE, NEXT_STEP, ageTone, formatClock, prepProgress } from './kds-utils';
-import { useNow } from './useNow';
+import { AGE_STYLE, NEXT_STEP, formatClock, prepProgress } from './kds-utils';
+import { useAgeTone, useNow } from './useNow';
 
 const px = (steps: number) => (theme: any) => theme.spacing(steps);
 
@@ -49,6 +49,20 @@ export function HoldBadge() {
   );
 }
 
+/**
+ * The running clock of an order ("07:42"). It is the only part of a ticket that changes every second, so it is its own small
+ * component: the ticket around it is not redrawn by the tick.
+ */
+export function TicketClock({ createdAt, className, testId }: { createdAt: string; className: string; testId?: string }) {
+  const { t } = useLocale();
+  const now = useNow();
+  return (
+    <span role="timer" aria-label={t('kds.ticket.elapsed')} className={className} data-testid={testId}>
+      {formatClock(now - new Date(createdAt).getTime())}
+    </span>
+  );
+}
+
 interface Props {
   order: Order;
   busy: boolean;
@@ -61,12 +75,12 @@ interface Props {
  * clock say the same thing), the dishes are the largest text, a note is louder than the dishes, and the one button a cook
  * needs next sits at the bottom, 56px tall.
  */
-export function KdsTicketCard({ order, busy, onAdvance, onOpen }: Props) {
+function TicketCard({ order, busy, onAdvance, onOpen }: Props) {
   const { t, locale, number } = useLocale();
-  const now = useNow();
+  // The tone, not the time: this card is redrawn when its age crosses 10 or 20 minutes, and the clock inside it ticks on its own.
+  const tone = useAgeTone(order.createdAt);
 
   const table = tableLabelOf(t, order);
-  const tone = ageTone(order.createdAt, now);
   const age = AGE_STYLE[tone];
   const ageWord = t(age.labelKey);
   const status = t(`kds.status.${order.status}`);
@@ -95,9 +109,7 @@ export function KdsTicketCard({ order, busy, onAdvance, onOpen }: Props) {
               <EntIcon name={age.icon} size={20} />
               <span>{ageWord}</span>
             </p>
-            <span role="timer" aria-label={t('kds.ticket.elapsed')} className="font-mono text-m3-title-large tabular-nums" data-testid="kds-timer">
-              {formatClock(now - new Date(order.createdAt).getTime())}
-            </span>
+            <TicketClock createdAt={order.createdAt} className="font-mono text-m3-title-large tabular-nums" testId="kds-timer" />
           </div>
         </>
       }
@@ -160,3 +172,6 @@ export function KdsTicketCard({ order, busy, onAdvance, onOpen }: Props) {
     </TicketShell>
   );
 }
+
+/** Memoised: a ticket is redrawn only when its own order (or busy flag) changes, never because another ticket did or a second passed. */
+export const KdsTicketCard = React.memo(TicketCard);

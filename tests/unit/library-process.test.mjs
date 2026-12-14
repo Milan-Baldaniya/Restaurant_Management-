@@ -286,7 +286,13 @@ test('the script: reports, writes only the pictures that passed, and exits 1 whe
   assert.ok(!/\b(masala_dosa|plain_dosa|rava_dosa|pav_bhaji) +[a-z-]+: /.test(run.out), 'no good picture is listed as failed');
 
   // Only the passed pictures are written, 512 x 512 WebP, small.
-  assert.deepEqual(fs.readdirSync(out).sort(), ['manifest.json', 'masala_dosa.webp', 'pav_bhaji.webp', 'plain_dosa.webp', 'rava_dosa.webp']);
+  // (Speed program, G3: each picture also has its small file, <key>.w480.webp.)
+  assert.deepEqual(fs.readdirSync(out).sort(), ['manifest.json', 'masala_dosa.w480.webp', 'masala_dosa.webp', 'pav_bhaji.w480.webp', 'pav_bhaji.webp', 'plain_dosa.w480.webp', 'plain_dosa.webp', 'rava_dosa.w480.webp', 'rava_dosa.webp']);
+  for (const key of ['masala_dosa', 'plain_dosa', 'rava_dosa', 'pav_bhaji']) {
+    const small = await sharp(path.join(out, `${key}.w480.webp`)).metadata();
+    assert.deepEqual([small.format, small.width, small.height, small.hasAlpha], ['webp', 480, 480, true], `${key}: the small file is the same picture, proportionally smaller, with its transparency`);
+    assert.ok(fs.statSync(path.join(out, `${key}.w480.webp`)).size > 0, `${key}: the small file is not empty (these flat test pictures are a few hundred bytes either way)`);
+  }
   for (const key of ['masala_dosa', 'plain_dosa', 'rava_dosa', 'pav_bhaji']) {
     const meta = await sharp(path.join(out, `${key}.webp`)).metadata();
     assert.deepEqual([meta.format, meta.width, meta.height], ['webp', 512, 512], key);

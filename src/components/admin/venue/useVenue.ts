@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { subscribeDb } from '@/lib/services/mock/db';
+import { subscribeDb } from '@/lib/demo/events';
 import type { AdminService, RestaurantInfo, StaffSession } from '@/lib/services/types';
 import { useStaff } from '@/components/staff/StaffProvider';
 

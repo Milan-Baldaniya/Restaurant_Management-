@@ -6,7 +6,7 @@ import { toRestaurantFromRow, type RestaurantRow } from './restaurant';
 import type {
   EntryResult, KnownOrder, MenuCategory, MenuService, Offer, Order, OrdersService, PlaceOrderResult, RestaurantInfo, Services, WaiterResult, WaiterService,
 } from '../types';
-import { parseTableParam } from '../mock';
+import { parseTableParam } from '@/lib/table-param';
 import { liveAdmin } from './admin';
 import { keepWhatTheGuestSaw, toGuestMenu, toGuestOffers, toOrder, toPlaceOrderLines, toPlaceOrderPromo } from './guest-mappers';
 import { liveKitchen } from './kitchen';
