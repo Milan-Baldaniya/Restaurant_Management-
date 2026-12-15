@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// One-time live rename for the first onboarded restaurant. The public slug and QR URL stay unchanged.
+// One-time live rename for the first onboarded restaurant, including its public slug.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OLD_NAME = 'Magic Bite Food Zone';
 const NEW_NAME = 'Mr. Ghughra Wala';
-const SLUG = 'magic-bite-food-zone';
+const OLD_SLUG = 'magic-bite-food-zone';
+const NEW_SLUG = 'mr-ghughra-wala';
 
 function loadEnv() {
   const out = {};
@@ -36,14 +36,18 @@ const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_
 });
 
 const restaurant = must(
-  await db.from('restaurants').select('id,name,slug,legal_name').eq('slug', SLUG).maybeSingle(),
+  await db.from('restaurants').select('id,name,slug,legal_name').or(`slug.eq.${OLD_SLUG},slug.eq.${NEW_SLUG}`).maybeSingle(),
   'find restaurant',
 );
-if (!restaurant) throw new Error(`Restaurant not found: ${SLUG}`);
-if (restaurant.name !== OLD_NAME && restaurant.name !== NEW_NAME) {
+if (!restaurant) throw new Error(`Restaurant not found: ${OLD_SLUG}`);
+if (restaurant.name !== NEW_NAME) {
   throw new Error(`Unexpected current name: ${restaurant.name}`);
 }
 
+must(
+  await db.rpc('operator_change_restaurant_slug', { p_restaurant: restaurant.id, p_slug: NEW_SLUG }),
+  'change restaurant slug',
+);
 must(
   await db.from('restaurants').update({ name: NEW_NAME, legal_name: NEW_NAME }).eq('id', restaurant.id),
   'rename restaurant',
@@ -57,4 +61,4 @@ must(
   'rename restaurant users',
 );
 
-console.log(JSON.stringify({ id: restaurant.id, name: NEW_NAME, slug: SLUG, guestUrl: `https://www.restonu.in/r/${SLUG}?menu=v2` }, null, 2));
+console.log(JSON.stringify({ id: restaurant.id, name: NEW_NAME, slug: NEW_SLUG, guestUrl: `https://www.restonu.in/r/${NEW_SLUG}?menu=v2` }, null, 2));

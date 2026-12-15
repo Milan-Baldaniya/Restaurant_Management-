@@ -14,7 +14,7 @@ const ASSETS = path.join(ROOT, 'tmp', 'magic-bite-assets');
 const MOBILE = '7069308486';
 const RESTAURANT = {
   name: 'Mr. Ghughra Wala',
-  slug: 'magic-bite-food-zone',
+  slug: 'mr-ghughra-wala',
   plan: 'free',
   address: 'BRTS station, Vesu Canal Rd, near Setubandh Hills, Hight, Yoginagar Society, Puna, Surat, Gujarat 395011',
   city: 'Surat',

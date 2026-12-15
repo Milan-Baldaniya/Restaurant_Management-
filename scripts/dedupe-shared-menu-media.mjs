@@ -36,7 +36,7 @@ const shared = [
 const magicMenu = (name) => `${ids.magic}/menu/${name}`;
 const patelMenu = (name) => `${ids.patel}/menu/${name}`;
 
-ids.magic = must(await db.from('restaurants').select('id').eq('slug', 'magic-bite-food-zone').single(), 'find Magic Bite').id;
+ids.magic = must(await db.from('restaurants').select('id').eq('slug', 'mr-ghughra-wala').single(), 'find Mr. Ghughra Wala').id;
 ids.patel = must(await db.from('restaurants').select('id').eq('slug', 'patel-dosa').single(), 'find Patel Dosa').id;
 
 const sourcePaths = shared.flatMap((asset) => [magicMenu(asset.magic), patelMenu(asset.patel)]);
