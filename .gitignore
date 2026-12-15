@@ -79,6 +79,7 @@ docs/website/references/_*/
 /tmp/patel-check-cream.png
 /tmp/patel-original-college.png
 /tmp/patel-normalized-debug.png
+/tmp/patel-logo-check.webp
 
 # real customer onboarding sheet may contain generated credentials
 /onboarding/customer-onboarding.csv
