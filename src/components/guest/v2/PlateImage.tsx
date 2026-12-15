@@ -7,8 +7,6 @@ import { thumbOf } from '@/lib/media/thumb';
 import { GuestImg } from './GuestImg';
 import { ThinIcon } from './ThinIcon';
 
-/** The plate's shadow: soft, falling to the right and down, in the shadow token (never a black literal). */
-const PLATE_SHADOW = 'shadow-[4px_10px_20px_rgb(var(--md-sys-color-shadow-rgb)/0.32)]';
 /** An empty plate seen from above: the same shadow, a lighter rim just inside the edge and a soft shade at the top of the well. */
 const EMPTY_PLATE_SHADOW =
   'shadow-[4px_10px_20px_rgb(var(--md-sys-color-shadow-rgb)/0.32),inset_0_0_0_6px_rgb(var(--md-sys-color-on-primary-rgb)/0.10),inset_0_12px_28px_rgb(var(--md-sys-color-shadow-rgb)/0.35)]';
@@ -62,7 +60,7 @@ export function PlateImage({
     : `bg-[color-mix(in_srgb,var(--menu-deep,rgb(var(--md-sys-color-primary-container-rgb)))_62%,rgb(var(--md-sys-color-shadow-rgb)))] text-[color:var(--menu-on-deep-muted,rgb(var(--md-sys-color-on-primary-container-rgb)))] ${dimmed ? 'opacity-60 grayscale' : ''}`;
   return (
     <span
-      className={`relative block aspect-square w-full overflow-hidden rounded-full ${flat ? '' : shown ? PLATE_SHADOW : EMPTY_PLATE_SHADOW} ${iconPlate} ${className}`}
+      className={`relative block aspect-square w-full overflow-hidden rounded-full ${flat || shown ? '' : EMPTY_PLATE_SHADOW} ${iconPlate} ${className}`}
       data-testid="plate"
       data-plate={shown ? 'photo' : 'icon'}
     >
@@ -74,7 +72,7 @@ export function PlateImage({
           sizes={sizes}
           priority={priority}
           onFailed={() => setFailed(true)}
-          className={`object-cover ${dimmed ? 'grayscale' : ''}`}
+          className={`object-contain ${dimmed ? 'grayscale' : ''}`}
         />
       ) : shown ? (
         <Image
@@ -85,7 +83,7 @@ export function PlateImage({
           sizes={sizes}
           priority={priority}
           onError={() => setFailed(true)}
-          className={`object-cover ${dimmed ? 'grayscale' : ''}`}
+          className={`object-contain ${dimmed ? 'grayscale' : ''}`}
         />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
