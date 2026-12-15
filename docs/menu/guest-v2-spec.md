@@ -35,7 +35,7 @@ The owner's decisions (this session): (1) **colour is the restaurant's own brand
 
 **Icons:** thin line icons come from a second, small static font file (weight 300, only the glyphs used with it) through `EntIcon`'s `light` prop; the category icons are the same names the owner picks in the editor.
 
-**Pictures:** a library picture is a round WebP with a transparent outside (the processing script masks the circle); the plate has a soft shadow from the shadow token. A restaurant's own photo (4:3) is cropped to a circle by CSS. A dish without a picture is a deep circle with its category's icon (the same plate).
+**Pictures:** a library picture is a round WebP with a transparent outside (the processing script masks the circle); the plate has a soft shadow from the shadow token. A restaurant's own photo (4:3) is cropped to a circle by CSS. A dish without a picture is a deep circle with its category's icon (the same plate). Generated transparent cutouts do not receive an additional white border or image glow; the card controls the plate presentation.
 
 **Information structure:**
 - The band lists the menu's categories (plus **Popular** first, a star icon, when popular dishes exist). The page shows **one category**: its name centred, the sub-tabs, the grid. The sub-tabs are the real filters: **All, Veg, Non-veg, Egg**, only the kinds the category's menu has (hidden when there are fewer than two).
@@ -63,6 +63,10 @@ Top bar 58; offer strip 40 (only when there are offers); band 53; title block 22
 ### Raju asset migration (2026-12-12)
 
 Raju (`raju@gmail.com`) now has the curated seven-category, 25-dish Indian menu documented in [`raju-black-plates.md`](./raju-black-plates.md). The live replacement is intentionally separate from the UI rollout: `scripts/replace-raju-menu.mjs` writes a JSON snapshot under `supabase/backups/`, uploads one optimized WebP per dish to the existing `media` bucket, replaces only Raju's categories/items, removes only old Raju-owned storage objects, and runs the existing translation worker when configured. No schema or other restaurant data is changed. The generated-image disclosure remains in the guest menu for these illustrative assets.
+
+### Patel Dosa asset cleanup (2026-12-15)
+
+Patel Dosa's existing 16 distinct dish assets were cut out from their cream source backgrounds and normalized to transparent 960×960 WebPs with the same 860 px visual footprint. The processing and publish scripts are [`prepare-transparent-patel-dosa-assets.mjs`](../../scripts/prepare-transparent-patel-dosa-assets.mjs) and [`publish-transparent-patel-dosa-assets.mjs`](../../scripts/publish-transparent-patel-dosa-assets.mjs). They overwrite the existing Patel paths, update all 68 menu rows with one cache version, and remove only unreferenced objects inside Patel's menu folder. Repeated dishes reuse those 16 objects; no per-row duplicate image is generated. Shared Ghughra/Pav visuals remain in `shared/menu` and are not copied into Patel's folder.
 
 ## 6. Checks
 

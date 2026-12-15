@@ -73,6 +73,12 @@ docs/website/references/_*/
 /tmp/magic-bite-assets/
 /tmp/magic-bite-transparent/
 /tmp/patel-dosa-assets/
+/tmp/patel-dosa-audit/
+/tmp/patel-dosa-transparent/
+/tmp/patel-live-*.png
+/tmp/patel-check-cream.png
+/tmp/patel-original-college.png
+/tmp/patel-normalized-debug.png
 
 # real customer onboarding sheet may contain generated credentials
 /onboarding/customer-onboarding.csv
