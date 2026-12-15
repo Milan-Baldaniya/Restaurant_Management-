@@ -71,6 +71,7 @@ docs/website/references/_*/
 # generated Raju migration sources are copied here only while the WebP upload runs
 /tmp/raju-black-plates/
 /tmp/magic-bite-assets/
+/tmp/magic-bite-transparent/
 /tmp/patel-dosa-assets/
 
 # real customer onboarding sheet may contain generated credentials
