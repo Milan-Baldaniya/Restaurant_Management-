@@ -10,7 +10,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INPUT_DIR = path.join(ROOT, 'tmp', 'patel-dosa-transparent');
-const CACHE_VERSION = 'transparent-20261215-patel-r2';
+const CACHE_VERSION = 'transparent-20261215-patel-r3';
 const RESTAURANT_SLUG = 'patel-dosa';
 const ASSETS = [
   'college-bhel',

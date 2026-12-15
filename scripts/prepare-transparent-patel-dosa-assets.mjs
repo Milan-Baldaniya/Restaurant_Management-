@@ -36,7 +36,27 @@ function luminance(r, g, b) {
 // food intact, but let the background flood out from the canvas edges.
 function isBackgroundPixel(r, g, b) {
   const light = luminance(r, g, b);
-  return light > 90 && r >= g - 10 && g >= b - 8 && r - b > 5;
+  const redGreen = r - g;
+  const greenBlue = g - b;
+
+  // The old threshold treated the golden dosa itself as background. The
+  // generated backdrop is a pale, low-chroma cream; the food is much more
+  // saturated/orange even when it is light. Keep that food as foreground.
+  return (
+    // Include the darker warm cast shadow which sits just outside the plate.
+    // A neutral dark plate has almost no red/blue separation and therefore
+    // still forms a hard flood-fill boundary here.
+    light > 70 &&
+    r > 70 &&
+    g > 60 &&
+    b > 50 &&
+    redGreen >= 0 &&
+    redGreen < 60 &&
+    greenBlue >= 0 &&
+    greenBlue < 60 &&
+    r - b >= 15 &&
+    r - b < 100
+  );
 }
 
 function cutBackground(data, width, height, channels) {
@@ -73,63 +93,6 @@ function cutBackground(data, width, height, channels) {
     if (y + 1 < height) enqueue(x, y + 1);
   }
 
-  // Keep only the largest foreground component. The old generated renders can
-  // contain isolated dark shadow streaks in the cream background; treating all
-  // non-background pixels as foreground would publish those streaks as black
-  // borders beside the plate.
-  const componentSeen = new Uint8Array(width * height);
-  const componentQueue = new Int32Array(width * height);
-  let largestComponent = new Int32Array(0);
-  for (let index = 0; index < width * height; index += 1) {
-    if (visited[index] || componentSeen[index]) continue;
-    let head = 0;
-    let tail = 0;
-    componentSeen[index] = 1;
-    componentQueue[tail++] = index;
-    while (head < tail) {
-      const current = componentQueue[head++];
-      const x = current % width;
-      const y = Math.floor(current / width);
-      for (let dy = -1; dy <= 1; dy += 1) {
-        for (let dx = -1; dx <= 1; dx += 1) {
-          if (dx === 0 && dy === 0) continue;
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-          const neighbor = ny * width + nx;
-          if (visited[neighbor] || componentSeen[neighbor]) continue;
-          componentSeen[neighbor] = 1;
-          componentQueue[tail++] = neighbor;
-        }
-      }
-    }
-    if (tail > largestComponent.length) largestComponent = componentQueue.slice(0, tail);
-  }
-
-  // Erode the cutout by one source pixel. This removes the warm anti-aliased
-  // fringe from the old generated background instead of turning it into a
-  // white outline when the transparent asset is placed on the menu card.
-  const foreground = new Uint8Array(width * height);
-  for (const index of largestComponent) foreground[index] = 1;
-  const eroded = new Uint8Array(width * height);
-  for (let index = 0; index < width * height; index += 1) {
-    if (!foreground[index]) continue;
-    const x = index % width;
-    const y = Math.floor(index / width);
-    let touchesOutside = false;
-    for (let dy = -1; dy <= 1 && !touchesOutside; dy += 1) {
-      for (let dx = -1; dx <= 1; dx += 1) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (nx < 0 || nx >= width || ny < 0 || ny >= height || !foreground[ny * width + nx]) {
-          touchesOutside = true;
-          break;
-        }
-      }
-    }
-    if (!touchesOutside) eroded[index] = 1;
-  }
-
   const rgba = Buffer.alloc(width * height * 4);
   for (let index = 0; index < width * height; index += 1) {
     const source = index * channels;
@@ -137,7 +100,10 @@ function cutBackground(data, width, height, channels) {
     rgba[target] = data[source];
     rgba[target + 1] = data[source + 1];
     rgba[target + 2] = data[source + 2];
-    rgba[target + 3] = eroded[index] ? 255 : 0;
+    // Preserve every foreground component. Dosa toppings can be visually
+    // separated from the black plate, so a largest-component pass destroys
+    // valid food (the bug seen on Garlic/Cheese Paper Dosa).
+    rgba[target + 3] = visited[index] ? 0 : 255;
   }
   return rgba;
 }
