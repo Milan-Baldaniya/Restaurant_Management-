@@ -10,7 +10,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INPUT_DIR = path.join(ROOT, 'tmp', 'magic-bite-transparent');
-const CACHE_VERSION = 'transparent-20261215';
+const CACHE_VERSION = 'transparent-20261215-r2';
 
 const assets = [
   { file: 'ghughra-regular.png', target: 'shared/menu/ghughra-regular.webp', old: ['ghughra-regular.webp'] },
