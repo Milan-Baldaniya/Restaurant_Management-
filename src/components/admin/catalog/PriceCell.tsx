@@ -133,21 +133,42 @@ export const PriceCell = React.memo(function PriceCell({
           }}
           aria-label={t('adminCatalog.row.priceEdit', { name, price: currency(item.price) })}
           data-testid={`price-${item.id}`}
-          className={`${editing ? 'invisible absolute' : 'md-state-layer inline-flex'} min-h-11 min-w-11 items-center justify-end rounded-m3-sm px-2 font-mono text-m3-title-small tabular-nums text-on-surface underline decoration-outline decoration-dotted underline-offset-4`}
+          className={`${editing ? 'invisible absolute' : 'hidden md:inline-flex md-state-layer'} min-h-11 min-w-11 items-center justify-end rounded-m3-sm px-2 font-mono text-m3-title-small tabular-nums text-on-surface underline decoration-outline decoration-dotted underline-offset-4`}
         >
           {currency(item.price)}
         </button>
         <input
           ref={input}
-          value={editing ? draft : amountText(item.price)}
+          value={editing ? draft : currency(item.price)}
           readOnly={!editing}
           tabIndex={editing ? 0 : -1}
-          aria-hidden={!editing || undefined}
+          onPointerDown={(e) => {
+            if (editingRef.current) return;
+            // On touch, the input itself must receive the gesture so the native keyboard is allowed to open.
+            e.preventDefault();
+            e.currentTarget.readOnly = false;
+            beginEditing();
+          }}
+          onClick={(e) => {
+            if (editingRef.current) return;
+            e.preventDefault();
+            beginEditing();
+          }}
           onChange={(e) => {
             setDraft(e.target.value);
             setError(null);
           }}
           onKeyDown={(e) => {
+            if (!editingRef.current && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              beginEditing();
+              return;
+            }
+            if (editingRef.current && e.key === 'Enter') {
+              e.preventDefault();
+              void save();
+              return;
+            }
             if (e.key !== 'Escape') return;
             e.preventDefault();
             announce(t('adminCatalog.row.priceCancelled'));
@@ -155,11 +176,13 @@ export const PriceCell = React.memo(function PriceCell({
           }}
           inputMode="decimal"
           autoComplete="off"
-          aria-label={editing ? t('adminCatalog.row.priceInput', { name }) : undefined}
+          aria-label={editing ? t('adminCatalog.row.priceInput', { name }) : t('adminCatalog.row.priceEdit', { name, price: currency(item.price) })}
           aria-describedby={editing ? (error ? `${hintId} ${errorId}` : hintId) : undefined}
           aria-invalid={error ? true : undefined}
           data-testid={`price-input-${item.id}`}
-          className={`${editing ? '' : 'invisible absolute'} h-11 w-20 touch-manipulation select-text rounded-m3-sm border border-outline bg-surface px-2 text-end font-mono text-m3-body-large tabular-nums text-on-surface outline-none focus:border-primary focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary aria-[invalid=true]:border-error`}
+          className={editing
+            ? 'h-11 w-20 touch-manipulation select-text rounded-m3-sm border border-outline bg-surface px-2 text-end font-mono text-m3-body-large tabular-nums text-on-surface outline-none focus:border-primary focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary aria-[invalid=true]:border-error'
+            : 'inline-flex min-h-11 min-w-11 w-20 touch-manipulation select-text rounded-m3-sm border-0 bg-transparent px-2 text-end font-mono text-m3-title-small tabular-nums text-on-surface underline decoration-outline decoration-dotted underline-offset-4 outline-none focus:border-primary focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary md:hidden'}
         />
         {editing ? (
           <EntIconButton
@@ -170,14 +193,14 @@ export const PriceCell = React.memo(function PriceCell({
             onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
             onPointerDown={(e: React.PointerEvent) => {
               // The opening tap can land on this button after the input replaces the price label.
-              if (!openingRef.current) return;
+              if (!openingRef.current || draft !== amountText(item.price)) return;
               e.preventDefault();
               e.stopPropagation();
               focusInput();
             }}
             onClick={(e: React.MouseEvent) => {
               // Do not submit the opening tap; it belongs to the price field that was just activated.
-              if (!openingRef.current) return;
+              if (!openingRef.current || draft !== amountText(item.price)) return;
               e.preventDefault();
               e.stopPropagation();
               focusInput();

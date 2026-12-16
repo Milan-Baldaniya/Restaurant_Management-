@@ -39,16 +39,16 @@ test.describe('mobile input reliability', () => {
     await expect(page.getByTestId('add-dish')).toBeVisible({ timeout: 30_000 });
     await settle(page);
 
-    const priceButton = page.locator('[data-testid^="price-"]').first();
-    await priceButton.tap();
     const priceInput = page.locator('[data-testid^="price-input-"]').first();
+    await priceInput.tap();
     await expect(priceInput).toBeVisible();
     await expect(priceInput).toBeFocused();
 
     await page.keyboard.insertText('7');
     await expect(priceInput).toHaveValue('7');
     await page.keyboard.press('Escape');
-    await expect(priceInput).toBeHidden();
+    await expect(priceInput).toHaveAttribute('readonly', '');
+    await expect(priceInput).toHaveValue('₹260');
   });
 
   test('uses the copy fallback when clipboard permission is unavailable', async ({ page }) => {
