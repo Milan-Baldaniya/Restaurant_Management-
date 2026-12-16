@@ -27,6 +27,8 @@ export interface EntTextFieldProps extends Omit<React.InputHTMLAttributes<HTMLIn
   counterMax?: number;
   /** MUI TextField slot props, merged with the field's own (e.g. `{ htmlInput: { inputMode: 'numeric' } }`). */
   slotProps?: Record<string, any>;
+  /** Ref to the native input or textarea, for mobile focus and scroll coordination. */
+  inputRef?: React.Ref<any>;
   /** MUI sx override. Themed values only — raw px, hex, ms or cubic-bezier is a lint error (R1). */
   sx?: any;
 }

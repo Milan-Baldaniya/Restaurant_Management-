@@ -12,7 +12,7 @@ export function EntSideSheet({ open = true, title, modal = false, width = 360, c
         <Typography component="h2" className="md-truncate" sx={{ flex: 1, minWidth: 0, typography: 'titleLarge' }}>{title}</Typography>
         <EntIconButton icon="close" label={'Close ' + (title || 'panel')} onClick={onClose} />
       </Box>
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingInline: 6, paddingBlockEnd: 6 }}>{children}</Box>
+      <Box data-mobile-scroll-root="" sx={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingInline: 6, paddingBlockEnd: 6, scrollPaddingBlock: '24px max(24px, env(safe-area-inset-bottom))', WebkitOverflowScrolling: 'touch' }}>{children}</Box>
     </>
   );
   return (
@@ -44,7 +44,7 @@ export function EntBottomSheet({ open = true, modal = true, children, onClose, s
         <Box role="button" tabIndex={0} aria-label="Resize"
           sx={{ width: 32, height: 4, borderRadius: '1000px', bgcolor: 'm3.onSurfaceVariant', opacity: 0.4 }} />
       </Box>
-      <Box sx={{ overflowY: 'auto' }}>{children}</Box>
+      <Box data-mobile-scroll-root="" sx={{ overflowY: 'auto', scrollPaddingBlock: '24px max(24px, env(safe-area-inset-bottom))', WebkitOverflowScrolling: 'touch' }}>{children}</Box>
     </SwipeableDrawer>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { flushSync } from 'react-dom';
 import { EntIconButton } from '@/design-system/ent';
 import { useLocale, type MessageKey } from '@/i18n';
 import type { MenuItem } from '@/lib/services';
@@ -32,12 +33,33 @@ export const PriceCell = React.memo(function PriceCell({
   const button = React.useRef<HTMLButtonElement>(null);
   const input = React.useRef<HTMLInputElement>(null);
   const refocus = React.useRef(false);
+  const editingRef = React.useRef(false);
+  const openingRef = React.useRef(false);
   const uid = React.useId();
+
+  const focusInput = () => {
+    input.current?.focus({ preventScroll: true });
+    input.current?.select();
+  };
+
+  const beginEditing = () => {
+    openingRef.current = true;
+    editingRef.current = true;
+    setDraft(amountText(item.price));
+    flushSync(() => setEditing(true));
+    focusInput();
+    window.setTimeout(() => {
+      openingRef.current = false;
+    }, 250);
+  };
+
+  React.useEffect(() => {
+    editingRef.current = editing;
+  }, [editing]);
 
   React.useEffect(() => {
     if (editing) {
-      input.current?.focus();
-      input.current?.select();
+      focusInput();
     } else if (refocus.current) {
       refocus.current = false;
       button.current?.focus();
@@ -45,6 +67,7 @@ export const PriceCell = React.memo(function PriceCell({
   }, [editing]);
 
   const stop = (focusButton: boolean) => {
+    openingRef.current = false;
     refocus.current = focusButton;
     setEditing(false);
     setError(null);
@@ -68,24 +91,6 @@ export const PriceCell = React.memo(function PriceCell({
     }
   };
 
-  if (!editing) {
-    return (
-      <button
-        ref={button}
-        type="button"
-        onClick={() => {
-          setDraft(amountText(item.price));
-          setEditing(true);
-        }}
-        aria-label={t('adminCatalog.row.priceEdit', { name, price: currency(item.price) })}
-        data-testid={`price-${item.id}`}
-        className="md-state-layer inline-flex min-h-11 min-w-11 items-center justify-end rounded-m3-sm px-2 font-mono text-m3-title-small tabular-nums text-on-surface underline decoration-outline decoration-dotted underline-offset-4"
-      >
-        {currency(item.price)}
-      </button>
-    );
-  }
-
   const hintId = `${uid}-hint`;
   const errorId = `${uid}-error`;
   return (
@@ -96,15 +101,48 @@ export const PriceCell = React.memo(function PriceCell({
       }}
       onBlur={(e) => {
         // Focus moving between the field and its own button is not leaving.
-        if (!saving && !e.currentTarget.contains(e.relatedTarget as Node | null)) stop(false);
+        if (editingRef.current && !saving && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          // On touch, replacing the pressed button with the input can produce one transient blur before the browser settles focus.
+          if (openingRef.current) {
+            window.setTimeout(() => {
+              if (editingRef.current && input.current && document.activeElement !== input.current) focusInput();
+            }, 0);
+          } else {
+            stop(false);
+          }
+        }
       }}
       className="flex flex-col items-end gap-1"
       data-testid={`price-form-${item.id}`}
     >
       <div className="flex items-center">
+        <button
+          ref={button}
+          type="button"
+          onPointerDown={(e) => {
+            // A touch pointer would otherwise restore focus to this button after the input is mounted.
+            e.preventDefault();
+            if (!editingRef.current) beginEditing();
+            else focusInput();
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            // Keyboard activation has no pointerdown; keep the original button path for Enter and Space.
+            if (!editingRef.current) beginEditing();
+            else focusInput();
+          }}
+          aria-label={t('adminCatalog.row.priceEdit', { name, price: currency(item.price) })}
+          data-testid={`price-${item.id}`}
+          className={`${editing ? 'invisible absolute' : 'md-state-layer inline-flex'} min-h-11 min-w-11 items-center justify-end rounded-m3-sm px-2 font-mono text-m3-title-small tabular-nums text-on-surface underline decoration-outline decoration-dotted underline-offset-4`}
+        >
+          {currency(item.price)}
+        </button>
         <input
           ref={input}
-          value={draft}
+          value={editing ? draft : amountText(item.price)}
+          readOnly={!editing}
+          tabIndex={editing ? 0 : -1}
+          aria-hidden={!editing || undefined}
           onChange={(e) => {
             setDraft(e.target.value);
             setError(null);
@@ -117,21 +155,37 @@ export const PriceCell = React.memo(function PriceCell({
           }}
           inputMode="decimal"
           autoComplete="off"
-          aria-label={t('adminCatalog.row.priceInput', { name })}
-          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+          aria-label={editing ? t('adminCatalog.row.priceInput', { name }) : undefined}
+          aria-describedby={editing ? (error ? `${hintId} ${errorId}` : hintId) : undefined}
           aria-invalid={error ? true : undefined}
           data-testid={`price-input-${item.id}`}
-          className="h-11 w-20 rounded-m3-sm border border-outline bg-surface px-2 text-end font-mono text-m3-body-large tabular-nums text-on-surface outline-none focus:border-primary focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary aria-[invalid=true]:border-error"
+          className={`${editing ? '' : 'invisible absolute'} h-11 w-20 touch-manipulation select-text rounded-m3-sm border border-outline bg-surface px-2 text-end font-mono text-m3-body-large tabular-nums text-on-surface outline-none focus:border-primary focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary aria-[invalid=true]:border-error`}
         />
-        <EntIconButton
-          type="submit"
-          icon="check"
-          label={t('adminCatalog.row.priceSave', { name })}
-          // Pressing the button must not blur the field first (Safari does not focus buttons on click), or the press would cancel.
-          onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
-          sx={{ width: px44, height: px44 }}
-          data-testid={`price-save-${item.id}`}
-        />
+        {editing ? (
+          <EntIconButton
+            type="submit"
+            icon="check"
+            label={t('adminCatalog.row.priceSave', { name })}
+            // Pressing the button must not blur the field first (Safari does not focus buttons on click), or the press would cancel.
+            onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
+            onPointerDown={(e: React.PointerEvent) => {
+              // The opening tap can land on this button after the input replaces the price label.
+              if (!openingRef.current) return;
+              e.preventDefault();
+              e.stopPropagation();
+              focusInput();
+            }}
+            onClick={(e: React.MouseEvent) => {
+              // Do not submit the opening tap; it belongs to the price field that was just activated.
+              if (!openingRef.current) return;
+              e.preventDefault();
+              e.stopPropagation();
+              focusInput();
+            }}
+            sx={{ width: px44, height: px44 }}
+            data-testid={`price-save-${item.id}`}
+          />
+        ) : null}
       </div>
       <span id={hintId} className="sr-only">
         {t('adminCatalog.row.priceHint')}

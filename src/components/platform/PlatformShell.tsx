@@ -110,7 +110,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const title = pathname === '/platform/customers/new' ? t('platform.new.title') : current ? navLabel(current) : '';
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-surface text-on-surface" data-testid="platform-shell">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-surface text-on-surface" data-testid="platform-shell" data-mobile-shell="">
       <a
         href="#platform-main"
         className="absolute left-4 top-2 z-snackbar -translate-y-20 rounded-m3-sm bg-inverse-surface px-4 py-3 text-m3-label-large text-inverse-on-surface focus:translate-y-0"
@@ -147,7 +147,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
         )}
         {floating ? <div className="md-scrim" aria-hidden="true" onClick={() => setFloatingOpen(false)} data-testid="nav-scrim" /> : null}
 
-        <main id="platform-main" className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-surface-container-lowest">
+        <main id="platform-main" data-mobile-main="" data-mobile-scroll-root="" className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-surface-container-lowest">
           {children}
         </main>
       </div>

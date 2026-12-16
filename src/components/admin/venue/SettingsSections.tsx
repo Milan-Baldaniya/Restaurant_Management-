@@ -10,6 +10,7 @@ import { FileUploadDropzone } from '@/components/ui/FileUploadDropzone';
 import { SettingsCard } from './SettingsCard';
 import type { DraftErrors, SettingsDraft } from './settingsModel';
 import { zoneOptions } from './timezones';
+import { copyText } from '@/lib/clipboard';
 
 const px44 = (theme: any) => theme.spacing(11);
 const INTL_TAG: Record<Locale, string> = { en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN' };
@@ -29,10 +30,9 @@ export function GeneralSection({ draft, patch, errors, slug, onToast, children }
   const guestLink = `${origin}/r/${slug}?menu=v2`;
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(guestLink);
+    if (await copyText(guestLink, linkRef.current)) {
       onToast(t('adminVenue.settings.linkCopied'));
-    } catch {
+    } else {
       // No clipboard access: select the link so it can be copied by hand.
       linkRef.current?.select();
     }

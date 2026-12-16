@@ -5,6 +5,7 @@ import { EntButton, EntIcon, type EntButtonProps } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import type { CustomerStatus, Plan } from '@/lib/platform/types';
 import { guestPath } from '@/lib/platform/theme';
+import { copyText } from '@/lib/clipboard';
 
 export const px44 = (theme: any) => theme.spacing(11);
 /** Buttons keep a 44px target and let a longer translation wrap instead of clipping. */
@@ -147,22 +148,7 @@ export function useCopy(inputRef?: React.RefObject<HTMLInputElement>) {
   const copy = React.useCallback(
     async (text: string) => {
       clearTimeout(timer.current);
-      let done = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        done = true;
-      } catch {
-        /* no clipboard permission (an insecure address, an embedded view): try the older command on the field */
-      }
-      if (!done && inputRef?.current) {
-        inputRef.current.focus();
-        inputRef.current.select();
-        try {
-          done = document.execCommand('copy');
-        } catch {
-          /* the text stays selected, so it can still be copied by hand */
-        }
-      }
+      const done = await copyText(text, inputRef?.current);
       setStatus(done ? 'copied' : 'manual');
       timer.current = setTimeout(() => setStatus(null), 4000);
     },

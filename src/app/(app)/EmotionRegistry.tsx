@@ -6,6 +6,7 @@ import { Experimental_CssVarsProvider as CssVarsProvider } from '@mui/material/s
 import { M3ThemeProvider, standardTheme } from '@/design-system/theme';
 import { AppThemeProvider } from '@/providers/AppThemeProvider';
 import { LocaleProvider } from '@/i18n';
+import { MobileInputManager } from '@/components/ui/MobileInputManager';
 
 export default function EmotionRegistry({
   children,
@@ -17,7 +18,10 @@ export default function EmotionRegistry({
       <CssVarsProvider theme={standardTheme} defaultMode="system">
         <M3ThemeProvider theme={standardTheme}>
           <AppThemeProvider>
-            <LocaleProvider>{children}</LocaleProvider>
+            <LocaleProvider>
+              <MobileInputManager />
+              {children}
+            </LocaleProvider>
           </AppThemeProvider>
         </M3ThemeProvider>
       </CssVarsProvider>

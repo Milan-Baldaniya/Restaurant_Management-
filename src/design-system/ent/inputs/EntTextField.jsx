@@ -8,7 +8,7 @@ import { EntIcon } from '../icon/EntIcon';
 // errors wire aria-invalid + aria-describedby through MUI. Text fields have no pressed state.
 export function EntTextField({
   variant = 'filled', label, value = '', placeholder, supportingText, error = false, errorText, disabled = false,
-  leadingIcon, trailingIcon, required = false, multiline = false, rows = 3, counterMax, onChange, sx, slotProps: slotOverrides, ...rest
+  leadingIcon, trailingIcon, required = false, multiline = false, rows = 3, counterMax, onChange, inputRef, sx, slotProps: slotOverrides, ...rest
 }) {
   const help = error ? (errorText || supportingText) : supportingText;
   return (
@@ -16,7 +16,7 @@ export function EntTextField({
       <TextField
         variant={variant} label={label} value={value} placeholder={placeholder} onChange={onChange}
         error={error} disabled={disabled} required={required} multiline={multiline} rows={multiline ? rows : undefined}
-        helperText={help} fullWidth
+        helperText={help} fullWidth inputRef={inputRef}
         // MUI 9: TextField's InputProps was removed in favour of slotProps.input.
         // Caller-supplied slotProps are merged, not substituted, so passing e.g. htmlInput keeps the icons below.
         slotProps={{ ...slotOverrides, input: {
@@ -41,6 +41,7 @@ export function EntTextField({
           '& .MuiFilledInput-input, & .MuiOutlinedInput-input': { paddingInlineStart: 0, paddingInlineEnd: 0 },
           '& .MuiInputAdornment-positionStart': { marginInlineEnd: '16px' },
           '& .MuiInputAdornment-positionEnd': { marginInlineStart: '16px' },
+          '& .MuiInputBase-input': { userSelect: 'text', WebkitUserSelect: 'text', touchAction: 'manipulation' },
         }}
         {...rest} />
       {counterMax ? (

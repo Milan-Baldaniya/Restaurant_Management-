@@ -1,7 +1,7 @@
 import './globals.css';
 import '@/design-system/tokens/index.css';
 import '@/styles/print.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_Devanagari, Noto_Sans_Gujarati, Roboto_Flex, Roboto_Mono, Roboto_Serif } from 'next/font/google';
 import { BRAND_FIRST_PAINT_CSS } from '@/design-system/theme/brand-css';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -25,6 +25,12 @@ const gujarati = Noto_Sans_Gujarati({ subsets: ['gujarati'], weight: ['400', '70
 export const metadata: Metadata = {
   title: 'Restonu',
   description: 'Scan. Explore. Enjoy. QR menus and ordering for restaurants.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({

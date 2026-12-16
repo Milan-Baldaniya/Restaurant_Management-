@@ -112,7 +112,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const title = currentModule ? labelOf(currentModule) : '';
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-surface text-on-surface" data-testid="admin-shell">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-surface text-on-surface" data-testid="admin-shell" data-mobile-shell="">
       <a
         href="#admin-main"
         className="absolute left-4 top-2 z-snackbar -translate-y-20 rounded-m3-sm bg-inverse-surface px-4 py-3 text-m3-label-large text-inverse-on-surface focus:translate-y-0"
@@ -153,7 +153,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* `relative` makes this the box that clips even absolutely positioned content (visually hidden text, popovers): without it a long
             list can push the whole document taller than the window and the page itself starts to scroll. */}
-        <main id="admin-main" className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-surface-container-lowest">
+        <main id="admin-main" data-mobile-main="" data-mobile-scroll-root="" className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-surface-container-lowest">
           {blocked && fallback ? null : blocked ? (
             <section className="mx-auto flex max-w-xl flex-col items-start gap-3 p-6" data-testid="module-off">
               <h2 className="m-0 text-m3-headline-small">{t('adminShell.moduleOffTitle')}</h2>

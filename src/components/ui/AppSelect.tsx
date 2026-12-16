@@ -216,7 +216,7 @@ export function AppSelect({
 
   // The filter box takes the keyboard when there is one; otherwise the field keeps it.
   React.useEffect(() => {
-    if (open && isSearchable) inputRef.current?.focus({ preventScroll: true });
+    if (open && isSearchable) inputRef.current?.focus();
   }, [open, isSearchable, host]);
 
   // The menu fades and settles in once it has a place to be.
@@ -542,13 +542,14 @@ export function AppSelect({
                       autoCapitalize="off"
                       spellCheck={false}
                       enterKeyHint="done"
+                      autoFocus
                       size={1}
                       onChange={(e) => {
                         setQuery(e.target.value);
                         setActive(-1);
                       }}
                       onKeyDown={onKeyDown}
-                      className="min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-m3-body-large text-on-surface outline-none focus-visible:outline-none placeholder:text-on-surface-variant [&::-webkit-search-cancel-button]:hidden"
+                      className="min-w-0 flex-1 touch-manipulation select-text appearance-none border-0 bg-transparent p-0 text-m3-body-large text-on-surface outline-none focus-visible:outline-none placeholder:text-on-surface-variant [&::-webkit-search-cancel-button]:hidden"
                     />
                   </div>
                 </div>

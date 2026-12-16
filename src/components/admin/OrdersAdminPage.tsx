@@ -16,34 +16,12 @@ import { useNow, useOrdersList, useVenueFacts } from './orders/hooks';
 import { EMPTY_FILTERS, hasActiveFilters, parseFilters, rangeBounds, searchKey, serializeFilters, toServiceFilters, type UrlFilters } from './orders/orders-model';
 import { browserZone, dayKey, zoneFormat } from './orders/time';
 import { useOrdersExport } from './orders/useOrdersExport';
+import { copyText } from '@/lib/clipboard';
 
 const px44 = (theme: any) => theme.spacing(11);
 const SEARCH_DEBOUNCE_MS = 300;
 /** The address parameters this screen owns; any other (the language, say) is left as it is. */
 const OWN_PARAMS = ['range', 'from', 'to', 'status', 'payment', 'table', 'q', 'pageSize'];
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // No clipboard permission (an insecure page, an embedded frame): the old way still works from a click.
-    try {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
 
 /** Order history and search. The filters are the address: share the link, reload, or press Back, and the same orders come up. */
 function OrdersScreen() {

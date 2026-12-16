@@ -42,6 +42,23 @@
   body {
     @apply min-h-screen bg-surface font-display text-on-surface;
   }
+
+  [data-mobile-scroll-root] {
+    scroll-padding-block: 24px max(24px, env(safe-area-inset-bottom));
+  }
+
+  html[data-mobile-keyboard-fallback='true'] [data-mobile-shell] {
+    position: relative;
+    inset: auto;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+  }
+
+  html[data-mobile-keyboard-fallback='true'] [data-mobile-main] {
+    min-height: 0;
+    overflow: visible;
+  }
 }
 
 /* The loader turns from its very first paint, before the page's script has loaded (BrandLoader stops this at the angle it has reached when

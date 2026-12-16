@@ -68,6 +68,18 @@ Raju (`raju@gmail.com`) now has the curated seven-category, 25-dish Indian menu 
 
 Patel Dosa's existing 16 distinct dish assets were cut out from their cream source backgrounds and normalized to transparent 960×960 WebPs with the same 860 px visual footprint. The processing and publish scripts are [`prepare-transparent-patel-dosa-assets.mjs`](../../scripts/prepare-transparent-patel-dosa-assets.mjs) and [`publish-transparent-patel-dosa-assets.mjs`](../../scripts/publish-transparent-patel-dosa-assets.mjs). The first r2 mask was corrected after visual QA found that a largest-component pass removed food that was separated from the black plate; the current flood-fill mask keeps the whole dish and removes the pale backdrop and warm shadow. r3 overwrites the existing Patel paths, cache-busts the affected menu rows, and removes only unreferenced objects inside Patel's menu folder. Repeated dishes reuse those 16 objects; no per-row duplicate image is generated. Shared Ghughra/Pav visuals remain in `shared/menu` and are not copied into Patel's folder.
 
+### Mr. JK Chole Kulcha onboarding (2026-12-15)
+
+The free Surat food-court stall `mr-jk-chole-kulcha` is live with the same V2 layout and three enabled locales (`en`, `hi`, `gu`, default `gu`). Its 14-row catalog follows the supplied Gujarati print menu. The generated logo is a transparent WebP derived from the attached Mr. JK sign. Eleven distinct black-ceramic transparent dish cutouts were uploaded once; repeated Butter/Jain Butter uses one object, while Cold Drink and Chhas reuse the existing shared Ghughra objects. The full asset manifest and locked prompt are in [`mr-jk-chole-kulcha.md`](./mr-jk-chole-kulcha.md).
+
+### Shri Radhe Locho & Live Khaman onboarding (2026-12-15)
+
+The free Surat food-court stall `shri-radhe-locho-live-khaman` is live with the same V2 layout and three enabled locales (`en`, `hi`, `gu`, default `gu`). Its 28-row catalog follows the supplied Gujarati menu boards, including four size choices on each locho and khaman row. Nineteen distinct natural-food black-ceramic transparent cutouts were generated and uploaded once; repeated rows reuse their visual, while Cold Drink and Chhas reuse existing shared assets. The transparent SRL logo and full food analysis, prompt lock and asset manifest are in [`shri-radhe-locho-live-khaman.md`](./shri-radhe-locho-live-khaman.md).
+
+### Dev Cheese Aloopuri onboarding (2026-12-15)
+
+The free Surat food-court stall `dev-cheese-aloopuri` is live with the same V2 layout and three enabled locales (`en`, `hi`, `gu`, default `gu`). Its 34-row catalog follows the supplied Gujarati boards: Aloopuri and Bombay Bhel keep Small/Large choices, Momos keep Half/Full choices, and Water Bottle keeps Small/Large pricing. Thirty-two distinct transparent food/drink assets were generated once; repeated choice rows reuse their visual, while Cold Drink and Chhas reuse existing shared objects. The generated Gujarati logo, natural-food analysis, prompt lock and asset manifest are in [`dev-cheese-aloopuri.md`](./dev-cheese-aloopuri.md).
+
 ## 6. Checks
 
 The gate is a **side-by-side look** against the reference at 375, 768 and 1280 px, light and dark, English and Hindi, with and without pictures, before any spec is run. Then the targeted specs on laptop, mobile and tablet, axe 0 serious or critical in light and dark in en, hi, gu, 44 px targets, text +40 percent at 360 px without overflow, the library and combo live specs.

@@ -36,7 +36,21 @@ export function EntDialog({ open = true, icon, title, children, actions, destruc
         // the paper) scrolled away with the outer one. Only the body scrolls; the title and the buttons stay where they are.
         // `clip`, not `hidden`: a hidden box can still be scrolled by script, and the browser does that to bring a focused field into view (it
         // pushed the title off the top when the photo box was clicked). A clipped box cannot scroll at all.
-        sx: { maxWidth: 560, textAlign: icon ? 'center' : 'start', overflow: 'clip', ...sx, ...(paperProps && paperProps.sx) },
+        sx: {
+          maxWidth: fullScreen ? 'none' : 560,
+          height: fullScreen ? '100dvh' : undefined,
+          maxHeight: fullScreen ? '100dvh' : undefined,
+          textAlign: icon ? 'center' : 'start',
+          overflow: 'clip',
+          ...sx,
+          ...(paperProps && paperProps.sx),
+          '& .MuiDialogContent-root': {
+            scrollPaddingBlock: '24px max(24px, env(safe-area-inset-bottom))',
+            WebkitOverflowScrolling: 'touch',
+            ...(sx && sx['& .MuiDialogContent-root']),
+            ...(paperProps && paperProps.sx && paperProps.sx['& .MuiDialogContent-root']),
+          },
+        },
       } }}
       {...rest}>
       {icon ? <Box sx={{ display: 'grid', placeItems: 'center', paddingBlockStart: 6 }}><EntIcon name={icon} size={24} color="var(--md-palette-secondary-main)" /></Box> : null}
@@ -44,7 +58,7 @@ export function EntDialog({ open = true, icon, title, children, actions, destruc
       {/* position: relative makes the body the anchor of everything positioned inside it (a visually hidden file input, a "screen reader only"
           label). Without it their anchor was the paper, so they stuck out below the body and made the paper itself scrollable: the cause of the
           second scrollbar, and of the title jumping off the top when the photo box was clicked. */}
-      <DialogContent sx={{ position: 'relative' }}>
+      <DialogContent data-mobile-scroll-root="" sx={{ position: 'relative' }}>
         <DialogContentText component="div" id={bodyId} sx={{ typography: 'bodyMedium', color: 'm3.onSurfaceVariant' }}>{children}</DialogContentText>
       </DialogContent>
       {actions ? <DialogActions>{actions}</DialogActions> : null}

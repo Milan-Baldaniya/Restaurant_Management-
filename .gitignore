@@ -80,6 +80,9 @@ docs/website/references/_*/
 /tmp/patel-original-college.png
 /tmp/patel-normalized-debug.png
 /tmp/patel-logo-check.webp
+/tmp/mr-jk-chole-assets/
+/tmp/shri-radhe-assets/
+/tmp/dev-cheese-aloopuri-assets/
 
 # real customer onboarding sheet may contain generated credentials
 /onboarding/customer-onboarding.csv

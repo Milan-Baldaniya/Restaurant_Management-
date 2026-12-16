@@ -5,6 +5,7 @@ import { EntButton, EntDialog, EntIcon, EntIconButton } from '@/design-system/en
 import { LOCALES, LOCALE_META, useLocale, type Locale } from '@/i18n';
 import { credentialsMessages } from '@/i18n/messages/modules/credentials';
 import { AppSelect } from './AppSelect';
+import { copyText } from '@/lib/clipboard';
 
 const px44 = (theme: any) => theme.spacing(11);
 const BTN = { minHeight: px44, height: 'auto', whiteSpace: 'normal' } as const;
@@ -59,10 +60,9 @@ export function CredentialsCard({ email, mobile, hasEmail, password, signInUrl, 
 
   const copy = async (text: string, which: Exclude<CopyState, 'manual' | null>) => {
     clearTimeout(timer.current);
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await copyText(text)) {
       setCopied(which);
-    } catch {
+    } else {
       // No clipboard permission (an insecure address, an embedded view): show the password so it can be copied by hand.
       setVisible(true);
       setCopied('manual');
