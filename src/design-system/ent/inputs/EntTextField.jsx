@@ -41,6 +41,10 @@ export function EntTextField({
           '& .MuiFilledInput-input, & .MuiOutlinedInput-input': { paddingInlineStart: 0, paddingInlineEnd: 0 },
           '& .MuiInputAdornment-positionStart': { marginInlineEnd: '16px' },
           '& .MuiInputAdornment-positionEnd': { marginInlineStart: '16px' },
+          // The floating label sits over the upper part of a filled field. On touch devices it
+          // must not become the hit target: a tap anywhere in the field should reach the native
+          // input and open the keyboard (especially important for the price field in edit dialogs).
+          '& .MuiInputLabel-root': { pointerEvents: 'none' },
           '& .MuiInputBase-input': { userSelect: 'text', WebkitUserSelect: 'text', touchAction: 'manipulation' },
         }}
         {...rest} />

@@ -34,6 +34,21 @@ test.describe('mobile input reliability', () => {
     expect(visibility.bottom).toBeLessThanOrEqual(visibility.viewportBottom + 1);
   });
 
+  test('opens the edit-dialog price field when the tap lands on its floating label', async ({ page }) => {
+    await page.goto('/admin/menu');
+    await expect(page.getByTestId('add-dish')).toBeVisible({ timeout: 30_000 });
+    await page.locator('[data-testid^="edit-"]').first().tap();
+
+    const dialog = page.getByTestId('dish-editor');
+    const price = dialog.locator('#dish-price');
+    await expect(price).toBeVisible();
+    // This is the upper part of the filled field where MUI renders its floating label.
+    await price.tap({ position: { x: 12, y: 10 } });
+    await expect(price).toBeFocused();
+    await page.keyboard.insertText('7');
+    await expect(price).toHaveValue(/7/);
+  });
+
   test('focuses the inline price input from a mobile tap', async ({ page }) => {
     await page.goto('/admin/menu');
     await expect(page.getByTestId('add-dish')).toBeVisible({ timeout: 30_000 });
