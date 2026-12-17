@@ -1,10 +1,11 @@
-/* The public website's design tokens (docs/website/design/design-system-site.md, decision D4). Defined ONCE, on :root, light only (D4.23).
+/* The public website's design tokens (docs/website/design/design-system-site.md, decision D4). Defined ONCE on :root, with the Christmas campaign
+   supplying a date-scoped dark palette below.
    This is the only file in src/site and src/app/(site) that holds colour literals, apart from the call-back buttons' own var() fallbacks in
    src/site/cta/cta.module.css and the lab pages' own scratch palettes (DELETE BEFORE LAUNCH). Nothing here comes from the product's Material 3
    tokens, MUI or Tailwind. Section numbers (3.1, 2.2 ...) and ids (D4.n) are the document's. */
 
 :root {
-  /* D4.23: native controls, scrollbars and the dialog stay light under an OS dark setting (the layout's `viewport` export says the same). */
+  /* Regular mode: native controls, scrollbars and the dialog stay light under an OS dark setting. */
   color-scheme: light;
 
   /* ---- Colour (3.1, D4.14 to D4.20) ---------------------------------------------------------------------------------------------------- */
@@ -33,6 +34,8 @@
   --monk-6: #a07e56; /* skin reference, guest: stills QA only */
   --monk-7: #825c43; /* skin reference, owner and waiter: stills QA only */
   --scrim: rgb(28 35 38 / 0.55); /* the dialog backdrop */
+  --surface-dark: var(--ink); /* semantic dark surfaces stay dark when --ink becomes seasonal text */
+  --surface-dark-text: #fffdf9; /* text and strokes placed on --surface-dark */
 
   /* ---- Type (2.2, D4.7, D4.8) ------------------------------------------------------------------------------------------------------------ */
   /* Fluid between a 360 px and a 1440 px viewport, linear, clamped at both ends; rem-based so a text-size setting scales them. The display
@@ -119,6 +122,29 @@
   --focus-ring: 3px solid var(--ink);
   --focus-offset: 3px;
   --focus-halo: 0 0 0 3px var(--paper);
+}
+
+/* Christmas is the public site's one seasonal dark mode. The owner-supplied hero image remains unchanged; every surrounding site surface swaps through
+   these tokens, so the white snowflakes in the dark Christmas logo remain visible without making the regular logo or product screens dark. */
+:root[data-site-theme='christmas'] {
+  color-scheme: dark;
+  --paper: #101719;
+  --nav-paper: #0b1113;
+  --ink: #f7f0e5;
+  --muted: #c1cbc5;
+  --line: #3c4b4d;
+  --danger: #ff9b8f;
+  --sand: #202b2c;
+  --cool: #182629;
+  --tint-saffron: #3a271c;
+  --tint-chai: #33271f;
+  --tint-sky: #1d3037;
+  --bluegrey: #a9bdbe;
+  --orange-large: #ffb36e;
+  --orange-text: #ffab69;
+  --scrim: rgb(0 0 0 / 0.72);
+  --surface-dark: #080e10;
+  --surface-dark-text: #fff8ec;
 }
 
 /* The grid, the bars and the margins by viewport (D4.27, D4.30). The tokens above are still defined once: only their values follow the screen. */

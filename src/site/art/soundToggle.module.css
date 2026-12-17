@@ -7,10 +7,10 @@
   gap: var(--s-2);
   min-height: 44px;
   padding: var(--s-2) var(--s-4);
-  border: 2px solid var(--paper);
+  border: 2px solid var(--surface-dark-text);
   border-radius: var(--r-md);
   background: transparent;
-  color: var(--paper);
+  color: var(--surface-dark-text);
   font: inherit;
   font-size: var(--fs-chip);
   font-weight: 600;

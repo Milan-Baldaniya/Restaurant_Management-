@@ -52,7 +52,7 @@
   height: 44px;
   margin-left: auto;
   border-radius: var(--r-round);
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .bar {

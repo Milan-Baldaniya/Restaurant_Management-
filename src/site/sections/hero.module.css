@@ -92,7 +92,7 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   overflow: clip;
-  border: 4px solid var(--paper);
+  border: 4px solid var(--surface-dark-text);
   border-radius: var(--r-md);
   background: var(--sand);
   outline: 1px solid var(--line);
@@ -126,7 +126,7 @@
 
 .leader circle {
   fill: var(--ink);
-  stroke: var(--paper);
+  stroke: var(--surface-dark-text);
   stroke-width: 2;
 }
 

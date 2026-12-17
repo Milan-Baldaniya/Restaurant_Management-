@@ -33,7 +33,7 @@
 }
 
 .paper {
-  fill: var(--paper);
+  fill: var(--surface-dark-text);
 }
 
 .saffron {

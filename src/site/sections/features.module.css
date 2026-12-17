@@ -90,8 +90,8 @@
 .card[data-feature='qr'] {
   --cd-bg: var(--ink);
   --cd-fill: var(--saffron);
-  --cd-fg: var(--paper);
-  --cd-soft: var(--paper);
+  --cd-fg: var(--surface-dark-text);
+  --cd-soft: var(--surface-dark-text);
   --cd-fg-hot: var(--ink);
   --cd-soft-hot: var(--ink);
   --cd-bd: var(--ink);
@@ -103,8 +103,8 @@
   --cd-fill: var(--ink);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
-  --cd-fg-hot: var(--paper);
-  --cd-soft-hot: var(--paper);
+  --cd-fg-hot: var(--surface-dark-text);
+  --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
   --cd-bd-hot: var(--ink);
 }
@@ -125,8 +125,8 @@
   --cd-fill: var(--ink);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
-  --cd-fg-hot: var(--paper);
-  --cd-soft-hot: var(--paper);
+  --cd-fg-hot: var(--surface-dark-text);
+  --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
   --cd-bd-hot: var(--ink);
 }
@@ -147,8 +147,8 @@
   --cd-fill: var(--ink);
   --cd-fg: var(--ink);
   --cd-soft: var(--ink);
-  --cd-fg-hot: var(--paper);
-  --cd-soft-hot: var(--paper);
+  --cd-fg-hot: var(--surface-dark-text);
+  --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--saffron);
   --cd-bd-hot: var(--ink);
 }
@@ -158,8 +158,8 @@
   --cd-fill: var(--ink);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
-  --cd-fg-hot: var(--paper);
-  --cd-soft-hot: var(--paper);
+  --cd-fg-hot: var(--surface-dark-text);
+  --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
   --cd-bd-hot: var(--ink);
 }
@@ -169,8 +169,8 @@
   --cd-fill: var(--ink);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
-  --cd-fg-hot: var(--paper);
-  --cd-soft-hot: var(--paper);
+  --cd-fg-hot: var(--surface-dark-text);
+  --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
   --cd-bd-hot: var(--ink);
 }
@@ -178,8 +178,8 @@
 .card[data-feature='language'] {
   --cd-bg: var(--ink);
   --cd-fill: var(--saffron);
-  --cd-fg: var(--paper);
-  --cd-soft: var(--paper);
+  --cd-fg: var(--surface-dark-text);
+  --cd-soft: var(--surface-dark-text);
   --cd-fg-hot: var(--ink);
   --cd-soft-hot: var(--ink);
   --cd-bd: var(--ink);
@@ -280,8 +280,8 @@
 
 /* On the solid-orange card the Pro chip (saffron) would melt into the card, so it turns ink with paper text; on its ink fill it is the ordinary saffron chip again. */
 .card[data-feature='waiter'][data-hot='false'] .chipBox > [data-plan] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 /* The scene box: it is the stage of the picture and the element the card writes `data-state` on. Its type is the scene's (small, 600); its colour is the card's

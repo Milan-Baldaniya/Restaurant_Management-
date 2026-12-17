@@ -189,7 +189,7 @@
     height: 5px;
     margin-bottom: 4px;
     border-radius: 3px;
-    background: var(--ink);
+    background: var(--surface-dark);
   }
 
   .qrCats {
@@ -258,7 +258,7 @@
   right: -2px;
   top: 52%;
   height: 2px;
-  background: var(--ink);
+  background: var(--surface-dark);
   transform-origin: 0 50%;
 }
 
@@ -589,8 +589,8 @@
   height: 28px;
   margin-top: 4px;
   border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 /* The path from the cart to the kitchen screen: a dashed arc (free stroke) and a solid arrow head. */
@@ -630,8 +630,8 @@
   inset: 0;
   overflow: hidden;
   border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 .screenLabel {
@@ -789,9 +789,9 @@
 }
 
 .blockCurrent {
-  border-color: var(--paper);
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--surface-dark-text);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
   font-weight: 800;
 }
 
@@ -952,7 +952,7 @@
 
 /* The lock's body is paper with an ink keyhole on every card, like the other objects. */
 .lockBody {
-  fill: var(--paper);
+  fill: var(--surface-dark-text);
   stroke: var(--ink);
 }
 
@@ -1012,7 +1012,7 @@
   display: block;
   width: 7px;
   border-radius: 2px 2px 0 0;
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .miniBars > span:nth-child(1) {
@@ -1047,7 +1047,7 @@
   display: block;
   height: 2px;
   border-radius: 1px;
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .miniList > span:nth-child(2) {

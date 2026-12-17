@@ -17,8 +17,8 @@
   z-index: 1; /* the torn bottom edge below paints over the top of the closing band */
   overflow-x: clip; /* `clip`, not `hidden`: the torn edge hangs below the section, and a tilted slip must never make the page scroll sideways */
   padding-block: var(--section-pad);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 /* The band's bottom edge, torn like the slips' (a receipt tape): ink teeth 22 x 11 px hanging into the closing band. It is decoration only. */
@@ -29,7 +29,7 @@
   right: 0;
   left: 0;
   height: 12px;
-  background: conic-gradient(from -45deg at 50% 100%, var(--ink) 90deg, transparent 0) 0 0 / 24px 12px round no-repeat;
+  background: conic-gradient(from -45deg at 50% 100%, var(--surface-dark) 90deg, transparent 0) 0 0 / 24px 12px round no-repeat;
   pointer-events: none;
 }
 
@@ -50,7 +50,7 @@
 .title,
 .lead {
   margin: 0;
-  color: var(--paper);
+  color: var(--surface-dark-text);
 }
 
 /* ---- The rig: the rail, the clips and the slips -------------------------------------------------------------------------------------------------------------------------- */

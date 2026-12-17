@@ -19,8 +19,8 @@
   min-height: 44px;
   padding: 0 var(--s-5);
   border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
   font-size: var(--fs-small);
   font-weight: 600;
   line-height: var(--lh-small);
@@ -169,7 +169,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--ink);
+  background: var(--surface-dark);
   transform: scaleX(var(--p, 0));
   transform-origin: 0 50%;
 }
@@ -228,8 +228,8 @@
 }
 
 .stepLink[data-state='done'] .node {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 .check {
@@ -424,11 +424,11 @@
   width: 16px;
   height: 16px;
   border-radius: var(--r-round);
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .halka[aria-checked='true'] .halkaTrack {
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .halka[aria-checked='true'] .halkaThumb {

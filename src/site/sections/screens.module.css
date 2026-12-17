@@ -162,19 +162,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--ink);
+  background: var(--surface-dark);
   transform: scaleY(0);
   transform-origin: 50% 100%;
 }
 
 .tab[aria-selected='true'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .tab:not([aria-selected='true']):hover {
-    color: var(--paper);
+    color: var(--surface-dark-text);
   }
 
   .tab:not([aria-selected='true']):hover::before {
@@ -374,7 +374,7 @@
   width: 8px;
   height: 8px;
   border-radius: var(--r-round);
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .price {
@@ -590,8 +590,8 @@
   margin: var(--s-3);
   padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
   border-radius: var(--r-md);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
   font-weight: 600;
 }
 
@@ -755,7 +755,7 @@
   height: 14px;
   margin-top: -7px;
   border-radius: var(--r-round);
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .swOn {
@@ -906,8 +906,8 @@
 }
 
 .stServed {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 @media (min-width: 768px) {
@@ -945,7 +945,7 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--surface-dark);
 }
 
 .kCols {
@@ -1174,8 +1174,8 @@
   min-height: 24px;
   padding: 0 var(--s-2);
   border-radius: var(--r-xs);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -1299,8 +1299,8 @@
   padding: 0 var(--s-4);
   border: 2px solid var(--ink);
   border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
   font-size: var(--fs-body);
   font-weight: 800;
   white-space: nowrap;

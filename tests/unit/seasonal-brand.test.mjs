@@ -10,6 +10,7 @@ import {
   CHRISTMAS_LOGO_FROM,
   CHRISTMAS_LOGO_UNTIL,
   LOGO,
+  getPublicSiteTheme,
   getActiveBrandLogo,
   isChristmasLogoActive,
 } from '../../src/lib/seasonal-brand.ts';
@@ -31,6 +32,8 @@ test('the Christmas campaign uses India dates and includes both endpoints', () =
 test('active logo selection returns the seasonal and regular pairs at the boundary', () => {
   assert.equal(getActiveBrandLogo(new Date('2026-12-17T00:00:00.000Z')), CHRISTMAS_LOGO);
   assert.equal(getActiveBrandLogo(new Date('2027-01-11T00:00:00.000Z')), LOGO);
+  assert.equal(getPublicSiteTheme(new Date('2026-12-16T18:30:00.000Z')), 'christmas');
+  assert.equal(getPublicSiteTheme(new Date('2027-01-10T18:30:00.000Z')), 'regular');
 });
 
 test('both Christmas PNGs exist, have alpha, and retain visible artwork', async () => {

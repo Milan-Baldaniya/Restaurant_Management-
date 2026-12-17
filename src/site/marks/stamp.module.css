@@ -35,7 +35,7 @@
 
 /* The sticker: a paper disc with a 2 px ink rim, so it reads on the grey portrait and on the paper page alike. */
 .sticker {
-  fill: var(--paper);
+  fill: var(--surface-dark-text);
 }
 
 .rim,
@@ -54,7 +54,7 @@
 }
 
 .paperFill {
-  fill: var(--paper);
+  fill: var(--surface-dark-text);
 }
 
 /* The words: Onest 700, 14 px (the ring's viewBox is its CSS size, so the unit is the pixel), ink; the bullets between them are saffron. */

@@ -35,7 +35,7 @@
 }
 
 .card {
-  fill: var(--paper);
+  fill: var(--surface-dark-text);
   stroke: var(--ink);
   stroke-width: 2;
 }

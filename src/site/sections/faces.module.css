@@ -6,8 +6,8 @@
    The clip's own box keeps the 9:16 aspect, the frame only adds the paper border and the radius. Text is never scaled: only the frame is, so every caption stays at its size. */
 
 .faces {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-dark);
+  color: var(--surface-dark-text);
 }
 
 .root {
@@ -31,7 +31,7 @@
 
 .title {
   margin: 0;
-  color: var(--paper);
+  color: var(--surface-dark-text);
 }
 
 .viewport {
@@ -79,7 +79,7 @@
 .frame {
   overflow: hidden;
   overflow: clip;
-  border: 4px solid var(--paper);
+  border: 4px solid var(--surface-dark-text);
   border-radius: var(--r-lg);
   background: var(--bluegrey);
 }
@@ -107,7 +107,7 @@
 .line {
   margin: 0;
   max-width: 22em;
-  color: var(--paper);
+  color: var(--surface-dark-text);
 }
 
 /* The ring of a card that is a control: the site's ring is ink, which a dark band swallows, so the card draws saffron around its FRAME (the card box is wider than the

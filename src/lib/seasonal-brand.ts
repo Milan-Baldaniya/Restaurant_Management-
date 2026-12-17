@@ -29,12 +29,14 @@ export const CHRISTMAS_LOGO: BrandLogoAsset = {
   dark: '/brand/restonu-logo-christmas-dark.png',
   width: 1200,
   height: 540,
-  displayScale: 1.4,
+  displayScale: 1.5,
 };
 
 /** The owner's one-off Christmas campaign window, expressed in the product's India date. Both endpoints are included. */
 export const CHRISTMAS_LOGO_FROM = '2026-12-17';
 export const CHRISTMAS_LOGO_UNTIL = '2027-01-10';
+
+export type PublicSiteTheme = 'regular' | 'christmas';
 
 const INDIA_TIME_ZONE = 'Asia/Kolkata';
 
@@ -53,6 +55,18 @@ export function isChristmasLogoActive(now: Date = new Date()): boolean {
   const day = indiaDateKey(now);
   return day >= CHRISTMAS_LOGO_FROM && day <= CHRISTMAS_LOGO_UNTIL;
 }
+
+export function getPublicSiteTheme(now: Date = new Date()): PublicSiteTheme {
+  return isChristmasLogoActive(now) ? 'christmas' : 'regular';
+}
+
+/** Sets the public site's seasonal theme before its first paint, including when ISR served yesterday's HTML. */
+export const PUBLIC_SITE_THEME_BOOT_SCRIPT = `(() => {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const day = values.year + '-' + values.month + '-' + values.day;
+  document.documentElement.dataset.siteTheme = day >= '${CHRISTMAS_LOGO_FROM}' && day <= '${CHRISTMAS_LOGO_UNTIL}' ? 'christmas' : 'regular';
+})();`;
 
 export function getActiveBrandLogo(now: Date = new Date()): BrandLogoAsset {
   return isChristmasLogoActive(now) ? CHRISTMAS_LOGO : LOGO;
