@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
 import { chromium } from '@playwright/test';
+import { getActiveBrandLogo } from '../src/lib/seasonal-brand.ts';
 import { standeeLabel, standeeSvg } from '../src/components/admin/venue/standee.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,7 +85,7 @@ async function getCards() {
 
   const bySlug = new Map((restaurants ?? []).map((restaurant) => [restaurant.slug, restaurant]));
   const assets = {
-    logo: localDataUri('public/brand/restonu-logo.png', 'image/png'),
+    logo: localDataUri(path.join('public', 'brand', getActiveBrandLogo().file), 'image/png'),
     oswald: localDataUri('public/fonts/standee/oswald-700.woff2', 'font/woff2'),
     montserrat: localDataUri('public/fonts/standee/montserrat-500.woff2', 'font/woff2'),
     baloo: localDataUri('public/fonts/standee/baloo-bhai-2-gujarati.woff2', 'font/woff2'),

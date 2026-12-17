@@ -1,5 +1,8 @@
+'use client';
+
 import Image from 'next/image';
-import { BRAND_NAME, LOGO } from './brand';
+import { BRAND_NAME } from './brand';
+import { useActiveBrandLogo } from '@/lib/useActiveBrandLogo';
 
 /**
  * The full Restonu logo, set by its height. The wordmark is black, which would vanish on a dark surface, so there are two images (black
@@ -11,11 +14,12 @@ import { BRAND_NAME, LOGO } from './brand';
  * it is not in the accessibility tree and the name is still read once; in a dark theme the dark image is the one that gives a link around the logo its name.
  */
 export function BrandLogo({ height = 48, priority = false, className = '' }: { height?: number; priority?: boolean; className?: string }) {
-  const width = Math.round((height * LOGO.width) / LOGO.height);
+  const logo = useActiveBrandLogo();
+  const width = Math.round((height * logo.width) / logo.height);
   return (
     <span className={`inline-flex shrink-0 ${className}`} style={{ width, height }} data-testid="brand-logo">
-      <Image src={LOGO.light} alt={BRAND_NAME} width={width} height={height} unoptimized priority={priority} className="brand-logo-light h-full w-full" />
-      <Image src={LOGO.dark} alt={BRAND_NAME} width={width} height={height} unoptimized className="brand-logo-dark h-full w-full" />
+      <Image src={logo.light} alt={BRAND_NAME} width={width} height={height} unoptimized priority={priority} className="brand-logo-light h-full w-full" data-brand-logo={logo.file} />
+      <Image src={logo.dark} alt={BRAND_NAME} width={width} height={height} unoptimized className="brand-logo-dark h-full w-full" data-brand-logo={logo.file} />
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { SeasonalBrandImage } from '@/site/SeasonalBrandImage';
 import styles from './referenceHero.module.css';
 
 /** The owner's supplied hero banner, kept as one finished visual so its logo, copy and QR composition stay exact. */
@@ -23,7 +24,7 @@ export function ReferenceHero() {
 
       <div className={styles.mobile} data-testid="reference-hero-mobile">
         <div className={styles.mobileCopy}>
-          <Image className={styles.mobileLogo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="168px" />
+          <SeasonalBrandImage className={styles.mobileLogo} alt="Restonu" sizes="168px" />
           <div className={styles.mobileTitle} aria-hidden="true">
             <span>Smart QR Menus</span>
             <span>Effortless Dining</span>

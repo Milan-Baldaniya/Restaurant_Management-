@@ -2,9 +2,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import { getActiveBrandLogo } from '@/lib/seasonal-brand';
 import { COPY } from '@/site/copy/hinglish';
 
-// The share card of the public site: what WhatsApp, Telegram and Instagram show under a link to "/" (and to /privacy and /terms, which inherit it). 1200 x 630,
+// The ISR share card of the public site: what WhatsApp, Telegram and Instagram show under a link to "/" (and to /privacy and /terms, which inherit it). 1200 x 630,
 // a paper ground, the Restonu logo, the approved headline in the page's own words, set in Imbue 300 (the page's display face) and the table's tent card drawn as
 // flat shapes: a folded card, a saffron front leaf with a blank paper panel (the real QR is the page's, never drawn here) over a sand back leaf, on the counter's
 // edge. No gradient, no glow, no promise, no number, no face, no AI picture (so the AI caption of D4 7.6 has nothing to caption).
@@ -20,6 +21,7 @@ import { COPY } from '@/site/copy/hinglish';
 export const alt = `Restonu: ${COPY.hero.headline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+export const revalidate = 3600;
 
 const PAPER = '#fffdf9';
 const INK = '#1c2326';
@@ -66,7 +68,7 @@ function threeLines(text: string): string[] {
 }
 
 export default async function Image() {
-  const [logoFile, imbue] = await Promise.all([readOptional('public', 'brand', 'restonu-logo.png'), readOptional('src', 'site', 'sections', 'fonts', 'Imbue-300-opsz100-latin.ttf')]);
+  const [logoFile, imbue] = await Promise.all([readOptional('public', 'brand', getActiveBrandLogo().file), readOptional('src', 'site', 'sections', 'fonts', 'Imbue-300-opsz100-latin.ttf')]);
   const logo = logoFile ? `data:image/png;base64,${logoFile.toString('base64')}` : null;
   const lines = threeLines(COPY.hero.headline);
 

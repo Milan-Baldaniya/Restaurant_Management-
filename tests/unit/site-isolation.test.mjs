@@ -41,7 +41,7 @@ test('nothing outside the public site imports from it', () => {
 
 test('the public site takes from the product only what is shared', () => {
   // `@/lib/haptics` and `@/lib/useHaptics` (one haptics rulebook for both), `@/lib/site` (the contact numbers) and `@/lib/leads` (the call-back form's rules) are the whole list.
-  const allowed = ['@/site/', '@/lib/haptics', '@/lib/useHaptics', '@/lib/site', '@/lib/leads'];
+  const allowed = ['@/site/', '@/lib/haptics', '@/lib/useHaptics', '@/lib/site', '@/lib/leads', '@/lib/seasonal-brand', '@/lib/useActiveBrandLogo'];
   const offenders = [];
   for (const { file, text } of files) {
     if (!inSite(file)) continue;

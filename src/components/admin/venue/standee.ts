@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { getActiveBrandLogo } from '../../../lib/seasonal-brand.ts';
 
 // The printable QR standee: the owner's Canva template (a header "restonu x <the restaurant>", the Gujarati headline "ભૂખ લાગી છે? / સ્કેન કરો અને મેનુ જુઓ!", an orange
 // frame around the code, a yellow plate with the table's name, a checker band), redrawn as one SVG at the size of a 4 x 6 inch standee card (1200 x 1800 units = 300 dpi).
@@ -389,7 +390,7 @@ export function standeeSvg({ url, label, venue, mode = 'page', assets }: Standee
   const labelBaseline = 1815 + OSWALD_CAP_HEIGHT * fit.fontSize * 0.5;
   const boxSide = 685;
   const qrOrigin = { x: 470, y: 935 };
-  const logo = mode === 'file' && assets ? assets.logo : '/brand/restonu-logo.png';
+  const logo = mode === 'file' && assets ? assets.logo : getActiveBrandLogo().light;
   const size = mode === 'file' ? ` width="${STANDEE.inches.width}in" height="${STANDEE.inches.height}in"` : '';
   const fonts =
     mode === 'file' && assets

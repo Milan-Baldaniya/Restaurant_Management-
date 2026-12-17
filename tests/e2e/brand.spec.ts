@@ -102,7 +102,7 @@ test.describe('brand: the logo on the public pages', () => {
     await expect(logo.locator('img.brand-logo-dark')).toBeVisible();
     await expect(logo.locator('img.brand-logo-light')).toBeHidden();
     expect(await drawn(logo.locator('img.brand-logo-dark'))).toBe(true);
-    expect(await logo.locator('img.brand-logo-dark').getAttribute('src')).toContain('restonu-logo-dark.png');
+    expect(await logo.locator('img.brand-logo-dark').getAttribute('src')).toMatch(/restonu-logo(?:-christmas)?-dark\.png/);
   });
 
   for (const [name, path] of [

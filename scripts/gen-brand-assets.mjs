@@ -2,6 +2,7 @@
 //   restonu-logo.png       full logo, transparent (black wordmark)   -> public/brand/restonu-logo.png       for light surfaces
 //                                                                     -> public/brand/restonu-logo-dark.png  the black turned cream, for dark surfaces
 //   restonu-icon.png       icon only, transparent                     -> public/brand/restonu-icon.png       loader, collapsed navigation
+//   restonu-logo-christmas.png  seasonal full logo, transparent       -> public/brand/restonu-logo-christmas.png / -dark.png
 //                                                                     -> src/app/icon.png (512, tab and Android), src/app/apple-icon.png (180, on cream), src/app/favicon.ico (16/32/48)
 // Run: node scripts/gen-brand-assets.mjs   (re-run whenever an original in brand/source/ changes). Nothing is redrawn: the images are
 // only cropped, resized and, for the dark variant, the wordmark's black is replaced by the logo's own cream.
@@ -65,6 +66,18 @@ const logoLight = await png(sharp(logo.buffer).resize({ width: 1200 })).toBuffer
 const logoMeta = await sharp(logoLight).metadata();
 write(path.join(PUBLIC_BRAND, 'restonu-logo.png'), logoLight);
 write(path.join(PUBLIC_BRAND, 'restonu-logo-dark.png'), await png(sharp(await onDark(await sharp(logo.buffer).resize({ width: 1200 }).png().toBuffer()))).toBuffer());
+
+// The seasonal logo follows the same deterministic light/dark treatment. Its artwork is supplied as a cleaned transparent master;
+// the generator only trims, resizes and recolours the dark wordmark, so the campaign automatically returns to the regular pair after
+// the date window in src/components/brand/brand.ts closes.
+const christmasLogo = await trimmed('restonu-logo-christmas.png', 24);
+const christmasLogoLight = await png(sharp(christmasLogo.buffer).resize({ width: 1200 })).toBuffer();
+const christmasLogoMeta = await sharp(christmasLogoLight).metadata();
+write(path.join(PUBLIC_BRAND, 'restonu-logo-christmas.png'), christmasLogoLight);
+write(
+  path.join(PUBLIC_BRAND, 'restonu-logo-christmas-dark.png'),
+  await png(sharp(await onDark(await sharp(christmasLogo.buffer).resize({ width: 1200 }).png().toBuffer()))).toBuffer(),
+);
 
 // 2. The icon (steam above, circle with the cloche below; the circle is the widest part, so its diameter is the icon's width).
 const icon = await trimmed('restonu-icon.png', 16);
@@ -145,4 +158,8 @@ const circle = await sharp(icon.buffer)
 const sizes = [16, 32, 48];
 write(path.join(APP, 'favicon.ico'), ico(await Promise.all(sizes.map(async (size) => ({ size, buffer: await sharp(circle).resize({ width: size, height: size }).png().toBuffer() })))));
 
-console.log(`\nlogo ${logoMeta.width}x${logoMeta.height} (aspect ${(logoMeta.width / logoMeta.height).toFixed(4)}), icon ${iconMeta.width}x${iconMeta.height} (aspect ${(iconMeta.width / iconMeta.height).toFixed(4)})`);
+console.log(
+  `\nlogo ${logoMeta.width}x${logoMeta.height} (aspect ${(logoMeta.width / logoMeta.height).toFixed(4)}), ` +
+    `christmas ${christmasLogoMeta.width}x${christmasLogoMeta.height} (aspect ${(christmasLogoMeta.width / christmasLogoMeta.height).toFixed(4)}), ` +
+    `icon ${iconMeta.width}x${iconMeta.height} (aspect ${(iconMeta.width / iconMeta.height).toFixed(4)})`,
+);

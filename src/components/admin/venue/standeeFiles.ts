@@ -1,5 +1,6 @@
 'use client';
 
+import { getActiveBrandLogo } from '../../../lib/seasonal-brand';
 import { STANDEE, standeeSvg, type StandeeAssets } from './standee';
 import { venueLogoForFile } from './venueLogo';
 
@@ -15,17 +16,21 @@ async function dataUri(path: string, type: string): Promise<string> {
   return `data:${type};base64,${btoa(binary)}`;
 }
 
-let assets: Promise<StandeeAssets> | null = null;
+let assets: { file: string; promise: Promise<StandeeAssets> } | null = null;
 
 /** The logo and the three fonts as data, read once (about 170 KB). */
 export function standeeAssets(): Promise<StandeeAssets> {
-  assets ??= Promise.all([dataUri('/brand/restonu-logo.png', 'image/png'), dataUri('/fonts/standee/oswald-700.woff2', 'font/woff2'), dataUri('/fonts/standee/montserrat-500.woff2', 'font/woff2'), dataUri('/fonts/standee/baloo-bhai-2-gujarati.woff2', 'font/woff2')])
-    .then(([logo, oswald, montserrat, baloo]) => ({ logo, oswald, montserrat, baloo }))
-    .catch((error) => {
-      assets = null;
-      throw error;
-    });
-  return assets;
+  const logo = getActiveBrandLogo();
+  if (!assets || assets.file !== logo.file) {
+    const promise = Promise.all([dataUri(logo.light, 'image/png'), dataUri('/fonts/standee/oswald-700.woff2', 'font/woff2'), dataUri('/fonts/standee/montserrat-500.woff2', 'font/woff2'), dataUri('/fonts/standee/baloo-bhai-2-gujarati.woff2', 'font/woff2')])
+      .then(([logoData, oswald, montserrat, baloo]) => ({ logo: logoData, oswald, montserrat, baloo }))
+      .catch((error) => {
+        assets = null;
+        throw error;
+      });
+    assets = { file: logo.file, promise };
+  }
+  return assets.promise;
 }
 
 /** The standee's SVG file text. */

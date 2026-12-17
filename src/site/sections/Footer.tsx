@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { SeasonalBrandImage } from '@/site/SeasonalBrandImage';
 import { COPY } from '@/site/copy/hinglish';
 import { CTA_COPY } from '@/site/cta/copy';
 import { NAV_COPY, NAV_LINKS } from '@/site/shell/nav';
@@ -33,7 +33,7 @@ export function Footer() {
     <footer className={styles.footer} data-testid="site-footer">
       <div className={`${layout.wrap} ${styles.inner}`}>
         <div className={styles.brand}>
-          <Image className={styles.logo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="113px" />
+          <SeasonalBrandImage className={styles.logo} alt="Restonu" sizes="113px" />
           <p className={`t-body ${styles.tagline}`}>{COPY.hero.headline}</p>
         </div>
 

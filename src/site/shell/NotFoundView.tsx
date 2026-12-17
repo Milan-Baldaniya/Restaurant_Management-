@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { SeasonalBrandImage } from '@/site/SeasonalBrandImage';
 import '@/site/tokens.css';
 import { COPY } from '@/site/copy/hinglish';
 import { fontBody, fontDisplay } from '@/site/fonts';
@@ -21,7 +21,7 @@ const BACK = SPLIT === -1 ? NOT_FOUND : NOT_FOUND.slice(SPLIT + 2);
 export function NotFoundView() {
   return (
     <main id="main" className={`${fontDisplay.variable} ${fontBody.variable} ${styles.main}`} data-testid="site-not-found">
-      <Image className={styles.logo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="(min-width: 1024px) 91px, 79px" priority />
+      <SeasonalBrandImage className={styles.logo} alt="Restonu" sizes="(min-width: 1024px) 91px, 79px" priority />
       <h1 className={styles.lost}>{LOST}</h1>
       <Link href="/" className={styles.back} data-testid="site-not-found-home">
         {BACK}

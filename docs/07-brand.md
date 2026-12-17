@@ -4,7 +4,7 @@ The product is **Restonu** ("Scan. Explore. Enjoy."). Its logo and colours are t
 
 ## The artwork
 
-Three originals from the logo designer live in `brand/source/` (4000 x 4000 PNG): `restonu-logo.png` (full logo, transparent), `restonu-logo-on-cream.png` (the same on cream, kept for reference) and `restonu-icon.png` (icon only, transparent). Colours sampled from them: orange **#F7761A**, cream **#FDF7EC**, black **#000000**.
+The regular originals from the logo designer live in `brand/source/` (4000 x 4000 PNG): `restonu-logo.png` (full logo, transparent), `restonu-logo-on-cream.png` (the same on cream, kept for reference) and `restonu-icon.png` (icon only, transparent). The one-off Christmas master is `restonu-logo-christmas.png`, cleaned from `C:\Users\MILAN\Downloads\Natal.png` with a transparent background. Colours sampled from the regular artwork: orange **#F7761A**, cream **#FDF7EC**, black **#000000**.
 
 `node scripts/gen-brand-assets.mjs` makes every image the app uses from those three. Run it again when an original changes. Nothing is redrawn; the images are cropped and resized, and for dark surfaces the wordmark's black is replaced by the logo's own cream.
 
@@ -12,6 +12,8 @@ Three originals from the logo designer live in `brand/source/` (4000 x 4000 PNG)
 |---|---|
 | `public/brand/restonu-logo.png` | full logo (black wordmark) on light themes |
 | `public/brand/restonu-logo-dark.png` | the same with a cream wordmark, on dark themes |
+| `public/brand/restonu-logo-christmas.png` | Christmas full logo (black wordmark) during the 2026-12-17 through 2027-01-10 India-date window |
+| `public/brand/restonu-logo-christmas-dark.png` | the Christmas logo with a cream wordmark on dark themes during that same window |
 | `public/brand/restonu-icon.png` | the icon alone: the narrow sidebar and phone top bars |
 | `src/components/brand/glyph.generated.ts` (made from the icon; the steam and the cloche as white-on-transparent PNGs, embedded as data URIs, with their sizes and positions) | the loader: the two icon layers, coloured by theme tokens through a CSS mask |
 | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, on cream), `src/app/favicon.ico` (16/32/48, the circle only: the steam is noise at tab size) | favicon and home-screen icons; Next.js adds the links by file name |
@@ -25,6 +27,7 @@ Three originals from the logo designer live in `brand/source/` (4000 x 4000 PNG)
 - **Phone bottom bar** (`EntNavigationBar`): the destinations share the screen width. MUI's 80px minimum per destination made five of them 400px, which pushed the first and the last 20px off a 360px phone (a Galaxy S24); a long label now ends in an ellipsis and every label is the same size, selected or not.
 - **Dialogs** (`EntDialog`): only the form area scrolls; the title and the buttons stay in place. The window is `overflow: clip` (it cannot scroll, not even by script) and the body is `position: relative`, so nothing positioned inside it (the photo box's hidden file field) can stick out and make the window scrollable. That leak caused a second scrollbar, and, once the window was merely hidden, pushed the title off the top when the photo box was clicked.
 - **Dark themes**: the logo has two images; `globals.css` shows the cream one when `data-theme` starts with `dark`. The first paint is always light (the theme is applied by script, as for every colour), so a dark-theme visitor sees the light logo for a moment before the page loads.
+- **Christmas schedule**: `src/lib/seasonal-brand.ts` selects the Christmas pair by the India date (`Asia/Kolkata`), inclusive from **2026-12-17** through **2027-01-10**. `BrandLogo` and the public site's full-logo image use the active pair and refresh an open tab at India midnight; the regular pair is the fallback from **2027-01-11**. Icon-only marks, favicons and restaurant-owned guest logos remain on their existing pipelines.
 
 ## The default colour
 

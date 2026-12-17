@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
+import { SeasonalBrandImage } from '@/site/SeasonalBrandImage';
 import { COPY } from '@/site/copy/hinglish';
 import { CtaButtons } from '@/site/cta/CtaButtons';
 import { CtaProvider } from '@/site/cta/CtaProvider';
@@ -78,7 +78,7 @@ export function SiteShell({ children, halka = 'footer', whatsappNumber }: SiteSh
       </a>
 
       <header className={styles.bar} data-testid="site-bar">
-        <Image className={styles.logo} src="/brand/restonu-logo.png" alt="Restonu" width={1200} height={424} sizes="(min-width: 1024px) 91px, 79px" priority />
+        <SeasonalBrandImage className={styles.logo} alt="Restonu" sizes="(min-width: 1024px) 91px, 79px" priority />
         <Tracker variant="rail" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />
         <div className={`${styles.barCta} ${styles.presence}`} data-shown={tracker.barCtaShown ? 'true' : 'false'} data-testid="bar-cta-slot">
           <CtaButtons size="small" compact number={whatsappNumber} />
