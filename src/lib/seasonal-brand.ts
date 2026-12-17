@@ -10,7 +10,7 @@ export interface BrandLogoAsset {
   dark: string;
   width: number;
   height: number;
-  /** Seasonal artwork has a taller decorative lockup; scale it so its visible width matches the regular logo size. */
+  /** Seasonal artwork has a taller decorative lockup; scale it slightly so its festive details stay legible in regular placements. */
   displayScale: number;
 }
 
@@ -29,7 +29,7 @@ export const CHRISTMAS_LOGO: BrandLogoAsset = {
   dark: '/brand/restonu-logo-christmas-dark.png',
   width: 1200,
   height: 540,
-  displayScale: 1.274,
+  displayScale: 1.4,
 };
 
 /** The owner's one-off Christmas campaign window, expressed in the product's India date. Both endpoints are included. */

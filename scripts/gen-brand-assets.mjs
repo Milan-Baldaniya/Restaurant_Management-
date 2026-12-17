@@ -49,9 +49,10 @@ async function christmasOnLight(buffer) {
       const i = (y * info.width + x) * 4;
       const alpha = data[i + 3];
       const warmCream = data[i] > 220 && data[i + 1] > 210 && data[i + 2] > 195 && data[i] - data[i + 2] > 10 && data[i] - data[i + 1] < 35;
+      const tagline = x >= info.width * 0.29 && x <= info.width * 0.71 && y >= info.height * 0.72 && y <= info.height * 0.82 && data[i] > 180 && data[i + 1] > 180 && data[i + 2] > 180;
       const wordmarkBand = y >= info.height * 0.32 && y <= info.height * 0.82;
       const inCloche = ((x - centerX) / radiusX) ** 2 + ((y - centerY) / radiusY) ** 2 < 1;
-      if (alpha > 0 && warmCream && wordmarkBand && !inCloche) {
+      if (alpha > 0 && ((warmCream && wordmarkBand && !inCloche) || tagline)) {
         data[i] = 0x0f; data[i + 1] = 0x10; data[i + 2] = 0x12;
       }
     }
@@ -103,12 +104,14 @@ write(path.join(PUBLIC_BRAND, 'restonu-logo-dark.png'), await png(sharp(await on
 // the date window in src/components/brand/brand.ts closes.
 const christmasLogo = await trimmed('restonu-logo-christmas.png', 24);
 const christmasClean = await clearLowAlpha(christmasLogo.buffer);
-const christmasLogoLight = await png(sharp(await christmasOnLight(christmasClean)).resize({ width: 1200 })).toBuffer();
+const christmasLightResized = await sharp(await christmasOnLight(christmasClean)).resize({ width: 1200 }).png().toBuffer();
+const christmasLogoLight = await png(sharp(await clearLowAlpha(christmasLightResized))).toBuffer();
 const christmasLogoMeta = await sharp(christmasLogoLight).metadata();
 write(path.join(PUBLIC_BRAND, 'restonu-logo-christmas.png'), christmasLogoLight);
+const christmasDarkResized = await sharp(christmasClean).resize({ width: 1200 }).png().toBuffer();
 write(
   path.join(PUBLIC_BRAND, 'restonu-logo-christmas-dark.png'),
-  await png(sharp(await onDark(await sharp(christmasClean).resize({ width: 1200 }).png().toBuffer()))).toBuffer(),
+  await png(sharp(await clearLowAlpha(await onDark(christmasDarkResized)))).toBuffer(),
 );
 
 // 2. The icon (steam above, circle with the cloche below; the circle is the widest part, so its diameter is the icon's width).

@@ -128,7 +128,7 @@
     --gutter: 24px;
     --cols: 8;
     --bar-row-h: 64px;
-    --strip-h: 45px;
+    --strip-h: 0px;
   }
 }
 

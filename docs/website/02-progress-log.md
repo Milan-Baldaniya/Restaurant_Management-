@@ -213,6 +213,7 @@
 - **Checked:** typecheck, lint, fresh production build, touched home/story/richness specs (24 passed; 12 expected skips), and a mobile screenshot by eye. The screenshot is not kept in the repository.
 
 ## 2026-12-17 | Christmas full-logo schedule
+- **Refinement:** the light-surface wordmark/tagline are now dark and readable while the festive artwork stays unchanged; alpha cleanup runs after resizing, seasonal placement is 1.4x, and the desktop seasonal strip contributes no extra bar height.
 - **Owner request:** use the supplied `Natal.png` Christmas mark across the company's full-logo placements through 10 January, then return to the regular Restonu logo automatically.
 - **Built:** cleaned the supplied mark into a transparent source, generated light/dark Christmas PNGs, added India-date selection from 2026-12-17 through 2027-01-10, and wired the public site, app wordmarks, standees, OG image and schema. Original regular logo assets and icon-only marks remain the fallback.
 - **Checked:** pending final typecheck, lint, unit, docs and targeted browser checks for this step.

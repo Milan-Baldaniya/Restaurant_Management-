@@ -40,7 +40,7 @@ import styles from './shell.module.css';
 //   (elements added after the first render, e.g. a lazily mounted stage, are picked up by a MutationObserver.)
 //
 // WHAT THE SHELL GIVES BACK
-//   In tokens.css: --bar-h (52 / 109 / 117 px) and --dock-h (56 px) are what a pinned stage or sticky offset must clear. Bars are z-index 30,
+//   In tokens.css: --bar-h (52 / 64 / 72 px) and --dock-h (56 px) are what a pinned stage or sticky offset must clear. Bars are z-index 30,
 //   the skip link 40. html { scroll-padding-top } is --bar-h + 16 px, so a jumped-to or focused element stays clear of the bar. The tracker is hidden
 //   (visibility) until S4. Test ids: skip-link, site-bar, bar-cta-slot, bar-cta-whatsapp, bar-cta-callback, tracker-rail, tracker-dock,
 //   tracker-rail-scan ... tracker-dock-bill,
