@@ -26,6 +26,7 @@ export function SeasonalBrandImage({
       sizes={sizes}
       priority={priority}
       unoptimized
+      style={{ transform: logo.displayScale === 1 ? undefined : `scale(${logo.displayScale})`, transformOrigin: 'left center' }}
       data-brand-logo={logo.file}
     />
   );

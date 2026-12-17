@@ -17,7 +17,11 @@ export function BrandLogo({ height = 48, priority = false, className = '' }: { h
   const logo = useActiveBrandLogo();
   const width = Math.round((height * logo.width) / logo.height);
   return (
-    <span className={`inline-flex shrink-0 ${className}`} style={{ width, height }} data-testid="brand-logo">
+    <span
+      className={`inline-flex shrink-0 ${className}`}
+      style={{ width, height, transform: logo.displayScale === 1 ? undefined : `scale(${logo.displayScale})`, transformOrigin: 'left center' }}
+      data-testid="brand-logo"
+    >
       <Image src={logo.light} alt={BRAND_NAME} width={width} height={height} unoptimized priority={priority} className="brand-logo-light h-full w-full" data-brand-logo={logo.file} />
       <Image src={logo.dark} alt={BRAND_NAME} width={width} height={height} unoptimized className="brand-logo-dark h-full w-full" data-brand-logo={logo.file} />
     </span>

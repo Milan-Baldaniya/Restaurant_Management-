@@ -49,5 +49,8 @@ test('both Christmas PNGs exist, have alpha, and retain visible artwork', async 
     }
     assert.equal(hasTransparent, true, `${file} has no transparent background`);
     assert.equal(hasVisible, true, `${file} has no visible artwork`);
+    for (const corner of [3, (info.width - 1) * 4 + 3, (info.height - 1) * info.width * 4 + 3, (info.width * info.height - 1) * 4 + 3]) {
+      assert.equal(data[corner], 0, `${file} has a non-transparent corner background`);
+    }
   }
 });

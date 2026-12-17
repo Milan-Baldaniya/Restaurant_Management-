@@ -37,6 +37,15 @@ async function onDark(buffer) {
   return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
 }
 
+/** Drop only near-invisible edge noise from generated seasonal cutouts; real anti-aliased artwork remains untouched. */
+async function clearLowAlpha(buffer, minimum = 8) {
+  const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] < minimum) data[i] = 0;
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+}
+
 /** An .ico holding PNG images (every current browser reads that form). */
 function ico(images) {
   const header = Buffer.alloc(6);
@@ -71,12 +80,13 @@ write(path.join(PUBLIC_BRAND, 'restonu-logo-dark.png'), await png(sharp(await on
 // the generator only trims, resizes and recolours the dark wordmark, so the campaign automatically returns to the regular pair after
 // the date window in src/components/brand/brand.ts closes.
 const christmasLogo = await trimmed('restonu-logo-christmas.png', 24);
-const christmasLogoLight = await png(sharp(christmasLogo.buffer).resize({ width: 1200 })).toBuffer();
+const christmasClean = await clearLowAlpha(christmasLogo.buffer);
+const christmasLogoLight = await png(sharp(christmasClean).resize({ width: 1200 })).toBuffer();
 const christmasLogoMeta = await sharp(christmasLogoLight).metadata();
 write(path.join(PUBLIC_BRAND, 'restonu-logo-christmas.png'), christmasLogoLight);
 write(
   path.join(PUBLIC_BRAND, 'restonu-logo-christmas-dark.png'),
-  await png(sharp(await onDark(await sharp(christmasLogo.buffer).resize({ width: 1200 }).png().toBuffer()))).toBuffer(),
+  await png(sharp(await onDark(await sharp(christmasClean).resize({ width: 1200 }).png().toBuffer()))).toBuffer(),
 );
 
 // 2. The icon (steam above, circle with the cloche below; the circle is the widest part, so its diameter is the icon's width).
