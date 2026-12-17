@@ -53,4 +53,11 @@ test('both Christmas PNGs exist, have alpha, and retain visible artwork', async 
       assert.equal(data[corner], 0, `${file} has a non-transparent corner background`);
     }
   }
+
+  const light = await sharp(path.join(ROOT, 'public/brand/restonu-logo-christmas.png')).ensureAlpha().raw().toBuffer();
+  let darkPixels = 0;
+  for (let i = 0; i < light.length; i += 4) {
+    if (light[i + 3] > 180 && light[i] < 80 && light[i + 1] < 80 && light[i + 2] < 80) darkPixels += 1;
+  }
+  assert.ok(darkPixels > 1000, 'light Christmas logo has no readable dark wordmark');
 });

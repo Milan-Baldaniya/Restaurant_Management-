@@ -37,6 +37,28 @@ async function onDark(buffer) {
   return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
 }
 
+/** The supplied Christmas master uses the regular cream wordmark. Make that wordmark readable on light surfaces without recolouring the orange mark or its cream cloche. */
+async function christmasOnLight(buffer) {
+  const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const centerX = info.width * 0.573;
+  const centerY = info.height * 0.54;
+  const radiusX = info.width * 0.105;
+  const radiusY = info.height * 0.28;
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      const i = (y * info.width + x) * 4;
+      const alpha = data[i + 3];
+      const warmCream = data[i] > 220 && data[i + 1] > 210 && data[i + 2] > 195 && data[i] - data[i + 2] > 10 && data[i] - data[i + 1] < 35;
+      const wordmarkBand = y >= info.height * 0.32 && y <= info.height * 0.82;
+      const inCloche = ((x - centerX) / radiusX) ** 2 + ((y - centerY) / radiusY) ** 2 < 1;
+      if (alpha > 0 && warmCream && wordmarkBand && !inCloche) {
+        data[i] = 0x0f; data[i + 1] = 0x10; data[i + 2] = 0x12;
+      }
+    }
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+}
+
 /** Drop only near-invisible edge noise from generated seasonal cutouts; real anti-aliased artwork remains untouched. */
 async function clearLowAlpha(buffer, minimum = 8) {
   const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -81,7 +103,7 @@ write(path.join(PUBLIC_BRAND, 'restonu-logo-dark.png'), await png(sharp(await on
 // the date window in src/components/brand/brand.ts closes.
 const christmasLogo = await trimmed('restonu-logo-christmas.png', 24);
 const christmasClean = await clearLowAlpha(christmasLogo.buffer);
-const christmasLogoLight = await png(sharp(christmasClean).resize({ width: 1200 })).toBuffer();
+const christmasLogoLight = await png(sharp(await christmasOnLight(christmasClean)).resize({ width: 1200 })).toBuffer();
 const christmasLogoMeta = await sharp(christmasLogoLight).metadata();
 write(path.join(PUBLIC_BRAND, 'restonu-logo-christmas.png'), christmasLogoLight);
 write(
