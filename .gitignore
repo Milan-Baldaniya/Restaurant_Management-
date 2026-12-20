@@ -69,6 +69,7 @@ docs/website/references/_*/
 !/public/site/art/
 
 # generated Raju migration sources are copied here only while the WebP upload runs
+/tmp/
 /tmp/raju-black-plates/
 /tmp/magic-bite-assets/
 /tmp/magic-bite-transparent/

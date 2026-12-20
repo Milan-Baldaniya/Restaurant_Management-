@@ -13,17 +13,43 @@ import { standeeLabel, standeeSvg } from '../src/components/admin/venue/standee.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SINGLE_6X4 = process.argv.includes('--single-6x4');
-const OUTPUT = path.join(ROOT, 'onboarding', SINGLE_6X4 ? 'table-qr-6x4.pdf' : 'table-qr-a4.pdf');
-const PREVIEW = path.join(ROOT, 'tmp', SINGLE_6X4 ? 'table-qr-6x4-preview.png' : 'table-qr-a4-preview.png');
+const RAMDUT_ONLY = process.argv.includes('--ramdut-only');
+const GITA_ONLY = process.argv.includes('--gita-only');
+const GITA_RAMDUT_ONLY = process.argv.includes('--gita-ramdut-only');
+const OUTPUT = path.join(ROOT, 'onboarding', RAMDUT_ONLY
+  ? (SINGLE_6X4 ? 'ramdut-idli-menduvada-dosa-table-qr-6x4.pdf' : 'ramdut-idli-menduvada-dosa-table-qr-a4.pdf')
+  : GITA_RAMDUT_ONLY
+    ? (SINGLE_6X4 ? 'gita-ramdut-table-qr-6x4.pdf' : 'gita-ramdut-table-qr-a4.pdf')
+  : GITA_ONLY
+    ? (SINGLE_6X4 ? 'gitas-fast-food-table-qr-6x4.pdf' : 'gitas-fast-food-table-qr-a4.pdf')
+  : (SINGLE_6X4 ? 'table-qr-6x4.pdf' : 'table-qr-a4.pdf'));
+const PREVIEW = path.join(ROOT, 'tmp', RAMDUT_ONLY
+  ? (SINGLE_6X4 ? 'ramdut-idli-menduvada-dosa-table-qr-6x4-preview.png' : 'ramdut-idli-menduvada-dosa-table-qr-a4-preview.png')
+  : GITA_RAMDUT_ONLY
+    ? (SINGLE_6X4 ? 'gita-ramdut-table-qr-6x4-preview.png' : 'gita-ramdut-table-qr-a4-preview.png')
+  : GITA_ONLY
+    ? (SINGLE_6X4 ? 'gitas-fast-food-table-qr-6x4-preview.png' : 'gitas-fast-food-table-qr-a4-preview.png')
+  : (SINGLE_6X4 ? 'table-qr-6x4-preview.png' : 'table-qr-a4-preview.png'));
 const BASE_URL = 'https://www.restonu.in';
 
-const requested = [
+const allRequested = [
   { slug: 'mr-ghughra-wala', count: 3 },
   { slug: 'patel-dosa', count: 7 },
   { slug: 'mr-jk-chole-kulcha', count: 4 },
   { slug: 'shri-radhe-locho-live-khaman', count: 3 },
   { slug: 'dev-cheese-aloopuri', count: 4 },
+  { slug: 'ramdut-idli-menduvada-dosa', count: 2 },
 ];
+const requested = RAMDUT_ONLY
+  ? [{ slug: 'ramdut-idli-menduvada-dosa', count: 2 }]
+  : GITA_RAMDUT_ONLY
+    ? [
+      { slug: 'gitas-fast-food-punagam', count: 4 },
+      { slug: 'ramdut-idli-menduvada-dosa', count: 2 },
+    ]
+  : GITA_ONLY
+    ? [{ slug: 'gitas-fast-food-punagam', count: 2 }]
+    : allRequested;
 
 function loadEnv() {
   const env = {};
@@ -181,7 +207,8 @@ function htmlFor(cards) {
 }
 
 const cards = await getCards();
-if (cards.length !== 21) throw new Error(`Expected 21 QR standees, got ${cards.length}`);
+const expectedCards = requested.reduce((total, entry) => total + entry.count, 0);
+if (cards.length !== expectedCards) throw new Error(`Expected ${expectedCards} QR standees, got ${cards.length}`);
 
 const browser = await chromium.launch({ headless: true });
 try {
