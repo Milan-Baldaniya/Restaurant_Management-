@@ -60,7 +60,8 @@ test.describe('Home /', () => {
 
     await expect(page.getByTestId('reference-hero-mobile')).toBeVisible();
     await expect(page.getByTestId('reference-hero-desktop')).toBeHidden();
-    await expect(page.getByTestId('reference-hero-mobile').getByText('Restaurant ke liye QR menu, order aur POS system', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('reference-hero-mobile')).toContainText('Ek scan.');
+    await expect(page.getByTestId('reference-hero-mobile')).toContainText('Poora counter.');
     await expect(page.getByTestId('reference-hero-cta-mobile')).toBeVisible();
     await expect(page.getByTestId('nav-menu-button')).toBeVisible();
     await page.getByTestId('nav-menu-button').click();
@@ -70,7 +71,9 @@ test.describe('Home /', () => {
     await expect(page).toHaveURL(/#screens$/);
 
     const box = await page.getByTestId('reference-hero-mobile').boundingBox();
-    expect(box?.height ?? 0, 'mobile hero keeps a generous vertical composition').toBeGreaterThan(600);
+    expect(box?.height ?? 0, 'mobile hero keeps a generous vertical composition').toBeGreaterThan(1200);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(120);
   });
 
   test('the privacy page opens from the footer and links back home', async ({ page }) => {

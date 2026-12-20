@@ -228,3 +228,10 @@
 - **Direction:** keep the supplied banner on desktop, but make the phone's first screen a Restonu-specific QR counter card: Hinglish DOM headline, real `a13_tent_glow` standee plate, one `01 / 04` scan note and a quiet `QR / ORDER / BILL` rail. Add a thumb-reachable Menu button that opens a bottom sheet with section anchors and the existing CTA pair.
 - **Built:** `ReferenceHero` mobile composition, `MobileMenu`, dark-theme-safe token styling, and touched home specs. Product screens and desktop hero remain unchanged.
 - **Checked:** 375px Chrome screenshot by eye; `npx tsc --noEmit`; `npm run lint`; fresh `npm run build`; home + richness specs on mobile/laptop (21 passed, 1 expected tablet skip). Lint still reports only pre-existing design-system warnings.
+
+## 2026-12-20 | Mobile hero rebuilt as Table 7 parallax scene
+- **Owner request:** the previous mobile menu/hero still did not feel different enough; make the design completely different with deep research and parallax.
+- **Research:** fixed-frame scroll storytelling (D&AD/Apple AirPods), native scroll/view timelines (MDN and WebKit), restaurant depth storytelling (Figmatica/KFC), and a caution against crowded floating layers (Story Coffee & Friends). Full evidence is in `research/mobile-parallax-hero-2026-12.md`.
+- **Built:** desktop supplied banner remains unchanged. Mobile is now a 214svh native-scroll scene: sticky counter camera, dominant QR tent, route dots, and ticket/phone/bell plates that reveal at different scroll rates. The old compact hero crop and `QR / ORDER / BILL` rail are removed.
+- **Bug fixed during QA:** outer `overflow:hidden` prevented the sticky frame from pinning; mobile hero now uses `overflow: clip` / `overflow: visible` around the sticky stage.
+- **Checked:** fresh production build, Chrome 375px initial + scrolled captures, and the touched mobile home spec (4 passed). Full laptop/tablet touched-suite and docs check are next.
