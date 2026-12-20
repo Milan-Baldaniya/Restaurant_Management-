@@ -44,11 +44,21 @@
 /* The table tent (src/site/marks/TableTent.tsx, 64 x 74 px) on the Free card's top-right corner: 28 px above the card's edge (the gap above is 40 px, so it clears the heading
    block's line and the scribble's return stroke, which hangs at most 8 px under that line) and 46 px inside it, where the card is empty (the chip is on the left, the first
    fact starts 64 px down). 24 px from the right edge keeps it off the card's 26 px corner curve. Taken out of the grid flow, so the column's own layout is unchanged. */
-.tent {
+.tentImage {
   position: absolute;
   z-index: 1;
-  top: -28px;
-  right: var(--s-6);
+  top: -72px;
+  right: var(--s-4);
+  width: 112px;
+  height: 148px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--line);
+}
+
+.tentImage :global(img) {
+  object-position: center 68%;
 }
 
 .facts {

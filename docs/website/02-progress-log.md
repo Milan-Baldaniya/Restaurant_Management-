@@ -241,3 +241,8 @@
 - **Direction:** one calm Restonu workflow, not a collage: Hinglish promise and CTA paired with a code-native live order-flow panel. The visual language is paper, ink and one orange route line; no photo asset is part of the hero.
 - **Built:** removed the Table 7 photo/parallax layers and old desktop/mobile split. `ReferenceHero` now uses one responsive composition with `Scan`, `Order`, `Kitchen` and `Bill` states; the mobile Menu sheet remains.
 - **Checked:** `npx tsc --noEmit`, `npm run lint`, production build, 33 touched home/richness tests across laptop/mobile/tablet (21 passed, 12 expected tablet skips), and a 375px Chrome screenshot by eye. Lint reports only pre-existing design-system warnings.
+
+## 2026-12-20 | Christmas contrast, generated standee and laptop shell repair
+- **Owner request:** the Christmas dark theme made several cards unreadable, the QR standee should use Restonu's original generated design, and the laptop top bar had disappeared.
+- **Built:** dark feature cards now use the stable dark-surface token for dark fills/text; the Free plan now uses the generated `a13_tent_glow` standee instead of the tiny code-made TableTent; the laptop shell has five visible section links while phones retain the Menu sheet.
+- **Checked:** laptop/mobile/tablet home suite (21 passed, 12 expected tablet skips), fresh production build, 375px and laptop Chrome captures by eye. The original generated standee is eager-loaded so it does not remain at LQIP while visible.

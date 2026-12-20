@@ -88,25 +88,25 @@
 /* ---- Card colours (the table in the header) ------------------------------------------------------------------------------------------------------------- */
 
 .card[data-feature='qr'] {
-  --cd-bg: var(--ink);
+  --cd-bg: var(--surface-dark);
   --cd-fill: var(--saffron);
   --cd-fg: var(--surface-dark-text);
   --cd-soft: var(--surface-dark-text);
-  --cd-fg-hot: var(--ink);
-  --cd-soft-hot: var(--ink);
-  --cd-bd: var(--ink);
+  --cd-fg-hot: var(--surface-dark);
+  --cd-soft-hot: var(--surface-dark);
+  --cd-bd: var(--surface-dark);
   --cd-bd-hot: var(--saffron);
 }
 
 .card[data-feature='rate'] {
   --cd-bg: var(--tint-saffron);
-  --cd-fill: var(--ink);
+  --cd-fill: var(--surface-dark);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
   --cd-fg-hot: var(--surface-dark-text);
   --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
-  --cd-bd-hot: var(--ink);
+  --cd-bd-hot: var(--surface-dark);
 }
 
 .card[data-feature='offers'] {
@@ -114,7 +114,7 @@
   --cd-fill: var(--tint-saffron);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
-  --cd-fg-hot: var(--ink);
+  --cd-fg-hot: var(--surface-dark);
   --cd-soft-hot: var(--muted);
   --cd-bd: var(--line);
   --cd-bd-hot: var(--tint-saffron);
@@ -122,13 +122,13 @@
 
 .card[data-feature='tables'] {
   --cd-bg: var(--tint-sky);
-  --cd-fill: var(--ink);
+  --cd-fill: var(--surface-dark);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
   --cd-fg-hot: var(--surface-dark-text);
   --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
-  --cd-bd-hot: var(--ink);
+  --cd-bd-hot: var(--surface-dark);
 }
 
 .card[data-feature='orders'] {
@@ -136,53 +136,53 @@
   --cd-fill: var(--saffron);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
-  --cd-fg-hot: var(--ink);
-  --cd-soft-hot: var(--ink);
+  --cd-fg-hot: var(--surface-dark);
+  --cd-soft-hot: var(--surface-dark);
   --cd-bd: var(--line);
   --cd-bd-hot: var(--saffron);
 }
 
 .card[data-feature='waiter'] {
   --cd-bg: var(--saffron);
-  --cd-fill: var(--ink);
-  --cd-fg: var(--ink);
-  --cd-soft: var(--ink);
+  --cd-fill: var(--surface-dark);
+  --cd-fg: var(--surface-dark);
+  --cd-soft: var(--surface-dark);
   --cd-fg-hot: var(--surface-dark-text);
   --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--saffron);
-  --cd-bd-hot: var(--ink);
+  --cd-bd-hot: var(--surface-dark);
 }
 
 .card[data-feature='bill'] {
   --cd-bg: var(--tint-sky);
-  --cd-fill: var(--ink);
+  --cd-fill: var(--surface-dark);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
   --cd-fg-hot: var(--surface-dark-text);
   --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
-  --cd-bd-hot: var(--ink);
+  --cd-bd-hot: var(--surface-dark);
 }
 
 .card[data-feature='staff'] {
   --cd-bg: var(--paper);
-  --cd-fill: var(--ink);
+  --cd-fill: var(--surface-dark);
   --cd-fg: var(--ink);
   --cd-soft: var(--muted);
   --cd-fg-hot: var(--surface-dark-text);
   --cd-soft-hot: var(--surface-dark-text);
   --cd-bd: var(--line);
-  --cd-bd-hot: var(--ink);
+  --cd-bd-hot: var(--surface-dark);
 }
 
 .card[data-feature='language'] {
-  --cd-bg: var(--ink);
+  --cd-bg: var(--surface-dark);
   --cd-fill: var(--saffron);
   --cd-fg: var(--surface-dark-text);
   --cd-soft: var(--surface-dark-text);
-  --cd-fg-hot: var(--ink);
-  --cd-soft-hot: var(--ink);
-  --cd-bd: var(--ink);
+  --cd-fg-hot: var(--surface-dark);
+  --cd-soft-hot: var(--surface-dark);
+  --cd-bd: var(--surface-dark);
   --cd-bd-hot: var(--saffron);
 }
 

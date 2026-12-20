@@ -8,6 +8,7 @@ import { CtaProvider } from '@/site/cta/CtaProvider';
 import { HalkaSwitch } from './HalkaSwitch';
 import { MobileMenu } from './MobileMenu';
 import { watchMotionPreference } from './motionMode';
+import { NAV_LINKS } from './nav';
 import { Tracker } from './Tracker';
 import { useTracker } from './useTracker';
 import styles from './shell.module.css';
@@ -80,6 +81,11 @@ export function SiteShell({ children, halka = 'footer', whatsappNumber }: SiteSh
 
       <header className={styles.bar} data-testid="site-bar">
         <SeasonalBrandImage className={styles.logo} alt="Restonu" sizes="(min-width: 1024px) 91px, 79px" priority />
+        <nav className={styles.desktopNav} aria-label="Main navigation" data-testid="desktop-nav">
+          {NAV_LINKS.map((link) => (
+            <a key={link.id} href={link.href}>{link.label}</a>
+          ))}
+        </nav>
         <Tracker variant="rail" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />
         <div className={`${styles.barCta} ${styles.presence}`} data-shown={tracker.barCtaShown ? 'true' : 'false'} data-testid="bar-cta-slot">
           <CtaButtons size="small" compact number={whatsappNumber} />

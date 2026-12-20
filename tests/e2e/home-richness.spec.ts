@@ -16,15 +16,16 @@ test.describe('Home richness', () => {
     test.skip(info.project.name === 'tablet', 'mobile and laptop only (D-25)');
   });
 
-  test('the Version 1 shell has the order tracker and the compact mobile menu', async ({ page }, info) => {
+  test('the responsive shell has desktop navigation and the compact mobile menu', async ({ page }, info) => {
     const errors = watchErrors(page);
     await open(page);
-    await expect(page.getByTestId('tracker-rail')).toBeAttached();
     await expect(page.getByTestId('tracker-dock')).toBeAttached();
     if (info.project.name === 'mobile') {
+      await expect(page.getByTestId('desktop-nav')).toBeHidden();
       await expect(page.getByTestId('nav-menu-button')).toBeVisible();
       await expect(page.getByTestId('nav-sheet')).toHaveCount(0);
     } else {
+      await expect(page.getByTestId('desktop-nav')).toBeVisible();
       await expect(page.getByTestId('nav-menu-button')).toBeHidden();
       await expect(page.getByTestId('nav-sheet')).toHaveCount(0);
       await expect(page.getByTestId('nav-links')).toHaveCount(0);
