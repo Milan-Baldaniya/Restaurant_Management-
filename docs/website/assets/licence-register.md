@@ -39,6 +39,7 @@ One row per file the scripts processed. The sha1 is of the source file exactly a
 | a46_clip_serve | A46_clip_serve.mp4 | e7c664082a51b7e06f2e5cbfecb1527fd132c2ba | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a12_tent_blank | A12_tent_blank.png | b584070e77072017b4e045b87fbc2cc93e22b8f3 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a13_tent_glow | A13_tent_glow.png | 0eea1352b6cf1e7accf00ce7712bea220a011dc0 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
+| a13_tent_glow | A13_tent_glow.png | 2e8ad724071d655c3e8bb1f3b345712a9badfddd | ChatGPT image edit using owner reference | 2026-12-20 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a18_plate_phone | A18_plate_phone.png | eda2ed86bd508f5bf9124ddab5327dc0752ff552 | ChatGPT image | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a44_clip_t2 | A44_clip_t2.mp4 | ae8b2ceb84d0018c9732c1d7dbbc1bcea28e1cc6 | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |
 | a46_clip_serve | A46_clip_serve.mp4 | 91bb6adfde6e2cae4bdbbf37f4ac6fed309267db | Flow Omni 1.2 | 2026-12-06 | owner-generated, Google/OpenAI terms, AI-labelled on site |

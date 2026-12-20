@@ -242,7 +242,12 @@
 - **Built:** removed the Table 7 photo/parallax layers and old desktop/mobile split. `ReferenceHero` now uses one responsive composition with `Scan`, `Order`, `Kitchen` and `Bill` states; the mobile Menu sheet remains.
 - **Checked:** `npx tsc --noEmit`, `npm run lint`, production build, 33 touched home/richness tests across laptop/mobile/tablet (21 passed, 12 expected tablet skips), and a 375px Chrome screenshot by eye. Lint reports only pre-existing design-system warnings.
 
-## 2026-12-20 | Christmas contrast, generated standee and laptop shell repair
+## 2026-12-20 | Christmas contrast and laptop shell repair
 - **Owner request:** the Christmas dark theme made several cards unreadable, the QR standee should use Restonu's original generated design, and the laptop top bar had disappeared.
-- **Built:** dark feature cards now use the stable dark-surface token for dark fills/text; the Free plan now uses the generated `a13_tent_glow` standee instead of the tiny code-made TableTent; the laptop shell has five visible section links while phones retain the Menu sheet.
-- **Checked:** laptop/mobile/tablet home suite (21 passed, 12 expected tablet skips), fresh production build, 375px and laptop Chrome captures by eye. The original generated standee is eager-loaded so it does not remain at LQIP while visible.
+- **Built:** dark feature cards now use the stable dark-surface token for dark fills/text; the code-made Free-card TableTent remains; the laptop shell has five visible section links while phones retain the Menu sheet.
+- **Checked:** laptop/mobile/tablet home suite (21 passed, 12 expected tablet skips), fresh production build, and 375px/laptop Chrome captures by eye.
+
+## 2026-12-20 | Customer standee artwork applied to the Plans photo
+- **Owner correction:** the existing code-made Plans QR was already right and only needed contrast; do not replace it with the photo. Instead, use the owner's `Restonu Scaner.png` as the design reference for the QR/table-standee artwork inside `a13_tent_glow`.
+- **Built:** generated an edited `a13_tent_glow` photo that preserves the restaurant scene, physical standee, metal base and perspective while applying the Restonu customer-standee artwork to the front face. Re-ingested the still through the normal AVIF/WebP pipeline. The small code-made TableTent stays unchanged.
+- **Checked:** production build and the touched Plans/richness browser checks; visual review of the generated source and the ingested plate is still part of the owner's S24 review.

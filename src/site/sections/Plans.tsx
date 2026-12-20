@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { COPY, type Plan } from '@/site/copy/hinglish';
 import { Plate } from '@/site/art/Plate';
 import { CallbackButton, WhatsappButton } from '@/site/cta/CtaButtons';
-import { Scribble } from '@/site/marks';
+import { Scribble, TableTent } from '@/site/marks';
 import { whatsappPrefill } from '@/lib/leads';
 import { whatsappHref } from '@/lib/site';
 import { Chip } from './Chip';
@@ -92,15 +92,7 @@ function PlanColumn({ plan, facts, order }: { plan: Plan; facts: readonly string
     <div className={styles.col} role="group" aria-labelledby={chipId} style={{ '--n': order } as CSSProperties} data-plan={plan}>
       <Chip plan={plan} id={chipId} />
       {/* The table tent stands up on the Free card: the table QR is what Free is. Decorative. */}
-      {plan === 'Free' ? (
-        <Plate
-          slot="a13_tent_glow"
-          alt=""
-          priority
-          sizes="128px"
-          className={styles.tentImage}
-        />
-      ) : null}
+      {plan === 'Free' ? <TableTent className={styles.tent} /> : null}
       <ul className={styles.facts}>
         {facts.map((fact) => (
           <li key={fact} className={`t-lead ${styles.fact}`}>

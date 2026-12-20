@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T12:26:43.784Z",
+  "generatedAt": "2026-12-20T12:13:36.888Z",
   "base": "/site/art",
   "slots": {
     "a01_owner_front": {
@@ -2306,11 +2306,11 @@
       "id": "a13_tent_glow",
       "assetId": "A13",
       "kind": "still",
-      "ingestedAt": "2026-12-06",
+      "ingestedAt": "2026-12-20",
       "source": {
         "file": "A13_tent_glow.png",
-        "sha1": "0eea1352b6cf1e7accf00ce7712bea220a011dc0",
-        "bytes": 2822933,
+        "sha1": "2e8ad724071d655c3e8bb1f3b345712a9badfddd",
+        "bytes": 1793528,
         "width": 941,
         "height": 1672
       },
@@ -2322,47 +2322,47 @@
           "width": 480,
           "height": 853,
           "file": "a13_tent_glow-480.avif",
-          "bytes": 16851
+          "bytes": 22497
         },
         {
           "format": "webp",
           "width": 480,
           "height": 853,
           "file": "a13_tent_glow-480.webp",
-          "bytes": 29560
+          "bytes": 40080
         },
         {
           "format": "avif",
           "width": 768,
           "height": 1365,
           "file": "a13_tent_glow-768.avif",
-          "bytes": 30847
+          "bytes": 41394
         },
         {
           "format": "webp",
           "width": 768,
           "height": 1365,
           "file": "a13_tent_glow-768.webp",
-          "bytes": 55292
+          "bytes": 75236
         },
         {
           "format": "avif",
           "width": 941,
           "height": 1672,
           "file": "a13_tent_glow-941.avif",
-          "bytes": 40495
+          "bytes": 53848
         },
         {
           "format": "webp",
           "width": 941,
           "height": 1672,
           "file": "a13_tent_glow-941.webp",
-          "bytes": 71060
+          "bytes": 98140
         }
       ],
-      "lqip": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAAAQBgCdASoYACsAPuFYpU2opSOiOrZoARAcCWgAnTL7gYKXExRzOVB15x/5OVMVXlipTAC7vail4AAA/es2j2kgFyh6MzPtZQXqmK19BvisQ77ejcw3V9UIpVPoqle5SpeduC1c8LmrWdpDSfYjamNnxQwBMS/a1nEYz9440SmiarSRUvfP4nywbFRfbUto7PDBOhYuUNh2FjpIFcw0FnllWHQPJlAre0KUMXBEym7+oURov7c0FxDhtGD8zOhmMw5e5KkpKTcTKwHFgAA=",
+      "lqip": "data:image/webp;base64,UklGRuQAAABXRUJQVlA4INgAAADwBgCdASoYACsAPtlapE2oJSOiOrZoAQAbCWgAsR+k/n2cwOd8eeuUU3oHMKmGmWrCULSxIw9LJdei+CWxdBgAAP3rN1mqgUnzYQBW7bw+Q99H5Hm5Y+zck25RXGLn9tXj3VMv0wEk7xWXRccBNtMVczxDYIa1d94F5qAlpuY/6ZFXCiHxRsOQ3MD5GfYAPGjUyvIvsq7qPzVa+sb9jV+xigvEjOOAIWJ5p6oBsbikygKJtMxvbtjT/gQQFszTljEA9dU1v3BGoXyzqGR81XBWFN5ntTwAAAA=",
       "meta": {
-        "meanColor": "#925420",
+        "meanColor": "#935622",
         "hasAlpha": false,
         "aspect": {
           "ratio": 0.5628,
@@ -2379,13 +2379,13 @@
             "height": 0.12,
             "pixels": 22713
           },
-          "meanLuma": 0.191,
-          "variance": 0.00023,
-          "detailStdev": 0.013,
+          "meanLuma": 0.19,
+          "variance": 0.00025,
+          "detailStdev": 0.0132,
           "strongPct": 0,
           "surroundings": {
             "meanLuma": 0.205,
-            "detailStdev": 0.012,
+            "detailStdev": 0.0149,
             "strongPct": 0,
             "continues": true
           },
@@ -2406,16 +2406,16 @@
           "sides": {
             "top": {
               "bandPx": 58,
-              "detailPct": 6.53,
-              "touchedPct": 19.6,
+              "detailPct": 6.67,
+              "touchedPct": 20,
               "spans": [
                 [
                   0,
-                  0.056
+                  0.057
                 ],
                 [
                   0.078,
-                  0.219
+                  0.22
                 ],
                 [
                   0.244,
@@ -2426,12 +2426,12 @@
             },
             "right": {
               "bandPx": 32,
-              "detailPct": 5.55,
-              "touchedPct": 26.2,
+              "detailPct": 6.45,
+              "touchedPct": 27.1,
               "spans": [
                 [
                   0.141,
-                  0.385
+                  0.384
                 ],
                 [
                   0.577,
@@ -2449,24 +2449,28 @@
             },
             "left": {
               "bandPx": 32,
-              "detailPct": 9.45,
-              "touchedPct": 32.6,
+              "detailPct": 10.63,
+              "touchedPct": 35.1,
               "spans": [
                 [
                   0,
-                  0.141
+                  0.143
                 ],
                 [
                   0.175,
-                  0.219
+                  0.22
                 ],
                 [
                   0.371,
                   0.382
                 ],
                 [
-                  0.59,
-                  0.761
+                  0.588,
+                  0.751
+                ],
+                [
+                  0.81,
+                  0.819
                 ]
               ],
               "touches": true
@@ -2483,7 +2487,7 @@
         "optionsKey": "c04fcc34948e",
         "warnings": [
           "source is 941 px wide (narrower than 1080): the largest file is 941 px, nothing was upscaled",
-          "C5 detail touches the outer 6% on: top (0-6%, 8-22%, 24-27% along it), right (14-39%, 58-63% along it), left (0-14%, 18-22%, 37-38%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
+          "C5 detail touches the outer 6% on: top (0-6%, 8-22%, 24-27% along it), right (14-38%, 58-63% along it), left (0-14%, 18-22%, 37-38%, ... along it); heads, hands and the key object need a margin (a counter or table running out of frame at the bottom is expected)"
         ]
       }
     },
