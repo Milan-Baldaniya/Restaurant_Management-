@@ -6,6 +6,7 @@ import { COPY } from '@/site/copy/hinglish';
 import { CtaButtons } from '@/site/cta/CtaButtons';
 import { CtaProvider } from '@/site/cta/CtaProvider';
 import { HalkaSwitch } from './HalkaSwitch';
+import { MobileMenu } from './MobileMenu';
 import { watchMotionPreference } from './motionMode';
 import { Tracker } from './Tracker';
 import { useTracker } from './useTracker';
@@ -83,6 +84,7 @@ export function SiteShell({ children, halka = 'footer', whatsappNumber }: SiteSh
         <div className={`${styles.barCta} ${styles.presence}`} data-shown={tracker.barCtaShown ? 'true' : 'false'} data-testid="bar-cta-slot">
           <CtaButtons size="small" compact number={whatsappNumber} />
         </div>
+        <MobileMenu whatsappNumber={whatsappNumber} />
         <Tracker variant="dock" states={tracker.states} shown={tracker.shown} progress={tracker.progress} onJump={tracker.markJump} />
       </header>
 

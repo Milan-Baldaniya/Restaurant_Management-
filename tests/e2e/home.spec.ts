@@ -17,7 +17,7 @@ test.describe('Home /', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
-    await expect(h1).toHaveText('Smart QR Menus, Effortless Dining');
+    await expect(h1).toHaveText('Restaurant ke liye QR menu, order aur POS system');
     const seasonal = (await page.locator('html').getAttribute('data-site-theme')) === 'christmas';
     await expect(page.getByTestId('site-bar')).toHaveCSS('background-color', seasonal ? 'rgb(11, 17, 19)' : 'rgb(250, 245, 236)');
     await expect(page.locator('[data-brand-logo]').first()).toHaveAttribute('src', seasonal ? /restonu-logo-christmas-dark\.png/ : /restonu-logo\.png/);
@@ -53,19 +53,24 @@ test.describe('Home /', () => {
     await expect(html).toHaveAttribute('data-motion', 'static');
   });
 
-  test('mobile gets an art-directed hero with readable copy and a full-size CTA', async ({ page }, info) => {
+    test('mobile gets the QR counter hero and a usable menu sheet', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'mobile-only art direction');
     await page.goto('/');
     await settle(page);
 
     await expect(page.getByTestId('reference-hero-mobile')).toBeVisible();
     await expect(page.getByTestId('reference-hero-desktop')).toBeHidden();
-    await expect(page.getByText('Smart QR Menus', { exact: true })).toBeVisible();
-    await expect(page.getByText('Effortless Dining', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('reference-hero-mobile').getByText('Restaurant ke liye QR menu, order aur POS system', { exact: true })).toBeVisible();
     await expect(page.getByTestId('reference-hero-cta-mobile')).toBeVisible();
+    await expect(page.getByTestId('nav-menu-button')).toBeVisible();
+    await page.getByTestId('nav-menu-button').click();
+    await expect(page.getByTestId('nav-sheet')).toBeVisible();
+    await expect(page.getByTestId('nav-links')).toContainText('Screens dekhiye');
+    await page.getByRole('link', { name: 'Screens dekhiye' }).click();
+    await expect(page).toHaveURL(/#screens$/);
 
     const box = await page.getByTestId('reference-hero-mobile').boundingBox();
-    expect(box?.height ?? 0, 'mobile hero keeps a generous vertical composition').toBeGreaterThan(500);
+    expect(box?.height ?? 0, 'mobile hero keeps a generous vertical composition').toBeGreaterThan(600);
   });
 
   test('the privacy page opens from the footer and links back home', async ({ page }) => {

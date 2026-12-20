@@ -222,3 +222,9 @@
 - **Owner report:** make the Christmas logo a little larger, make its stars visible, open the public website in dark mode through 10 January, then return to the white theme and regular logo.
 - **Built:** the public site now uses the dark Christmas PNG and a 1.5x placement during the India-time Christmas window; the surrounding site tokens, navigation, buttons, sections and legal surfaces use a readable dark palette. An inline date boot script handles cached HTML, and a client midnight sync changes an already-open tab back to regular/light on 11 January.
 - **Checked:** local Chrome at desktop and lower-page scroll positions, build, typecheck, lint, 735 unit tests, docs check, and home specs on laptop/mobile/tablet (7 passed; 5 expected skips).
+
+## 2026-12-20 | Mobile hero and menu reworked
+- **Owner request:** the mobile menu and hero/banner did not feel right; try something modern and unique.
+- **Direction:** keep the supplied banner on desktop, but make the phone's first screen a Restonu-specific QR counter card: Hinglish DOM headline, real `a13_tent_glow` standee plate, one `01 / 04` scan note and a quiet `QR / ORDER / BILL` rail. Add a thumb-reachable Menu button that opens a bottom sheet with section anchors and the existing CTA pair.
+- **Built:** `ReferenceHero` mobile composition, `MobileMenu`, dark-theme-safe token styling, and touched home specs. Product screens and desktop hero remain unchanged.
+- **Checked:** 375px Chrome screenshot by eye; `npx tsc --noEmit`; `npm run lint`; fresh `npm run build`; home + richness specs on mobile/laptop (21 passed, 1 expected tablet skip). Lint still reports only pre-existing design-system warnings.

@@ -96,6 +96,164 @@
   --hide-y: calc(-1 * var(--s-3));
 }
 
+.mobileMenuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 84px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menuGlyph {
+  display: grid;
+  gap: 4px;
+  width: 16px;
+}
+
+.menuGlyph i {
+  display: block;
+  width: 16px;
+  height: 1px;
+  background: currentColor;
+}
+
+.menuOverlay {
+  position: fixed;
+  z-index: calc(var(--z-bar) + 1);
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: var(--scrim);
+}
+
+.menuSheet {
+  width: 100%;
+  padding: 24px var(--page-margin) calc(24px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.menuSheetTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.menuKicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--orange-text);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.menuSheet h2 {
+  max-width: 12ch;
+  margin: 0;
+  font-family: var(--font-display, 'Times New Roman'), 'Times New Roman', serif;
+  font-size: 2rem;
+  font-weight: var(--display-wght);
+  line-height: 0.98;
+}
+
+.menuClose {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menuLinks {
+  display: grid;
+  margin: 8px 0 20px;
+}
+
+.menuLinks a {
+  display: grid;
+  grid-template-columns: 32px 1fr 20px;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.menuLinks a:last-child {
+  border-bottom: 0;
+}
+
+.menuIndex {
+  color: var(--orange-text);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+}
+
+.menuActions > div {
+  width: 100%;
+}
+
+.menuActions > div > * {
+  flex: 1 1 0;
+}
+
+@media (max-width: 767px) {
+  .barCta {
+    display: none;
+  }
+
+  .mobileMenuButton {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menuOverlay {
+    animation: menuFade var(--t-state) var(--ease-settle) both;
+  }
+
+  .menuSheet {
+    animation: menuRise var(--t-appear) var(--ease-settle) both;
+  }
+}
+
+@keyframes menuFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menuRise {
+  from { transform: translateY(24px); }
+  to { transform: translateY(0); }
+}
+
 /* ---- Showing and hiding the bars (D4.31, D4.35, D4.37) -------------------------------------------------------------------------------------------- */
 
 /* The tracker and the bar's CTA start hidden when a script is present and show when the page says so (data-shown). Hidden is visibility:hidden, so

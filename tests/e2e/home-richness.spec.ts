@@ -16,14 +16,19 @@ test.describe('Home richness', () => {
     test.skip(info.project.name === 'tablet', 'mobile and laptop only (D-25)');
   });
 
-  test('the Version 1 shell has the order tracker and no Version 2 menu', async ({ page }) => {
+  test('the Version 1 shell has the order tracker and the compact mobile menu', async ({ page }, info) => {
     const errors = watchErrors(page);
     await open(page);
     await expect(page.getByTestId('tracker-rail')).toBeAttached();
     await expect(page.getByTestId('tracker-dock')).toBeAttached();
-    await expect(page.getByTestId('nav-menu-button')).toHaveCount(0);
-    await expect(page.getByTestId('nav-sheet')).toHaveCount(0);
-    await expect(page.getByTestId('nav-links')).toHaveCount(0);
+    if (info.project.name === 'mobile') {
+      await expect(page.getByTestId('nav-menu-button')).toBeVisible();
+      await expect(page.getByTestId('nav-sheet')).toHaveCount(0);
+    } else {
+      await expect(page.getByTestId('nav-menu-button')).toBeHidden();
+      await expect(page.getByTestId('nav-sheet')).toHaveCount(0);
+      await expect(page.getByTestId('nav-links')).toHaveCount(0);
+    }
     expect(errors).toEqual([]);
   });
 
@@ -89,7 +94,7 @@ test.describe('Home richness', () => {
     await expect(page.getByTestId('counter-track')).toHaveCount(0);
     await expect(page.getByTestId('faces')).toBeVisible();
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Smart QR Menus, Effortless Dining');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Restaurant ke liye QR menu, order aur POS system');
     await expect(page.getByTestId('faq')).toContainText('POS system');
 
     const guides = page.locator('img[data-guide]');
