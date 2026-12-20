@@ -235,3 +235,9 @@
 - **Built:** desktop supplied banner remains unchanged. Mobile is now a 214svh native-scroll scene: sticky counter camera, dominant QR tent, route dots, and ticket/phone/bell plates that reveal at different scroll rates. The old compact hero crop and `QR / ORDER / BILL` rail are removed.
 - **Bug fixed during QA:** outer `overflow:hidden` prevented the sticky frame from pinning; mobile hero now uses `overflow: clip` / `overflow: visible` around the sticky stage.
 - **Checked:** fresh production build, Chrome 375px initial + scrolled captures, and the touched mobile home spec (4 passed). Full laptop/tablet touched-suite and docs check are next.
+
+## 2026-12-20 | Photo-free professional hero replaces the parallax scene
+- **Owner request:** remove the current design; make the hero simple, modern and professional, and do not use the QR-code photo.
+- **Direction:** one calm Restonu workflow, not a collage: Hinglish promise and CTA paired with a code-native live order-flow panel. The visual language is paper, ink and one orange route line; no photo asset is part of the hero.
+- **Built:** removed the Table 7 photo/parallax layers and old desktop/mobile split. `ReferenceHero` now uses one responsive composition with `Scan`, `Order`, `Kitchen` and `Bill` states; the mobile Menu sheet remains.
+- **Checked:** `npx tsc --noEmit`, `npm run lint`, production build, 33 touched home/richness tests across laptop/mobile/tablet (21 passed, 12 expected tablet skips), and a 375px Chrome screenshot by eye. Lint reports only pre-existing design-system warnings.

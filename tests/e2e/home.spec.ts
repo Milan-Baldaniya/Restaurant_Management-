@@ -53,16 +53,13 @@ test.describe('Home /', () => {
     await expect(html).toHaveAttribute('data-motion', 'static');
   });
 
-    test('mobile gets the QR counter hero and a usable menu sheet', async ({ page }, info) => {
+    test('mobile gets the professional workflow hero and a usable menu sheet', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'mobile-only art direction');
     await page.goto('/');
     await settle(page);
 
-    await expect(page.getByTestId('reference-hero-mobile')).toBeVisible();
-    await expect(page.getByTestId('reference-hero-desktop')).toBeHidden();
-    await expect(page.getByTestId('reference-hero-mobile')).toContainText('Ek scan.');
-    await expect(page.getByTestId('reference-hero-mobile')).toContainText('Poora counter.');
-    await expect(page.getByTestId('reference-hero-cta-mobile')).toBeVisible();
+    await expect(page.getByTestId('reference-hero')).toContainText('Restaurant ke liye QR menu, order aur POS system');
+    await expect(page.getByTestId('reference-hero-cta')).toBeVisible();
     await expect(page.getByTestId('nav-menu-button')).toBeVisible();
     await page.getByTestId('nav-menu-button').click();
     await expect(page.getByTestId('nav-sheet')).toBeVisible();
@@ -70,8 +67,8 @@ test.describe('Home /', () => {
     await page.getByRole('link', { name: 'Screens dekhiye' }).click();
     await expect(page).toHaveURL(/#screens$/);
 
-    const box = await page.getByTestId('reference-hero-mobile').boundingBox();
-    expect(box?.height ?? 0, 'mobile hero keeps a generous vertical composition').toBeGreaterThan(1200);
+    const box = await page.getByTestId('reference-hero').boundingBox();
+    expect(box?.height ?? 0, 'mobile hero keeps a focused professional composition').toBeGreaterThan(600);
     await page.evaluate(() => window.scrollTo(0, 900));
     await page.waitForTimeout(120);
   });

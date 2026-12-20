@@ -1,67 +1,58 @@
-import Image from 'next/image';
-import { Plate } from '@/site/art/Plate';
 import { COPY } from '@/site/copy/hinglish';
 import styles from './referenceHero.module.css';
 
-/** Desktop keeps the owner's supplied banner; phones get a scroll-led Table 7 scene built from the site's real plates. */
+const FLOW = [
+  ['01', 'Scan', 'Table QR se menu', 'Done'],
+  ['02', 'Order', 'Guest phone se bheje', 'Done'],
+  ['03', 'Kitchen', 'Ticket screen par', 'Live'],
+  ['04', 'Bill', 'Counter par ready', 'Next'],
+] as const;
+
+/** A photo-free, code-native hero: one clear promise and one real restaurant workflow. */
 export function ReferenceHero() {
   return (
     <section className={styles.hero} aria-labelledby="reference-hero-title" data-testid="reference-hero">
-      <h1 id="reference-hero-title" className={styles.visuallyHidden}>{COPY.hero.headline}</h1>
-      <div className={styles.desktop} data-testid="reference-hero-desktop">
-        <Image
-          className={styles.image}
-          src="/site/hero-banner-reference.png"
-          alt="Restonu Smart QR Menus Effortless Dining banner with a QR menu, phone, table tent and restaurant guide"
-          width={4269}
-          height={2400}
-          priority
-          sizes="100vw"
-        />
-        <a className={styles.bookNow} href="#cta" aria-label="Book now" data-testid="reference-hero-cta" />
-      </div>
+      <div className={styles.heroInner}>
+        <div className={styles.heroCopy}>
+          <p className={styles.kicker}>Dine-in restaurants ke liye</p>
+          <h1 id="reference-hero-title">{COPY.hero.headline}</h1>
+          <p className={styles.lead}>Guest ke QR se order, kitchen screen par ticket, aur bill counter par.</p>
+          <div className={styles.actions}>
+            <a className={styles.primaryAction} href="#cta" data-testid="reference-hero-cta">Baat kijiye</a>
+            <a className={styles.secondaryAction} href="#faces">Kaise chalta hai</a>
+          </div>
+          <div className={styles.promiseRow} aria-label="Restonu workflow">
+            <span>QR menu</span><i /><span>Staff POS</span><i /><span>Kitchen flow</span>
+          </div>
+        </div>
 
-      <div className={styles.mobile} data-testid="reference-hero-mobile">
-        <div className={styles.mobileStory}>
-          <div className={styles.mobileSticky}>
-            <div className={styles.storyMeta} aria-hidden="true">
-              <span>TABLE 07</span><i /><span>13:30</span><i /><span>COUNTER CAM</span>
+        <div className={styles.preview} aria-label="Restonu order flow preview" role="img">
+          <div className={styles.previewHeader}>
+            <span className={styles.wordmark}>restonu<span>.</span></span>
+            <span className={styles.previewMeta}>Table 07 <i /> Open</span>
+          </div>
+          <div className={styles.previewBody}>
+            <div className={styles.previewIntro}>
+              <span>Live order flow</span>
+              <strong>Ek order, chaar jagah</strong>
             </div>
-
-            <div className={styles.storyCopy}>
-              <p className={styles.mobileKicker}>Restaurant ka asli upgrade</p>
-              <div className={styles.mobileTitle} aria-hidden="true">Ek scan.<br /><em>Poora counter.</em></div>
-              <p className={styles.mobileLead}>Guest ke phone se kitchen tak — order ek hi line mein chalta hai.</p>
-            </div>
-
-            <div className={styles.parallaxStage} aria-label="Table 7 ka order: QR scan, kitchen ticket aur bill" role="img">
-              <div className={[styles.stageLayer, styles.stageBack].join(' ')}>
-                <Plate slot="a11_plate_empty" alt="Restaurant counter ready for a table order" priority sizes="(max-width: 767px) 100vw" />
-              </div>
-              <div className={styles.stageWash} aria-hidden="true" />
-              <div className={[styles.stageLayer, styles.stageTicket].join(' ')}>
-                <Plate slot="a15_plate_slips" alt="Kitchen order slips on a counter" sizes="(max-width: 767px) 45vw" />
-              </div>
-              <div className={[styles.stageLayer, styles.stageTent].join(' ')}>
-                <Plate slot="a13_tent_glow" alt="Restonu QR standee at Table 7" sizes="(max-width: 767px) 75vw" />
-              </div>
-              <div className={[styles.stageLayer, styles.stagePhone].join(' ')}>
-                <Plate slot="a18_plate_phone" alt="Restaurant order opening on a phone" sizes="(max-width: 767px) 36vw" />
-              </div>
-              <div className={[styles.stageLayer, styles.stageBell].join(' ')}>
-                <Plate slot="a16_plate_bell" alt="Service bell on a restaurant counter" sizes="(max-width: 767px) 28vw" />
-              </div>
-              <div className={styles.stageRoute} aria-hidden="true"><i /><i /><i /></div>
-              <div className={styles.stageLabel} aria-hidden="true"><span>01</span><strong>Scan karo</strong><small>menu phone par</small></div>
-            </div>
-
-            <div className={styles.storyFooter}>
-              <a className={styles.mobileCta} href="#cta" data-testid="reference-hero-cta-mobile">Apna counter dekho</a>
-              <span className={styles.scrollCue}><i /> Scroll karo — flow dekho</span>
+            <ol className={styles.flowList}>
+              {FLOW.map(([number, title, detail, state]) => (
+                <li key={number} className={state === 'Live' ? styles.activeStep : undefined}>
+                  <span className={styles.stepNumber}>{number}</span>
+                  <span className={styles.stepCopy}><strong>{title}</strong><small>{detail}</small></span>
+                  <span className={styles.stepState}>{state}</span>
+                </li>
+              ))}
+            </ol>
+            <div className={styles.previewFooter}>
+              <span>Order #073</span>
+              <strong>Next: Bill</strong>
             </div>
           </div>
         </div>
       </div>
+      <div className={styles.heroRule} aria-hidden="true"><span>Menu</span><i /><span>Order</span><i /><span>Kitchen</span><i /><span>Bill</span></div>
     </section>
   );
 }
