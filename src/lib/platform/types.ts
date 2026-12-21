@@ -292,3 +292,38 @@ export interface LeadPage {
   rows: LeadRow[];
   stats: LeadStats;
 }
+
+// ── QR scans (platform_qr_scans, platform_qr_scans_live) ─────────────────────────────────────────────────────────────────────
+
+export interface QrScanTotals {
+  scans: number;
+  /** Devices, counted per restaurant: a device at two restaurants is two. */
+  visitors: number;
+  activeRestaurants: number;
+}
+
+export interface QrScanAnalysis {
+  range: { from: string; to: string; days: number };
+  totals: QrScanTotals & { bestDay: { date: string; scans: number } | null };
+  /** The same figures for the equal-length period just before the range. */
+  previous: QrScanTotals;
+  /** Every day of the range, oldest first, zero where nothing was scanned. */
+  daily: { date: string; scans: number; visitors: number }[];
+  /** The 12 months up to the range's last month, "YYYY-MM". */
+  monthly: { month: string; scans: number }[];
+  /** 24 hours of the day (India), summed over the range. */
+  hourly: { hour: number; scans: number }[];
+  byRestaurant: { id: string; slug: string; name: string; scans: number; visitors: number; tables: number }[];
+  /** Only when one restaurant was asked for. */
+  byTable: { table: number; scans: number }[];
+}
+
+export interface QrScanLive {
+  now: string;
+  today: number;
+  lastHour: number;
+  /** The last 30 minutes, oldest first. */
+  perMinute: { minute: string; scans: number }[];
+  /** The latest scans, newest first. */
+  recent: { at: string; restaurant: string; slug: string; table: number }[];
+}

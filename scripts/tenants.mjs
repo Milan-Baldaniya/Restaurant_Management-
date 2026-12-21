@@ -81,10 +81,11 @@ async function addMember(restaurantId, user, role, name) {
   );
 }
 
-async function createTenant(slug, name, ownerEmail, ownerPassword, { sample = false, tables = 5, plan = 'pro' } = {}) {
+async function createTenant(slug, name, ownerEmail, ownerPassword, { sample = false, tables = 0, plan = 'pro' } = {}) {
   if (await restaurantBySlug(slug)) throw new Error(`The slug "${slug}" is already taken.`);
   const restaurant = must(await db.from('restaurants').insert({ slug, name }).select('id').single(), 'create restaurant');
-  must(await db.from('tables').insert(Array.from({ length: tables + 1 }, (_, n) => ({ restaurant_id: restaurant.id, table_number: n }))), 'create tables');
+  // A real customer starts with no tables (the owner adds the ones he prints); the test tenants below ask for table 0 and tables 1-5, which the live specs rely on.
+  if (tables > 0) must(await db.from('tables').insert(Array.from({ length: tables + 1 }, (_, n) => ({ restaurant_id: restaurant.id, table_number: n }))), 'create tables');
   // New restaurants start on the free plan (menu only); this tool gives them the plan asked for, 'pro' unless told otherwise.
   must(await db.rpc('operator_set_plan', { p_restaurant: restaurant.id, p_plan: plan }), 'set plan');
   const owner = await ensureUser(ownerEmail, ownerPassword);
@@ -233,7 +234,7 @@ try {
       }
       const slug = `e2e-${name}`;
       const domain = `${slug}.test`;
-      const { id } = await createTenant(slug, `E2E ${name[0].toUpperCase()}${name.slice(1)}`, `owner@${domain}`, password, { sample: name !== 'cafe', plan: name === 'free' ? 'free' : 'pro' });
+      const { id } = await createTenant(slug, `E2E ${name[0].toUpperCase()}${name.slice(1)}`, `owner@${domain}`, password, { sample: name !== 'cafe', tables: 5, plan: name === 'free' ? 'free' : 'pro' });
       for (const role of ROLES.filter((r) => r !== 'owner')) {
         const u = await ensureUser(`${role}@${domain}`, password);
         await addMember(id, u.user, role, null);

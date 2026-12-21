@@ -23,6 +23,8 @@ import type {
   PartialCustomer,
   PlatformOverview,
   Plan,
+  QrScanAnalysis,
+  QrScanLive,
   TranslationFilters,
   TranslationPage,
   TranslationSaveInput,
@@ -70,6 +72,12 @@ export const platform = {
   whoami: () => rpc<{ isStaff: boolean; role?: 'owner' | 'support'; name?: string; email?: string }>('platform_whoami'),
 
   overview: () => rpc<PlatformOverview>('platform_overview'),
+
+  /** How often the table QR codes were scanned over a range of days (India), for every restaurant or one. */
+  qrScans: (range: { from: string; to: string }, restaurantId: string | null) => rpc<QrScanAnalysis>('platform_qr_scans', { p_from: range.from, p_to: range.to, p_restaurant: restaurantId }),
+
+  /** The last half hour minute by minute and the latest scans: asked again every few seconds by the live panel. */
+  qrScansLive: () => rpc<QrScanLive>('platform_qr_scans_live'),
 
   customers: (filters: CustomerFilters) =>
     rpc<CustomerPage>('platform_customers', {

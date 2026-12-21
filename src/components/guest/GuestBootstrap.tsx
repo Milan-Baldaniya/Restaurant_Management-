@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { isSeedHex } from '@/design-system/theme';
 import { readEntry, refreshEntryRestaurant, saveEntry } from '@/lib/guest-session';
+import { cleanQrToken } from '@/lib/qr-token';
+import { recordScan } from '@/lib/scan';
 import type { MenuCategory, Offer, RestaurantInfo, TableRef } from '@/lib/services/types';
 import { APP_DEFAULT_SEED, useAppTheme } from '@/providers/AppThemeProvider';
 import { useGuestLocaleSync } from './GuestLocaleFrame';
@@ -76,6 +78,8 @@ export function GuestBootstrap({
     let tidy: ReturnType<typeof setTimeout> | undefined;
     if (source === 'entry') {
       saveEntry({ restaurant, table: table ?? null });
+      // A table's QR link was opened: tell the analytics, after the menu is up. The secret is read now, before the address below is tidied.
+      recordScan({ slug, restaurantId: restaurant.id, table, token: cleanQrToken(new URLSearchParams(window.location.search).get('t')) });
       // After this commit's other effects, not in it: the language provider (an ancestor, so its effect runs after this one) still has to read `?lang=` from the address.
       tidy = setTimeout(() => {
         try {

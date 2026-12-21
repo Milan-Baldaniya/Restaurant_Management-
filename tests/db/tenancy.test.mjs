@@ -768,7 +768,7 @@ describe('multi-tenant database', { skip: ready ? false : 'e2e tenants not set u
       const made = (await rpc(cafeOwner, 'create_restaurant', { p_name: 'Fresh Place', p_slug: slug })).data;
       assert.ok(made.id);
       const { data: tables } = await cafeOwner.from('tables').select('table_number').eq('restaurant_id', made.id).order('table_number');
-      assert.deepEqual(tables.map((t) => t.table_number), [0, 1, 2, 3, 4, 5]);
+      assert.deepEqual(tables.map((t) => t.table_number), [], 'a new restaurant starts with no tables: its owner adds the ones he prints');
       assert.equal((await rpc(cafeOwner, 'create_restaurant', { p_name: 'Again', p_slug: slug })).error.message, 'slug-taken');
       assert.equal((await rpc(cafeOwner, 'create_restaurant', { p_name: 'x', p_slug: 'demo' })).error.message, 'slug-invalid');
       assert.equal((await rpc(cafeOwner, 'create_restaurant', { p_name: 'x', p_slug: 'Bad Slug' })).error.message, 'slug-invalid');

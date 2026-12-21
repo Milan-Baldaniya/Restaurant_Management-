@@ -42,6 +42,8 @@ const en = {
     emptyBody: 'Orders from your tables appear here as soon as guests place them.',
   },
   tables: {
+    emptyTitle: 'No tables yet',
+    emptyBody: 'Add a table to get its QR code, then print it. Each new table gets the next number.',
     description: 'Print one code for each table. Guests scan it to open the menu for that table.',
     add: 'Add table',
     printAll: 'Print all',

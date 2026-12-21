@@ -46,7 +46,7 @@ A person can belong to several restaurants (a chain owner) with a different role
 | `restaurants` | the tenant: name, slug, logo, brand colour, currency, GST (bps), languages, time zone, `require_table_token` | slug is permanent (printed on QR codes); `demo`, `admin`, `kitchen`, `api`, `auth` are reserved |
 | `restaurant_users` | membership: user, restaurant, role, active, name, email | one row per user per restaurant; direct writes are not granted |
 | `categories`, `menu_items` | the menu; Hindi/Gujarati live in `translations` JSON, so a new language needs no migration | a dish can only sit in a category of its own restaurant (composite foreign key); deleting a dish never fails because of old orders |
-| `tables` | dining tables and the takeaway counter (number 0), each with a secret `qr_token` | rotating the token invalidates printed codes at once |
+| `tables` | dining tables and, where one was made, the takeaway counter (number 0), each with a secret `qr_token`. A new restaurant starts with none: the owner adds the ones he prints (docs/14-qr-scan-analytics.md) | rotating the token invalidates printed codes at once |
 | `offers` | promo codes: percent, minimum, cap, on/off, validity window, redemption limit | counted atomically inside `place_order` |
 | `orders`, `order_items` | an order and its lines; money columns are frozen after creation | `total = subtotal - discount + tax` is a table constraint; per-restaurant order numbers never gap; an idempotency key makes a retried tap one order |
 | `order_counters` | next order number per restaurant | no policy: only functions touch it |

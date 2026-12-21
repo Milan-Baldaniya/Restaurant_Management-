@@ -125,15 +125,27 @@ export function TablesAdminPage() {
       description={t('adminVenue.tables.description')}
       actions={
         <>
-          <EntButton variant="outlined" icon="print" onClick={() => setPrintRun({ id: Date.now(), numbers: tables.map((table) => table.number) })} sx={{ minHeight: px44 }} data-testid="print-all">
-            {t('adminVenue.tables.printAll')}
-          </EntButton>
+          {tables.length > 0 ? (
+            <EntButton variant="outlined" icon="print" onClick={() => setPrintRun({ id: Date.now(), numbers: tables.map((table) => table.number) })} sx={{ minHeight: px44 }} data-testid="print-all">
+              {t('adminVenue.tables.printAll')}
+            </EntButton>
+          ) : null}
           <EntButton variant="tonal" icon="add" onClick={() => void addTable()} sx={{ minHeight: px44 }} data-testid="add-table">
             {t('adminVenue.tables.add')}
           </EntButton>
         </>
       }
     >
+      {tables.length === 0 ? (
+        <section className="flex flex-col items-start gap-3 rounded-m3-lg border border-outline-variant bg-surface-container-low p-6" data-testid="tables-empty">
+          <h2 className="m-0 text-m3-title-large">{t('adminVenue.tables.emptyTitle')}</h2>
+          <p className="m-0 max-w-xl text-m3-body-large text-on-surface-variant">{t('adminVenue.tables.emptyBody')}</p>
+          <EntButton icon="add" onClick={() => void addTable()} sx={{ minHeight: px44 }} data-testid="empty-add-table">
+            {t('adminVenue.tables.add')}
+          </EntButton>
+        </section>
+      ) : null}
+
       <ul aria-label={t('adminVenue.tables.listLabel')} className="m-0 grid list-none grid-cols-1 gap-4 p-0 m3-medium:grid-cols-2 m3-large:grid-cols-3" data-testid="table-grid">
         {tables.map((table) => (
           <li key={table.number} className="flex min-w-0 flex-col">

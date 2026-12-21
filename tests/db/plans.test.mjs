@@ -98,7 +98,7 @@ describe('plans, the company portal and invoices', { skip: ready ? false : 'fixt
     test('only company staff are staff', async () => {
       assert.deepEqual((await rpc(ops, 'platform_whoami')).data, { isStaff: true, role: 'owner', name: 'E2E Ops', email: 'ops@e2e-platform.test' });
       assert.equal((await rpc(freeOwner, 'platform_whoami')).data.isStaff, false);
-      for (const [fn, args] of [['platform_overview', {}], ['platform_customers', {}], ['platform_customer', { p_restaurant: FREE }], ['platform_team_list', {}]]) {
+      for (const [fn, args] of [['platform_overview', {}], ['platform_customers', {}], ['platform_customer', { p_restaurant: FREE }], ['platform_team_list', {}], ['platform_qr_scans', { p_from: '2026-01-01', p_to: '2026-01-02', p_restaurant: null }], ['platform_qr_scans_live', {}]]) {
         assert.equal((await rpc(freeOwner, fn, args)).error?.code, '42501', `${fn} refuses a restaurant owner`);
         assert.ok((await rpc(anon, fn, args)).error, `${fn} refuses the public key`);
       }
@@ -127,7 +127,7 @@ describe('plans, the company portal and invoices', { skip: ready ? false : 'fixt
         let c = (await rpc(ops, 'platform_customer', { p_restaurant: made.id })).data;
         assert.deepEqual({ plan: c.plan, status: c.account.status, email: c.account.contactEmail, city: c.account.city }, { plan: 'free', status: 'trial', email: 'asha@example.com', city: 'Surat' });
         assert.equal(c.modules.filter((m) => m.isEnabled).length, 6);
-        assert.equal((await admin.from('tables').select('*', { count: 'exact', head: true }).eq('restaurant_id', made.id)).count, 6);
+        assert.equal((await admin.from('tables').select('*', { count: 'exact', head: true }).eq('restaurant_id', made.id)).count, 0, 'a new customer starts with no tables');
 
         c = (await rpc(ops, 'platform_set_plan', { p_restaurant: made.id, p_plan: 'pro' })).data;
         assert.equal(c.modules.filter((m) => m.isEnabled).length, 11, 'pro has every module');

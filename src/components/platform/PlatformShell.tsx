@@ -14,10 +14,11 @@ const NAV_KEY = 'rm:v1:platform-nav';
 const NAV_ID = 'platform-nav';
 const SLOT_MOTION = 'width var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized)';
 
-type Section = 'dashboard' | 'customers' | 'team' | 'translations' | 'leads' | 'settings';
+type Section = 'dashboard' | 'customers' | 'qrScans' | 'team' | 'translations' | 'leads' | 'settings';
 const SECTIONS: { key: Section; href: string; icon: string }[] = [
   { key: 'dashboard', href: '/platform', icon: 'dashboard' },
   { key: 'customers', href: '/platform/customers', icon: 'storefront' },
+  { key: 'qrScans', href: '/platform/qr-scans', icon: 'qr_code_scanner' },
   { key: 'team', href: '/platform/team', icon: 'groups' },
   { key: 'translations', href: '/platform/translations', icon: 'translate' },
   { key: 'leads', href: '/platform/leads', icon: 'support_agent' },
@@ -27,6 +28,7 @@ const SECTIONS: { key: Section; href: string; icon: string }[] = [
 function sectionFor(pathname: string): Section | null {
   if (pathname === '/platform') return 'dashboard';
   if (pathname.startsWith('/platform/customers')) return 'customers';
+  if (pathname.startsWith('/platform/qr-scans')) return 'qrScans';
   if (pathname.startsWith('/platform/team')) return 'team';
   if (pathname.startsWith('/platform/translations')) return 'translations';
   if (pathname.startsWith('/platform/leads')) return 'leads';

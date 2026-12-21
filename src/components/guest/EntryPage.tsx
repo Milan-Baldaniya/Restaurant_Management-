@@ -6,6 +6,7 @@ import { EntButton } from '@/design-system/ent';
 import { useLocale } from '@/i18n';
 import { readGuest, saveEntry } from '@/lib/guest-session';
 import { cleanQrToken } from '@/lib/qr-token';
+import { recordScan } from '@/lib/scan';
 import { getServices, guestDetailsRequired, type EntryResult, type RestaurantInfo } from '@/lib/services';
 import { NotFoundPage } from '@/components/not-found/NotFoundPage';
 import { GuestShell } from './GuestShell';
@@ -73,6 +74,7 @@ export function EntryPage({ initial }: { initial?: Exclude<EntryResult, { status
         // No table in the link means takeaway (or, on the Free plan, just the menu). A table that does not exist never gets this
         // far (it is rejected above).
         saveEntry({ restaurant, table });
+        recordScan({ slug, restaurantId: restaurant.id, table, token: cleanQrToken(searchParams.get('t')) });
         // A restaurant without ordering has nothing to ask a guest for: straight to its menu, never the details page.
         const ordering = restaurant.features?.ordering !== false;
         router.replace(ordering && guestDetailsRequired(slug) && !readGuest() ? `/r/${slug}/customer` : `/r/${slug}/menu`);

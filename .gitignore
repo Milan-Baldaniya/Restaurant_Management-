@@ -94,3 +94,6 @@ docs/website/references/_*/
 
 # speed program: pixel-diff output
 /docs/perf/visual-diff/
+
+# backups of table rows made by scripts/clean-tables.mjs (they hold QR secrets)
+/onboarding/backups/
