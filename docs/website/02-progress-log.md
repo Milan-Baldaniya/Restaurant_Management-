@@ -251,3 +251,8 @@
 - **Owner correction:** the existing code-made Plans QR was already right and only needed contrast; do not replace it with the photo. Instead, use the owner's `Restonu Scaner.png` as the design reference for the QR/table-standee artwork inside `a13_tent_glow`.
 - **Built:** generated an edited `a13_tent_glow` photo that preserves the restaurant scene, physical standee, metal base and perspective while applying the Restonu customer-standee artwork to the front face. Re-ingested the still through the normal AVIF/WebP pipeline. The small code-made TableTent stays unchanged.
 - **Checked:** production build and the touched Plans/richness browser checks; visual review of the generated source and the ingested plate is still part of the owner's S24 review.
+
+## 2026-12-21 | Code-made TableTent QR contrast
+- **Owner screenshot:** the small code-made QR tent had a light QR on its light card during the Christmas theme, so the code pattern was not visible.
+- **Built:** kept the original TableTent artwork and changed only `.qr` to the stable `--surface-dark` token; the QR modules remain dark while the rest of the seasonal text palette can stay light.
+- **Checked:** typecheck, lint, unit suite and the touched home/richness browser suite from the preceding site step; a fresh dev-server visual check confirms dark QR modules, plus docs check and diff check for this CSS-only fix. A production rebuild was attempted but the local Next worker pool did not finish.

@@ -51,7 +51,8 @@
 }
 
 .qr {
-  fill: var(--ink);
+  /* QR modules must stay dark in the Christmas theme too: --ink becomes cream there for readable site text. */
+  fill: var(--surface-dark);
   shape-rendering: crispEdges;
 }
 
