@@ -295,7 +295,7 @@ const en = {
     googleTitle: 'Google reviews',
     googleBody: 'Guests who rate you on the menu can then post their review on Google.',
     googleLabel: 'Google review link',
-    googleHint: 'Paste the link from Google Business Profile > Get more reviews, or your Place ID (starts with ChIJ).',
+    googleHint: 'Paste the Share link of your business from Google Maps, or the link from Google Business Profile > Get more reviews, or your Place ID. A Maps link is turned into the review form link when you save.',
     googleInvalid: 'Use a Google review link (g.page, search.google.com or Google Maps) or a Place ID that starts with ChIJ',
     googleTest: 'Test the link',
     planTitle: 'Your plan',

@@ -297,7 +297,7 @@ const gu: typeof en = {
     googleTitle: 'Google રિવ્યૂ',
     googleBody: 'મેનૂ પર તમને રેટિંગ આપનાર મહેમાનો પોતાનો રિવ્યૂ Google પર પણ મૂકી શકે છે.',
     googleLabel: 'Google રિવ્યૂ લિંક',
-    googleHint: 'Google Business Profile > Get more reviews ની લિંક પેસ્ટ કરો, અથવા તમારો Place ID (ChIJ થી શરૂ થાય છે).',
+    googleHint: 'Google Maps માં તમારા બિઝનેસની Share લિંક, અથવા Google Business Profile > Get more reviews ની લિંક, અથવા Place ID પેસ્ટ કરો. સેવ કરતી વખતે Maps લિંક રિવ્યૂ ફોર્મની લિંકમાં બદલાઈ જાય છે.',
     googleInvalid: 'Google રિવ્યૂ લિંક (g.page, search.google.com અથવા Google Maps) અથવા ChIJ થી શરૂ થતો Place ID મૂકો',
     googleTest: 'લિંક તપાસો',
     planTitle: 'તમારો પ્લાન',

@@ -8,6 +8,7 @@ import { hostLibraryPicture } from '@/lib/food-library/host-picture';
 import { keyOfLibraryPath } from '@/lib/food-library/library-image';
 import { isCategoryIcon } from '@/lib/menu/category-icons';
 import { normalizeGoogleReviewLink } from '@/lib/reviews/google-link';
+import { isMapsShareLink } from '@/lib/reviews/google-place';
 import { makeThumbBlob } from '@/lib/media/make-thumb';
 import { thumbPathOf } from '@/lib/media/thumb';
 import { DISH_BADGES } from '@/lib/menu/options';
@@ -574,6 +575,18 @@ const settings: AdminService['settings'] = {
     }
     const googleLink = normalizeGoogleReviewLink(next.googleReviewUrl ?? '');
     if (!googleLink.ok) throw new ServiceError('google-link-invalid');
+    // A Google Maps Share link only opens the place on Maps. The server follows it to the business and answers with Google's own write-a-review link, which opens the
+    // review form directly. If it cannot (Google did not answer, the link names no business) the pasted link is kept as it is: it still works, one step longer.
+    let googleUrl = googleLink.url;
+    if (googleUrl && isMapsShareLink(googleUrl)) {
+      try {
+        const response = await fetch('/api/admin/google-place', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link: googleUrl }) });
+        const found = response.ok ? ((await response.json()) as { url?: unknown }) : null;
+        if (typeof found?.url === 'string') googleUrl = found.url;
+      } catch {
+        /* offline or blocked: keep what was pasted */
+      }
+    }
     const { error, data } = await supabase
       .from('restaurants')
       .update({
@@ -594,7 +607,7 @@ const settings: AdminService['settings'] = {
         pincode: next.pincode?.trim() || null,
         fssai_number: next.fssaiNumber?.trim() || null,
         invoice_prefix: (next.invoicePrefix || 'INV').trim().toUpperCase(),
-        google_review_url: googleLink.url,
+        google_review_url: googleUrl,
       })
       .eq('id', restaurant.id)
       .select(RESTAURANT_COLUMNS)

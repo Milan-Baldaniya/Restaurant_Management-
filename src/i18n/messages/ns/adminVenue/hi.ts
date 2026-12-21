@@ -297,7 +297,7 @@ const hi: typeof en = {
     googleTitle: 'Google रिव्यू',
     googleBody: 'मेन्यू पर आपको रेटिंग देने वाले मेहमान अपना रिव्यू Google पर भी डाल सकते हैं।',
     googleLabel: 'Google रिव्यू लिंक',
-    googleHint: 'Google Business Profile > Get more reviews का लिंक चिपकाएँ, या अपना Place ID (ChIJ से शुरू होता है)।',
+    googleHint: 'Google Maps में अपने बिज़नेस का Share लिंक, या Google Business Profile > Get more reviews का लिंक, या Place ID चिपकाएँ। सेव करते समय Maps लिंक रिव्यू फ़ॉर्म के लिंक में बदल जाता है।',
     googleInvalid: 'Google रिव्यू लिंक (g.page, search.google.com या Google Maps) या ChIJ से शुरू होने वाला Place ID डालें',
     googleTest: 'लिंक जाँचें',
     planTitle: 'आपका प्लान',
