@@ -19,19 +19,21 @@ const AXIS_WIDTH = 34;
 const BOTTOM = 22;
 const TOP = 8;
 
-/** The width of an element, kept up to date as it is resized (the chart is drawn in real pixels so its text is never scaled down). */
+/**
+ * The width of an element, kept up to date as it is resized (the chart is drawn in real pixels so its text is never scaled down). A callback ref, not a ref object: the
+ * element may only appear later (the live panel draws its chart empty first and fills it when the answer arrives), and the measuring must start then.
+ */
 function useWidth<T extends HTMLElement>() {
-  const ref = React.useRef<T>(null);
+  const [node, setNode] = React.useState<T | null>(null);
   const [width, setWidth] = React.useState(0);
   React.useLayoutEffect(() => {
-    const node = ref.current;
     if (!node) return;
     setWidth(node.clientWidth);
     const observer = new ResizeObserver(() => setWidth(node.clientWidth));
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
-  return { ref, width };
+  }, [node]);
+  return { ref: setNode, width };
 }
 
 /**

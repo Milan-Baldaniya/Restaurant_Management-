@@ -152,6 +152,8 @@ test.describe('QR scans in the company portal', () => {
     const { data } = await anon!.rpc('record_qr_scan', { p_restaurant: LIVE, p_table: 2, p_token: token, p_visitor: `e2e-live-visitor-${Date.now()}-abcdef` });
     expect(data).toMatchObject({ ok: true, counted: true });
     await expect(page.getByTestId('qr-live-today')).toHaveText('4', { timeout: 30_000 });
+    // The half-hour chart was empty when the page opened, and draws once the scan has come in.
+    await expect(page.getByTestId('qr-pulse').locator('svg rect.fill-primary')).not.toHaveCount(0);
     await expect(page.getByTestId('qr-recent').locator('li').first()).toContainText('E2E Live');
     await expect(page.getByTestId('qr-live-updated')).not.toHaveText('');
   });

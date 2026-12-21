@@ -297,7 +297,6 @@ const gu: typeof en = {
       restaurants: 'જ્યાં સ્કેન થયા',
       restaurantsNote: 'ઓછામાં ઓછા એક સ્કેન વાળી રેસ્ટોરન્ટ',
       bestDay: 'સૌથી વ્યસ્ત દિવસ',
-      bestDayNote: '{count} સ્કેન',
       noBestDay: 'આ સમયગાળામાં કોઈ સ્કેન નથી',
       up: 'પાછલા સમયગાળા કરતાં {percent}% વધુ',
       down: 'પાછલા સમયગાળા કરતાં {percent}% ઓછા',

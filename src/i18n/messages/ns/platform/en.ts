@@ -295,7 +295,6 @@ const en = {
       restaurants: 'Restaurants scanned',
       restaurantsNote: 'with at least one scan',
       bestDay: 'Busiest day',
-      bestDayNote: '{count} scans',
       noBestDay: 'No scans in this period',
       up: '{percent}% more than the period before',
       down: '{percent}% fewer than the period before',

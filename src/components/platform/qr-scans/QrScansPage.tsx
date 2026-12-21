@@ -175,7 +175,7 @@ export function QrScansPage() {
             id="best"
             label={t('platform.qrScans.stats.bestDay')}
             value={totals.bestDay ? dayWithMonth.format(at(totals.bestDay.date)) : '–'}
-            note={totals.bestDay ? t('platform.qrScans.stats.bestDayNote', { count: number(totals.bestDay.scans) }) : t('platform.qrScans.stats.noBestDay')}
+            note={totals.bestDay ? `${number(totals.bestDay.scans)} ${totals.bestDay.scans === 1 ? t('platform.qrScans.charts.unitOne') : t('platform.qrScans.charts.unit')}` : t('platform.qrScans.stats.noBestDay')}
           />
         </dl>
       </section>

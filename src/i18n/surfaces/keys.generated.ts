@@ -2650,7 +2650,6 @@ export const SURFACE_KEYS: Record<Surface, readonly string[]> = {
     'platform.qrScans.range.to',
     'platform.qrScans.range.today',
     'platform.qrScans.stats.bestDay',
-    'platform.qrScans.stats.bestDayNote',
     'platform.qrScans.stats.down',
     'platform.qrScans.stats.label',
     'platform.qrScans.stats.noBestDay',

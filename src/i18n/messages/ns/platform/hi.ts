@@ -297,7 +297,6 @@ const hi: typeof en = {
       restaurants: 'जहाँ स्कैन हुए',
       restaurantsNote: 'कम से कम एक स्कैन वाले रेस्टोरेंट',
       bestDay: 'सबसे व्यस्त दिन',
-      bestDayNote: '{count} स्कैन',
       noBestDay: 'इस अवधि में कोई स्कैन नहीं',
       up: 'पिछली अवधि से {percent}% ज़्यादा',
       down: 'पिछली अवधि से {percent}% कम',
