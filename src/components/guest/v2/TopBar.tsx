@@ -36,9 +36,9 @@ function RoundLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) 
 
 /**
  * The bar at the top of the menu (docs/menu/guest-v2-spec.md; 56 px high, not sticky): the restaurant's name at the left in the brand's serif face (two lines at most, it
- * wraps, it never cuts to one), its round logo in the middle, and at the right search, the cart (where the restaurant takes orders: a link to the cart with a red badge
+ * wraps, it never cuts to one), its round logo in the middle, and at the right the star (rate us, where reviews are on), the cart (where the restaurant takes orders: a link to the cart with a red badge
  * that counts the dishes) and the three-dot menu that holds the language, the theme, Call waiter and My orders. The table the guest sits at (or "Parcel") is the small line
- * under the name. A Free restaurant's bar has the name, the logo, search and the menu: it has no table, no cart, no waiter and no orders.
+ * under the name. A Free restaurant's bar has the name, the logo, the star and the menu: it has no table, no cart, no waiter and no orders.
  *
  * The icons are thin line icons in the ink colour, each in a 44 px button; the group at the right is pulled out by the icon's own padding, so the glyphs line up with the
  * right edge of the grid below. The side columns are equal while the logo stays in the middle; a name that needs more room than that simply wraps.
@@ -49,10 +49,6 @@ export function TopBar({
   widthClass,
   cartCount,
   cartHref,
-  searchOpen,
-  searchPanelId,
-  onToggleSearch,
-  searchToggleRef,
   onRateUs,
 }: {
   entry: GuestEntry;
@@ -61,12 +57,7 @@ export function TopBar({
   widthClass: string;
   cartCount: number;
   cartHref: string;
-  searchOpen: boolean;
-  /** The id of the search row the toggle opens. */
-  searchPanelId: string;
-  onToggleSearch: () => void;
-  searchToggleRef: React.Ref<HTMLButtonElement>;
-  /** Opens the rating sheet from the three-dot menu. Missing: the restaurant has no reviews, or the guest did not scan a table. */
+  /** Opens the rating sheet from the star button. Missing: the restaurant has no reviews, or the guest did not scan a table. */
   onRateUs?: () => void;
 }) {
   const { t, number } = useLocale();
@@ -92,19 +83,11 @@ export function TopBar({
         <RoundLogo name={restaurant.name} logoUrl={restaurant.logoUrl} />
 
         <div className="-me-2.5 flex items-center justify-self-end">
-          <button
-            ref={searchToggleRef}
-            type="button"
-            data-testid="search-toggle"
-            aria-label={t('menu.searchLabel')}
-            title={t('menu.searchLabel')}
-            aria-expanded={searchOpen}
-            aria-controls={searchOpen ? searchPanelId : undefined}
-            onClick={onToggleSearch}
-            className={ICON_BUTTON}
-          >
-            <ThinIcon name={searchOpen ? 'close' : 'search'} size={24} />
-          </button>
+          {onRateUs ? (
+            <button type="button" data-testid="review-button" aria-label={t('guestReview.more.rateUs')} title={t('guestReview.more.rateUs')} onClick={onRateUs} className={ICON_BUTTON}>
+              <ThinIcon name="star" size={24} />
+            </button>
+          ) : null}
           {ordering ? (
             <Link href={cartHref} data-testid="cart-button" aria-label={cartLabel} title={cartLabel} className={ICON_BUTTON}>
               <ThinIcon name="shopping_cart" size={24} />
@@ -119,7 +102,7 @@ export function TopBar({
               ) : null}
             </Link>
           ) : null}
-          <MoreMenu restaurant={restaurant} table={table} ordering={ordering} onRateUs={onRateUs} />
+          <MoreMenu restaurant={restaurant} table={table} ordering={ordering} />
         </div>
       </div>
     </header>

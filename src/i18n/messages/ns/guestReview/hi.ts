@@ -8,6 +8,7 @@ const hi: typeof en = {
     change: 'बदलें',
     starsGroup: 'आपकी रेटिंग',
     star: '5 में से {count} तारे',
+    posted: 'आपने Google पर रिव्यू डाला। धन्यवाद!',
   },
   sheet: {
     title: '{name} को रेटिंग दें',
@@ -30,6 +31,12 @@ const hi: typeof en = {
     googleHint: 'Google खुलेगा। हम आपकी टिप्पणी कॉपी कर देते हैं, वहाँ पेस्ट कर दें।',
     copied: 'टिप्पणी कॉपी हो गई। Google पर पेस्ट करें।',
     done: 'हो गया',
+  },
+  ask: {
+    title: 'क्या आपने Google पर रिव्यू डाला?',
+    body: 'हमें सिर्फ़ इतना पता है कि आपने Google खोला। बताइए, रिव्यू डाला या नहीं।',
+    yes: 'हाँ, डाल दिया',
+    no: 'अभी नहीं',
   },
   errors: {
     invalid: 'पहले तारे चुनें।',

@@ -16,7 +16,7 @@ export const SERVICES_SHAPE: Shape<Omit<Services, 'capabilities'>> = {
   menu: { resolveEntry: 'async', getMenu: 'async', getOffers: 'async' },
   orders: { placeOrder: 'async', getOrder: 'async', listOrders: 'async', watchOrders: 'sync' },
   waiter: { call: 'async' },
-  reviews: { submit: 'async', markOpenedGoogle: 'async' },
+  reviews: { submit: 'async', markOpenedGoogle: 'async', markPostedGoogle: 'async' },
   kitchen: { watch: 'sync', setStatus: 'async', setHold: 'async', toggleChecked: 'async', acknowledgeWaiter: 'async' },
   admin: {
     invoices: { search: 'async', issue: 'async', forOrder: 'async', cancel: 'async' },

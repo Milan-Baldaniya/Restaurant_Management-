@@ -87,6 +87,18 @@ describe('guest reviews', { skip: ready ? false : 'fixtures missing (node script
     assert.ok(row.google_opened_at);
   });
 
+  test('a guest can say they posted on Google; only the device that wrote the review, and the owner cannot fake it', async () => {
+    const { data } = await submit({ p_guest_key: key(7), p_rating: 4 });
+    assert.equal((await anon.rpc('guest_review_posted_google', { p_review: data.id, p_guest_key: key(9) })).data.ok, false);
+    assert.equal((await anon.rpc('guest_review_posted_google', { p_review: data.id, p_guest_key: key(7) })).data.ok, true);
+    const row = (await freeOwner.from('guest_reviews').select('google_opened_at, google_posted_at').eq('id', data.id).single()).data;
+    assert.ok(row.google_posted_at);
+    assert.ok(row.google_opened_at, 'saying it posted counts as having opened Google');
+    assert.equal((await freeOwner.from('guest_reviews').update({ google_posted_at: null }).eq('id', data.id)).error?.code, '23514');
+    const fresh = (await submit({ p_guest_key: key(8), p_rating: 3 })).data;
+    assert.equal((await freeOwner.from('guest_reviews').update({ google_posted_at: new Date().toISOString() }).eq('id', fresh.id)).error?.code, '23514');
+  });
+
   test('guests cannot read, write or list the table directly', async () => {
     assert.equal((await anon.from('guest_reviews').select('id')).error?.code, '42501');
     assert.equal((await anon.from('guest_reviews').insert({ restaurant_id: FREE, rating: 5 })).error?.code, '42501');

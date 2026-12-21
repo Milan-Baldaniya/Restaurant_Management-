@@ -38,7 +38,7 @@ export const mockGuestReviews: GuestReviewService = {
     updateDb((d) => {
       d.reviews.unshift({
         id, rating: input.rating, comment: comment || null, guestName: name || null, tableNumber: input.table.number, source: 'guest', ownerNote: null,
-        reviewedAt: new Date(now).toISOString(), googleOpenedAt: null, guestKey: key,
+        reviewedAt: new Date(now).toISOString(), googleOpenedAt: null, googlePostedAt: null, guestKey: key,
       });
     });
     return { ok: true, id };
@@ -49,6 +49,16 @@ export const mockGuestReviews: GuestReviewService = {
     updateDb((d) => {
       const row = d.reviews.find((r) => r.id === reviewId && r.guestKey === key);
       if (row && !row.googleOpenedAt) row.googleOpenedAt = new Date().toISOString();
+    });
+  },
+
+  async markPostedGoogle(_restaurant, reviewId) {
+    const key = getGuestKey();
+    updateDb((d) => {
+      const row = d.reviews.find((r) => r.id === reviewId && r.guestKey === key);
+      if (!row) return;
+      row.googleOpenedAt ??= new Date().toISOString();
+      row.googlePostedAt ??= new Date().toISOString();
     });
   },
 };
@@ -71,7 +81,7 @@ export const adminReviews: Pick<AdminService, 'reviews'> = {
     async save(_restaurant, draft) {
       const fields = checked(draft);
       if (!draft.id) {
-        const row: StoredReview = { id: uid(), rating: draft.rating, source: 'manual', tableNumber: null, googleOpenedAt: null, guestKey: null, ...fields };
+        const row: StoredReview = { id: uid(), rating: draft.rating, source: 'manual', tableNumber: null, googleOpenedAt: null, googlePostedAt: null, guestKey: null, ...fields };
         updateDb((d) => void d.reviews.unshift(row));
         return publicPart(row);
       }

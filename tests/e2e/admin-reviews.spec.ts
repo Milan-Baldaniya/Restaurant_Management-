@@ -23,7 +23,11 @@ test('the numbers and the list show who rated, where, when, and who went on to G
   await expect(first).toContainText('Meera');
   await expect(first).toContainText(/Table 4/);
   await expect(first.getByTestId('review-when')).toBeVisible();
-  await expect(first.getByTestId('review-google')).toBeVisible();
+  await expect(first.getByTestId('review-google')).toHaveAttribute('data-state', 'posted');
+  await expect(first.getByTestId('review-google')).toContainText('Says posted');
+  await expect(page.getByTestId('review-demo-review-3').getByTestId('review-google')).toHaveAttribute('data-state', 'opened');
+  await expect(page.getByTestId('review-demo-review-3')).toContainText('not confirmed');
+  await expect(page.getByTestId('stat-opened-note')).toContainText('1 say they posted');
   await expect(page.getByTestId('review-demo-review-5')).toContainText('Added by you');
   await expectNoHorizontalOverflow(page);
 });
@@ -34,7 +38,7 @@ test('the filter narrows the list to low ratings or to those who opened Google',
   await expect(items).toHaveCount(6);
   await page.getByRole('button', { name: '1 to 3 stars' }).click();
   await expect(items).toHaveCount(1);
-  await page.getByRole('button', { name: 'Opened Google' }).click();
+  await page.getByRole('button', { name: 'Went to Google' }).click();
   await expect(items).toHaveCount(2);
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(items).toHaveCount(6);

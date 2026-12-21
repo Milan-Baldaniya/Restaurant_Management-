@@ -6,18 +6,14 @@ import { ICON_BUTTON, PAGE_X } from './layout';
 import { ThinIcon } from './ThinIcon';
 
 /**
- * The search row the top bar's search button opens, under the offer strip (docs/menu/guest-v2-spec.md): one plain `<input type="search">` drawn from the menu's own
- * variables (a pill on the raised ground with a hairline and ink text; `EntSearch`'s colours are the standard M3 surfaces, which clash with the cream). Focus moves into
- * it when the row opens. A clear button empties it and keeps the focus in it; Escape empties it and closes the row (the page then puts the focus back on the toggle).
- * The name of the field is the same words as the button that opened it.
+ * The search bar, always shown right under the top bar (it replaced the top bar's search button, whose place the rate-us star took): one plain `<input type="search">` drawn from the menu's own
+ * variables (a pill on the raised ground with a hairline and ink text; `EntSearch`'s colours are the standard M3 surfaces, which clash with the cream). It does not take
+ * the focus by itself (that would raise the keyboard on every visit). A clear button empties it and keeps the focus in it; Escape empties it.
+ * The name of the field is the words the old button had.
  */
-export function SearchRow({ id, value, onChange, onClose }: { id: string; value: string; onChange: (value: string) => void; onClose: () => void }) {
+export function SearchRow({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {
   const { t } = useLocale();
   const inputRef = React.useRef<HTMLInputElement>(null);
-
-  React.useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
 
   return (
     <div id={id} role="search" data-testid="search-row" className={`${PAGE_X} py-2`}>
@@ -32,7 +28,6 @@ export function SearchRow({ id, value, onChange, onClose }: { id: string; value:
             if (e.key !== 'Escape') return;
             e.preventDefault();
             onChange('');
-            onClose();
           }}
           aria-label={t('menu.searchLabel')}
           placeholder={t('menu.searchLabel')}

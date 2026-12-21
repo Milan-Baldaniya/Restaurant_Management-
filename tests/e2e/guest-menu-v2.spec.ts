@@ -254,7 +254,8 @@ test.describe('the page', () => {
     const bar = page.getByTestId('menu-top-bar');
     await expect(bar.getByRole('heading', { level: 1 })).toHaveText('Spice Route Kitchen');
     await expect(page.getByTestId('table-badge')).toHaveText('Table 5');
-    await expect(page.getByTestId('search-toggle')).toHaveAccessibleName('Search the menu');
+    await expect(page.getByTestId('review-button')).toHaveAccessibleName('Rate us');
+    await expect(page.getByTestId('search-row')).toBeVisible();
     await expect(page.getByTestId('cart-button')).toHaveAccessibleName('Cart');
     await expect(page.getByTestId('more-menu')).toHaveAccessibleName('More options');
     await expect(page.getByTestId('offers')).toBeVisible();
@@ -370,7 +371,7 @@ test.describe('the top bar', () => {
     expect(await heading.evaluate((el) => getComputedStyle(el).fontFamily)).not.toBe(await page.evaluate(() => getComputedStyle(document.body).fontFamily));
 
     let previousRight = logo.x + logo.width;
-    for (const id of ['search-toggle', 'cart-button', 'more-menu']) {
+    for (const id of ['review-button', 'cart-button', 'more-menu']) {
       const box = (await page.getByTestId(id).boundingBox())!;
       expect(box.width, id).toBeGreaterThanOrEqual(44);
       expect(box.height, id).toBeGreaterThanOrEqual(44);
@@ -378,7 +379,7 @@ test.describe('the top bar', () => {
       previousRight = box.x + box.width - 1;
     }
     // The icons are the thin face.
-    for (const id of ['search-toggle', 'cart-button', 'more-menu']) await expect(page.getByTestId(id).locator('.material-symbols-rounded-light')).toHaveCount(1);
+    for (const id of ['review-button', 'cart-button', 'more-menu']) await expect(page.getByTestId(id).locator('.material-symbols-rounded-light')).toHaveCount(1);
   });
 
   test('the bar is at least 56 px high and has the restaurant\'s logo picture when it has one', async ({ page }) => {
@@ -809,20 +810,19 @@ test.describe('the title and the diet tabs', () => {
 // ── Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 test.describe('search', () => {
-  test('the toggle opens a row under the offer strip with focus in its field; the field is a 44 px pill drawn from the menu\'s colours', async ({ page }) => {
+  test('the search bar is always under the top bar, above the offer strip, without the focus; the field is a 44 px pill drawn from the menu colours', async ({ page }) => {
     await openDemo(page);
-    const toggle = page.getByTestId('search-toggle');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(searchBox(page)).toHaveCount(0);
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(searchBox(page)).toBeFocused();
+    await expect(page.getByTestId('search-toggle')).toHaveCount(0);
+    await expect(searchBox(page)).toBeVisible();
+    await expect(searchBox(page)).not.toBeFocused();
     await expect(searchBox(page)).toHaveAccessibleName('Search the menu');
 
     const field = (await searchBox(page).boundingBox())!;
+    const topBar = (await page.getByTestId('menu-top-bar').boundingBox())!;
     const offers = (await page.getByTestId('offers').boundingBox())!;
     const bandBox = (await band(page).boundingBox())!;
-    expect(field.y, 'under the offer strip').toBeGreaterThanOrEqual(offers.y + offers.height - 1);
+    expect(field.y, 'under the top bar').toBeGreaterThanOrEqual(topBar.y + topBar.height - 1);
+    expect(field.y + field.height, 'above the offer strip').toBeLessThanOrEqual(offers.y + 1);
     expect(field.y + field.height, 'above the band').toBeLessThanOrEqual(bandBox.y + 1);
     expect(Math.round(field.height)).toBe(44);
     expect(await paint(searchBox(page), 'backgroundColor')).toBe(await menuColour(page, 'ground-raised'));
@@ -832,7 +832,6 @@ test.describe('search', () => {
 
   test('typing lists the matches from every category in one flat grid under "Results"; no tab is chosen and there are no diet tabs', async ({ page }) => {
     await openDemo(page);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('paneer');
     await expect(title(page)).toHaveText('Results');
     await expect(dish(page, 'paneer-tikka')).toBeVisible(); // Starters
@@ -849,7 +848,6 @@ test.describe('search', () => {
   test('the clear button empties the field and keeps the focus in it; the page goes back to the chosen tab', async ({ page }) => {
     await openDemo(page);
     await chooseTab(page, 'cat-breads');
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('paneer');
     await expect(title(page)).toHaveText('Results');
     await page.getByTestId('search-clear').click();
@@ -860,40 +858,30 @@ test.describe('search', () => {
     await expect(tab(page, 'cat-breads')).toHaveAttribute('aria-current', 'true');
   });
 
-  test('Escape empties the field and closes the row, and the focus goes back to the toggle', async ({ page }) => {
+  test('Escape empties the field and the page goes back to where it was; the bar stays', async ({ page }) => {
     await openDemo(page);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('chicken');
     await expect(dish(page, 'butter-chicken')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(searchBox(page)).toHaveCount(0);
-    await expect(page.getByTestId('search-toggle')).toBeFocused();
-    await expect(page.getByTestId('search-toggle')).toHaveAttribute('aria-expanded', 'false');
+    await expect(searchBox(page)).toHaveValue('');
+    await expect(searchBox(page)).toBeVisible();
     await expect(title(page)).toHaveText('Popular');
   });
 
-  test('closing the row with the toggle clears what was typed, and a tab tapped during a search ends it', async ({ page }) => {
+  test('a tab tapped during a search ends it and empties the field', async ({ page }) => {
     await openDemo(page);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('naan');
     await expect(title(page)).toHaveText('Results');
     await tab(page, 'cat-desserts').click();
-    await expect(searchBox(page)).toHaveCount(0);
+    await expect(searchBox(page)).toHaveValue('');
     await expect(title(page)).toHaveText('Desserts');
     await expect(dish(page, 'gulab-jamun')).toBeVisible();
-
-    await page.getByTestId('search-toggle').click();
-    await searchBox(page).fill('naan');
-    await page.getByTestId('search-toggle').click();
-    await expect(searchBox(page)).toHaveCount(0);
-    await expect(title(page)).toHaveText('Desserts');
   });
 
   test('a search puts the diet back on All, so no filter is on that the guest cannot see', async ({ page }) => {
     await openDemo(page);
     await page.getByTestId('diet-veg').click();
     await expect(shown(page)).toHaveCount(2);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('chicken');
     await expect(dish(page, 'chicken-tikka')).toBeVisible(); // non-veg, which a Veg filter would have hidden
     await page.getByTestId('search-clear').click();
@@ -903,7 +891,6 @@ test.describe('search', () => {
 
   test('no match says so and offers to clear; the band stays', async ({ page }) => {
     await openDemo(page);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('zzzz');
     await expect(page.getByTestId('no-results')).toBeVisible();
     await expect(band(page)).toBeVisible();
@@ -1160,7 +1147,7 @@ test.describe('a Free menu', () => {
     await expect(page.getByTestId('menu-v2')).toBeVisible();
     for (const id of ['cart-button', 'cart-badge', 'call-waiter', 'my-orders-link', 'table-badge', 'sticky-cart', 'order-panel', 'add', 'increase', 'quantity']) await expect(page.getByTestId(id)).toHaveCount(0);
     await expect(page.getByTestId('more-menu')).toBeVisible();
-    await expect(page.getByTestId('search-toggle')).toBeVisible();
+    await expect(page.getByTestId('search-row')).toBeVisible();
     await expect(page.getByTestId('menu-top-bar').getByRole('heading', { level: 1 })).toHaveText('V2 Test Kitchen');
 
     // Its more menu has the language and the theme only.
@@ -1188,7 +1175,6 @@ test.describe('a Free menu', () => {
     await chooseTab(page, 'c3');
     await expect(dish(page, 'd8')).toBeVisible();
     await expect(dish(page, 'd1')).toHaveCount(0);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('chai');
     await expect(dish(page, 'd5')).toBeVisible();
   });
@@ -1226,7 +1212,6 @@ test.describe('the pictures note', () => {
     // Mains has an own photo and none: no library picture is shown, so the note goes.
     await chooseTab(page, 'c3');
     await expect(note).toHaveCount(0);
-    await page.getByTestId('search-toggle').click();
     await searchBox(page).fill('paneer');
     await expect(note).toBeVisible();
     await searchBox(page).fill('chai');
@@ -1279,8 +1264,7 @@ test.describe('other languages and small screens', () => {
       await expectNoHorizontalOverflow(page);
       expect(await smallTouchTargets(page), 'controls under 44px').toEqual([]);
       await tab(page, 'cat-starters').click();
-      await page.getByTestId('search-toggle').click();
-      await expectNoHorizontalOverflow(page);
+        await expectNoHorizontalOverflow(page);
       expect(await smallTouchTargets(page), 'controls under 44px with the search row open').toEqual([]);
       expect(errors).toEqual([]);
     });
@@ -1320,7 +1304,7 @@ test.describe('other languages and small screens', () => {
       expect(card.x).toBeGreaterThanOrEqual(0);
       expect(card.right).toBeLessThanOrEqual(320);
     }
-    for (const id of ['search-toggle', 'cart-button', 'more-menu']) {
+    for (const id of ['review-button', 'cart-button', 'more-menu']) {
       const box = (await page.getByTestId(id).boundingBox())!;
       expect(box.x + box.width).toBeLessThanOrEqual(320 + 1);
     }
@@ -1455,10 +1439,8 @@ test.describe('accessibility', () => {
     await openDemo(page);
     await waitForMode(page, 'light');
     await chooseTab(page, 'cat-starters');
-    await page.getByTestId('search-toggle').click();
     await settle(page);
     expect(await seriousViolations(page), 'starters light').toEqual([]);
-    await page.getByTestId('search-toggle').click();
     await chooseTab(page, 'cat-mains');
     expect(await seriousViolations(page), 'mains light').toEqual([]);
     await page.evaluate(() => window.localStorage.setItem('rm:v1:theme', JSON.stringify({ appearance: 'dark', highContrast: false })));

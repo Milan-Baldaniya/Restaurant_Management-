@@ -10,8 +10,10 @@ export interface ReviewStats {
   total: number;
   /** One decimal, or null when there is nothing to average. */
   average: number | null;
-  /** Guests who opened Google's review page. */
+  /** Guests who opened Google's review page (it proves nothing about a review being posted). */
   opened: number;
+  /** Guests who then said they posted it: their own word, which Google cannot confirm. */
+  posted: number;
   /** Ratings in the last 7 days. */
   lastWeek: number;
 }
@@ -23,7 +25,8 @@ export function summarize(reviews: readonly AdminReview[], now: number): ReviewS
   return {
     total,
     average: total === 0 ? null : Math.round((sum / total) * 10) / 10,
-    opened: reviews.filter((r) => r.googleOpenedAt !== null).length,
+    opened: reviews.filter((r) => r.googleOpenedAt !== null || r.googlePostedAt !== null).length,
+    posted: reviews.filter((r) => r.googlePostedAt !== null).length,
     lastWeek: reviews.filter((r) => now - new Date(r.reviewedAt).getTime() <= 7 * DAY_MS).length,
   };
 }
@@ -33,7 +36,7 @@ export function filterReviews(reviews: readonly AdminReview[], filter: ReviewFil
   return reviews.filter((r) => {
     if (days !== null && now - new Date(r.reviewedAt).getTime() > days * DAY_MS) return false;
     if (filter === 'low') return r.rating <= 3;
-    if (filter === 'google') return r.googleOpenedAt !== null;
+    if (filter === 'google') return r.googleOpenedAt !== null || r.googlePostedAt !== null;
     return true;
   });
 }

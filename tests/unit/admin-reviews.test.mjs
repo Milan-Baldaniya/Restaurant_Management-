@@ -82,6 +82,17 @@ test('opening Google is recorded once, and only for the device that wrote the re
   assert.equal((await admin.list(DEMO_RESTAURANT)).find((r) => r.id === 'demo-review-2').googleOpenedAt, null, 'a review written by someone else is not touched');
 });
 
+test('the guest saying they posted is their own word: it is recorded only for their own review, and counts as having opened Google', async () => {
+  const { id } = await submit();
+  assert.equal((await admin.list(DEMO_RESTAURANT)).find((r) => r.id === id).googlePostedAt, null);
+  await mockGuestReviews.markPostedGoogle(DEMO_RESTAURANT, id);
+  const row = (await admin.list(DEMO_RESTAURANT)).find((r) => r.id === id);
+  assert.ok(row.googlePostedAt);
+  assert.ok(row.googleOpenedAt);
+  await mockGuestReviews.markPostedGoogle(DEMO_RESTAURANT, 'demo-review-2');
+  assert.equal((await admin.list(DEMO_RESTAURANT)).find((r) => r.id === 'demo-review-2').googlePostedAt, null, 'a review written by someone else is not touched');
+});
+
 test('the owner cannot rewrite what a guest wrote, but can add a note', async () => {
   const { id } = await submit({ rating: 2, comment: 'Too salty' });
   const saved = await admin.save(DEMO_RESTAURANT, draft({ id, rating: 5, comment: 'Great', guestName: 'Someone', ownerNote: 'Called them back' }));

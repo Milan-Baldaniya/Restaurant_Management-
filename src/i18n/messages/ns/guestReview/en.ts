@@ -9,6 +9,7 @@ const en = {
     change: 'Change',
     starsGroup: 'Your rating',
     star: '{count} out of 5 stars',
+    posted: 'You posted on Google. Thank you!',
   },
   sheet: {
     title: 'Rate {name}',
@@ -31,6 +32,12 @@ const en = {
     googleHint: 'Opens Google. We copy your comment so you can paste it there.',
     copied: 'Comment copied. Paste it on Google.',
     done: 'Done',
+  },
+  ask: {
+    title: 'Did you post your review on Google?',
+    body: 'We can only see that you opened Google. Tell us if you posted it.',
+    yes: 'Yes, I posted',
+    no: 'Not yet',
   },
   errors: {
     invalid: 'Choose a star rating first.',

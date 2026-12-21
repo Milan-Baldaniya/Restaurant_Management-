@@ -647,7 +647,7 @@ const invoices: AdminService['invoices'] = {
 // ── Reviews ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Guest rows arrive through guest_submit_review; the owner adds manual rows and edits them. The database refuses to change what a guest wrote
 // (a guest row takes only the private note), so the screen can offer the same rule and the server still holds it.
-const REVIEW_COLUMNS = 'id, rating, comment, guest_name, table_number, source, owner_note, reviewed_at, google_opened_at';
+const REVIEW_COLUMNS = 'id, rating, comment, guest_name, table_number, source, owner_note, reviewed_at, google_opened_at, google_posted_at';
 const toReview = (row: any): AdminReview => ({
   id: String(row.id),
   rating: row.rating,
@@ -658,6 +658,7 @@ const toReview = (row: any): AdminReview => ({
   ownerNote: row.owner_note ?? null,
   reviewedAt: row.reviewed_at,
   googleOpenedAt: row.google_opened_at ?? null,
+  googlePostedAt: row.google_posted_at ?? null,
 });
 
 function checkedReview(draft: ReviewDraft) {

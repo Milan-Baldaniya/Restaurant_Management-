@@ -21,8 +21,40 @@ const FAILURES = {
  * the stars (Google's policy forbids sending only the happy ones). The Google button copies the comment so it can be pasted there, and opens Google's own page.
  */
 export function ReviewSheet({ review, restaurantName }: { review: GuestReview; restaurantName: string }) {
-  if (!review.open) return null;
-  return <ReviewDialog review={review} restaurantName={restaurantName} />;
+  return (
+    <>
+      {review.open ? <ReviewDialog review={review} restaurantName={restaurantName} /> : null}
+      {review.asking ? <PostedAsk review={review} /> : null}
+    </>
+  );
+}
+
+/**
+ * Asked when the guest comes back from Google: opening the page proves nothing, so the owner only hears "posted" if the guest says so. Closing it (Escape) counts as
+ * "not yet", and the answer is the guest's own word, never Google's.
+ */
+function PostedAsk({ review }: { review: GuestReview }) {
+  const { t } = useLocale();
+  return (
+    <EntDialog
+      open
+      title={t('guestReview.ask.title')}
+      onClose={() => review.answer(false)}
+      data-testid="review-ask"
+      actions={
+        <>
+          <EntButton variant="text" onClick={() => review.answer(false)} sx={{ minHeight: px44 }} data-testid="review-ask-no">
+            {t('guestReview.ask.no')}
+          </EntButton>
+          <EntButton onClick={() => review.answer(true)} sx={{ minHeight: px44 }} data-testid="review-ask-yes">
+            {t('guestReview.ask.yes')}
+          </EntButton>
+        </>
+      }
+    >
+      <p className="m-0 text-m3-body-large text-on-surface">{t('guestReview.ask.body')}</p>
+    </EntDialog>
+  );
 }
 
 function ReviewDialog({ review, restaurantName }: { review: GuestReview; restaurantName: string }) {

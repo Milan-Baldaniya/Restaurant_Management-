@@ -155,6 +155,14 @@ const reviews: GuestReviewService = {
       /* the guest is already on Google; a missed tap record is not worth interrupting them */
     }
   },
+
+  async markPostedGoogle(_restaurant, reviewId) {
+    try {
+      await callRpc('guest_review_posted_google', { p_review: reviewId, p_guest_key: getGuestKey() });
+    } catch {
+      /* the answer is a courtesy to the owner; losing it is not worth an error */
+    }
+  },
 };
 
 export const supabaseServices: Services = {

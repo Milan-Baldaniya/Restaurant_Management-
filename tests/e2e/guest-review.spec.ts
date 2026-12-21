@@ -77,6 +77,21 @@ test('rate, send, thank you, then the Google button opens Google and the owner s
   await expect(page.getByTestId('review-card')).toContainText('4');
   await expect(page.getByTestId('review-card-change')).toBeVisible();
 
+  // Opening Google proves nothing, so coming back asks. (A real phone hides the tab while Google is open; the test hides and shows it by hand.)
+  await expect(page.getByTestId('review-ask')).toHaveCount(0);
+  await page.evaluate(() => {
+    const set = (state: string) => {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    set('hidden');
+    set('visible');
+  });
+  await expect(page.getByTestId('review-ask')).toBeVisible();
+  await page.getByTestId('review-ask-yes').click();
+  await expect(page.getByTestId('review-card-posted')).toBeVisible();
+  await expect(page.getByTestId('review-card-google')).toHaveCount(0);
+
   // The owner sees it, with the table, and that Google was opened.
   const admin = await context.newPage();
   await signInAs(admin, 'owner');
@@ -86,7 +101,9 @@ test('rate, send, thank you, then the Google button opens Google and the owner s
   await expect(row).toBeVisible();
   await expect(row).toContainText('Tester');
   await expect(row).toContainText(/5/);
-  await expect(row.getByTestId('review-google')).toBeVisible();
+  // It opened Google and said it posted: the owner sees it as the guest's own word, not as Google's.
+  await expect(row.getByTestId('review-google')).toHaveAttribute('data-state', 'posted');
+  await expect(row.getByTestId('review-google')).toContainText('Says posted');
 });
 
 test('a second try right after is the same review, not a second one; it can be changed', async ({ page }) => {
@@ -106,24 +123,29 @@ test('a second try right after is the same review, not a second one; it can be c
 
 test('sending without a star says so', async ({ page }) => {
   await openMenu(page);
-  await page.getByTestId('more-menu').click();
-  await page.getByTestId('rate-us').click();
+  await page.getByTestId('review-button').click();
   await expect(page.getByTestId('review-sheet')).toBeVisible();
   await page.getByTestId('review-send').click();
   await expect(page.getByTestId('review-error')).toBeVisible();
 });
 
-test('the Rate us row is in the three-dot menu, also on the Free menu', async ({ page }) => {
+test('the star in the top bar is there on the Free menu too, takes the place of the search button, and the search bar sits under the bar', async ({ page }) => {
   await openMenu(page, '/r/demo-menu?menu=v2&table=5');
-  await page.getByTestId('more-menu').click();
-  await expect(page.getByTestId('rate-us')).toBeVisible();
+  await expect(page.getByTestId('review-button')).toBeVisible();
+  await expect(page.getByTestId('search-toggle')).toHaveCount(0);
+  const bar = (await page.getByTestId('menu-top-bar').boundingBox())!;
+  const search = (await page.getByTestId('search-row').boundingBox())!;
+  expect(search.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  const star = (await page.getByTestId('review-button').boundingBox())!;
+  expect(star.width).toBeGreaterThanOrEqual(44);
+  expect(star.height).toBeGreaterThanOrEqual(44);
+  await expectNoHorizontalOverflow(page);
 });
 
 test('no table in the link: no rating is offered', async ({ page }) => {
   await openMenu(page, '/r/demo?menu=v2');
   await expect(page.getByTestId('review-card')).toHaveCount(0);
-  await page.getByTestId('more-menu').click();
-  await expect(page.getByTestId('rate-us')).toHaveCount(0);
+  await expect(page.getByTestId('review-button')).toHaveCount(0);
 });
 
 for (const appearance of ['light', 'dark'] as const) {
@@ -141,6 +163,8 @@ for (const appearance of ['light', 'dark'] as const) {
     await page.getByTestId('review-card-stars-3').click();
     await expect(page.getByTestId('review-sheet')).toBeVisible();
     await settle(page);
+    // The dialog fades in: measure the colours once it has stopped, not halfway.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
     expect(await serious(), 'the sheet').toEqual([]);
   });
 }

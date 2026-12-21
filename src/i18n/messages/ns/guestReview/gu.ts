@@ -8,6 +8,7 @@ const gu: typeof en = {
     change: 'બદલો',
     starsGroup: 'તમારું રેટિંગ',
     star: '5 માંથી {count} તારા',
+    posted: 'તમે Google પર રિવ્યૂ મૂક્યો. આભાર!',
   },
   sheet: {
     title: '{name} ને રેટિંગ આપો',
@@ -30,6 +31,12 @@ const gu: typeof en = {
     googleHint: 'Google ખુલશે. અમે તમારી ટિપ્પણી કૉપી કરી દઈએ છીએ, ત્યાં પેસ્ટ કરો.',
     copied: 'ટિપ્પણી કૉપી થઈ. Google પર પેસ્ટ કરો.',
     done: 'થઈ ગયું',
+  },
+  ask: {
+    title: 'શું તમે Google પર રિવ્યૂ મૂક્યો?',
+    body: 'અમને ફક્ત એટલી ખબર છે કે તમે Google ખોલ્યું. કહો, રિવ્યૂ મૂક્યો કે નહીં.',
+    yes: 'હા, મૂક્યો',
+    no: 'હજુ નહીં',
   },
   errors: {
     invalid: 'પહેલા તારા પસંદ કરો.',

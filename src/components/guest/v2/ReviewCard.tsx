@@ -28,9 +28,14 @@ export function ReviewCard({ review }: { review: GuestReview }) {
                   {t('guestReview.card.rated', { count: stored.rating })}
                 </h2>
                 <StarRating value={stored.rating} label={t('guestReview.card.star', { count: stored.rating })} size={28} testId="review-card-stars" />
+                {stored.googlePosted ? (
+                  <p className="m-0 text-m3-body-medium text-[color:var(--menu-ink-muted)]" data-testid="review-card-posted">
+                    {t('guestReview.card.posted')}
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                {review.googleUrl ? (
+                {review.googleUrl && !stored.googlePosted ? (
                   <MenuButton onClick={() => void review.openGoogle()} data-testid="review-card-google">
                     {t('guestReview.done.google')}
                   </MenuButton>

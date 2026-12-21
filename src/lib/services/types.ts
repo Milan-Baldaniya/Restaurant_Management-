@@ -360,6 +360,8 @@ export interface GuestReviewService {
   submit(restaurant: RestaurantInfo, input: GuestReviewInput): Promise<SubmitReviewResult>;
   /** Records that the guest opened Google's review page (never that they posted: only the guest and Google know that). */
   markOpenedGoogle(restaurant: RestaurantInfo, reviewId: string): Promise<void>;
+  /** The guest's own answer to "Did you post it on Google?" after coming back. It is their word, not Google's, and the back office says so. */
+  markPostedGoogle(restaurant: RestaurantInfo, reviewId: string): Promise<void>;
 }
 
 /** What the current restaurant's backend can really do, so the UI only offers what works. */
@@ -478,6 +480,8 @@ export interface AdminReview {
   reviewedAt: string;
   /** ISO time the guest opened Google's review page, or null. */
   googleOpenedAt: string | null;
+  /** ISO time the guest said they posted it on Google (their own word), or null. */
+  googlePostedAt: string | null;
 }
 
 /** What the owner can write. A guest row takes only `ownerNote`; a manual row takes everything. */

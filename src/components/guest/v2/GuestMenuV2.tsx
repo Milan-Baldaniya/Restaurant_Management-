@@ -87,14 +87,8 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
   const withPopular = ready && showsPopular(popular.length, searching);
   const showTabs = ready && !searching && showsDietTabs(kinds);
 
-  // Search: a row under the offer strip. Closing it (the toggle, Escape) clears what was typed, so no filter stays on that the guest can no longer see.
-  const [searchOpen, setSearchOpen] = React.useState(false);
-  const searchToggleRef = React.useRef<HTMLButtonElement>(null);
+  // Search: a bar that is always there, right under the top bar (it used to be a button that opened a row). Escape or the clear button empties it.
   const searchId = React.useId();
-  const closeSearch = () => {
-    setSearchOpen(false);
-    setSearch('');
-  };
   // The diet tabs are not shown beside the results, so a diet chosen before the search would filter them unseen: typing a search puts the diet back on All.
   const changeSearch = (value: string) => {
     setSearch(value);
@@ -105,7 +99,7 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
   const contentRef = React.useRef<HTMLDivElement>(null);
   const scrollToTitle = React.useRef(false);
   const selectTab = (id: string) => {
-    if (searching) closeSearch();
+    if (searching) setSearch('');
     scrollToTitle.current = true;
     if (id === POPULAR_ID) {
       setPopularChosen(true);
@@ -154,10 +148,6 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
         widthClass={widthClass}
         cartCount={cart.count}
         cartHref={cartHref}
-        searchOpen={searchOpen}
-        searchPanelId={searchId}
-        onToggleSearch={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-        searchToggleRef={searchToggleRef}
         onRateUs={review.available ? () => review.start() : undefined}
       />
 
@@ -165,20 +155,10 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
         {/* The order panel is only beside the menu of a restaurant that takes orders: a Free menu is one column, the whole width of the page. */}
         <div className={`grid gap-6 ${ordering ? 'm3-large:grid-cols-[minmax(0,1100px)_22rem] m3-large:gap-8 m3-large:pe-8' : ''}`}>
           <main id="main" className={`min-w-0 ${ordering && cart.count > 0 ? 'pb-28' : 'pb-12'}`}>
-            {/* The offer strip, the search row, the band and the title arrive together with the dishes (the loader stands in until then), so nothing already on the screen is pushed down. */}
-            {ready ? <OfferLine offers={offers} categories={categories} ordering={ordering} /> : null}
+            {/* The search bar, the offer strip, the band and the title arrive together with the dishes (the loader stands in until then), so nothing already on the screen is pushed down. */}
+            {ready ? <SearchRow id={searchId} value={search} onChange={changeSearch} /> : null}
 
-            {ready && searchOpen ? (
-              <SearchRow
-                id={searchId}
-                value={search}
-                onChange={changeSearch}
-                onClose={() => {
-                  closeSearch();
-                  searchToggleRef.current?.focus();
-                }}
-              />
-            ) : null}
+            {ready ? <OfferLine offers={offers} categories={categories} ordering={ordering} /> : null}
 
             {hasMenu ? <CategoryBand categories={categories} withPopular={withPopular} activeId={view.tabId ?? undefined} onSelect={selectTab} onHeight={setBandHeight} /> : null}
 

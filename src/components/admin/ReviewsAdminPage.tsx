@@ -154,7 +154,7 @@ export function ReviewsAdminPage() {
             <dl className="m-0 grid grid-cols-2 gap-3 m3-medium:gap-4 m3-expanded:grid-cols-4">
               <StatCard id="average" label={t('adminReviews.stats.average')} value={stats.average === null ? t('adminReviews.stats.none') : number(stats.average)} note={t('adminReviews.stats.averageNote')} />
               <StatCard id="total" label={t('adminReviews.stats.total')} value={number(stats.total)} note={t('adminReviews.stats.totalNote')} />
-              <StatCard id="opened" label={t('adminReviews.stats.opened')} value={number(stats.opened)} note={t('adminReviews.stats.openedNote')} />
+              <StatCard id="opened" label={t('adminReviews.stats.opened')} value={number(stats.opened)} note={t('adminReviews.stats.openedNote', { posted: number(stats.posted) })} />
               <StatCard id="week" label={t('adminReviews.stats.week')} value={number(stats.lastWeek)} note={t('adminReviews.stats.weekNote')} />
             </dl>
           </section>
@@ -220,10 +220,12 @@ export function ReviewsAdminPage() {
                         <EntIcon name="schedule" size={16} />
                         {stamp(r.reviewedAt)}
                       </span>
-                      {r.googleOpenedAt ? (
-                        <span className="inline-flex items-center gap-1 text-primary" data-testid="review-google">
-                          <EntIcon name="open_in_new" size={16} />
-                          {t('adminReviews.row.openedGoogle', { time: clock(r.googleOpenedAt) })}
+                      {r.googlePostedAt || r.googleOpenedAt ? (
+                        <span className={`inline-flex items-center gap-1 ${r.googlePostedAt ? 'text-primary' : ''}`} data-testid="review-google" data-state={r.googlePostedAt ? 'posted' : 'opened'}>
+                          <EntIcon name={r.googlePostedAt ? 'check_circle' : 'open_in_new'} size={16} />
+                          {r.googlePostedAt
+                            ? t('adminReviews.row.postedGoogle', { time: clock(r.googlePostedAt) })
+                            : t('adminReviews.row.openedGoogle', { time: clock(r.googleOpenedAt as string) })}
                         </span>
                       ) : null}
                       {r.source === 'manual' ? <span data-testid="review-manual">{t('adminReviews.row.manual')}</span> : null}

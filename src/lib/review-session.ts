@@ -11,6 +11,10 @@ export interface StoredReview {
   at: number;
   /** The guest opened Google's review page from this device. */
   googleOpened: boolean;
+  /** The guest said they posted it. */
+  googlePosted: boolean;
+  /** The guest has answered "Did you post it?" for the last time they opened Google (so it is asked once per visit to Google). */
+  googleAnswered: boolean;
 }
 
 export const REVIEW_MEMORY_MS = 12 * 60 * 60 * 1000;
@@ -25,7 +29,7 @@ export function readStoredReview(slug: string, now = Date.now()): StoredReview |
     const valid =
       typeof value.id === 'string' && Number.isInteger(value.rating) && (value.rating as number) >= 1 && (value.rating as number) <= 5 && typeof value.at === 'number' && typeof value.comment === 'string';
     if (!valid || now - (value.at as number) >= REVIEW_MEMORY_MS) return null;
-    return { id: value.id as string, rating: value.rating as number, comment: value.comment as string, at: value.at as number, googleOpened: value.googleOpened === true };
+    return { id: value.id as string, rating: value.rating as number, comment: value.comment as string, at: value.at as number, googleOpened: value.googleOpened === true, googlePosted: value.googlePosted === true, googleAnswered: value.googleAnswered !== false };
   } catch {
     return null;
   }
