@@ -24,10 +24,11 @@ export interface RestaurantRow {
   pincode: string | null;
   fssai_number: string | null;
   invoice_prefix: string;
+  google_review_url: string | null;
 }
 
 export const RESTAURANT_COLUMNS =
-  'id, name, slug, logo_url, is_active, brand_seed, currency, tax_rate_bps, enabled_locales, default_locale, timezone, require_table_token, plan, legal_name, gstin, address_line, city, state, pincode, fssai_number, invoice_prefix';
+  'id, name, slug, logo_url, is_active, brand_seed, currency, tax_rate_bps, enabled_locales, default_locale, timezone, require_table_token, plan, legal_name, gstin, address_line, city, state, pincode, fssai_number, invoice_prefix, google_review_url';
 
 export const toRestaurantFromRow = (r: RestaurantRow): RestaurantInfo => ({
   id: r.id,
@@ -41,6 +42,7 @@ export const toRestaurantFromRow = (r: RestaurantRow): RestaurantInfo => ({
   brandSeed: r.brand_seed,
   plan: r.plan,
   features: { ordering: r.plan === 'pro' },
+  googleReviewUrl: r.google_review_url,
 });
 
 export const toSettings = (r: RestaurantRow): RestaurantSettings => ({
@@ -62,4 +64,5 @@ export const toSettings = (r: RestaurantRow): RestaurantSettings => ({
   pincode: r.pincode,
   fssaiNumber: r.fssai_number,
   invoicePrefix: r.invoice_prefix,
+  googleReviewUrl: r.google_review_url,
 });

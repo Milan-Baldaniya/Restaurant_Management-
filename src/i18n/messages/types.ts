@@ -19,6 +19,8 @@ import type adminCatalog from './ns/adminCatalog/en';
 import type adminVenue from './ns/adminVenue/en';
 import type adminOrders from './ns/adminOrders/en';
 import type adminInvoices from './ns/adminInvoices/en';
+import type adminReviews from './ns/adminReviews/en';
+import type guestReview from './ns/guestReview/en';
 import type guestPortal from './ns/guestPortal/en';
 import type guestMenuV2 from './ns/guestMenuV2/en';
 import type guestDishSheet from './ns/guestDishSheet/en';
@@ -48,6 +50,8 @@ export interface Messages {
   adminVenue: typeof adminVenue;
   adminOrders: typeof adminOrders;
   adminInvoices: typeof adminInvoices;
+  adminReviews: typeof adminReviews;
+  guestReview: typeof guestReview;
   guestPortal: typeof guestPortal;
   guestMenuV2: typeof guestMenuV2;
   guestDishSheet: typeof guestDishSheet;

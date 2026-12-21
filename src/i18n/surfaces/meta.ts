@@ -12,8 +12,8 @@ export const BASE_NAMESPACES: readonly Namespace[] = ['common', 'theme', 'dietar
 
 /** Every namespace the code of a surface uses, base ones included. */
 export const SURFACE_NAMESPACES: Record<Surface, readonly Namespace[]> = {
-  guest: ['common', 'theme', 'dietary', 'ticket', 'entry', 'customer', 'menu', 'cart', 'order', 'orders', 'waiter', 'guestPortal', 'guestMenuV2', 'guestDishSheet', 'notFound'],
-  admin: ['common', 'theme', 'dietary', 'ticket', 'hub', 'signIn', 'menu', 'cart', 'order', 'adminShell', 'adminCatalog', 'adminVenue', 'adminOrders', 'adminInvoices', 'guestPortal', 'adminLibrary', 'platform', 'account', 'credentials'],
+  guest: ['common', 'theme', 'dietary', 'ticket', 'entry', 'customer', 'menu', 'cart', 'order', 'orders', 'waiter', 'guestReview', 'guestPortal', 'guestMenuV2', 'guestDishSheet', 'notFound'],
+  admin: ['common', 'theme', 'dietary', 'ticket', 'hub', 'signIn', 'menu', 'cart', 'order', 'adminShell', 'adminCatalog', 'adminVenue', 'adminOrders', 'adminInvoices', 'adminReviews', 'guestPortal', 'adminLibrary', 'platform', 'account', 'credentials'],
   kitchen: ['common', 'theme', 'dietary', 'ticket', 'menu', 'cart', 'order', 'kds', 'guestPortal'],
   platform: ['common', 'theme', 'dietary', 'ticket', 'signIn', 'menu', 'adminShell', 'adminCatalog', 'adminVenue', 'platform', 'account', 'credentials'],
   auth: ['common', 'theme', 'dietary', 'ticket', 'hub', 'signIn', 'adminVenue', 'platform', 'account', 'credentials'],

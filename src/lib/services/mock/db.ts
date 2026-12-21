@@ -5,8 +5,9 @@
 import { isCombo, linkedItemIds } from '@/lib/menu/links';
 import { computeTotals } from '@/lib/pricing';
 import type { AdminTable, MenuCategory, MenuItem, Offer, Order, OrderLine, OrderStatus, RestaurantSettings, StaffMember, WaiterCall } from '../types';
-import { DEMO_COMBO_CATEGORY, DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
+import { DEMO_COMBO_CATEGORY, DEMO_GOOGLE_REVIEW_URL, DEMO_MENU, DEMO_OFFERS, DEMO_SHOWCASE_OFFER, DEMO_SLUG, DEMO_TABLE_COUNT, demoTable } from './demo-data';
 import { UNDATED } from './offers';
+import { seedReviews, type StoredReview } from './review-seed';
 import { DEMO_DB_EVENT, DEMO_DB_KEY, subscribeDb } from '@/lib/demo/events';
 
 // The subscription lives in lib/demo/events.ts (the back-office hooks use it without loading this file); re-exported for this file's own importers.
@@ -26,7 +27,7 @@ export interface StoredOrder {
  * "Combos" category with the showcase combo and the unlisted papad it uses (docs/menu/combo-spec.md).
  * A returning browser is upgraded in place on its next read (the upgrade function below): nothing it holds is thrown away.
  */
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 export interface DemoDb {
   /** `DB_VERSION` when it was saved. Missing (read as 1) in a database saved before the stamp existed. */
@@ -38,6 +39,8 @@ export interface DemoDb {
   staff: StaffMember[];
   orders: StoredOrder[];
   waiterCalls: WaiterCall[];
+  /** Guest ratings and the owner's own entries (reviews.ts). */
+  reviews: StoredReview[];
 }
 
 const KEY = DEMO_DB_KEY;
@@ -134,6 +137,7 @@ function seedSettings(): DemoDb['settings'] {
     pincode: '395001',
     fssaiNumber: '12345678901234',
     invoicePrefix: 'INV',
+    googleReviewUrl: DEMO_GOOGLE_REVIEW_URL,
   };
 }
 
@@ -156,6 +160,7 @@ function defaults(): DemoDb {
     ],
     orders: buildSeedOrders(now),
     waiterCalls: [],
+    reviews: seedReviews(now),
   };
 }
 
@@ -215,6 +220,7 @@ function upgradeOffer(offer: Offer): Offer {
  *  - every offer gets its offer fields, always (see `upgradeOffer`), and a database saved before version 3 also gets the demo's automatic showcase offer,
  *    once, unless an offer with its code is there already. The visitor's own offers (and a WELCOME10 they deleted) are left as they are;
  *  - a database saved before version 4 also gets the "Combos" category with the showcase combo and its unlisted papad, once (see `withShowcaseCombo`).
+ *  - a database saved before version 5 also gets the demo's starting reviews, once (see `seedReviews`).
  */
 function upgrade(stored: DemoDb): DemoDb {
   const version = typeof stored.version === 'number' ? stored.version : 1;
@@ -242,7 +248,7 @@ export function readDb(): DemoDb {
         mobile: member.mobile ?? null,
         loginId: member.loginId ?? member.email ?? member.mobile ?? '',
       }));
-      let db: DemoDb = { ...stored, settings: { ...seedSettings(), ...stored.settings }, staff };
+      let db: DemoDb = { ...stored, settings: { ...seedSettings(), ...stored.settings }, staff, reviews: stored.reviews ?? seedReviews(Date.now()) };
       try {
         db = upgrade(db);
       } catch {

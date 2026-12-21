@@ -8,6 +8,7 @@ const en = {
     invoices: 'Invoices',
     menu: 'Menu',
     offers: 'Offers',
+    reviews: 'Reviews',
     tables: 'Tables',
     staff: 'Staff',
     activity: 'Activity',

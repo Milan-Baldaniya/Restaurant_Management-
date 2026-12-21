@@ -53,6 +53,7 @@ export function TopBar({
   searchPanelId,
   onToggleSearch,
   searchToggleRef,
+  onRateUs,
 }: {
   entry: GuestEntry;
   ordering: boolean;
@@ -65,6 +66,8 @@ export function TopBar({
   searchPanelId: string;
   onToggleSearch: () => void;
   searchToggleRef: React.Ref<HTMLButtonElement>;
+  /** Opens the rating sheet from the three-dot menu. Missing: the restaurant has no reviews, or the guest did not scan a table. */
+  onRateUs?: () => void;
 }) {
   const { t, number } = useLocale();
   const { restaurant, table } = entry;
@@ -116,7 +119,7 @@ export function TopBar({
               ) : null}
             </Link>
           ) : null}
-          <MoreMenu restaurant={restaurant} table={table} ordering={ordering} />
+          <MoreMenu restaurant={restaurant} table={table} ordering={ordering} onRateUs={onRateUs} />
         </div>
       </div>
     </header>

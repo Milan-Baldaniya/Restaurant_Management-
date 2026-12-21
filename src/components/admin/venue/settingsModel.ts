@@ -2,6 +2,7 @@
 // pass before it can be saved, how it turns into the settings the service stores, and whether it differs from what is stored.
 //
 // The rules repeat the ones the database enforces, so the screen can say what is wrong in friendly words before anything is sent.
+import { normalizeGoogleReviewLink } from '@/lib/reviews/google-link';
 import { BRAND_SEED, isSeedHex } from '@/design-system/theme/seed-presets';
 import type { Locale } from '@/i18n';
 import type { RestaurantSettings } from '@/lib/services/types';
@@ -36,10 +37,12 @@ export interface SettingsDraft {
   pincode: string;
   fssai: string;
   invoicePrefix: string;
+  /** What the owner pasted: a Place ID, or a Google review link. Saved as the one https link it stands for. */
+  googleLink: string;
 }
 
 /** Which fields cannot be saved as they stand. */
-export type DraftErrors = Partial<Record<'name' | 'brand' | 'gst' | 'gstin' | 'pincode' | 'fssai' | 'invoicePrefix', true>>;
+export type DraftErrors = Partial<Record<'name' | 'brand' | 'gst' | 'gstin' | 'pincode' | 'fssai' | 'invoicePrefix' | 'googleLink', true>>;
 
 /** The section each rule belongs to, so the navigation can point at the one that needs attention. */
 export const ERROR_SECTION: Record<keyof DraftErrors, SectionId> = {
@@ -50,6 +53,7 @@ export const ERROR_SECTION: Record<keyof DraftErrors, SectionId> = {
   pincode: 'business',
   fssai: 'business',
   invoicePrefix: 'business',
+  googleLink: 'general',
 };
 
 /** "5" or "12.5" as basis points (500, 1250), or null when it is not a rate from 0 to 28 with at most two decimals. */
@@ -81,6 +85,7 @@ export function toDraft(s: RestaurantSettings): SettingsDraft {
     pincode: s.pincode ?? '',
     fssai: s.fssaiNumber ?? '',
     invoicePrefix: s.invoicePrefix || 'INV',
+    googleLink: s.googleReviewUrl ?? '',
   };
 }
 
@@ -96,6 +101,7 @@ export function validate(d: SettingsDraft): DraftErrors {
   if (!optional(d.pincode, PINCODE_PATTERN)) errors.pincode = true;
   if (!optional(d.fssai, FSSAI_PATTERN)) errors.fssai = true;
   if (!PREFIX_PATTERN.test(d.invoicePrefix.trim().toUpperCase())) errors.invoicePrefix = true;
+  if (!normalizeGoogleReviewLink(d.googleLink).ok) errors.googleLink = true;
   return errors;
 }
 
@@ -108,6 +114,7 @@ const orNull = (value: string) => value.trim() || null;
 
 /** The settings to save for a valid draft. `base` supplies what the form never edits (the address name of the guest link). */
 export function toSettings(d: SettingsDraft, base: RestaurantSettings): RestaurantSettings {
+  const google = normalizeGoogleReviewLink(d.googleLink);
   return {
     ...base,
     name: d.name.trim(),
@@ -127,6 +134,7 @@ export function toSettings(d: SettingsDraft, base: RestaurantSettings): Restaura
     pincode: orNull(d.pincode),
     fssaiNumber: orNull(d.fssai),
     invoicePrefix: d.invoicePrefix.trim().toUpperCase(),
+    googleReviewUrl: google.ok ? google.url : base.googleReviewUrl,
   };
 }
 
@@ -146,6 +154,7 @@ function canonical(d: SettingsDraft) {
     pincode: d.pincode.trim(),
     fssai: d.fssai.trim(),
     invoicePrefix: d.invoicePrefix.trim().toUpperCase(),
+    googleLink: d.googleLink.trim(),
   };
 }
 

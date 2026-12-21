@@ -4,7 +4,8 @@
 import { getGuestKey } from '@/lib/guest-session';
 import { toRestaurantFromRow, type RestaurantRow } from './restaurant';
 import type {
-  EntryResult, KnownOrder, MenuCategory, MenuService, Offer, Order, OrdersService, PlaceOrderResult, RestaurantInfo, Services, WaiterResult, WaiterService,
+  EntryResult, GuestReviewService, KnownOrder, MenuCategory, MenuService, Offer, Order, OrdersService, PlaceOrderResult, RestaurantInfo, Services, SubmitReviewResult,
+  WaiterResult, WaiterService,
 } from '../types';
 import { parseTableParam } from '@/lib/table-param';
 import { liveAdmin } from './admin';
@@ -127,10 +128,40 @@ const waiter: WaiterService = {
   },
 };
 
+// ── Reviews ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// The database checks the table (so only a guest who scanned a real table can rate), the length limits and the one-review-per-device rule.
+const reviews: GuestReviewService = {
+  async submit(restaurant, input): Promise<SubmitReviewResult> {
+    try {
+      const result = await callRpc<{ ok: true; id: string } | { ok: false; reason: 'invalid' | 'unavailable' | 'throttled' }>('guest_submit_review', {
+        p_restaurant: restaurant.id,
+        p_table: input.table.number,
+        p_guest_key: getGuestKey(),
+        p_rating: input.rating,
+        p_comment: input.comment.trim() || null,
+        p_name: input.name.trim() || null,
+        p_order: input.orderId ?? null,
+      });
+      return result.ok ? { ok: true, id: result.id } : { ok: false, reason: result.reason };
+    } catch {
+      return { ok: false, reason: 'network' };
+    }
+  },
+
+  async markOpenedGoogle(_restaurant, reviewId) {
+    try {
+      await callRpc('guest_review_opened_google', { p_review: reviewId, p_guest_key: getGuestKey() });
+    } catch {
+      /* the guest is already on Google; a missed tap record is not worth interrupting them */
+    }
+  },
+};
+
 export const supabaseServices: Services = {
   menu,
   orders,
   waiter,
+  reviews,
   kitchen: liveKitchen,
   admin: liveAdmin,
   capabilities: { specialInstructions: true, promoCodes: true, waiterCalls: true, anonymousOrders: true },

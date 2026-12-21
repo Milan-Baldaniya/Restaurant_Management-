@@ -16,6 +16,7 @@ export const SERVICES_SHAPE: Shape<Omit<Services, 'capabilities'>> = {
   menu: { resolveEntry: 'async', getMenu: 'async', getOffers: 'async' },
   orders: { placeOrder: 'async', getOrder: 'async', listOrders: 'async', watchOrders: 'sync' },
   waiter: { call: 'async' },
+  reviews: { submit: 'async', markOpenedGoogle: 'async' },
   kitchen: { watch: 'sync', setStatus: 'async', setHold: 'async', toggleChecked: 'async', acknowledgeWaiter: 'async' },
   admin: {
     invoices: { search: 'async', issue: 'async', forOrder: 'async', cancel: 'async' },
@@ -29,6 +30,7 @@ export const SERVICES_SHAPE: Shape<Omit<Services, 'capabilities'>> = {
     orders: { search: 'async' },
     audit: { list: 'async' },
     offers: { list: 'async', save: 'async', delete: 'async' },
+    reviews: { list: 'async', save: 'async', delete: 'async' },
     tables: { list: 'async', add: 'async', delete: 'async', setActive: 'async', rotate: 'async', setLabel: 'async' },
     staff: { list: 'async', invite: 'async', resetPassword: 'async', setRole: 'async', setActive: 'async' },
     settings: { get: 'async', save: 'async' },

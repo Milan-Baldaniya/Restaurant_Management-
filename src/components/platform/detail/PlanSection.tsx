@@ -13,7 +13,7 @@ import { Field } from '../fields';
 import { usePlatform } from '../PlatformProvider';
 import { BTN, ErrorNote, Panel, PlanChip, px44 } from '../ui';
 
-const FREE_ITEMS = ['menu', 'offers', 'tables', 'settings', 'activity'] as const;
+const FREE_ITEMS = ['menu', 'offers', 'reviews', 'tables', 'settings', 'activity'] as const;
 const PRO_ITEMS = ['everythingFree', 'orders', 'kitchen', 'invoices', 'staff', 'dashboard'] as const;
 const NAME_MAX = 40;
 

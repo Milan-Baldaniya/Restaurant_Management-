@@ -16,6 +16,9 @@ import { DEMO_MENU_SLUG, DEMO_SLUG, isDemoSlug } from '@/lib/demo/slugs';
 export { DEMO_MENU_SLUG, DEMO_SLUG, isDemoSlug };
 export const DEMO_TABLE_COUNT = 12;
 
+/** The demo's "Post on Google" target. A made-up Place ID: it opens Google's page, which does not know this restaurant (the demo is not on Google). */
+export const DEMO_GOOGLE_REVIEW_URL = 'https://search.google.com/local/writereview?placeid=ChIJdemoRestonuSpiceRoute01';
+
 export const DEMO_RESTAURANT: RestaurantInfo = {
   id: 'demo-restaurant',
   slug: DEMO_SLUG,
@@ -27,7 +30,8 @@ export const DEMO_RESTAURANT: RestaurantInfo = {
   enabledLocales: ['en', 'hi', 'gu'],
   brandSeed: null,
   plan: 'pro',
-  features: { ordering: true },
+  features: { ordering: true, reviews: true },
+  googleReviewUrl: DEMO_GOOGLE_REVIEW_URL,
 };
 
 /**
@@ -41,7 +45,7 @@ export const DEMO_MENU_RESTAURANT: RestaurantInfo = {
   name: 'Spice Route Menu',
   brandSeed: '#B4531A',
   plan: 'free',
-  features: { ordering: false },
+  features: { ordering: false, reviews: true },
 };
 
 export const demoTable = (number: number): TableRef => ({

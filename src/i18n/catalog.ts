@@ -107,6 +107,16 @@ export const CATALOG: Record<Namespace, Record<Locale, () => Promise<TreeModule>
     hi: () => import('./messages/ns/adminInvoices/hi'),
     gu: () => import('./messages/ns/adminInvoices/gu'),
   },
+  adminReviews: {
+    en: () => import('./messages/ns/adminReviews/en'),
+    hi: () => import('./messages/ns/adminReviews/hi'),
+    gu: () => import('./messages/ns/adminReviews/gu'),
+  },
+  guestReview: {
+    en: () => import('./messages/ns/guestReview/en'),
+    hi: () => import('./messages/ns/guestReview/hi'),
+    gu: () => import('./messages/ns/guestReview/gu'),
+  },
   guestPortal: {
     en: () => import('./messages/ns/guestPortal/en'),
     hi: () => import('./messages/ns/guestPortal/hi'),

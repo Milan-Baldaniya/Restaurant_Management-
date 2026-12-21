@@ -804,9 +804,9 @@ describe('multi-tenant database', { skip: ready ? false : 'e2e tenants not set u
   describe('modules: a restaurant has only the screens it was given', () => {
     const setModule = async (key, on) => assert.equal((await admin.from('restaurant_modules').update({ is_enabled: on }).eq('restaurant_id', BISTRO).eq('module_key', key)).error, null);
 
-    test('a pro restaurant starts with all ten modules, in the standard order, and cannot change them itself', async () => {
+    test('a pro restaurant starts with all eleven modules, in the standard order, and cannot change them itself', async () => {
       const { data } = await owner.from('restaurant_modules').select('module_key, is_enabled, sort_order').eq('restaurant_id', BISTRO).order('sort_order');
-      assert.deepEqual(data.map((m) => m.module_key), ['overview', 'orders', 'invoices', 'menu', 'offers', 'tables', 'staff', 'activity', 'settings', 'kitchen']);
+      assert.deepEqual(data.map((m) => m.module_key), ['overview', 'orders', 'invoices', 'menu', 'offers', 'reviews', 'tables', 'staff', 'activity', 'settings', 'kitchen']);
       assert.ok(data.every((m) => m.is_enabled));
       assert.ok((await owner.from('restaurant_modules').update({ is_enabled: false }).eq('restaurant_id', BISTRO)).error, 'no write access for the restaurant');
       assert.deepEqual((await cafeOwner.from('restaurant_modules').select('module_key').eq('restaurant_id', BISTRO)).data, [], 'another restaurant sees nothing');

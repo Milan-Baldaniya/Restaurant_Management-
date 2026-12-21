@@ -13,6 +13,7 @@ import { ReceiptDialog } from '@/components/restaurant/ReceiptDialog';
 import { FoodLoader } from '@/components/ui/FoodLoader';
 import { OrderingShell, TableBadge } from './OrderingShell';
 import { PortalSplash } from './PortalSplash';
+import { OrderReviewPrompt } from './v2/OrderReviewPrompt';
 import { useOrderingEntry } from './useOrderingEntry';
 
 const px44 = (theme: any) => theme.spacing(11);
@@ -95,6 +96,7 @@ export function SuccessPage() {
             </EntButton>
           </div>
           <EntButton component={Link} href={`/r/${slug}/orders`} variant="text" icon="list_alt" data-testid="my-orders" sx={{ alignSelf: 'flex-start', minHeight: px44 }}>{t('order.myOrders')}</EntButton>
+          {order.status === 'completed' ? <OrderReviewPrompt entry={entry} orderId={order.id} /> : null}
         </div>
 
         <div className="rounded-m3-xl bg-surface-container p-4 m3-medium:p-6">

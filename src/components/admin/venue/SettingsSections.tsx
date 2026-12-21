@@ -11,6 +11,7 @@ import { SettingsCard } from './SettingsCard';
 import type { DraftErrors, SettingsDraft } from './settingsModel';
 import { zoneOptions } from './timezones';
 import { copyText } from '@/lib/clipboard';
+import { normalizeGoogleReviewLink } from '@/lib/reviews/google-link';
 
 const px44 = (theme: any) => theme.spacing(11);
 const INTL_TAG: Record<Locale, string> = { en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN' };
@@ -28,6 +29,7 @@ export function GeneralSection({ draft, patch, errors, slug, onToast, children }
   const linkRef = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => setOrigin(window.location.origin), []);
   const guestLink = `${origin}/r/${slug}?menu=v2`;
+  const googleLink = normalizeGoogleReviewLink(draft.googleLink);
 
   const copyLink = async () => {
     if (await copyText(guestLink, linkRef.current)) {
@@ -67,6 +69,27 @@ export function GeneralSection({ draft, patch, errors, slug, onToast, children }
 
       <SettingsCard id="settings-logo" title={t('adminVenue.settings.logoTitle')}>
         <FileUploadDropzone label={t('adminVenue.settings.logoLabel')} shape="square" maxDimension={512} value={draft.logoUrl} onChange={(logoUrl) => patch({ logoUrl })} />
+      </SettingsCard>
+
+      <SettingsCard id="settings-google" title={t('adminVenue.settings.googleTitle')} body={t('adminVenue.settings.googleBody')}>
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="min-w-0 flex-1 basis-60">
+            <EntTextField
+              label={t('adminVenue.settings.googleLabel')}
+              value={draft.googleLink}
+              onChange={(e) => patch({ googleLink: e.target.value })}
+              error={!!errors.googleLink}
+              errorText={t('adminVenue.settings.googleInvalid')}
+              supportingText={t('adminVenue.settings.googleHint')}
+              slotProps={{ htmlInput: { inputMode: 'url', autoCapitalize: 'none', spellCheck: false, autoComplete: 'off', 'data-testid': 'google-link' } }}
+            />
+          </div>
+          {googleLink.ok && googleLink.url ? (
+            <EntButton variant="outlined" icon="open_in_new" onClick={() => window.open(googleLink.url as string, '_blank', 'noopener,noreferrer')} sx={{ minHeight: px44, marginBlockStart: 1 }} data-testid="google-link-test">
+              {t('adminVenue.settings.googleTest')}
+            </EntButton>
+          ) : null}
+        </div>
       </SettingsCard>
 
       {children}
@@ -267,7 +290,7 @@ export function SecuritySection({ draft, patch, savedZone }: SectionProps & { sa
   );
 }
 
-const FREE_ITEMS = ['menu', 'qr', 'offers', 'activity', 'settings'] as const;
+const FREE_ITEMS = ['menu', 'qr', 'offers', 'reviews', 'activity', 'settings'] as const;
 const PRO_ITEMS = ['ordering', 'waiter', 'orderHistory', 'invoices', 'kitchen', 'staff'] as const;
 
 type PlanItem = (typeof FREE_ITEMS)[number] | (typeof PRO_ITEMS)[number];

@@ -19,7 +19,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const ROLES = ['owner', 'manager', 'kitchen', 'waiter'];
-const MODULES = ['overview', 'orders', 'menu', 'offers', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
+const MODULES = ['overview', 'orders', 'menu', 'offers', 'reviews', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
 
 function loadEnv() {
   const out = {};

@@ -6,10 +6,11 @@ import cart from '../messages/ns/cart/hi';
 import order from '../messages/ns/order/hi';
 import orders from '../messages/ns/orders/hi';
 import waiter from '../messages/ns/waiter/hi';
+import guestReview from '../messages/ns/guestReview/hi';
 import guestPortal from '../messages/ns/guestPortal/hi';
 import guestMenuV2 from '../messages/ns/guestMenuV2/hi';
 import guestDishSheet from '../messages/ns/guestDishSheet/hi';
 
-const trees = { entry, customer, cart, order, orders, waiter, guestPortal, guestMenuV2, guestDishSheet };
+const trees = { entry, customer, cart, order, orders, waiter, guestReview, guestPortal, guestMenuV2, guestDishSheet };
 
 export default trees;

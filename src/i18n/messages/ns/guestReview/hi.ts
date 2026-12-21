@@ -1,0 +1,49 @@
+import type en from './en';
+
+const hi: typeof en = {
+  card: {
+    title: 'आपका खाना कैसा लगा?',
+    hint: 'रेटिंग देने के लिए तारे पर टैप करें',
+    rated: 'आपने 5 में से {count} तारे दिए',
+    change: 'बदलें',
+    starsGroup: 'आपकी रेटिंग',
+    star: '5 में से {count} तारे',
+  },
+  sheet: {
+    title: '{name} को रेटिंग दें',
+    commentLabel: 'कुछ और बताएँ (वैकल्पिक)',
+    nameLabel: 'आपका नाम (वैकल्पिक)',
+    send: 'भेजें',
+    close: 'बंद करें',
+  },
+  ratings: {
+    one: 'खराब',
+    two: 'ठीक-ठाक',
+    three: 'अच्छा',
+    four: 'बहुत अच्छा',
+    five: 'शानदार',
+  },
+  done: {
+    title: 'धन्यवाद!',
+    body: 'आपकी रेटिंग से {name} को बेहतर बनने में मदद मिलती है।',
+    google: 'Google पर भी लिखें',
+    googleHint: 'Google खुलेगा। हम आपकी टिप्पणी कॉपी कर देते हैं, वहाँ पेस्ट कर दें।',
+    copied: 'टिप्पणी कॉपी हो गई। Google पर पेस्ट करें।',
+    done: 'हो गया',
+  },
+  errors: {
+    invalid: 'पहले तारे चुनें।',
+    throttled: 'आप आज इस रेस्टोरेंट को रेटिंग दे चुके हैं।',
+    unavailable: 'अभी रेटिंग उपलब्ध नहीं है।',
+    network: 'भेज नहीं सके। इंटरनेट जाँचकर फिर कोशिश करें।',
+  },
+  more: {
+    rateUs: 'हमें रेटिंग दें',
+  },
+  success: {
+    title: 'खाना कैसा लगा?',
+    action: 'हमें रेटिंग दें',
+  },
+};
+
+export default hi;

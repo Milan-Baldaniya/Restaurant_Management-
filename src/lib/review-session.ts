@@ -1,0 +1,41 @@
+// What this device remembers of the rating it gave a restaurant, so the menu says "You rated us 4 out of 5" instead of asking again. It matches the
+// database's own rule (one review per device per restaurant per 12 hours): after that the memory is dropped and the card asks again. localStorage can be
+// blocked or full; every read and write is guarded, and the menu works without it.
+
+export interface StoredReview {
+  id: string;
+  /** 1 to 5. */
+  rating: number;
+  comment: string;
+  /** When it was sent (ms). */
+  at: number;
+  /** The guest opened Google's review page from this device. */
+  googleOpened: boolean;
+}
+
+export const REVIEW_MEMORY_MS = 12 * 60 * 60 * 1000;
+
+const key = (slug: string) => `rm:v1:review:${slug}`;
+
+export function readStoredReview(slug: string, now = Date.now()): StoredReview | null {
+  try {
+    const raw = window.localStorage.getItem(key(slug));
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<StoredReview>;
+    const valid =
+      typeof value.id === 'string' && Number.isInteger(value.rating) && (value.rating as number) >= 1 && (value.rating as number) <= 5 && typeof value.at === 'number' && typeof value.comment === 'string';
+    if (!valid || now - (value.at as number) >= REVIEW_MEMORY_MS) return null;
+    return { id: value.id as string, rating: value.rating as number, comment: value.comment as string, at: value.at as number, googleOpened: value.googleOpened === true };
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredReview(slug: string, review: StoredReview | null): void {
+  try {
+    if (review) window.localStorage.setItem(key(slug), JSON.stringify(review));
+    else window.localStorage.removeItem(key(slug));
+  } catch {
+    /* storage blocked: the card simply asks again next visit */
+  }
+}

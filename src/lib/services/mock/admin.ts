@@ -3,9 +3,10 @@ import type { AdminService, ModuleConfig, ModuleKey } from '../types';
 import { adminCatalog } from './admin-catalog';
 import { adminInvoices } from './admin-invoices';
 import { adminOrders } from './admin-orders';
+import { adminReviews } from './reviews';
 import { adminVenue } from './admin-venue';
 
-const MODULE_ORDER: ModuleKey[] = ['overview', 'orders', 'invoices', 'menu', 'offers', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
+const MODULE_ORDER: ModuleKey[] = ['overview', 'orders', 'invoices', 'menu', 'offers', 'reviews', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
 
 /** The demo restaurant has every module, under the standard names. */
 const modules: AdminService['modules'] = {
@@ -24,4 +25,4 @@ const translation: AdminService['translation'] = {
   },
 };
 
-export const mockAdmin: AdminService = { ...adminCatalog, ...adminVenue, ...adminOrders, ...adminInvoices, modules, translation };
+export const mockAdmin: AdminService = { ...adminCatalog, ...adminVenue, ...adminOrders, ...adminInvoices, ...adminReviews, modules, translation };

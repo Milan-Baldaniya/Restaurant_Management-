@@ -4,9 +4,9 @@ import type { ModuleKey } from '@/lib/services/types';
 import type { Plan } from './types';
 
 /** Every module, in the standard order. */
-export const ALL_MODULES: readonly ModuleKey[] = ['overview', 'orders', 'invoices', 'menu', 'offers', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
+export const ALL_MODULES: readonly ModuleKey[] = ['overview', 'orders', 'invoices', 'menu', 'offers', 'reviews', 'tables', 'staff', 'activity', 'settings', 'kitchen'];
 
-const FREE_MODULES: readonly ModuleKey[] = ['menu', 'offers', 'tables', 'activity', 'settings'];
+const FREE_MODULES: readonly ModuleKey[] = ['menu', 'offers', 'reviews', 'tables', 'activity', 'settings'];
 
 /** The modules a plan switches on. */
 export function planModules(plan: Plan): readonly ModuleKey[] {

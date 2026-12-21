@@ -9,6 +9,7 @@ export const MODULE_CATALOG: Record<ModuleKey, { href: string; icon: string }> =
   invoices: { href: '/admin/invoices', icon: 'receipt' },
   menu: { href: '/admin/menu', icon: 'restaurant_menu' },
   offers: { href: '/admin/offers', icon: 'sell' },
+  reviews: { href: '/admin/reviews', icon: 'reviews' },
   tables: { href: '/admin/tables', icon: 'table_restaurant' },
   staff: { href: '/admin/staff', icon: 'group' },
   activity: { href: '/admin/activity', icon: 'history' },

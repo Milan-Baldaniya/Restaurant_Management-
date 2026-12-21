@@ -443,8 +443,8 @@ test('no basket of the dishes the end-to-end specs order changes by a single pai
 
 test('a fresh browser gets the stamped database with the showcase combo and everything else as before', () => {
   const db = readDb();
-  assert.equal(DB_VERSION, 4);
-  assert.deepEqual([db.version, stored().version], [4, 4]);
+  assert.equal(DB_VERSION, 5);
+  assert.deepEqual([db.version, stored().version], [5, 5]);
   const dishes = db.menu.flatMap((category) => category.items);
   assert.equal(dishes.length, 16);
   assert.deepEqual(dishes.filter((dish) => isCombo(dish)).map((dish) => dish.id), [DEMO_COMBO_ID]);

@@ -10,6 +10,7 @@ const hi: typeof en = {
     invoices: 'इनवॉइस',
     menu: 'मेन्यू',
     offers: 'ऑफ़र',
+    reviews: 'रिव्यू',
     tables: 'टेबल',
     staff: 'स्टाफ',
     activity: 'गतिविधि',

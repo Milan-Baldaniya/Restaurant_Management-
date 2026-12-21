@@ -23,8 +23,11 @@ import { PAGE_X, pageWidth } from './layout';
 import { MenuButton } from './MenuButton';
 import { POPULAR_ID, dietKinds, pageView, showsDietTabs, showsLibraryNote, showsPopular } from './menu-model';
 import { OfferLine } from './OfferLine';
+import { ReviewCard } from './ReviewCard';
+import { ReviewSheet } from './ReviewSheet';
 import { SearchRow } from './SearchRow';
 import { TopBar } from './TopBar';
+import { useGuestReview } from './useGuestReview';
 import { useMenuTheme } from './useMenuTheme';
 
 /** The band's height before it has been measured: 56 px. */
@@ -50,6 +53,7 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
   const { restaurant } = entry;
   const ordering = restaurant.features?.ordering !== false;
   useRestaurantTheming(restaurant);
+  const review = useGuestReview(entry);
 
   // Where the backend still identifies a guest by mobile number, they leave their details before the menu (only a menu that takes orders asks).
   const needsDetails = ordering && guestDetailsRequired(slug) && !readGuest();
@@ -154,6 +158,7 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
         searchPanelId={searchId}
         onToggleSearch={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
         searchToggleRef={searchToggleRef}
+        onRateUs={review.available ? () => review.start() : undefined}
       />
 
       <div className={`${widthClass} flex-1`}>
@@ -229,6 +234,8 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
                 {t('guestMenuV2.libraryNote')}
               </p>
             ) : null}
+
+            {hasMenu && review.available ? <ReviewCard review={review} /> : null}
           </main>
 
           {/* Wide screens: the order is docked beside the menu instead of a bar over it (the bar hides from 1200 px). */}
@@ -254,6 +261,8 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
       </div>
 
       {ordering ? <StickyCartBar href={cartHref} count={cart.count} total={pricing.totals.total} /> : null}
+
+      <ReviewSheet review={review} restaurantName={restaurant.name} />
 
       <DishSheet
         item={sheetItem}

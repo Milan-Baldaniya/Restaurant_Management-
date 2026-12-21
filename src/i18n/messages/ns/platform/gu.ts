@@ -53,6 +53,7 @@ const gu: typeof en = {
     items: {
       menu: 'મેનૂ',
       offers: 'ઑફર',
+      reviews: 'મહેમાનોના રિવ્યૂ',
       tables: 'QR કોડવાળા ટેબલ',
       settings: 'સેટિંગ',
       activity: 'પ્રવૃત્તિ લૉગ',
@@ -265,6 +266,7 @@ const gu: typeof en = {
       invoices: 'પૂરા થયેલા ઓર્ડરના GST ટેક્સ ઇન્વોઇસ',
       menu: 'ડિશ, શ્રેણીઓ અને ભાવ',
       offers: 'પ્રોમો કોડ અને ઑફર',
+      reviews: 'મહેમાનોનાં રેટિંગ અને Google રિવ્યૂ લિંક',
       tables: 'ટેબલ અને તેમના QR કોડ',
       staff: 'રેસ્ટોરન્ટની ટીમ અને તેમની ભૂમિકાઓ',
       activity: 'બૅક ઑફિસમાં થયેલા ફેરફારોનો લૉગ',

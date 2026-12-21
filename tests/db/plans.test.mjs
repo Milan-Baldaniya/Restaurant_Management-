@@ -40,9 +40,9 @@ describe('plans, the company portal and invoices', { skip: ready ? false : 'fixt
   });
 
   describe('the free plan: a menu and nothing else', () => {
-    test('has exactly the five menu modules, and the owner manages them', async () => {
+    test('has exactly the six menu modules, and the owner manages them', async () => {
       const { data } = await freeOwner.from('restaurant_modules').select('module_key, is_enabled, sort_order').eq('restaurant_id', FREE).order('sort_order');
-      assert.deepEqual(data.filter((m) => m.is_enabled).map((m) => m.module_key), ['menu', 'offers', 'tables', 'activity', 'settings']);
+      assert.deepEqual(data.filter((m) => m.is_enabled).map((m) => m.module_key), ['menu', 'offers', 'reviews', 'tables', 'activity', 'settings']);
       assert.equal((await freeOwner.from('categories').insert({ restaurant_id: FREE, name: 'Free Cat' })).error, null);
       await admin.from('categories').delete().eq('restaurant_id', FREE).eq('name', 'Free Cat');
       assert.equal((await rpc(freeOwner, 'tables_list', { p_restaurant: FREE })).error, null);
@@ -52,7 +52,7 @@ describe('plans, the company portal and invoices', { skip: ready ? false : 'fixt
       const entry = (await rpc(anon, 'guest_entry', { p_slug: 'e2e-free', p_table: 2 })).data;
       assert.equal(entry.status, 'ok');
       assert.equal(entry.restaurant.plan, 'free');
-      assert.deepEqual(entry.restaurant.features, { ordering: false });
+      assert.deepEqual(entry.restaurant.features, { ordering: false, reviews: true });
       assert.ok((await rpc(anon, 'guest_menu', { p_restaurant: FREE })).data.length > 0, 'the menu is there');
       const refused = (await rpc(anon, 'place_order', {
         p_restaurant: FREE, p_table: 2, p_lines: [{ itemId: freeDish, quantity: 1 }], p_instructions: '', p_promo: null, p_payment: 'cash',

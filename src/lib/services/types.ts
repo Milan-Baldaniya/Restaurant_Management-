@@ -23,7 +23,9 @@ export interface RestaurantInfo {
   /** `free` is a QR menu only; `pro` has everything. */
   plan: Plan;
   /** What the guest portal may offer here. Without `ordering` it shows the menu and nothing else. */
-  features: { ordering: boolean };
+  features: { ordering: boolean; /** Guests may rate the restaurant (the `reviews` module is on). */ reviews?: boolean };
+  /** Where "Post on Google" sends a guest: Google's own write-a-review page for this restaurant. `null` or missing: no Google button. */
+  googleReviewUrl?: string | null;
 }
 
 export type Plan = 'free' | 'pro';
@@ -339,6 +341,27 @@ export interface WaiterService {
   call(restaurant: RestaurantInfo, table: TableRef): Promise<WaiterResult>;
 }
 
+// ── Guest reviews ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface GuestReviewInput {
+  /** 1 to 5. */
+  rating: number;
+  comment: string;
+  name: string;
+  /** The table the guest scanned: a review needs a real one. */
+  table: TableRef;
+  /** The order this review is about, when the guest has one. */
+  orderId?: string | null;
+}
+
+export type SubmitReviewResult = { ok: true; id: string } | { ok: false; reason: 'invalid' | 'unavailable' | 'throttled' | 'network' };
+
+export interface GuestReviewService {
+  submit(restaurant: RestaurantInfo, input: GuestReviewInput): Promise<SubmitReviewResult>;
+  /** Records that the guest opened Google's review page (never that they posted: only the guest and Google know that). */
+  markOpenedGoogle(restaurant: RestaurantInfo, reviewId: string): Promise<void>;
+}
+
 /** What the current restaurant's backend can really do, so the UI only offers what works. */
 export interface ServiceCapabilities {
   /** Notes for the kitchen can be stored with the order. */
@@ -354,6 +377,8 @@ export interface Services {
   orders: OrdersService;
   /** `null` when the restaurant's backend has no waiter-call support yet. */
   waiter: WaiterService | null;
+  /** `null` when the restaurant's backend has no review support yet. */
+  reviews: GuestReviewService | null;
   kitchen: KitchenService;
   /** `null` until the restaurant's backend supports the admin tools (Phase 3 for live restaurants). */
   admin: AdminService | null;
@@ -433,6 +458,37 @@ export interface RestaurantSettings {
   fssaiNumber: string | null;
   /** 1 to 3 capital letters or digits that start every invoice number; "INV" by default. */
   invoicePrefix: string;
+  /** Google's write-a-review page for this restaurant (https), or null. Guests are sent here after rating. */
+  googleReviewUrl: string | null;
+}
+
+/** One guest rating, or one the owner added by hand (`source: 'manual'`). A guest's own stars and words are never edited. */
+export interface AdminReview {
+  id: string;
+  /** 1 to 5. */
+  rating: number;
+  comment: string | null;
+  guestName: string | null;
+  /** 0 is parcel; null for a manual entry. */
+  tableNumber: number | null;
+  source: 'guest' | 'manual';
+  /** Private to the back office. */
+  ownerNote: string | null;
+  /** ISO time the guest rated (or the time the owner gave a manual entry). */
+  reviewedAt: string;
+  /** ISO time the guest opened Google's review page, or null. */
+  googleOpenedAt: string | null;
+}
+
+/** What the owner can write. A guest row takes only `ownerNote`; a manual row takes everything. */
+export interface ReviewDraft {
+  /** Missing: a new manual entry. */
+  id?: string;
+  rating: number;
+  comment: string;
+  guestName: string;
+  reviewedAt: string;
+  ownerNote: string;
 }
 
 export interface AdminTable {
@@ -556,7 +612,7 @@ export interface StaffInvite {
 }
 
 /** The screens a restaurant can have. A "module" is one built screen; the kitchen display counts as one. */
-export type ModuleKey = 'overview' | 'orders' | 'invoices' | 'menu' | 'offers' | 'tables' | 'staff' | 'activity' | 'settings' | 'kitchen';
+export type ModuleKey = 'overview' | 'orders' | 'invoices' | 'menu' | 'offers' | 'reviews' | 'tables' | 'staff' | 'activity' | 'settings' | 'kitchen';
 
 /** One module as one restaurant has it. The platform operator decides which are on, in what order, and under what name. */
 export interface ModuleConfig {
@@ -664,6 +720,14 @@ export interface AdminService {
     /** Creates or replaces the offer with this code. `previousCode` is set when the code itself was edited. */
     save(restaurant: RestaurantInfo, offer: Offer, previousCode?: string): Promise<Offer[]>;
     delete(restaurant: RestaurantInfo, code: string): Promise<Offer[]>;
+  };
+
+  reviews: {
+    /** Newest first. */
+    list(restaurant: RestaurantInfo): Promise<AdminReview[]>;
+    /** Adds a manual entry, or changes one (all fields), or changes a guest's row (the note only). */
+    save(restaurant: RestaurantInfo, draft: ReviewDraft): Promise<AdminReview>;
+    delete(restaurant: RestaurantInfo, id: string): Promise<void>;
   };
 
   tables: {

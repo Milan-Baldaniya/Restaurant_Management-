@@ -33,7 +33,7 @@ const ICON = { minWidth: 0, color: 'm3.onSurfaceVariant' } as const;
  * The call to the waiter is the same call as the current menu's bell, with its 45 second wait; what it says (a snackbar, a line for screen readers) is drawn beside the menu
  * (`WaiterNotices`), because the menu closes when the row is pressed.
  */
-export function MoreMenu({ restaurant, table, ordering }: { restaurant: RestaurantInfo; table: TableRef | null; ordering: boolean }) {
+export function MoreMenu({ restaurant, table, ordering, onRateUs }: { restaurant: RestaurantInfo; table: TableRef | null; ordering: boolean; onRateUs?: () => void }) {
   const { t, locale, setLocale, allowed } = useLocale();
   const { prefs, setAppearance } = useAppTheme();
   const waiter = useWaiterCall(restaurant, ordering ? table : null);
@@ -68,6 +68,24 @@ export function MoreMenu({ restaurant, table, ordering }: { restaurant: Restaura
     </MenuItem>
   );
 
+  // "Rate us" is for every menu that has reviews on (a Free one too), so it stands outside the ordering block.
+  const rateRow = onRateUs ? (
+    <MenuItem
+      key="rate"
+      data-testid="rate-us"
+      onClick={() => {
+        close();
+        onRateUs();
+      }}
+      sx={ROW}
+    >
+      <ListItemIcon sx={ICON}>
+        <EntIcon name="star" size={24} />
+      </ListItemIcon>
+      <ListItemText>{t('guestReview.more.rateUs')}</ListItemText>
+    </MenuItem>
+  ) : null;
+
   const rows: React.ReactNode[] = [];
   if (ordering) {
     if (waiter.available) {
@@ -97,9 +115,10 @@ export function MoreMenu({ restaurant, table, ordering }: { restaurant: Restaura
         </ListItemIcon>
         <ListItemText>{t('menu.myOrders')}</ListItemText>
       </MenuItem>,
-      <Divider key="d-actions" sx={{ marginBlock: 2 }} />,
     );
   }
+  if (rateRow) rows.push(rateRow);
+  if (rows.length > 0) rows.push(<Divider key="d-actions" sx={{ marginBlock: 2 }} />);
   if (languages.length > 1) {
     rows.push(
       infoRow('h-language', 'translate', t('common.language')),

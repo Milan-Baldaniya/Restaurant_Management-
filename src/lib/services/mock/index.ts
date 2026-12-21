@@ -7,6 +7,7 @@ import { guestMenu } from './guest-menu';
 import { mockKitchen } from './kitchen';
 import { guestOffers } from './offers';
 import { mockOrders, mockWaiter } from './orders';
+import { mockGuestReviews } from './reviews';
 import { getDemoRestaurant } from './restaurant';
 
 // `parseTableParam` lives in lib/table-param.ts (the live service uses it without loading the demo); re-exported for this file's own importers.
@@ -41,6 +42,7 @@ export const mockServices: Services = {
   menu,
   orders: mockOrders,
   waiter: mockWaiter,
+  reviews: mockGuestReviews,
   kitchen: mockKitchen,
   admin: mockAdmin,
   capabilities: { specialInstructions: true, promoCodes: true, waiterCalls: true, anonymousOrders: true },

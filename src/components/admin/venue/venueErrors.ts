@@ -65,6 +65,8 @@ export function settingsErrorText(t: Translate, error: unknown): string {
       return t('adminVenue.settings.fssaiInvalid');
     case 'invoice-prefix-invalid':
       return t('adminVenue.settings.prefixInvalid');
+    case 'google-link-invalid':
+      return t('adminVenue.settings.googleInvalid');
   }
   switch (venueErrorCode(error)) {
     case VENUE_ERRORS.timezoneInvalid:

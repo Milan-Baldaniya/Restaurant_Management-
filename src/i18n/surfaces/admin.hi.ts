@@ -9,12 +9,13 @@ import adminCatalog from '../messages/ns/adminCatalog/hi';
 import adminVenue from '../messages/ns/adminVenue/hi';
 import adminOrders from '../messages/ns/adminOrders/hi';
 import adminInvoices from '../messages/ns/adminInvoices/hi';
+import adminReviews from '../messages/ns/adminReviews/hi';
 import guestPortal from '../messages/ns/guestPortal/hi';
 import adminLibrary from '../messages/ns/adminLibrary/hi';
 import platform from '../messages/ns/platform/hi';
 import account from '../messages/ns/account/hi';
 import credentials from '../messages/ns/credentials/hi';
 
-const trees = { hub, signIn, cart, order, adminShell, adminCatalog, adminVenue, adminOrders, adminInvoices, guestPortal, adminLibrary, platform, account, credentials };
+const trees = { hub, signIn, cart, order, adminShell, adminCatalog, adminVenue, adminOrders, adminInvoices, adminReviews, guestPortal, adminLibrary, platform, account, credentials };
 
 export default trees;

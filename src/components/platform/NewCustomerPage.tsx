@@ -40,7 +40,7 @@ type Errors = Partial<Record<'name' | 'slug' | 'ownerName' | 'ownerEmail' | 'pho
 /** The field each mistake belongs to, so the first one can take the keyboard. */
 const FIELD_ID: Record<keyof Errors, string> = { name: 'name', slug: 'slug', ownerName: 'owner-name', ownerEmail: 'owner-email', phone: 'phone' };
 
-const FREE_ITEMS = ['menu', 'offers', 'tables', 'settings', 'activity'] as const;
+const FREE_ITEMS = ['menu', 'offers', 'reviews', 'tables', 'settings', 'activity'] as const;
 const PRO_ITEMS = ['everythingFree', 'orders', 'kitchen', 'invoices', 'staff', 'dashboard'] as const;
 
 type Outcome = { kind: 'done'; made: NewCustomerResult } | { kind: 'partial'; made: PartialCustomer };

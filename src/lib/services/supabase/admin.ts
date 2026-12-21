@@ -7,13 +7,14 @@ import { LOCALES, type LocalizedText } from '@/i18n/types';
 import { hostLibraryPicture } from '@/lib/food-library/host-picture';
 import { keyOfLibraryPath } from '@/lib/food-library/library-image';
 import { isCategoryIcon } from '@/lib/menu/category-icons';
+import { normalizeGoogleReviewLink } from '@/lib/reviews/google-link';
 import { makeThumbBlob } from '@/lib/media/make-thumb';
 import { thumbPathOf } from '@/lib/media/thumb';
 import { DISH_BADGES } from '@/lib/menu/options';
 import { supabase } from '@/lib/supabase/client';
 import type {
-  AdminOverview, AdminService, AdminTable, AuditEntry, DishBadge, Invoice, InvoicePage, ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuImportResult, MenuItem, Offer, OrderFilters, OrderPage,
-  RestaurantInfo, RestaurantSettings, StaffCredentials, StaffInvite, StaffMember, TranslationStates, TranslationStatus,
+  AdminOverview, AdminReview, AdminService, AdminTable, AuditEntry, DishBadge, Invoice, InvoicePage, ItemOptionGroup, MenuBulkPatch, MenuCategory, MenuImportResult, MenuItem, Offer, OrderFilters, OrderPage,
+  RestaurantInfo, RestaurantSettings, ReviewDraft, StaffCredentials, StaffInvite, StaffMember, TranslationStates, TranslationStatus,
 } from '../types';
 import { aggregateStates, type StateRow } from '@/lib/translate/states';
 import { offerRuleFields, offerRuleFieldsOfRow, ruleColumns } from '../offer-fields';
@@ -555,6 +556,7 @@ const SETTINGS_ERRORS: [string, string][] = [
   ['restaurants_pincode_check', 'pincode-invalid'],
   ['restaurants_fssai_number_check', 'fssai-invalid'],
   ['restaurants_invoice_prefix_check', 'invoice-prefix-invalid'],
+  ['restaurants_google_review_url_check', 'google-link-invalid'],
   ['timezone-invalid', 'timezone-invalid'],
 ];
 
@@ -570,6 +572,8 @@ const settings: AdminService['settings'] = {
     if (!next.enabledLocales.includes('en') || !next.enabledLocales.includes(next.defaultLocale) || next.enabledLocales.some((l) => !LOCALES.includes(l))) {
       throw new ServiceError('languages-invalid');
     }
+    const googleLink = normalizeGoogleReviewLink(next.googleReviewUrl ?? '');
+    if (!googleLink.ok) throw new ServiceError('google-link-invalid');
     const { error, data } = await supabase
       .from('restaurants')
       .update({
@@ -590,6 +594,7 @@ const settings: AdminService['settings'] = {
         pincode: next.pincode?.trim() || null,
         fssai_number: next.fssaiNumber?.trim() || null,
         invoice_prefix: (next.invoicePrefix || 'INV').trim().toUpperCase(),
+        google_review_url: googleLink.url,
       })
       .eq('id', restaurant.id)
       .select(RESTAURANT_COLUMNS)
@@ -639,6 +644,54 @@ const invoices: AdminService['invoices'] = {
   cancel: (_restaurant, invoiceId, reason) => callRpc<Invoice>('invoice_cancel', { p_invoice: invoiceId, p_reason: reason }),
 };
 
+// ── Reviews ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Guest rows arrive through guest_submit_review; the owner adds manual rows and edits them. The database refuses to change what a guest wrote
+// (a guest row takes only the private note), so the screen can offer the same rule and the server still holds it.
+const REVIEW_COLUMNS = 'id, rating, comment, guest_name, table_number, source, owner_note, reviewed_at, google_opened_at';
+const toReview = (row: any): AdminReview => ({
+  id: String(row.id),
+  rating: row.rating,
+  comment: row.comment ?? null,
+  guestName: row.guest_name ?? null,
+  tableNumber: row.table_number ?? null,
+  source: row.source === 'manual' ? 'manual' : 'guest',
+  ownerNote: row.owner_note ?? null,
+  reviewedAt: row.reviewed_at,
+  googleOpenedAt: row.google_opened_at ?? null,
+});
+
+function checkedReview(draft: ReviewDraft) {
+  if (!Number.isInteger(draft.rating) || draft.rating < 1 || draft.rating > 5) throw new ServiceError('rating-invalid');
+  if (draft.comment.trim().length > 500 || draft.ownerNote.trim().length > 500) throw new ServiceError('comment-too-long');
+  if (draft.guestName.trim().length > 60) throw new ServiceError('name-too-long');
+  const at = new Date(draft.reviewedAt);
+  if (Number.isNaN(at.getTime()) || at.getTime() > Date.now() + 5 * 60_000) throw new ServiceError('date-invalid');
+  return { comment: draft.comment.trim() || null, guest_name: draft.guestName.trim() || null, owner_note: draft.ownerNote.trim() || null, reviewed_at: at.toISOString() };
+}
+
+const reviews: AdminService['reviews'] = {
+  async list(restaurant) {
+    const rows = unwrap(await supabase.from('guest_reviews').select(REVIEW_COLUMNS).eq('restaurant_id', restaurant.id).order('reviewed_at', { ascending: false }).limit(500)) as any[];
+    return rows.map(toReview);
+  },
+
+  async save(restaurant, draft) {
+    const fields = checkedReview(draft);
+    if (!draft.id) {
+      const row = unwrap(await supabase.from('guest_reviews').insert({ restaurant_id: restaurant.id, source: 'manual', rating: draft.rating, ...fields }).select(REVIEW_COLUMNS).single());
+      return toReview(row);
+    }
+    const stored = unwrap(await supabase.from('guest_reviews').select('source').eq('restaurant_id', restaurant.id).eq('id', draft.id).single()) as { source: string };
+    const patch = stored.source === 'manual' ? { rating: draft.rating, ...fields } : { owner_note: fields.owner_note };
+    const row = unwrap(await supabase.from('guest_reviews').update(patch).eq('restaurant_id', restaurant.id).eq('id', draft.id).select(REVIEW_COLUMNS).single());
+    return toReview(row);
+  },
+
+  async delete(restaurant, id) {
+    unwrap(await supabase.from('guest_reviews').delete().eq('restaurant_id', restaurant.id).eq('id', id));
+  },
+};
+
 const audit: AdminService['audit'] = {
   async list(restaurant, options = {}) {
     let query = supabase
@@ -670,6 +723,7 @@ export const liveAdmin: AdminService = {
   },
   menu,
   offers,
+  reviews,
   translation,
   tables,
   staff,

@@ -53,6 +53,7 @@ const hi: typeof en = {
     items: {
       menu: 'मेन्यू',
       offers: 'ऑफ़र',
+      reviews: 'मेहमानों के रिव्यू',
       tables: 'QR कोड वाली टेबल',
       settings: 'सेटिंग',
       activity: 'गतिविधि लॉग',
@@ -265,6 +266,7 @@ const hi: typeof en = {
       invoices: 'पूरे हुए ऑर्डर के GST टैक्स इनवॉइस',
       menu: 'डिश, श्रेणियाँ और दाम',
       offers: 'प्रोमो कोड और ऑफ़र',
+      reviews: 'मेहमानों की रेटिंग और Google रिव्यू लिंक',
       tables: 'टेबल और उनके QR कोड',
       staff: 'रेस्टोरेंट की टीम और उनकी भूमिकाएँ',
       activity: 'बैक ऑफ़िस में हुए बदलावों का लॉग',

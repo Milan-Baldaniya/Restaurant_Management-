@@ -10,6 +10,7 @@ const gu: typeof en = {
     invoices: 'ઇનવોઇસ',
     menu: 'મેનુ',
     offers: 'ઑફર',
+    reviews: 'રિવ્યૂ',
     tables: 'ટેબલ',
     staff: 'સ્ટાફ',
     activity: 'પ્રવૃત્તિ',

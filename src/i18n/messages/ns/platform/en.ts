@@ -51,6 +51,7 @@ const en = {
     items: {
       menu: 'Menu',
       offers: 'Offers',
+      reviews: 'Guest reviews',
       tables: 'Tables with QR codes',
       settings: 'Settings',
       activity: 'Activity log',
@@ -263,6 +264,7 @@ const en = {
       invoices: 'GST tax invoices for completed orders',
       menu: 'Dishes, categories and prices',
       offers: 'Promo codes and offers',
+      reviews: 'Guest ratings and the Google review link',
       tables: 'Tables and their QR codes',
       staff: 'The restaurant’s team and their roles',
       activity: 'A log of changes in the back office',
