@@ -113,7 +113,7 @@ describe('plans, the company portal and invoices', { skip: ready ? false : 'fixt
       const one = (await rpc(ops, 'platform_customer', { p_restaurant: FREE })).data;
       assert.equal(one.plan, 'free');
       assert.equal(one.team.length, 4);
-      assert.equal(one.modules.filter((m) => m.isEnabled).length, 5);
+      assert.equal(one.modules.filter((m) => m.isEnabled).length, 6);
       assert.ok(one.stats.dishes >= 5 && one.stats.tables >= 6);
       const overview = (await rpc(ops, 'platform_overview')).data;
       assert.ok(overview.customers >= 8 && overview.pro >= 1 && overview.free >= 1);
@@ -126,13 +126,13 @@ describe('plans, the company portal and invoices', { skip: ready ? false : 'fixt
         assert.ok(made.id);
         let c = (await rpc(ops, 'platform_customer', { p_restaurant: made.id })).data;
         assert.deepEqual({ plan: c.plan, status: c.account.status, email: c.account.contactEmail, city: c.account.city }, { plan: 'free', status: 'trial', email: 'asha@example.com', city: 'Surat' });
-        assert.equal(c.modules.filter((m) => m.isEnabled).length, 5);
+        assert.equal(c.modules.filter((m) => m.isEnabled).length, 6);
         assert.equal((await admin.from('tables').select('*', { count: 'exact', head: true }).eq('restaurant_id', made.id)).count, 6);
 
         c = (await rpc(ops, 'platform_set_plan', { p_restaurant: made.id, p_plan: 'pro' })).data;
-        assert.equal(c.modules.filter((m) => m.isEnabled).length, 10, 'pro has every module');
+        assert.equal(c.modules.filter((m) => m.isEnabled).length, 11, 'pro has every module');
         c = (await rpc(ops, 'platform_set_module', { p_restaurant: made.id, p_key: 'kitchen', p_enabled: false, p_label: { en: 'Pass' } })).data;
-        assert.deepEqual(c.modules.find((m) => m.key === 'kitchen'), { key: 'kitchen', isEnabled: false, sortOrder: 10, label: { en: 'Pass' } });
+        assert.deepEqual(c.modules.find((m) => m.key === 'kitchen'), { key: 'kitchen', isEnabled: false, sortOrder: 11, label: { en: 'Pass' } });
         c = (await rpc(ops, 'platform_update_customer', { p_restaurant: made.id, p_patch: { notes: 'signed up', contactPhone: '9876543210', city: null } })).data;
         assert.deepEqual({ notes: c.account.notes, phone: c.account.contactPhone, city: c.account.city }, { notes: 'signed up', phone: '9876543210', city: null }, 'a null clears, a missing key keeps');
 
