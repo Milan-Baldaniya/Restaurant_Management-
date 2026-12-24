@@ -25,7 +25,29 @@ export function ReviewSheet({ review, restaurantName }: { review: GuestReview; r
     <>
       {review.open ? <ReviewDialog review={review} restaurantName={restaurantName} /> : null}
       {review.asking ? <PostedAsk review={review} /> : null}
+      {review.needsScan ? <ScanFirst review={review} restaurantName={restaurantName} /> : null}
     </>
+  );
+}
+
+/** The star was tapped by someone who has not scanned a table code (a saved link, an old tab): rating is for guests at a table, so it says to scan one. */
+function ScanFirst({ review, restaurantName }: { review: GuestReview; restaurantName: string }) {
+  const { t } = useLocale();
+  return (
+    <EntDialog
+      open
+      icon="qr_code_scanner"
+      title={t('guestReview.scan.title')}
+      onClose={review.closeScan}
+      data-testid="review-scan-first"
+      actions={
+        <EntButton onClick={review.closeScan} sx={{ minHeight: px44 }} data-testid="review-scan-close">
+          {t('guestReview.scan.close')}
+        </EntButton>
+      }
+    >
+      <p className="m-0 text-m3-body-large text-on-surface">{t('guestReview.scan.body', { name: restaurantName })}</p>
+    </EntDialog>
   );
 }
 

@@ -142,10 +142,28 @@ test('the star in the top bar is there on the Free menu too, takes the place of 
   await expectNoHorizontalOverflow(page);
 });
 
-test('no table in the link: no rating is offered', async ({ page }) => {
+test('no table in the link: the star is still there, and says to scan the table code first (no rating sheet)', async ({ page }) => {
   await openMenu(page, '/r/demo?menu=v2');
-  await expect(page.getByTestId('review-card')).toHaveCount(0);
-  await expect(page.getByTestId('review-button')).toHaveCount(0);
+  await expect(page.getByTestId('review-button')).toBeVisible();
+  await page.getByTestId('review-button').click();
+  await expect(page.getByTestId('review-scan-first')).toBeVisible();
+  await expect(page.getByTestId('review-sheet')).toHaveCount(0);
+  await page.getByTestId('review-scan-close').click();
+  await expect(page.getByTestId('review-scan-first')).toHaveCount(0);
+  // The card at the end of the menu answers the same way.
+  await page.getByTestId('review-card-stars-4').scrollIntoViewIfNeeded();
+  await page.getByTestId('review-card-stars-4').click();
+  await expect(page.getByTestId('review-scan-first')).toBeVisible();
+});
+
+test('a guest who scanned a table a little while ago can still rate from a new tab or a saved link', async ({ page, context }) => {
+  await openMenu(page, '/r/demo?menu=v2&table=5');
+  const later = await context.newPage();
+  await later.goto('/r/demo/menu');
+  await expect(later.getByTestId('menu-top-bar')).toBeVisible();
+  await later.getByTestId('review-button').click();
+  await expect(later.getByTestId('review-sheet')).toBeVisible();
+  await expect(later.getByTestId('review-scan-first')).toHaveCount(0);
 });
 
 for (const appearance of ['light', 'dark'] as const) {

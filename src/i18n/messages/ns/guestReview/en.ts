@@ -39,6 +39,11 @@ const en = {
     yes: 'Yes, I posted',
     no: 'Not yet',
   },
+  scan: {
+    title: 'Scan the QR code first',
+    body: 'To rate {name}, scan the QR code on your table. It takes a second.',
+    close: 'OK',
+  },
   errors: {
     invalid: 'Choose a star rating first.',
     throttled: 'You have already rated this restaurant today.',

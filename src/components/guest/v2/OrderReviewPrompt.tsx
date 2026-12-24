@@ -14,7 +14,7 @@ import { useGuestReview } from './useGuestReview';
 export function OrderReviewPrompt({ entry, orderId }: { entry: GuestEntry; orderId: string }) {
   const { t } = useLocale();
   const review = useGuestReview(entry, orderId);
-  if (!review.available) return null;
+  if (!review.canRate) return null;
   return (
     <>
       {review.stored ? null : (

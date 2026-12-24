@@ -19,6 +19,30 @@ export interface StoredReview {
 
 export const REVIEW_MEMORY_MS = 12 * 60 * 60 * 1000;
 
+// The table this device last scanned at this restaurant. The menu keeps the table per tab (sessionStorage), so a new tab or a saved link opens without one; a guest who
+// scanned the code a little while ago can still rate. Twelve hours, like the rule of one review per device.
+const tableKey = (slug: string) => `rm:v1:review-table:${slug}`;
+
+export function readRememberedTable(slug: string, now = Date.now()): { id: string; number: number; isParcel: boolean } | null {
+  try {
+    const raw = window.localStorage.getItem(tableKey(slug));
+    if (!raw) return null;
+    const value = JSON.parse(raw) as { id?: unknown; number?: unknown; isParcel?: unknown; at?: unknown };
+    if (typeof value.id !== 'string' || !Number.isInteger(value.number) || typeof value.at !== 'number' || now - value.at >= REVIEW_MEMORY_MS) return null;
+    return { id: value.id, number: value.number as number, isParcel: value.isParcel === true };
+  } catch {
+    return null;
+  }
+}
+
+export function writeRememberedTable(slug: string, table: { id: string; number: number; isParcel: boolean }): void {
+  try {
+    window.localStorage.setItem(tableKey(slug), JSON.stringify({ ...table, at: Date.now() }));
+  } catch {
+    /* storage blocked: a new tab will ask for the scan again */
+  }
+}
+
 const key = (slug: string) => `rm:v1:review:${slug}`;
 
 export function readStoredReview(slug: string, now = Date.now()): StoredReview | null {
