@@ -6,7 +6,7 @@
 //   <storage>/media/<restaurantId>/dishes/<name>.webp          the original            ->  <name>.w480.webp   (480 px wide)
 //   <storage>/media/<restaurantId>/dishes/<folder>/<name>.webp                          ->  <folder>/<name>.w480.webp
 //   <storage>/media/<restaurantId>/library/<key>.webp                                   ->  <key>.w480.webp
-//   <storage>/media/<restaurantId>/logo/<name>.webp                                     ->  <name>.w144.webp    (144 px wide: the logo is drawn 48 px wide)
+//   <storage>/media/<restaurantId>/logo/<name>.webp                                     ->  <name>.w640.webp    (640 px wide: the logo is drawn up to about 290 px wide)
 //
 // Proportional resize only (never a crop), always WebP. PURE (no imports, no environment) so tests/unit/thumb.test.mjs runs it with node's type stripping, and the
 // guest menu, the upload code and the backfill script share one rule.
@@ -16,16 +16,17 @@ const DERIVATIVE = /\.w\d{2,4}\.webp$/i;
 /** The origin-relative part of a public media address, up to and including the bucket. */
 const PUBLIC_MEDIA = /^https?:\/\/[^/?#]+\/storage\/v1\/object\/public\/media\//i;
 /** `<restaurantId>/<folder>/<rest>.<ext>` as it sits in the bucket (the id is a UUID in live data; any one path segment is accepted so e2e tenants work too). */
-const OBJECT = /^([^/?#]+)\/(dishes|library|logo)\/([^?#]+)\.(webp|png|jpe?g)$/i;
+const OBJECT = /^([^/?#]+)\/(dishes|library|logo|brand)\/([^?#]+)\.(webp|png|jpe?g)$/i;
 
 /** Width, in pixels, of the derivative of a dish or library picture: it is drawn about 150 px wide, so 480 px serves screens up to about 2.5 pixels per CSS pixel. */
 export const DISH_THUMB_WIDTH = 480;
-/** Width, in pixels, of the derivative of a logo: the logo is drawn 48 px wide, so 144 px serves 2x screens. */
-export const LOGO_THUMB_WIDTH = 144;
+/** Width, in pixels, of the derivative of a logo: the guest menu's sign draws it up to about 290 px wide (it was a 48 px round mark), so 640 px serves a 2x screen and most 3x ones. */
+export const LOGO_THUMB_WIDTH = 640;
 
-export type ThumbFolder = 'dishes' | 'library' | 'logo';
+/** `brand` holds the logos the company put in when it onboarded a customer (`<restaurantId>/brand/logo.webp`); `logo` holds the ones an owner uploads in Settings. */
+export type ThumbFolder = 'dishes' | 'library' | 'logo' | 'brand';
 
-export const thumbWidthOfFolder = (folder: ThumbFolder): number => (folder === 'logo' ? LOGO_THUMB_WIDTH : DISH_THUMB_WIDTH);
+export const thumbWidthOfFolder = (folder: ThumbFolder): number => (folder === 'logo' || folder === 'brand' ? LOGO_THUMB_WIDTH : DISH_THUMB_WIDTH);
 
 /** `a/b/name.webp` -> `a/b/name.w480.webp` (any extension of the original is dropped: a derivative is always WebP). */
 export function withThumbSuffix(path: string, width: number): string {

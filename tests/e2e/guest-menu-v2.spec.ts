@@ -341,13 +341,13 @@ test.describe('the page', () => {
     });
   }
 
-  test('on a phone the page padding is 24 px and the restaurant\'s name, the title block and the tiles share the left edge', async ({ page }) => {
+  test('on a phone the page padding is 24 px and the restaurant\'s sign, the search bar and the tiles share the left edge', async ({ page }) => {
     await openDemo(page);
-    const name = (await page.getByTestId('menu-top-bar').getByRole('heading', { level: 1 }).boundingBox())!;
+    const sign = (await page.getByTestId('restaurant-logo').boundingBox())!;
     const first = (await tile(page, 'paneer-tikka').boundingBox())!;
     const strip = (await page.getByTestId('offer-best').boundingBox())!;
     expect(Math.abs(first.x - 24), 'the tiles start 24 px in').toBeLessThanOrEqual(1);
-    expect(Math.abs(name.x - first.x), 'the name is on the tiles\' edge').toBeLessThanOrEqual(1);
+    expect(Math.abs(sign.x - first.x), 'the sign is on the tiles\' edge').toBeLessThanOrEqual(1);
     expect(strip.x, 'the offer sentence is inside the page padding').toBeGreaterThanOrEqual(24 - 1);
   });
 });
@@ -355,41 +355,72 @@ test.describe('the page', () => {
 // ── The top bar ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 test.describe('the top bar', () => {
-  test('the name at the left in the brand serif, the round 48 px logo in the middle, search, cart and more at the right, each button 44 px', async ({ page }) => {
+  test('two rows: the toolbar (the table, a labelled Rate us button, the cart, the three dots), then the restaurant\'s sign, large, with no name written beside it', async ({ page }) => {
     await openDemo(page);
-    const heading = page.getByTestId('menu-top-bar').getByRole('heading', { level: 1 });
-    const name = (await heading.boundingBox())!;
-    const logo = (await page.getByTestId('restaurant-logo').boundingBox())!;
-    expect(Math.round(logo.width)).toBe(48);
-    expect(Math.round(logo.height)).toBe(48);
-    expect(await page.getByTestId('restaurant-logo').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)), 'a circle').toBeGreaterThanOrEqual(24);
-    expect(Math.abs(logo.x + logo.width / 2 - 375 / 2), 'in the middle').toBeLessThanOrEqual(3);
-    expect(name.x + name.width, 'the name ends before the logo').toBeLessThanOrEqual(logo.x);
+    const bar = page.getByTestId('menu-top-bar');
+    const heading = bar.getByRole('heading', { level: 1 });
+    // The demo has no logo, so its name is written on the deep plate in the brand serif; two lines at most; not the face of the body text.
+    await expect(heading).toHaveText('Spice Route Kitchen');
+    expect(await heading.evaluate((el) => getComputedStyle(el).fontFamily)).not.toBe(await page.evaluate(() => getComputedStyle(document.body).fontFamily));
     const lines = await heading.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
     expect(lines, 'two lines at most').toBeLessThanOrEqual(2);
-    // The serif face is not the face of the body text.
-    expect(await heading.evaluate((el) => getComputedStyle(el).fontFamily)).not.toBe(await page.evaluate(() => getComputedStyle(document.body).fontFamily));
 
-    let previousRight = logo.x + logo.width;
+    const plate = (await page.getByTestId('restaurant-logo').boundingBox())!;
+    const chip = (await page.getByTestId('table-badge').boundingBox())!;
+    expect(Math.abs(plate.x - 24), 'the sign starts on the page edge, like the search bar and the tiles').toBeLessThanOrEqual(1);
+    expect(plate.y, 'the toolbar is above the sign').toBeGreaterThanOrEqual(chip.y + chip.height - 1);
+    expect(plate.height, 'a sign of at least 56 px (a name on one line; a logo plate is 80)').toBeGreaterThanOrEqual(56);
+    expect(await page.getByTestId('restaurant-logo').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)), 'a rounded plate').toBeGreaterThanOrEqual(20);
+
+    // Table, then Rate us, cart and more, left to right, every one 44 px or more high (the table chip is a label, not a control).
+    const rate = page.getByTestId('review-button');
+    await expect(rate).toContainText('Rate us');
+    await expect(rate).toHaveAccessibleName('Rate us');
+    let previousRight = chip.x + chip.width;
     for (const id of ['review-button', 'cart-button', 'more-menu']) {
       const box = (await page.getByTestId(id).boundingBox())!;
-      expect(box.width, id).toBeGreaterThanOrEqual(44);
       expect(box.height, id).toBeGreaterThanOrEqual(44);
+      expect(box.width, id).toBeGreaterThanOrEqual(44);
       expect(box.x, `${id} is to the right of the one before`).toBeGreaterThanOrEqual(previousRight - 1);
+      expect(Math.abs(box.y + box.height / 2 - (chip.y + chip.height / 2)), `${id} is on the toolbar row`).toBeLessThanOrEqual(8);
       previousRight = box.x + box.width - 1;
     }
-    // The icons are the thin face.
+    // The icons are the thin face (the star beside its word, the cart, the dots).
     for (const id of ['review-button', 'cart-button', 'more-menu']) await expect(page.getByTestId(id).locator('.material-symbols-rounded-light')).toHaveCount(1);
+    await expectNoHorizontalOverflow(page);
   });
 
-  test('the bar is at least 56 px high and has the restaurant\'s logo picture when it has one', async ({ page }) => {
+  test('a restaurant with a logo shows it large on a plate that hugs it, and does not write its name (the heading is read aloud only)', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await openStub(page);
-    const bar = (await page.getByTestId('menu-top-bar').boundingBox())!;
-    expect(bar.height).toBeGreaterThanOrEqual(56);
-    expect(bar.height, 'a two-line name and the table line still fit a bar of about 76').toBeLessThanOrEqual(90);
-    await expect(page.getByTestId('menu-top-bar').getByRole('heading', { level: 1 })).toBeVisible();
+    await openStub(page, { logoUrl: OWN_PHOTO });
+    const bar = page.getByTestId('menu-top-bar');
+    const logo = page.getByTestId('restaurant-logo');
+    await expect(logo).toBeVisible();
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const box = (await logo.boundingBox())!;
+    expect(box.height, 'the logo is at least 56 px high (it was a 48 px circle)').toBeGreaterThanOrEqual(56);
+    const plate = (await page.getByTestId('restaurant-brand').boundingBox())!;
+    expect(plate.width, 'the plate hugs the logo, it is not a full-width box').toBeLessThanOrEqual(360 - 48);
+    expect(box.x, 'inside the plate').toBeGreaterThanOrEqual(plate.x);
+    expect(box.x + box.width, 'inside the plate').toBeLessThanOrEqual(plate.x + plate.width + 1);
+    // The name is the page's heading but is not drawn: its box is clipped to a pixel.
+    const heading = bar.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('V2 Test Kitchen');
+    const size = (await heading.boundingBox())!;
+    expect(size.width * size.height, 'not drawn').toBeLessThanOrEqual(4);
+    expect(await logo.getAttribute('alt'), 'decorative: the heading carries the name').toBe('');
+    const header = (await bar.boundingBox())!;
+    expect(header.height, 'a toolbar and a sign: about 150 px').toBeGreaterThanOrEqual(120);
+    expect(header.height).toBeLessThanOrEqual(190);
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('a logo that does not load falls back to the name on the deep plate', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openStub(page, { logoUrl: '/brand/this-logo-does-not-exist.png' });
+    await expect(page.getByTestId('menu-top-bar').getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByTestId('menu-top-bar').getByRole('heading', { level: 1 })).toHaveText('V2 Test Kitchen');
+    expect(await paint(page.getByTestId('restaurant-logo'), 'backgroundColor')).toBe(await menuColour(page, 'deep'));
   });
 
   test('the cart is a link to the cart; a red badge counts the dishes once something is added from the drawer', async ({ page }) => {

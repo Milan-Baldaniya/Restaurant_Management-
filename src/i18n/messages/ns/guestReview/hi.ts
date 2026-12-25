@@ -49,6 +49,10 @@ const hi: typeof en = {
     unavailable: 'अभी रेटिंग उपलब्ध नहीं है।',
     network: 'भेज नहीं सके। इंटरनेट जाँचकर फिर कोशिश करें।',
   },
+  header: {
+    rate: 'रेटिंग दें',
+    rated: 'रेटिंग {count}/5',
+  },
   more: {
     rateUs: 'हमें रेटिंग दें',
   },

@@ -50,6 +50,10 @@ const en = {
     unavailable: 'Rating is not available right now.',
     network: 'Could not send. Check your connection and try again.',
   },
+  header: {
+    rate: 'Rate us',
+    rated: 'Rated {count}/5',
+  },
   more: {
     rateUs: 'Rate us',
   },

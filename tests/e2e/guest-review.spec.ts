@@ -73,7 +73,8 @@ test('rate, send, thank you, then the Google button opens Google and the owner s
   await popup.close();
   await page.getByTestId('review-done').click();
 
-  // The card now says so, instead of asking again.
+  // The card and the button in the bar now say so, instead of asking again.
+  await expect(page.getByTestId('review-button')).toContainText('Rated 4/5');
   await expect(page.getByTestId('review-card')).toContainText('4');
   await expect(page.getByTestId('review-card-change')).toBeVisible();
 

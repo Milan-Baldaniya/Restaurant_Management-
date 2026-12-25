@@ -149,6 +149,7 @@ export function GuestMenuV2({ entry }: { entry: GuestEntry }) {
         cartCount={cart.count}
         cartHref={cartHref}
         onRateUs={review.available ? () => review.start() : undefined}
+        rated={review.stored?.rating ?? null}
       />
 
       <div className={`${widthClass} flex-1`}>

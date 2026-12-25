@@ -1,5 +1,5 @@
 // Speed program, G3: gives every picture that is already in the `media` bucket the smaller file of the same picture that new uploads get at upload time
-// (rule and names: src/lib/media/thumb.ts; `<restaurantId>/dishes/<name>.webp` -> `<name>.w480.webp`, `<restaurantId>/logo/<name>.webp` -> `<name>.w144.webp`).
+// (rule and names: src/lib/media/thumb.ts; `<restaurantId>/dishes/<name>.webp` -> `<name>.w480.webp`, `<restaurantId>/logo/<name>.webp` -> `<name>.w640.webp`).
 //
 //   node --experimental-strip-types --no-warnings scripts/backfill-thumbs.mjs --dry-run        list what would be made, write nothing to storage
 //   node --experimental-strip-types --no-warnings scripts/backfill-thumbs.mjs                  make them
@@ -105,7 +105,7 @@ for (const object of objects) {
   }
   const rule = thumbPathOf(object.path);
   if (!rule) {
-    skipped[/^[^/]+\/(dishes|library|logo)\//i.test(object.path) ? 'unsupported-name' : 'not-in-a-picture-folder'] += 1;
+    skipped[/^[^/]+\/(dishes|library|logo|brand)\//i.test(object.path) ? 'unsupported-name' : 'not-in-a-picture-folder'] += 1;
     continue;
   }
   originals += 1;
