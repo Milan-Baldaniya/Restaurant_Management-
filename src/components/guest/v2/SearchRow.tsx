@@ -16,7 +16,7 @@ export function SearchRow({ id, value, onChange }: { id: string; value: string; 
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   return (
-    <div id={id} role="search" data-testid="search-row" className={`${PAGE_X} py-2`}>
+    <div id={id} role="search" data-testid="search-row" className={`${PAGE_X} pb-3 pt-2`}>
       <div className="relative">
         <ThinIcon name="search" size={24} color="var(--menu-ink-muted)" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
         <input

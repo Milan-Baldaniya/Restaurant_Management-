@@ -341,14 +341,52 @@ test.describe('the page', () => {
     });
   }
 
-  test('on a phone the page padding is 24 px and the restaurant\'s sign, the search bar and the tiles share the left edge', async ({ page }) => {
+  test('on a phone the page padding is 24 px, the search bar and the tiles share the left edge, and the sign is centred between them', async ({ page }) => {
     await openDemo(page);
     const sign = (await page.getByTestId('restaurant-logo').boundingBox())!;
+    const search = (await page.getByTestId('search-input').boundingBox())!;
     const first = (await tile(page, 'paneer-tikka').boundingBox())!;
     const strip = (await page.getByTestId('offer-best').boundingBox())!;
     expect(Math.abs(first.x - 24), 'the tiles start 24 px in').toBeLessThanOrEqual(1);
-    expect(Math.abs(sign.x - first.x), 'the sign is on the tiles\' edge').toBeLessThanOrEqual(1);
+    expect(Math.abs(search.x - first.x), 'the search bar is on the tiles\' edge').toBeLessThanOrEqual(1);
+    expect(Math.abs(sign.x + sign.width / 2 - (search.x + search.width / 2)), 'the sign is centred on the search bar').toBeLessThanOrEqual(2);
     expect(strip.x, 'the offer sentence is inside the page padding').toBeGreaterThanOrEqual(24 - 1);
+  });
+
+  test('the parts of the page are spaced on one rhythm: 16 from the sign to the search bar, 12 from the search bar to what follows it', async ({ page }) => {
+    // A menu with no offer: the band follows the search bar.
+    await openStub(page);
+    const sign = (await page.getByTestId('restaurant-logo').boundingBox())!;
+    const search = (await page.getByTestId('search-input').boundingBox())!;
+    const bandBox = (await band(page).boundingBox())!;
+    expect(Math.round(search.y - (sign.y + sign.height)), 'the sign to the search bar').toBe(16);
+    expect(Math.round(bandBox.y - (search.y + search.height)), 'the search bar to the band').toBe(12);
+    // A menu with an offer: the strip follows the search bar, on the same step.
+    await openDemo(page);
+    const demoSearch = (await page.getByTestId('search-input').boundingBox())!;
+    const strip = (await page.getByTestId('offers').boundingBox())!;
+    expect(Math.round(strip.y - (demoSearch.y + demoSearch.height)), 'the search bar to the offer strip').toBe(12);
+  });
+
+  test('in a row of tiles the descriptions and the arrows start and end on the same lines, whether a name takes one line or two', async ({ page }) => {
+    await openDemo(page);
+    await chooseTab(page, 'cat-mains');
+    const cards = await page.getByTestId('dish-grid').locator('article').evaluateAll((els) =>
+      els.map((el) => {
+        const top = (n: Element | null) => (n ? Math.round(n.getBoundingClientRect().top) : null);
+        return { row: top(el), name: top(el.querySelector('h3')), desc: top(el.querySelector('h3 + div p')), arrow: top(el.querySelector('[data-testid="card-arrow"]')) };
+      }),
+    );
+    expect(cards.length).toBeGreaterThan(2);
+    const rows = new Map<number | null, typeof cards>();
+    for (const c of cards) rows.set(c.row, [...(rows.get(c.row) ?? []), c]);
+    for (const [row, inRow] of rows) {
+      if (inRow.length < 2) continue;
+      for (const key of ['name', 'desc', 'arrow'] as const) {
+        const values = inRow.map((c) => c[key]!);
+        expect(Math.max(...values) - Math.min(...values), `row at ${row}: the ${key} lines match`).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });
 
@@ -367,7 +405,8 @@ test.describe('the top bar', () => {
 
     const plate = (await page.getByTestId('restaurant-logo').boundingBox())!;
     const chip = (await page.getByTestId('table-badge').boundingBox())!;
-    expect(Math.abs(plate.x - 24), 'the sign starts on the page edge, like the search bar and the tiles').toBeLessThanOrEqual(1);
+    const width = page.viewportSize()!.width;
+    expect(Math.abs(plate.x + plate.width / 2 - width / 2), 'the sign is centred on the page, like the title and the band under it').toBeLessThanOrEqual(2);
     expect(plate.y, 'the toolbar is above the sign').toBeGreaterThanOrEqual(chip.y + chip.height - 1);
     expect(plate.height, 'a sign of at least 56 px (a name on one line; a logo plate is 80)').toBeGreaterThanOrEqual(56);
     expect(await page.getByTestId('restaurant-logo').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)), 'a rounded plate').toBeGreaterThanOrEqual(20);

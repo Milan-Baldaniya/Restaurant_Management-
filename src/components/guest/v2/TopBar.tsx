@@ -57,17 +57,17 @@ function BrandPlate({ name, logoUrl }: { name: string; logoUrl: string | null })
 }
 
 /**
- * The bar at the top of the menu (docs/menu/guest-v2-spec.md; not sticky). Two rows on a phone, one from 600 px:
+ * The bar at the top of the menu (docs/menu/guest-v2-spec.md; not sticky). Two rows at every width (one structure, so the page keeps one rhythm):
  *
  *   toolbar:  the table the guest sits at (or "Parcel"), then "Rate us", the cart and the three-dot menu
- *   sign:     the restaurant's logo, large (BrandPlate); no name written beside it
+ *   sign:     the restaurant's logo, large and centred on the page's own axis (the title and the category band under it are centred too); no name written beside it
  *
  * "Rate us" is a labelled button: a bare star was not understood. The cart (where the restaurant takes orders) is a link with a red badge that counts the dishes; the three-dot
  * menu holds the language, the theme, Call waiter and My orders. A Free restaurant has no table, no cart and no orders: its toolbar is "Rate us" and the menu. The table line
  * keeps its place while the table of a server-drawn page is still unknown, so nothing moves when it arrives.
  *
- * Reading order is the document's order (the sign with the heading first, then the controls); on a phone the toolbar is drawn above the sign, so the controls stay at the top
- * edge where the thumb expects them. The row of icons is pulled out by the icon's own padding so the glyphs line up with the right edge of the page below.
+ * Reading order is the document's order (the sign with the heading first, then the controls); the toolbar is drawn above the sign, so the controls stay at the top
+ * edge where they are expected. The row of icons is pulled out by the icon's own padding so the glyphs line up with the right edge of the page below.
  */
 export function TopBar({
   entry,
@@ -99,12 +99,12 @@ export function TopBar({
 
   return (
     <header data-testid="menu-top-bar">
-      <div className={`${widthClass} ${PAGE_X} flex flex-col gap-2 pb-3 pt-1 m3-medium:flex-row m3-medium:items-center m3-medium:justify-between m3-medium:gap-6 m3-medium:py-4`}>
-        <div className="order-2 m3-medium:order-1 m3-medium:min-w-0">
+      <div className={`${widthClass} ${PAGE_X} flex flex-col gap-2 pb-2 pt-1 m3-medium:pt-3`}>
+        <div className="order-2 flex justify-center">
           <BrandPlate name={restaurant.name} logoUrl={restaurant.logoUrl} />
         </div>
 
-        <div className="order-1 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 m3-medium:order-2 m3-medium:shrink-0 m3-medium:flex-nowrap">
+        <div className="order-1 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           {ordering ? (
             <p
               className={`m-0 inline-block h-9 max-w-full truncate rounded-full bg-[var(--menu-ground-raised)] px-3 text-m3-label-large leading-9 text-[color:var(--menu-ink)] ${tableKnown ? '' : 'invisible'}`}
@@ -116,7 +116,7 @@ export function TopBar({
             <span aria-hidden="true" />
           )}
 
-          <div className="-me-2.5 ms-auto flex items-center gap-1 m3-medium:ms-0">
+          <div className="-me-2.5 ms-auto flex items-center gap-1">
             {onRateUs ? (
               <button
                 type="button"

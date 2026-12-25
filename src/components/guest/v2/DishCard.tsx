@@ -13,6 +13,13 @@ import { ThinIcon } from './ThinIcon';
 /** The tile width from which the status word is drawn beside the mark and the price: a short price ("₹260"), a four-digit one ("₹1,250"), a "from" price ("from ₹250"). */
 const WORD_FROM = { short: '@[134px]/tile:not-sr-only', mid: '@[148px]/tile:not-sr-only', long: '@[166px]/tile:not-sr-only' } as const;
 
+/** The tag line a card shows ("Popular", "New", …), or null: a sold-out dish has none, and on the Popular page the "Popular" line is left out. */
+export function shownTagOf(item: MenuItem, quietPopular = false) {
+  if (!canOrder(item)) return null;
+  const tag = cardTag(item);
+  return quietPopular && tag?.badge === 'popular' ? null : tag;
+}
+
 /**
  * One dish of the new menu, built to the reference's item card (docs/menu/guest-v2-spec.md, section 1; measured from the picture, in a 148 px wide column): a deep tile
  * with a faint pattern, and the plate POPPING OUT of it. The plate is as wide as the tile (100 percent), starts 27 px under the tile's top and its middle is the tile's
@@ -35,6 +42,7 @@ export function DishCard({
   priority,
   onOpen,
   quietPopular = false,
+  reserveTag = false,
 }: {
   item: MenuItem;
   /** The test id prefix of the card (`dish`). */
@@ -45,15 +53,16 @@ export function DishCard({
   onOpen: (item: MenuItem) => void;
   /** On the Popular page: leave out the "Popular" line. */
   quietPopular?: boolean;
+  /** Some dish of this grid has a tag line: a card without one keeps its place empty, so the names of neighbours stay on one line. */
+  reserveTag?: boolean;
 }) {
   const { t, locale } = useLocale();
   const name = resolveLocalizedText(item.name, locale);
   const description = resolveLocalizedText(item.description, locale);
   const soldOut = !canOrder(item);
   const price = useDishPrice(item);
-  const shownTag = soldOut ? null : cardTag(item);
   // On the Popular page every dish is popular: the line would say it again and again.
-  const tag = quietPopular && shownTag?.badge === 'popular' ? null : shownTag;
+  const tag = shownTagOf(item, quietPopular);
   const summary = comboSummary({ options: optionsOf(item) });
   const includes = summary !== null && summary.included.length + summary.choose.length > 0;
 
@@ -114,9 +123,14 @@ export function DishCard({
           <p data-testid={`badge-${tag.badge}`} className="m-0 line-clamp-1 break-words text-m3-label-medium text-[color:var(--menu-accent)]">
             {t(tag.key)}
           </p>
+        ) : reserveTag ? (
+          <p aria-hidden="true" className="m-0 line-clamp-1 text-m3-label-medium">
+            {' '}
+          </p>
         ) : null}
         <h3 className="m-0 line-clamp-2 break-words text-[20px] font-normal leading-[1.35] text-[color:var(--menu-ink)]">{name}</h3>
-        <div className="mt-1 flex items-end gap-2">
+        {/* The description and the arrow sit on the card's foot (the card is as tall as the tallest of its row), so a one-line name beside a two-line one does not start them a line higher. */}
+        <div className="mt-auto flex items-end gap-2 pt-1">
           {includes ? (
             <ComboIncludes item={item} className="m-0 min-h-8 min-w-0 flex-1 line-clamp-2 break-words text-m3-body-small text-[color:var(--menu-ink-muted)]" />
           ) : (

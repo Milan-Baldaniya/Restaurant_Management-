@@ -1,7 +1,7 @@
 'use client';
 
 import type { MenuItem } from '@/lib/services/types';
-import { DishCard } from './DishCard';
+import { DishCard, shownTagOf } from './DishCard';
 import { PAGE_X } from './layout';
 import { isPriorityPlate } from './menu-model';
 
@@ -27,12 +27,14 @@ export function DishSection({
   /** The Popular page: cards leave out the "Popular" line (every dish there is). */
   quietPopular?: boolean;
 }) {
+  // One tag line in the grid and every card keeps a line for it, so no name starts a line lower than its neighbour's.
+  const reserveTag = items.some((item) => shownTagOf(item, quietPopular) !== null);
   return (
     <section aria-labelledby={labelledBy} data-testid="dish-grid" className={PAGE_X}>
       <ul className="m-0 mx-auto grid max-w-[1100px] list-none grid-cols-2 gap-x-5 gap-y-6 p-0 m3-medium:grid-cols-3 m3-expanded:grid-cols-4">
         {items.map((item, index) => (
           <li key={item.id} className="min-w-0">
-            <DishCard item={item} prefix={prefix} categoryIcon={categoryIcon(item)} priority={isPriorityPlate(index)} onOpen={onOpen} quietPopular={quietPopular} />
+            <DishCard item={item} prefix={prefix} categoryIcon={categoryIcon(item)} priority={isPriorityPlate(index)} onOpen={onOpen} quietPopular={quietPopular} reserveTag={reserveTag} />
           </li>
         ))}
       </ul>
